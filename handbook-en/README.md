@@ -1,81 +1,77 @@
 # The Meem reference handbook
 
-**The one authoritative source for the language.** It describes **0.20.2** (tag `v0.20.2`). A program starts at `func main():`, and outside the
-functions there are declarations only; `meem run` runs it. There is one loop, `loop`. A parameter is read-only, and a function that changes it takes
-`&T`. A variable that is assigned and never read is a compile error, and `==` and `<` are derived for every struct. The return type is written only
-when there is one. Programs written for 0.19 migrate with `scripts/migrate_0_20.py` ([migration/0.19-to-0.20.md](migration/0.19-to-0.20.md)).
-An error is a value a function returns and its caller checks: `(T, error?)` or `error?`, and an error that is neither checked nor
-dropped with `_` is a compile error ([language/13-errors.md](language/13-errors.md)).
-Every keyword, type name, builtin, standard module and message is English, the file extension is `.me`, identifiers are ASCII,
-and text inside quotes is UTF-8 (a string holds any language).
-The `version` field in the manifest says for each example which compiler recorded it. What was added in a release is marked
-«since 0.8.0», «since 0.10.0» and so on in the pages; what is not implemented yet is marked «planned» and kept apart from
-what is done.
+**The single source of truth for the language.** It describes **0.20.3** (the tag `v0.20.3`), a release for tools:
+contract 4, [tools/contract-4.md](tools/contract-4.md), and `case module.Enum.member(field)` in a `match`
+([../release-0.20.3.md](../release-0.20.3.md)). The current syntax is that of 0.20: `func main():` is mandatory and
+nothing executable lives outside the functions, `meem run`, one `loop`, read-only parameters with `&` for the ones that
+change, no unread variables, `==` and `<` derived for structs, and no return type for a function that returns nothing.
+Coming from an older version: [migration/0.19-to-0.20.md](migration/0.19-to-0.20.md).
 
-**Hashes.** The author of every commit was rewritten on 2026-11-14, so their hashes changed: the table of old and new hashes
-is `history-hashes.md` in the compiler repository, and the hashes in documents older than that date translate through it.
+**The rules.** Every code example (a `meem` block followed by an `output` or an `error` block) is run by
+`tests/test_docs.py` and its output is compared. What is generated from the code (marked "generated") comes from
+`scripts/gen_handbook.py`, and the test fails when it is out of date. There are no performance numbers here; the
+measurements, their tables and their method are in [../performance.md](../performance.md). A note such as "since 0.14.0"
+says when something was added; what is not implemented yet is marked "planned" and kept apart from what is.
 
-**The rules:** every code example (a `meem` block followed by an `output` or `error` block) is run and its output compared.
-What is generated from the code (marked «generated») is produced by the compiler's `scripts/gen_handbook.py`, and the tests
-fail if it goes stale. There are no performance numbers here; measurements, with their tables and method, are in the
-compiler repository's `performance.md`.
+**Commit hashes.** The author of every commit was rewritten on 2026-11-14, so the hashes changed. The table from old to
+new is in [../history-hashes.md](../history-hashes.md).
 
-**This translation.** The compiler's handbook is written in Arabic prose around English code. This English translation is
-the one the website shows. Its examples run with the real compiler when the site is built (`scripts/record-handbook.mjs`),
-and the output under each example is what that compiler printed.
-
-## The map
+## Map
 
 | Section | What is in it |
 |---|---|
-| [language/](language/) | The language: [lexicon](language/01-lexicon.md) (generated), [types](language/02-types.md), [expressions](language/03-expressions.md), [statements](language/04-statements.md), [functions](language/05-functions.md), [structs](language/06-structs.md), [modules](language/07-modules.md), [memory, allocators and closure](language/08-memory.md), [the low-level layer](language/09-low-level.md), [FFI](language/10-ffi.md), [what a program can do](language/11-security.md), [enums](language/12-enums.md), [error handling](language/13-errors.md), [generics and derived comparison](language/14-generics.md). Each part has the rule, examples, known limits and the errors you may meet |
+| [language/](language/) | The language: [vocabulary](language/01-lexicon.md) (generated), [types](language/02-types.md), [expressions](language/03-expressions.md), [statements](language/04-statements.md), [functions](language/05-functions.md), [structs](language/06-structs.md), [modules](language/07-modules.md), [memory, allocators and `closure`](language/08-memory.md), [the low-level layer](language/09-low-level.md), [FFI](language/10-ffi.md), [what a program can do](language/11-security.md), [enums](language/12-enums.md), [error handling](language/13-errors.md), [generics](language/14-generics.md). Each part gives the rule, examples, known limits and likely errors |
 | [stdlib/](stdlib/README.md) | The [builtins](stdlib/builtins.md) and the standard modules (generated): signature, meaning, errors and an example |
-| [errors/](errors/) | A [catalog of every message](errors/catalog.md) (generated) and the [common errors, with their causes and fixes](errors/common.md) |
-| [tools/](tools/) | [Command-line options](tools/options.md) (generated) and the [`--check --json` schema](tools/check-json.md) |
-| [learn/](learn/README.md) | A suggested course for beginners |
-| [migration/](migration/0.6-to-0.7.md) | From 0.6 to 0.7, [from 0.7 to 0.8](migration/0.7-to-0.8.md), [from 0.9 to 0.10](migration/0.9-to-0.10.md), [from 0.11 to 0.12](migration/0.11-to-0.12.md), [from 0.12 to 0.13](migration/0.12-to-0.13.md), [from 0.13 to 0.14](migration/0.13-to-0.14.md), [from 0.14 to 0.15](migration/0.14-to-0.15.md), [from 0.15 to 0.16](migration/0.15-to-0.16.md), [from 0.16 to 0.17](migration/0.16-to-0.17.md), [from 0.17 to 0.18 (to English)](migration/0.17-to-0.18.md), [from 0.18 to 0.19 (error handling)](migration/0.18-to-0.19.md), and [from 0.19 to 0.20 (one way for each thing)](migration/0.19-to-0.20.md) |
-| [glossary.md](glossary.md) | The terms used in the handbook |
-| [examples/manifest.json](examples/manifest.json) | Every example: its path, title, topic, output, exit code and version |
+| [errors/](errors/) | [An index of every message](errors/catalog.md) (generated), and [common errors with their cause and fix](errors/common.md) |
+| [tools/](tools/) | [Command-line options](tools/options.md) (generated), [the tools contract](tools/contract-4.md), and [the schema of `--check --json`](tools/check-json.md) |
+| [learn/](learn/README.md) | A suggested path for beginners |
+| [migration/](migration/0.19-to-0.20.md) | From [0.19 to 0.20](migration/0.19-to-0.20.md) and [0.18 to 0.19](migration/0.18-to-0.19.md). The older guides: [0.6 to 0.7](migration/0.6-to-0.7.md), [0.7 to 0.8](migration/0.7-to-0.8.md), [0.9 to 0.10](migration/0.9-to-0.10.md), [0.11 to 0.12](migration/0.11-to-0.12.md), [0.12 to 0.13](migration/0.12-to-0.13.md), [0.13 to 0.14](migration/0.13-to-0.14.md), [0.14 to 0.15](migration/0.14-to-0.15.md), [0.15 to 0.16](migration/0.15-to-0.16.md), [0.16 to 0.17](migration/0.16-to-0.17.md), [0.17 to 0.18](migration/0.17-to-0.18.md) |
+| [glossary.md](glossary.md) | The terms the compiler and this book use |
+| [examples/manifest.json](examples/manifest.json) | Every example: path, title, topic, tags, output, exit code and version |
 
-## What is released and what is in development
+## Versions
 
-| | Status |
+What each release brought, with the details in its notes:
+
+| Version | What it brought |
 |---|---|
-| 0.7.0 | **Released and published** (tag `v0.7.0`): `cstruct`, `c_str`, function pointers, main functions, new `fs` functions and `os.now`, **error handling** (breaking), **enums**, and `--no-system`. Meem editor 0.1.0 ran with it |
-| 0.8.0 | **Released and published** (tag `v0.8.0`): the escapes `\r`, `\xHH` and `\uHHHH`, the deprecated forms removed, stable message IDs (`E0001`), the unassigned result of `+` freed, a `--debug-mem` report by line, `sort_by`, `format_int`, `format_date`, `sleep` and the `path` module; looping over an enum, enum map keys and enums in modules, calling an expression (`q[0](x)`), and the standard library in `no_default` mode ([migration/0.7-to-0.8.md](migration/0.7-to-0.8.md)) |
-| 0.9.0 | **Released and published** (tag `v0.9.0`): the beta before 1.0, with no new language feature and nothing breaking; a string too large for memory became runtime error `E0427` «out of memory» instead of a crash, and a call chain deeper than the limit became `E0385` instead of an internal error. Bug reports: https://github.com/Malk-Aldawsari/meem-feedback |
-| 0.9.1 | **Released and published** (tag `v0.9.1`): an exceptional patch release before 1.0, with the Meem License 1.0 (the files `LICENSE`, the Arabic one, which is authoritative, and `LICENSE.en`) at the root of the package, and documentation fixes; no feature and no change to the language or the tools |
-| 0.10.0 | **Released and published** (tag `v0.10.0`): a list or map used after `free` is a runtime error, not a crash; views make no hidden copies; the memory detector is on by default in a direct run and sees use after free (`--release` turns it off, `build --debug` builds it in); the small code model in `build`; message fixes ([migration/0.9-to-0.10.md](migration/0.9-to-0.10.md)) |
-| 0.11.0 | **Released, not published** (tag `v0.11.0`). Breaking: the optional type `n?`, and a string is never `nil`; the library with its final signatures (`find`, `read_line`, `env`); `print(e)` with the context; complete `match` on errors; reserved words; `.me` only. Added: error context (`with`, `from`, `message`, `cause`), «originated in» and the trace, error sets, and expressions over several lines |
-| 0.12.0 | **Released, not published** (tag `v0.12.0`). Breaking: sized numbers (`i8`..`i64`, `u8`..`u64`, `f32`/`f64`; the old unsized integer and float types were removed, and mixing types with no type to hold both is a compile error), `message` and paths are `str?`, and `--wrap-overflow` was removed. Added: `parse`, exponents in literals, `--fast` and explicit wrapping, the uniform call `x.f()`, and concurrency protection (`pthread_create` builds) ([migration/0.11-to-0.12.md](migration/0.11-to-0.12.md)) |
-| 0.13.0 | **Released, not published** (tag `v0.13.0`). Visible allocation: the compiler frees temporaries by itself, the warnings `E0471`, `E0472` (the confirmed leak) and `E0473`, `--debug-mem=fail`, the report with the calling line, `copy` for strings, `remove` returns the value, a fix for `for` over something freed, internal linkage and TBAA for floats. It breaks no correct program ([migration/0.12-to-0.13.md](migration/0.12-to-0.13.md)) |
-| 0.14.0 | **Released, not published** (tag `v0.14.0`): tuples, multiple return values and destructuring, optional structs and tuples, enum member values and widths, hexadecimal and binary literals, opaque structs, `E0472` as a compile error, readers, writers and binary files, byte strings, `os.last_error()`, and pointers to functions that may fail ([migration/0.13-to-0.14.md](migration/0.13-to-0.14.md)) |
-| 0.15.0 | **Released, not published** (tag `v0.15.0`). Added without breaking: **the tagged union** (an `enum` with fields in its members, built with `Enum.member(value)` and unpacked with `case Enum.member(binding):`), and **generic functions** `func name[T](...)`, copied for each combination of types they are called with, by inference; errors `E0496`–`E0505` ([migration/0.14-to-0.15.md](migration/0.14-to-0.15.md)) |
-| 0.16.0 | **Released, not published** (tag `v0.16.0`). Added: **generic structs** `struct Pair[A, B]:` and **generic enums** `enum Result[T]:` (each combination of types is its own type with its own layout), explicit type arguments at construction (`Pair[str, f64](...)`), stable instance names derived from the types, an instantiation depth limit of 10 (`E0508`), and no generics in `cstruct` or `extern`. Breaking: `E0476` (a variable named after a function) as an advisory warning ([migration/0.15-to-0.16.md](migration/0.15-to-0.16.md)) |
-| 0.17.0 | **Released, not published** (tag `v0.17.0`). Traits and constraints (removed again in 0.20.0), `==` and `<` derived field by field, operators for the programmer's types, map keys of the programmer's types, the **`collections`** library written in Meem (stack, queue and set), and the options `--warn-unproven` and `--strict-memory`. Also breaking: **the warning policy** (thirteen warnings became compile errors, and eleven left the default mode) ([migration/0.16-to-0.17.md](migration/0.16-to-0.17.md)) |
-| 0.17.1 | **Released, not published** (tag `v0.17.1`): a patch for the editor, with no change to the language: `type_args` for each builtin in `--list-keywords --json`, `number-exponent` in `features`, the positions of `E0509`, `E0510`, `E0511` and `E0515`, and no cascading error after an error on a line that opens a block |
-| 0.17.2 | **Released, not published** (tag `v0.17.2`): a correction of this handbook, with **free functions in `collections`** (`free_stack`, `free_queue` and `free_set`, [stdlib/README.md](stdlib/README.md)), and no change to the compiler or the language |
-| 0.17.3 | **Released and published** (tag `v0.17.3`): fixes before the unified release: `==` and `!=` on a tagged union no longer return `false` silently, between two optional values `E0537`, **a qualified generic type can be written as a type** (`collections.Stack[i64]`), no cascading error after a type parameter cannot be inferred, and messages that name no removed type and reveal no internal representation |
-| 0.18.0 | **The English syntax**: every keyword, type name, builtin, module and message is English, the extension `.me`, identifiers ASCII, and text inside quotes UTF-8 as before. **Every 0.17 program breaks**, and the migration tool is `scripts/ar2en.py` ([migration/0.17-to-0.18.md](migration/0.17-to-0.18.md)) |
-| 0.18.1 | **The extension `.me`** instead of `.meem`, and **the comment `//`** for one line and **`/* */`** for several, nested (`#` was removed, except `#!` on the first line of the file, and an unclosed `/*` is error `E0539`) |
-| 0.19.0 | **Go-style error handling**: a function that may fail returns its error as its last value, `(T, error?)` or `error?`; an error that is neither checked nor dropped with `_` is compile error `E0540`; the special error forms of 0.18 are gone, which leaves 35 reserved words; and `fs.read_line` became `fs.next_line`. **0.18 programs that handle errors break**, and the migration tool is `scripts/err2go.py` ([migration/0.18-to-0.19.md](migration/0.18-to-0.19.md)) |
-| 0.19.1 | Reading a list or a map before its error is checked is compile error `E0560` when the compiler can prove it, and every text in the examples, the library and the tests is English |
-| 0.19.2 | **Released and published** (tag `v0.19.2`): the Apache License 2.0 and installation documentation, with no change to the compiler or the language |
-| 0.20.0 | **One way for each thing**: `func main()` is required and nothing runs outside the functions, `meem run`, one loop (`loop`), read-only parameters with `&T` for the ones a function changes, a variable never read is a compile error, a pointer's field is `p.x`, and `==` and `<` are derived for every struct. **0.19 programs break**, and the migration tool is `scripts/migrate_0_20.py` ([migration/0.19-to-0.20.md](migration/0.19-to-0.20.md)) |
-| 0.20.1 | **Released and published** (tag `v0.20.1`): the return type is optional, so a function that returns nothing is written `func f():`; and the quotes in the message of `parse` are fixed |
-| 0.20.2 | **Released and published** (tag `v0.20.2`): `void` is gone from the language, and a function type that returns nothing is written `func(str)`. Programs that write `void` break, and `scripts/migrate_0_20.py --only=void` removes it |
-| After 0.20.2 | **Planned**: what remains before 1.0 is in the compiler repository's `v1-readiness.md`; «reallocation» and file information **have no release yet**; Windows after 1.0 |
-| Planned | Putting the playground on a server: the service is done and tested and not published; its limits are in [language/11-security.md](language/11-security.md) |
+| 0.20.3 | Tools contract 4: symbols, `--check --library`, builtin signatures; qualified names in `case` ([notes](../release-0.20.3.md)) |
+| 0.20.2 | `void` left the language ([notes](../release-0.20.2.md)) |
+| 0.20.1 | The return type is optional ([notes](../release-0.20.1.md)) |
+| 0.20.0 | The second syntax: one way for each thing ([notes](../release-0.20.0.md)) |
+| 0.19.1 | Reading a container before its error is checked is a compile error; example texts in English ([notes](../release-0.19.1.md)) |
+| 0.19.0 | Go-style errors: `(T, error?)`, checked by the compiler ([notes](../release-0.19.0.md)) |
+| 0.18.1 | The `.me` extension; `//` and `/* */` comments ([notes](../release-0.18.1.md)) |
+| 0.18.0 | The English syntax ([notes](../release-0.18.0.md)) |
+| 0.17.0 | The `collections` library and the warning policy; user types as map keys ([notes](../release-0.17.0.md)) |
+| 0.16.0 | Generic structs and enums ([notes](../release-0.16.0.md)) |
+| 0.15.0 | Tagged unions and generic functions ([notes](../release-0.15.0.md)) |
+| 0.14.0 | Tuples, optional structs, enum values, readers and writers, text by bytes ([notes](../release-0.14.0.md)) |
+| 0.13.0 | Visible allocation: temporaries are freed by the compiler, and a proven leak is reported ([notes](../release-0.13.0.md)) |
+| 0.12.0 | Integers and fractions with their widths; `parse` ([notes](../release-0.12.0.md)) |
+| 0.11.0 | Optional types `T?`, error context and traces ([notes](../release-0.11.0.md)) |
+| 0.10.0 | The memory tracker by default in a direct run ([notes](../release-0.10.0.md)) |
+| 0.9.0, 0.9.1 | The beta before 1.0 ([notes](../release-0.9.0.md)) |
+| 0.8.0 | Fixed message ids; old forms removed ([notes](../release-0.8.0.md)) |
+| 0.7.0 | Allocators, `closure`, enums, function pointers, C layout structs ([notes](../release-0.7.0.md)) |
 
-## Examples and generated pages
+**Planned:** what is left before 1.0 is in [../v1-readiness.md](../v1-readiness.md). Windows comes after 1.0
+([../design-windows.md](../design-windows.md)). The playground service is finished and tested but not deployed; its limits
+are in [language/11-security.md](language/11-security.md) and [../playground.md](../playground.md).
 
-- The manifest `examples/manifest.json` is enough to show every example with its output without running it.
+## The examples and the generated pages
+
+- The manifest `examples/manifest.json` is enough to show every example with its output without running it. Its `version`
+  field says whether an example runs with the released bundle or only in the development tree.
 - The generated pages change with the code, so they change with every release.
 
-## The license
+## License
 
-Meem (the compiler, its tools and its standard library, Meem Editor, the documentation and examples, this handbook among
-them) is open source under the Apache License 2.0: the file `LICENSE` at the root of the compiler repository and of the package, with
-`NOTICE`. The programs you write in Meem and the files you build are yours. The Meem name and logo are trademarks the license does not cover
-(`TRADEMARKS.md`). The licenses of the third-party parts in the package are in `THIRD_PARTY.md`.
-Bug reports: https://github.com/Malk-Aldawsari/meem-feedback/issues; contact and permission requests: meemlang@outlook.sa.
+Meem (the compiler, its tools and standard library, the Meem editor, the language, its specification, documentation and
+examples, this book among them) is **open source under the Apache License 2.0** since 2026-12-12: the file `LICENSE` at
+the root of the compiler's repository and of the bundle, with `NOTICE` ("Copyright 2026 Malk Aldawsari"). The programs
+you write in Meem and the files built from them are yours. The name and the logo are trademarks that the license does not
+cover (`TRADEMARKS.md`). The licenses of the third-party parts in the bundle are in `THIRD_PARTY.md` and
+[../third-party.md](../third-party.md).
+Report a problem: https://github.com/Malk-Aldawsari/meem-feedback/issues. Contact and permission requests:
+meemlang@outlook.sa.

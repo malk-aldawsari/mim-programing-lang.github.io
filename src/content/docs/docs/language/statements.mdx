@@ -11,34 +11,34 @@ import HBSource from '../../../../components/HBSource.astro';
 
 <HBSource file="language/04-statements.md" />
 
-**The rule.** One statement per line. A block starts after `:` with indentation. **Scope is function scope**: `if` and `loop` do not create
-a scope (`semantics.md` in the compiler repository).
+**The rule.** One statement per line. A block starts after `:` and is indented. **Scope is the function**: `if` and `loop` do not
+make a scope (`semantics.md` <small>(a document in the compiler repository)</small>).
 
 | Statement | Form |
 |---|---|
-| Assignment | `x = value`, with a type `x i64 = value`, and compound `+=` `-=` `*=` `/=` `%=` |
-| Dropping a value | `_ = value` (since 0.20.0: any value, not only errors) |
-| Constant | `const limit = 10` (never assigned again) |
-| Condition | `if ...:` then `elif ...:` then `else:` |
-| Loop | `loop ...:` with a condition, and `loop:` with no end |
-| Loop over items | `loop i in range(from, to)`, or a list, an array, a string (its characters), a map (its keys) or a slice |
-| Leaving and skipping | `stop`, `skip` |
-| Matching | `match value:` then `case a:` or `case a or b:` or `case _:` |
-| Deferring | `closure statement`: runs on leaving the block, in reverse order |
-| Where the program starts | `func main():`; outside the functions there are declarations only (since 0.20.0) |
+| assignment | `x = value`, with a type `x i64 = value`, and combined `+=` `-=` `*=` `/=` `%=` |
+| dropping a value | `_ = value` (since 0.20.0: for any value, not errors alone) |
+| constant | `const limit = 10` (never assigned again) |
+| condition | `if ...:`, then `elif ...:`, then `else:` |
+| loop | `loop condition:`, and `loop:` with no end (0.20.0 removed `while` and `for`) |
+| loop over items | `loop z in range(from, to)`, or a list, an array, a text (its characters), a map (its keys) or a slice |
+| leaving and skipping | `stop`, `skip` |
+| matching | `match value:`, then `case a:`, `case a or b:` or `case _:` |
+| putting off | `closure statement`: it runs when the block is left, in reverse order |
+| the start of the program | `func main():`. Outside the functions there are definitions only (0.20.0 removed `global`) |
 
 <HBExample id="language/04-statements.md#1" />
 
-**A variable is read** (since 0.20.0). A variable that is assigned and never read is a **compile error** (`E0577`), which suggests
-the nearest name (`total` for `totl`). To drop a value, write `_ = value`: the value is computed (so the call runs) and gets no
-name. The rule does not apply to function parameters, the loop variable, struct fields, constants, the name `_`, or a variable that
-another module reads. `:=` is not part of the language: assignment is `=` alone.
+**A variable is read** (since 0.20.0): a variable that is assigned and never read is **a compile error** (`E0577`), which
+suggests the closest name (`totl` for `total`). To drop a value on purpose write `_ = value`: the value is computed (so the
+call happens) and has no name. The rule leaves out function parameters, the loop variable, struct fields, constants, the
+name `_`, and a name another module reads. `:=` is not in the language: assignment is `=` alone.
 
 <HBExample id="language/04-statements.md#2" />
 
-**Known limits.** `range(end)`, `range(start, end)` and `range(start, end, step)` do not include the end, and they are
-for the head of a `loop` only. No loop with an index and an element together.
+**Known limits.** `range(end)`, `range(start, end)` and `range(start, end, step)` leave the end out, and they are written only in
+the head of a `loop`. There is no loop that gives an index and an item together.
 
-**Possible errors.**
+**Likely errors.**
 
 <HBExample id="language/04-statements.md#3" />

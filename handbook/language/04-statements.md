@@ -1,22 +1,22 @@
-# العبارات
+# Statements
 
-**القاعدة.** عبارة في كل سطر. الكتلة تبدأ بعد `:` بمسافة بادئة. **النطاق نطاق دالة**: `if` و`loop` لا تنشئ
-نطاقاً ([../../semantics.md](../../semantics.md)).
+**The rule.** One statement per line. A block starts after `:` and is indented. **Scope is the function**: `if` and `loop` do not
+make a scope ([../../semantics.md](../../semantics.md)).
 
-| العبارة | الصيغة |
+| Statement | Form |
 |---|---|
-| إسناد | `x = value`، وبنوع `x i64 = value`، ومركّب `+=` `-=` `*=` `/=` `%=` |
-| إهمال قيمة | `_ = value` (منذ 0.20.0: لأي قيمة، لا للأخطاء وحدها) |
-| ثابت | `const limit = 10` (لا يُسند إليه بعد) |
-| شرط | `if ...:` ثم `elif ...:` ثم `else:` |
-| حلقة | `loop ...:` بشرط، و`loop:` بلا نهاية (منذ 0.20.0: `while` و`for` حُذفتا) |
-| حلقة على عناصر | `loop z in range(from, to)` أو قائمة أو مصفوفة أو نص (رموزه) أو قاموس (مفاتيحه) أو شريحة |
-| الخروج والتخطي | `stop`، `skip` |
-| مطابقة | `match value:` ثم `case a:` أو `case a or b:` أو `case _:` |
-| تأجيل | `closure sentence`: تُنفَّذ عند الخروج من الكتلة، بعكس الترتيب |
-| بدء البرنامج | `func main():` — وخارج الدوال التعريفات وحدها (منذ 0.20.0: `global` حُذفت) |
+| assignment | `x = value`, with a type `x i64 = value`, and combined `+=` `-=` `*=` `/=` `%=` |
+| dropping a value | `_ = value` (since 0.20.0: for any value, not errors alone) |
+| constant | `const limit = 10` (never assigned again) |
+| condition | `if ...:`, then `elif ...:`, then `else:` |
+| loop | `loop condition:`, and `loop:` with no end (0.20.0 removed `while` and `for`) |
+| loop over items | `loop z in range(from, to)`, or a list, an array, a text (its characters), a map (its keys) or a slice |
+| leaving and skipping | `stop`, `skip` |
+| matching | `match value:`, then `case a:`, `case a or b:` or `case _:` |
+| putting off | `closure statement`: it runs when the block is left, in reverse order |
+| the start of the program | `func main():`. Outside the functions there are definitions only (0.20.0 removed `global`) |
 
-```ميم
+```meem
 func count():
     closure print("second")
     print("first")
@@ -39,7 +39,7 @@ func main():
     count()
 ```
 
-```الناتج
+```output
 sum = 12
 b
 a
@@ -48,38 +48,38 @@ second
 ```
 
 
-**المتغير يُقرأ** (منذ 0.20.0، البند 3): متغيرٌ يُسنَد إليه ولا يُقرأ أبداً **خطأ ترجمة** (`E0577`)، وفيه اقتراح
-الاسم القريب (`totl` بدل `total`). ومن أراد قيمةً تُهمَل كتب `_ = value` صراحةً: القيمة تُحسب (فالنداء يعمل) ولا
-تُسمَّى. والمستثنى من القاعدة: معاملات الدوال، ومتغير الحلقة، وحقول الهياكل، والثوابت، والاسم `_`، والمتغير الذي
-يُقرأ في وحدة أخرى. و`:=` ليست من اللغة أصلاً: الإسناد `=` وحده.
+**A variable is read** (since 0.20.0): a variable that is assigned and never read is **a compile error** (`E0577`), which
+suggests the closest name (`totl` for `total`). To drop a value on purpose write `_ = value`: the value is computed (so the
+call happens) and has no name. The rule leaves out function parameters, the loop variable, struct fields, constants, the
+name `_`, and a name another module reads. `:=` is not in the language: assignment is `=` alone.
 
-```ميم
+```meem
 func cost(x i64) i64:
-    _ = x * 2                  // قيمة مُهمَلة صراحةً
+    _ = x * 2                  // a value dropped on purpose
     return x + 1
 
 func main():
     print(cost(1))
 ```
 
-```الناتج
+```output
 2
 ```
 
-**القيود المعروفة.** `range(end)` و`range(start, end)` و`range(start, end, step)` لا تشمل النهاية، وهي
-لرأس `loop` وحده. ولا حلقة بفهرس وعنصر معاً.
+**Known limits.** `range(end)`, `range(start, end)` and `range(start, end, step)` leave the end out, and they are written only in
+the head of a `loop`. There is no loop that gives an index and an item together.
 
-**أخطاء محتملة.**
+**Likely errors.**
 
-```ميم
+```meem
     print(1)
 
 func main():
     if true
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 

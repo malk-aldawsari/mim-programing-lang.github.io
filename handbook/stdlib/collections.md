@@ -1,112 +1,112 @@
-# الوحدة `collections`
+# The module `collections`
 
-**مولَّدة** من تعليقات الشرح في `stdlib/collections.me` (`meem --list-module collections --json`). تُستورد بـ`import collections`
-وتُستدعى دوالها `collections.fn(...)`. الشرح الأطول وأمثلته في [../../stdlib.md](../../stdlib.md).
+**Generated** from the doc comments in `stdlib/collections.me` (`meem --list-module collections --json`). It is imported with
+`import collections`, and its functions are called `collections.fn(...)`. A longer explanation is in [../../stdlib.md](../../stdlib.md).
 
 ## `stack_of`
 
-**التوقيع:** `stack_of(items list[T])` ← `Stack[T]`
+`func stack_of[T](items list[T]) Stack[T]`
 
 A stack from items (and for an empty one pass an empty list with its type written:
 `items list[i64] = []`).
 The item type is inferred from the list, so it is not written explicitly.
 
-```ميم
+```meem
 import collections
 
 func main():
     print(stack_len(stack_of([1, 2, 3])))
 ```
 
-```الناتج
+```output
 3
 ```
 
 ## `queue_of`
 
-**التوقيع:** `queue_of(items list[T])` ← `Queue[T]`
+`func queue_of[T](items list[T]) Queue[T]`
 
 A queue from items, the first of them the front of the queue.
 
-```ميم
+```meem
 import collections
 
 func main():
     print(queue_len(queue_of([1, 2])))
 ```
 
-```الناتج
+```output
 2
 ```
 
 ## `set_of`
 
-**التوقيع:** `set_of(items list[T])` ← `Set[T]`
+`func set_of[T](items list[T]) Set[T]`
 
 A set from the items of a list (a repeat is merged). It requires that T be hashable.
 
-```ميم
+```meem
 import collections
 
 func main():
     print(set_len(set_of([3, 1, 3])))
 ```
 
-```الناتج
+```output
 2
 ```
 
 ## `push`
 
-**التوقيع:** `push(s Stack[T], item T)`
+`func push[T](s &Stack[T], item T)`
 
 Puts `item` on top of the stack.
 usage: s = stack_of([1])  then  push(&s, 2)  and its top becomes 2
 
 ## `pop`
 
-**التوقيع:** `pop(s Stack[T])` ← `T?`
+`func pop[T](s &Stack[T]) T?`
 
 Takes the top of the stack and returns it, or nil when the stack is empty.
 usage: s = stack_of([1, 2])  then  pop(&s)  gives 2  (nil when it is empty)
 
 ## `top`
 
-**التوقيع:** `top(s Stack[T])` ← `T?`
+`func top[T](s Stack[T]) T?`
 
 The top of the stack without taking it, or nil.
 
-```ميم
+```meem
 import collections
 
 func main():
     print(collections.top(stack_of([1, 2, 3])))
 ```
 
-```الناتج
+```output
 3
 ```
 
 ## `stack_len`
 
-**التوقيع:** `stack_len(s Stack[T])` ← `i64`
+`func stack_len[T](s Stack[T]) i64`
 
 How many items the stack holds.
 
-```ميم
+```meem
 import collections
 
 func main():
     print(collections.stack_len(stack_of([5])))
 ```
 
-```الناتج
+```output
 1
 ```
 
 ## `free_stack`
 
-**التوقيع:** `free_stack(s Stack[T])`
+`func free_stack[T](s &Stack[T])`
 
 Returns the stack's memory to the default allocator: it frees the list of items, so the stack is
 not used after it.
@@ -114,38 +114,38 @@ usage: s = stack_of([1, 2])  then  free_stack(&s)
 
 ## `push_back`
 
-**التوقيع:** `push_back(q Queue[T], item T)`
+`func push_back[T](q &Queue[T], item T)`
 
 Puts `item` at the back of the queue.
 usage: q = queue_of([1])  then  push_back(&q, 2)  and its back becomes 2
 
 ## `pop_front`
 
-**التوقيع:** `pop_front(q Queue[T])` ← `T?`
+`func pop_front[T](q &Queue[T]) T?`
 
 Takes the front of the queue and returns it, or nil when the queue is empty.
 usage: q = queue_of([1, 2])  then  pop_front(&q)  gives 1  (nil when it is empty)
 
 ## `queue_len`
 
-**التوقيع:** `queue_len(q Queue[T])` ← `i64`
+`func queue_len[T](q Queue[T]) i64`
 
 How many items the queue holds.
 
-```ميم
+```meem
 import collections
 
 func main():
     print(collections.queue_len(queue_of([5, 6])))
 ```
 
-```الناتج
+```output
 2
 ```
 
 ## `free_queue`
 
-**التوقيع:** `free_queue(q Queue[T])`
+`func free_queue[T](q &Queue[T])`
 
 Returns the queue's memory to the default allocator: it frees the list of items, so the queue is
 not used after it.
@@ -153,55 +153,55 @@ usage: q = queue_of([1, 2])  then  free_queue(&q)
 
 ## `set_add`
 
-**التوقيع:** `set_add(s Set[T], item T)`
+`func set_add[T](s &Set[T], item T)`
 
 Adds `item` to the set (what is already there is not repeated).
 usage: s = set_of([1])  then  set_add(&s, 2)  and its length becomes 2
 
 ## `set_has`
 
-**التوقيع:** `set_has(s Set[T], item T)` ← `bool`
+`func set_has[T](s Set[T], item T) bool`
 
 Is `item` in the set?
 
-```ميم
+```meem
 import collections
 
 func main():
     print(collections.set_has(set_of([1, 2]), 2))
 ```
 
-```الناتج
+```output
 true
 ```
 
 ## `set_remove`
 
-**التوقيع:** `set_remove(s Set[T], item T)` ← `bool`
+`func set_remove[T](s &Set[T], item T) bool`
 
 Removes `item` if it is there; returns whether it was.
 usage: s = set_of([1])  then  set_remove(&s, 1)  gives true
 
 ## `set_len`
 
-**التوقيع:** `set_len(s Set[T])` ← `i64`
+`func set_len[T](s Set[T]) i64`
 
 How many items the set holds.
 
-```ميم
+```meem
 import collections
 
 func main():
     print(collections.set_len(set_of([1, 1])))
 ```
 
-```الناتج
+```output
 1
 ```
 
 ## `free_set`
 
-**التوقيع:** `free_set(s Set[T])`
+`func free_set[T](s &Set[T])`
 
 Returns the set's memory to the default allocator: it frees its table, so the set is not used
 after it.

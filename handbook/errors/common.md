@@ -1,20 +1,20 @@
-# الأخطاء الشائعة: السبب والإصلاح
+# Common errors: the cause and the fix
 
-لكل خطأ مثال يسببه (الناتج كما يطبعه المجمّع، برمز خروجه) ومثال يصلحه؛ كلاهما يُشغَّل في `tests/test_docs.py`.
-الفهرس الكامل لكل رسالة في [catalog.md](catalog.md). رمز 2: خطأ ترجمة لم يُنفَّذ معه شيء؛ رمز 3: خطأ تشغيل،
-ويبقى ما طُبع قبله.
+Each error has an example that causes it (its output is what the compiler prints, with its exit code) and one that fixes it; both are
+run by `tests/test_docs.py`. The full index of messages is in [catalog.md](catalog.md). Exit code 2 is a compile error, and nothing
+ran; exit code 3 is a runtime error, and what was printed before it stays.
 
-## نص مع عدد بـ`+`
+## A text and a number with `+`
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
 func main():
     print("age " + 30)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -25,25 +25,25 @@ func main():
 ```
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 func main():
     print("age " + str(30))
     print("age ", 30)
 ```
 
-```الناتج
+```output
 age 30
 age 30
 ```
 
 
-## نسيان `:` بعد الشرط
+## Forgetting `:` after a condition
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
     print(x)
 
 func main():
@@ -51,8 +51,8 @@ func main():
     if x > 2
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -63,33 +63,33 @@ func main():
 ```
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 func main():
     x = 3
     if x > 2:
         print(x)
 ```
 
-```الناتج
+```output
 3
 ```
 
 
-## مسافة بادئة لا تطابق
+## Indentation that does not match
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
 func main():
     if true:
         print(1)
       print(2)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -100,34 +100,34 @@ func main():
 ```
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 func main():
     if true:
         print(1)
         print(2)
 ```
 
-```الناتج
+```output
 1
 2
 ```
 
 
-## متغير غير معرَّف (أو خطأ إملائي)
+## A variable that is not defined (or a typo)
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
 func main():
     counter = 1
     print(counter)
     print(count_)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -138,32 +138,32 @@ func main():
 ```
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 func main():
     counter = 1
     print(counter)
 ```
 
-```الناتج
+```output
 1
 ```
 
 
-## تغيير نوع المتغير
+## Changing a variable's type
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
 func main():
     x = 1
     x = "one"
     print(x)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -174,28 +174,28 @@ func main():
 ```
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 func main():
     x = 1
     describe = "one"
     print(x, " ", describe)
 ```
 
-```الناتج
+```output
 1 one
 ```
 
 
-## ثابت يستدعي دالةً قبل تعريفها
+## A constant that calls a function before its definition
 
-منذ 0.20.0 تُحلَّل جمل `main` بعد التعريفات كلها، فتنادي أي دالة في الملف. أما الثابت في المستوى الأعلى فيُحسب
-في موضعه، فلا يرى دالةً تُعرَّف بعده.
+Since 0.20.0 the statements of `main` are analysed after every definition, so they call any function in the file. A top-level constant
+is computed where it stands, so it does not see a function defined after it.
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
 const four = twice(2)
 
 func twice(x i64) i64:
@@ -205,8 +205,8 @@ func main():
     print(four)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -218,9 +218,9 @@ func main():
 
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 func twice(x i64) i64:
     return x * 2
 
@@ -230,23 +230,23 @@ func main():
     print(four)
 ```
 
-```الناتج
+```output
 4
 ```
 
 
-## فهرس خارج القائمة
+## An index outside the list
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
 func main():
     q = [1, 2, 3]
     print(q[3])
 ```
 
-```خطأ
-رمز الخروج: 3
+```error
+exit code: 3
 --- stdout ---
 --- stderr ---
 [runtime error E0321] line 3:12 - the index 3 is out of bounds (the size is 3)
@@ -254,31 +254,31 @@ func main():
 ```
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 func main():
     q = [1, 2, 3]
     print(q[len(q) - 1])
 ```
 
-```الناتج
+```output
 3
 ```
 
 
-## مفتاح غائب من القاموس
+## A key that is not in the map
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
 func main():
     z = {"Sarah": 30}
     print(z["Alice"])
 ```
 
-```خطأ
-رمز الخروج: 3
+```error
+exit code: 3
 --- stdout ---
 --- stderr ---
 [runtime error E0337] line 3:12 - the key 'Alice' is not in the map
@@ -286,9 +286,9 @@ func main():
 ```
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 func main():
     z = {"Sarah": 30}
     if contains(z, "Alice"):
@@ -297,23 +297,23 @@ func main():
         print("no age for Alice")
 ```
 
-```الناتج
+```output
 no age for Alice
 ```
 
 
-## القسمة على صفر
+## Dividing by zero
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
 func main():
     b = 0
     print(10 / b)
 ```
 
-```خطأ
-رمز الخروج: 3
+```error
+exit code: 3
 --- stdout ---
 --- stderr ---
 [runtime error E0403] line 3:14 - division by zero
@@ -321,9 +321,9 @@ func main():
 ```
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 func main():
     b = 0
     if b != 0:
@@ -332,22 +332,22 @@ func main():
         print("no division by zero")
 ```
 
-```الناتج
+```output
 no division by zero
 ```
 
 
-## كسر في متغير عدد صحيح
+## A fraction in an integer variable
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
 func main():
     x i64 = 2.5
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -358,9 +358,9 @@ func main():
 ```
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 import math
 
 func main():
@@ -369,24 +369,24 @@ func main():
     print(x, " ", k)
 ```
 
-```الناتج
+```output
 2 2.5
 ```
 
 
-## تحويل نص إلى عدد بلا معالجة الفشل
+## Turning a text into a number without handling the failure
 
-`parse(str, i64)` ترجع قيمة وخطأً: النص قد لا يكون عدداً، فيُفحص الخطأ في موضعه.
+`parse(str, i64)` returns a value and an error: the text may not be a number, so the error is checked where it happens.
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
 func main():
     print(parse("three", i64) + 1)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -397,9 +397,9 @@ func main():
 ```
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 func main():
     value, err = parse("three", i64)
     if err != nil:
@@ -412,25 +412,25 @@ func main():
     print(n)
 ```
 
-```الناتج
+```output
 1
 3
 ```
 
 
-## نتيجة دالة قد تفشل مهملة
+## Ignoring the result of a function that may fail
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
 import fs
 
 func main():
     fs.write_file("out.txt", "line\n")
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -441,9 +441,9 @@ func main():
 ```
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 import fs
 
 func main() error?:
@@ -459,18 +459,18 @@ func main() error?:
     print(value)
 ```
 
-```الناتج
+```output
 line
 a second line
 
 ```
 
 
-## `try` في دالة لا ترجع خطأ
+## Returning an error from a function that does not declare one
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
 func aqra_count(n str) i64:
     value, err = parse(n, i64)
     if err != nil:
@@ -481,8 +481,8 @@ func main():
     print(aqra_count("5"))
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -492,9 +492,9 @@ func main():
 ```
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 func aqra_count(n str) (i64, error?):
     value, err = parse(n, i64)
     if err != nil:
@@ -511,16 +511,16 @@ func main():
     print(value, " ", value2)
 ```
 
-```الناتج
+```output
 5 -1
 ```
 
 
-## دالة لا ترجع في كل مسار
+## A function that does not return on every path
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
 func sign_text(x i64) str:
     if x > 0:
         return "positive"
@@ -529,8 +529,8 @@ func main():
     print(sign_text(-1))
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -541,9 +541,9 @@ func main():
 ```
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 func sign_text(x i64) str:
     if x > 0:
         return "positive"
@@ -553,22 +553,22 @@ func main():
     print(sign_text(-1))
 ```
 
-```الناتج
+```output
 not positive
 ```
 
 
-## مقارنة القوائم مباشرة
+## Comparing lists directly
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
 func main():
     print([1, 2] == [1, 2])
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -579,9 +579,9 @@ func main():
 ```
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 func main():
     a = [1, 2]
     b = [1, 2]
@@ -592,24 +592,24 @@ func main():
     print(mtsawytan)
 ```
 
-```الناتج
+```output
 true
 ```
 
 
-## تحرير مرتين
+## Freeing twice
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
 func main():
     m = new(1)
     free(m)
     free(m)
 ```
 
-```خطأ
-رمز الخروج: 3
+```error
+exit code: 3
 --- stdout ---
 --- stderr ---
 [runtime error E0349] line 4:5 - freeing a pointer whose value is nil (was it freed before?)
@@ -617,31 +617,31 @@ func main():
 ```
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 func main():
     m = new(1)
     free(m)
     print(m == nil)
 ```
 
-```الناتج
+```output
 true
 ```
 
 
-## عملية خطرة خارج `danger`
+## A dangerous operation outside `danger`
 
-**يسببه:**
+**The cause:**
 
-```ميم
+```meem
 func main():
     m = alloc_raw(i64, 2)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -652,9 +652,9 @@ func main():
 ```
 
 
-**يصلحه:**
+**The fix:**
 
-```ميم
+```meem
 func main():
     sh = alloc(i64, 2)
     sh[1] = 5
@@ -662,7 +662,7 @@ func main():
     free(sh)
 ```
 
-```الناتج
+```output
 [0, 5]
 ```
 

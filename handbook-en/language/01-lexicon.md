@@ -1,18 +1,18 @@
-# Lexicon
+# Vocabulary
 
-**Generated** from `language.describe_language()` (what `meem --list-keywords --json` prints); the test
-`tests/test_language.py` checks that it matches what the lexer and the parser know.
+**Generated** from `language.describe_language()` (what `meem --list-keywords --json` prints); `tests/test_language.py`
+checks that it matches what the lexer and the parser know.
 
-- The file extension: `.me`. Comments: `//` to the end of the line, and `/* ... */` over several lines (nesting allowed), and `#!` on the first line of the file only.
+- Files end in `.me`. A comment is `//` to the end of the line, `/* ... */` over several lines (they nest), and `#!` on the first line of the file only.
 - Blocks are made by indentation after `:`, not by braces: a level is 4 spaces, and a tab counts as 4.
-- A string is between `"` and `"`, and a character (one letter) between `'` and `'`. The escapes inside a string or a character: `\n` `\r` `\t` `\\` `\'` `\"` `\0` (`lexer._ESCAPES`), and `\xHH` with two hexadecimal digits and `\uHHHH` with four: the character by its code point (`\x41` is `A`) (since 0.8.0). An incomplete numeric escape is a lexical error, and any other escape stays as it was written.
-- A name is a run of ASCII letters (digits and `_` included) that ends at a space or at one of these: `!` `"` `#` `$` `%` `&` `'` `(` `)` `*` `+` `,` `-` `.` `/` `:` `;` `<` `=` `>` `?` `@` `[` `\` `]` `^` `{` `|` `}` `~`, or at the Arabic comma, semicolon and question mark.
+- A text goes between `"` and `"`, and a character between `'` and `'`. The escapes inside both are `\n` `\r` `\t` `\\` `\'` `\"` `\0`, and `\xHH` with two hexadecimal digits or `\uHHHH` with four for a character by its code point (`\x41` is `A`) (since 0.8.0). An incomplete numeric escape is a lexical error, and any other escape stays as written.
+- A name is a run of ASCII characters (digits and `_` among them) that ends at a space or at one of these: `!` `"` `#` `$` `%` `&` `'` `(` `)` `*` `+` `,` `-` `.` `/` `:` `;` `<` `=` `>` `?` `@` `[` `\` `]` `^` `{` `|` `}` `~`.
 
 ## Keywords
 
-A «contextual» word stays an ordinary name outside its form; the others are reserved.
+A "contextual" word is an ordinary name outside its own form; the others are reserved.
 
-| Word | Other forms | Class | Contextual | Description |
+| Word | Other forms | Kind | Contextual | Description |
 |---|---|---|---|---|
 | `if` | — | control | — | a condition:  if condition: |
 | `elif` | — | control | — | an alternative condition:  elif condition: |
@@ -83,7 +83,7 @@ A «contextual» word stays an ordinary name outside its form; the others are re
 | `slice` | a pointer and a length over a block it does not own (from alloc or chunk or raw_slice): indexing it is bounds-checked, and len(s) is how many items it holds:  s = alloc(byte, 16) |
 | `error` | an error value by its name (error.NotFound, or a name from errors:): compared with == and printed by name; and it is the  err  of  value, err = f() |
 
-The forms of the compound types:
+The forms of compound types:
 
 | Form | Example |
 |---|---|
@@ -93,7 +93,7 @@ The forms of the compound types:
 | `pointer[pointee_type]` | `p pointer[i64] = new(42)` |
 | `func(parameter_types) return_type` | `f func(i64) i64 = double` |
 
-The types of `extern` signatures and what they correspond to in C:
+The types of `extern` signatures and what they are in C:
 
 | Type | C |
 |---|---|
@@ -118,7 +118,7 @@ The types of `extern` signatures and what they correspond to in C:
 
 ## Operators
 
-| Symbol | Class | Description |
+| Symbol | Kind | Description |
 |---|---|---|
 | `+=` | assignment | add to a number, or append a str to a str |
 | `-=` | assignment | subtract and assign |
@@ -148,5 +148,23 @@ The types of `extern` signatures and what they correspond to in C:
 | `or` | logical | true when either side holds (the right side is not evaluated if the left is true) |
 
 Punctuation: `[` `]` `{` `}` `,` `:` `.` `?` `(` `)`.
+
+## Standard errors
+
+Defined in every program, with no `errors:` block (`error.NotFound`):
+
+| Name | Meaning |
+|---|---|
+| `NotFound` | there is nothing by this name (a file, a directory, a variable) |
+| `PermissionDenied` | the system refused access |
+| `AlreadyExists` | something by this name is already there |
+| `NotAFile` | the path is a directory, and a file is needed |
+| `NotADirectory` | the path is not a directory |
+| `NotText` | the bytes are not UTF-8 text, or hold a zero byte |
+| `TooLarge` | the content is bigger than what is accepted |
+| `InvalidFormat` | the text is not in the expected form (parse) |
+| `OutOfRange` | the value does not fit in the range (parse) |
+| `OutOfMemory` | an allocation failed (try_alloc) |
+| `SystemFailure` | another system error; errno(e) gives its number |
 
 The builtins are in [../stdlib/builtins.md](../stdlib/builtins.md).

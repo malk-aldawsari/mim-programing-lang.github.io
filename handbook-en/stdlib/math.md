@@ -1,11 +1,11 @@
 # The module `math`
 
-**Generated** from the doc comments in `stdlib/math.me` (`meem --list-module math --json`). It is imported with `import math`
-and its functions are called as `math.fn(...)`. The longer explanation and its examples are in `stdlib.md` in the compiler repository.
+**Generated** from the doc comments in `stdlib/math.me` (`meem --list-module math --json`). It is imported with
+`import math`, and its functions are called `math.fn(...)`. A longer explanation is in [../../stdlib.md](../../stdlib.md).
 
 ## `sqrt`
 
-**Signature:** `sqrt(x f64)` ← `f64`
+`func sqrt(x f64) f64`
 
 The square root. A negative number: runtime error.
 
@@ -33,7 +33,7 @@ func main():
 
 ## `pow`
 
-**Signature:** `pow(base f64, exponent f64)` ← `f64`
+`func pow(base f64, exponent f64) f64`
 
 The base raised to the power.
 
@@ -61,7 +61,7 @@ func main():
 
 ## `abs`
 
-**Signature:** `abs(x f64)` ← `f64`
+`func abs(x f64) f64`
 
 The absolute value of a fraction.
 
@@ -78,7 +78,7 @@ func main():
 
 ## `abs_int`
 
-**Signature:** `abs_int(n i64)` ← `i64`
+`func abs_int(n i64) i64`
 
 The absolute value of an integer. The smallest integer: runtime error (it has no positive twin).
 
@@ -95,7 +95,7 @@ func main():
 
 ## `floor`
 
-**Signature:** `floor(x f64)` ← `i64`
+`func floor(x f64) i64`
 
 The largest integer that does not exceed x. Outside the integer range: runtime error.
 
@@ -123,7 +123,7 @@ func main():
 
 ## `ceil`
 
-**Signature:** `ceil(x f64)` ← `i64`
+`func ceil(x f64) i64`
 
 The smallest integer not less than x. Outside the integer range: runtime error.
 
@@ -151,7 +151,7 @@ func main():
 
 ## `round`
 
-**Signature:** `round(x f64)` ← `i64`
+`func round(x f64) i64`
 
 The nearest integer; a half goes away from zero. Outside the integer range: runtime error.
 
@@ -190,7 +190,7 @@ func main():
 
 ## `trunc`
 
-**Signature:** `trunc(x f64)` ← `i64`
+`func trunc(x f64) i64`
 
 The integer part of the fraction, dropping what is after the point (towards zero): it was
 `count(x)` before 0.12.0. Outside the i64 range, or not a number: runtime error.
@@ -219,7 +219,7 @@ func main():
 
 ## `round_to`
 
-**Signature:** `round_to(x f64, places i64)` ← `f64`
+`func round_to(x f64, places i64) f64`
 
 Rounds to a number of decimal places (0 to 15). Anything else: runtime error.
 
@@ -247,7 +247,7 @@ func main():
 
 ## `min`
 
-**Signature:** `min(a f64, b f64)` ← `f64`
+`func min(a f64, b f64) f64`
 
 The smaller of two fractions.
 
@@ -264,7 +264,7 @@ func main():
 
 ## `max`
 
-**Signature:** `max(a f64, b f64)` ← `f64`
+`func max(a f64, b f64) f64`
 
 The larger of two fractions.
 
@@ -281,7 +281,7 @@ func main():
 
 ## `min_int`
 
-**Signature:** `min_int(a i64, b i64)` ← `i64`
+`func min_int(a i64, b i64) i64`
 
 The smaller of two integers.
 
@@ -298,7 +298,7 @@ func main():
 
 ## `max_int`
 
-**Signature:** `max_int(a i64, b i64)` ← `i64`
+`func max_int(a i64, b i64) i64`
 
 The larger of two integers.
 
@@ -315,7 +315,7 @@ func main():
 
 ## `sin`
 
-**Signature:** `sin(angle f64)` ← `f64`
+`func sin(angle f64) f64`
 
 The sine of the angle (in radians).
 
@@ -332,7 +332,7 @@ func main():
 
 ## `cos`
 
-**Signature:** `cos(angle f64)` ← `f64`
+`func cos(angle f64) f64`
 
 The cosine of the angle (in radians).
 
@@ -349,7 +349,7 @@ func main():
 
 ## `tan`
 
-**Signature:** `tan(angle f64)` ← `f64`
+`func tan(angle f64) f64`
 
 The tangent of the angle (in radians).
 
@@ -366,7 +366,7 @@ func main():
 
 ## `asin`
 
-**Signature:** `asin(x f64)` ← `f64`
+`func asin(x f64) f64`
 
 The angle whose sine is x (in radians). x outside [-1, 1]: runtime error.
 
@@ -383,7 +383,7 @@ func main():
 
 ## `acos`
 
-**Signature:** `acos(x f64)` ← `f64`
+`func acos(x f64) f64`
 
 The angle whose cosine is x (in radians). x outside [-1, 1]: runtime error.
 
@@ -400,7 +400,7 @@ func main():
 
 ## `atan`
 
-**Signature:** `atan(x f64)` ← `f64`
+`func atan(x f64) f64`
 
 The angle whose tangent is x (in radians).
 
@@ -417,7 +417,7 @@ func main():
 
 ## `atan2`
 
-**Signature:** `atan2(y f64, x f64)` ← `f64`
+`func atan2(y f64, x f64) f64`
 
 The angle of the point (x, y) from the horizontal axis (in radians, between -pi and pi). The
 order is y then x.
@@ -435,7 +435,7 @@ func main():
 
 ## `to_radians`
 
-**Signature:** `to_radians(degrees f64)` ← `f64`
+`func to_radians(degrees f64) f64`
 
 Turns degrees into radians.
 
@@ -452,7 +452,7 @@ func main():
 
 ## `to_degrees`
 
-**Signature:** `to_degrees(radians f64)` ← `f64`
+`func to_degrees(radians f64) f64`
 
 Turns radians into degrees.
 
@@ -469,7 +469,7 @@ func main():
 
 ## `log`
 
-**Signature:** `log(x f64)` ← `f64`
+`func log(x f64) f64`
 
 The natural logarithm. A non-positive number: runtime error.
 
@@ -486,7 +486,7 @@ func main():
 
 ## `log10`
 
-**Signature:** `log10(x f64)` ← `f64`
+`func log10(x f64) f64`
 
 The logarithm to base 10. A non-positive number: runtime error.
 
@@ -503,7 +503,7 @@ func main():
 
 ## `log2`
 
-**Signature:** `log2(x f64)` ← `f64`
+`func log2(x f64) f64`
 
 The logarithm to base 2. A non-positive number: runtime error.
 
@@ -520,7 +520,7 @@ func main():
 
 ## `exp`
 
-**Signature:** `exp(x f64)` ← `f64`
+`func exp(x f64) f64`
 
 Euler's number raised to x.
 
@@ -537,7 +537,7 @@ func main():
 
 ## `gcd`
 
-**Signature:** `gcd(a i64, b i64)` ← `i64`
+`func gcd(a i64, b i64) i64`
 
 The greatest common divisor of two integers (the sign is dropped; zero with n gives n).
 
@@ -565,7 +565,7 @@ func main():
 
 ## `lcm`
 
-**Signature:** `lcm(a i64, b i64)` ← `i64`
+`func lcm(a i64, b i64) i64`
 
 The least common multiple of two integers (zero if either is zero).
 
@@ -582,7 +582,7 @@ func main():
 
 ## `is_nan`
 
-**Signature:** `is_nan(x f64)` ← `bool`
+`func is_nan(x f64) bool`
 
 Is the value "not a number" (the result of an undefined operation such as 0.0 / 0.0)?
 
@@ -599,7 +599,7 @@ false
 
 ## `is_inf`
 
-**Signature:** `is_inf(x f64)` ← `bool`
+`func is_inf(x f64) bool`
 
 Is the value infinite (positive or negative)?
 
@@ -627,7 +627,7 @@ true
 
 ## `format_float`
 
-**Signature:** `format_float(x f64, places i64, a allocator)` ← `str`
+`func format_float(x f64, places i64, a allocator) str`
 
 The fraction as text with a fixed number of places after the point (0 to 100), rounded to the
 nearest value; places outside that range: runtime error.
@@ -636,7 +636,7 @@ format_float(0.125, 2) gives 0.12, and format_float(2.675, 2) gives 2.67 because
 slightly below it. The result fills the places with zeros: format_float(2, 3) gives 2.000.
 The text comes from the allocator `a` if passed, otherwise from the default.
 
-The last allocator argument is optional: when it is left out, the default one is used.
+The last allocator is optional: if it is left out, the default one is used.
 
 ```meem
 import math
@@ -695,14 +695,14 @@ func main():
 
 ## `format_int`
 
-**Signature:** `format_int(n i64, width i64, zeros bool, a allocator)` ← `str`
+`func format_int(n i64, width i64, zeros bool, a allocator) str`
 
 The integer as text in a width of at least `width` characters (0 to 100): padded on the left with
 spaces, or with zeros after the sign when `zeros` is true. A number longer than the width is left
 as it is; a width outside the range is a runtime error (since 0.8.0).
 The text comes from the allocator `a` if passed, otherwise from the default.
 
-The last allocator argument is optional: when it is left out, the default one is used.
+The last allocator is optional: if it is left out, the default one is used.
 
 ```meem
 import math

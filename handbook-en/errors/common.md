@@ -1,12 +1,12 @@
 # Common errors: the cause and the fix
 
-Each error has an example that causes it (the output as the compiler prints it, with its exit code) and an example that fixes it; both are run.
-The full catalog of every message is in [catalog.md](catalog.md). Code 2: a compile error, nothing was run; code 3: a runtime error,
-and what was printed before it stays.
+Each error has an example that causes it (its output is what the compiler prints, with its exit code) and one that fixes it; both are
+run by `tests/test_docs.py`. The full index of messages is in [catalog.md](catalog.md). Exit code 2 is a compile error, and nothing
+ran; exit code 3 is a runtime error, and what was printed before it stays.
 
-## A string with a number in `+`
+## A text and a number with `+`
 
-**Causes it:**
+**The cause:**
 
 ```meem
 func main():
@@ -25,7 +25,7 @@ exit code: 2
 ```
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 func main():
@@ -39,9 +39,9 @@ age 30
 ```
 
 
-## Forgetting `:` after the condition
+## Forgetting `:` after a condition
 
-**Causes it:**
+**The cause:**
 
 ```meem
     print(x)
@@ -63,7 +63,7 @@ exit code: 2
 ```
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 func main():
@@ -79,7 +79,7 @@ func main():
 
 ## Indentation that does not match
 
-**Causes it:**
+**The cause:**
 
 ```meem
 func main():
@@ -100,7 +100,7 @@ exit code: 2
 ```
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 func main():
@@ -115,9 +115,9 @@ func main():
 ```
 
 
-## An undefined variable (or a misspelling)
+## A variable that is not defined (or a typo)
 
-**Causes it:**
+**The cause:**
 
 ```meem
 func main():
@@ -138,7 +138,7 @@ exit code: 2
 ```
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 func main():
@@ -153,7 +153,7 @@ func main():
 
 ## Changing a variable's type
 
-**Causes it:**
+**The cause:**
 
 ```meem
 func main():
@@ -174,7 +174,7 @@ exit code: 2
 ```
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 func main():
@@ -190,10 +190,10 @@ func main():
 
 ## A constant that calls a function before its definition
 
-Since 0.20.0 the statements of `main` are analysed after all the definitions, so it can call any function in the file. A top-level constant is computed
-where it is written, so it does not see a function defined after it.
+Since 0.20.0 the statements of `main` are analysed after every definition, so they call any function in the file. A top-level constant
+is computed where it stands, so it does not see a function defined after it.
 
-**Causes it:**
+**The cause:**
 
 ```meem
 const four = twice(2)
@@ -218,7 +218,7 @@ exit code: 2
 
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 func twice(x i64) i64:
@@ -237,7 +237,7 @@ func main():
 
 ## An index outside the list
 
-**Causes it:**
+**The cause:**
 
 ```meem
 func main():
@@ -254,7 +254,7 @@ exit code: 3
 ```
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 func main():
@@ -267,9 +267,9 @@ func main():
 ```
 
 
-## A key missing from the map
+## A key that is not in the map
 
-**Causes it:**
+**The cause:**
 
 ```meem
 func main():
@@ -286,7 +286,7 @@ exit code: 3
 ```
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 func main():
@@ -302,9 +302,9 @@ no age for Alice
 ```
 
 
-## Division by zero
+## Dividing by zero
 
-**Causes it:**
+**The cause:**
 
 ```meem
 func main():
@@ -321,7 +321,7 @@ exit code: 3
 ```
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 func main():
@@ -337,9 +337,9 @@ no division by zero
 ```
 
 
-## A float in an integer variable
+## A fraction in an integer variable
 
-**Causes it:**
+**The cause:**
 
 ```meem
 func main():
@@ -358,7 +358,7 @@ exit code: 2
 ```
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 import math
@@ -374,11 +374,11 @@ func main():
 ```
 
 
-## Converting a string to a number without handling the failure
+## Turning a text into a number without handling the failure
 
-`parse(str, i64)` returns a value and an error: the string may not be a number, so the error is checked where it happens.
+`parse(str, i64)` returns a value and an error: the text may not be a number, so the error is checked where it happens.
 
-**Causes it:**
+**The cause:**
 
 ```meem
 func main():
@@ -397,7 +397,7 @@ exit code: 2
 ```
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 func main():
@@ -418,9 +418,9 @@ func main():
 ```
 
 
-## Ignoring the result of a function that can fail
+## Ignoring the result of a function that may fail
 
-**Causes it:**
+**The cause:**
 
 ```meem
 import fs
@@ -441,7 +441,7 @@ exit code: 2
 ```
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 import fs
@@ -468,7 +468,7 @@ a second line
 
 ## Returning an error from a function that does not declare one
 
-**Causes it:**
+**The cause:**
 
 ```meem
 func aqra_count(n str) i64:
@@ -492,7 +492,7 @@ exit code: 2
 ```
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 func aqra_count(n str) (i64, error?):
@@ -518,7 +518,7 @@ func main():
 
 ## A function that does not return on every path
 
-**Causes it:**
+**The cause:**
 
 ```meem
 func sign_text(x i64) str:
@@ -541,7 +541,7 @@ exit code: 2
 ```
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 func sign_text(x i64) str:
@@ -560,7 +560,7 @@ not positive
 
 ## Comparing lists directly
 
-**Causes it:**
+**The cause:**
 
 ```meem
 func main():
@@ -579,7 +579,7 @@ exit code: 2
 ```
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 func main():
@@ -599,7 +599,7 @@ true
 
 ## Freeing twice
 
-**Causes it:**
+**The cause:**
 
 ```meem
 func main():
@@ -617,7 +617,7 @@ exit code: 3
 ```
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 func main():
@@ -631,9 +631,9 @@ true
 ```
 
 
-## An unsafe operation outside `danger`
+## A dangerous operation outside `danger`
 
-**Causes it:**
+**The cause:**
 
 ```meem
 func main():
@@ -652,7 +652,7 @@ exit code: 2
 ```
 
 
-**Fixes it:**
+**The fix:**
 
 ```meem
 func main():

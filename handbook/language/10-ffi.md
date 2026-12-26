@@ -1,19 +1,22 @@
-# استدعاء C (FFI)
+# Calling C (FFI)
 
-**القاعدة.** `extern "مكتبة" func name(param kind_C, ...) kind_C as "اسم_C"` في المستوى الأعلى يصرّح بدالة من مكتبة C؛
-بلا مكتبة فهي من مكتبة C نفسها. الأنواع في التوقيع أنواع C (جدولها في [01-lexicon.md](01-lexicon.md)). الرمز يُفحص قبل
-التشغيل: مفقود خطأ ترجمة برمز 2. `--no-ffi` يمنع `extern` في برنامج المستخدم (لا في المكتبة القياسية). التفصيل في
-[../../stdlib-design.md](../../stdlib-design.md) و[../../low-level.md](../../low-level.md).
+**The rule.** `extern "library" func name(param C_type, ...) C_type as "name_in_C"` at the top level declares a function from a C
+library; with no library it comes from the C library itself. The types in the signature are C types (their table is in
+[01-lexicon.md](01-lexicon.md)). The symbol is looked for before the program runs: a missing one is a compile error with exit
+code 2. `--no-ffi` forbids `extern` in a user program (not in the standard library). The details are in
+[../../stdlib-design.md](../../stdlib-design.md) and [../../low-level.md](../../low-level.md).
 
-- `str` يُمرَّر منتهياً بصفر؛ ونص ترجعه C يُنسخ (`owned_str`: يُنسخ ثم يُحرَّر الأصل بـ`free`). و`str` لا يكون NULL: C ترجعه
-  NULL خطأ تشغيل (`E0443`)؛ و`str?` (منذ 0.11.0، بدل `str_or_nil`) يقبل NULL معاملاً وإرجاعاً، ويكون لاشيء.
-- الأعداد بأحجامها: القيمة خارج مدى `i32` خطأ تشغيل عند الاستدعاء.
-- منذ 0.7.0: `cstruct` (تخطيط C، `size_of` يطابق `sizeof`) و`pointer[cstruct]` في التوقيع، و`c_str` (`char *`
-  بلا نسخ، مع `c_str(n[, m])` و`from_c_str(e)`)، ودالة ميم تُمرَّر باسمها إلى C (استدعاء عكسي).
-- **الخيوط عبر `extern`** (`pthread_create`، `thrd_create`) تعمل مباشرةً ومبنيةً (منذ 0.12.0)، لكن حالة وقت التشغيل غير آمنة
-  للخيوط والسباق سلوك غير معرَّف: ما يجوز وما لا يجوز في [../../memory-safety.md](../../memory-safety.md) القسم 6.
+- A `str` is passed ending in a zero; a text that C returns is copied (`owned_str`: copied, and the original freed with `free`).
+  A `str` is never NULL: C returning NULL for one is a runtime error (`E0443`). `str?` (since 0.11.0) takes NULL as a
+  parameter and a return value, and is then nil.
+- Numbers go by width: a value outside the range of `i32` is a runtime error at the call.
+- Since 0.7.0: `cstruct` (C's layout; `size_of` equals `sizeof`) and `pointer[cstruct]` in the signature, `c_str` (`char *`
+  with no copy, with `c_str(n[, m])` and `from_c_str(e)`), and a Meem function passed to C by its name (a callback).
+- **Threads through `extern`** (`pthread_create`, `thrd_create`) work in a direct run and in a build (since 0.12.0), but the
+  runtime's state is not thread-safe and a race is undefined behaviour: what is allowed and what is not is in
+  [../../memory-safety.md](../../memory-safety.md), section 6.
 
-```ميم
+```meem
 extern "m" func sqrt(x f64) f64 as "sqrt"
 extern func length_c(n str) u64 as "strlen"
 cstruct head:
@@ -24,14 +27,14 @@ func main():
     print(sqrt(2.0), " ", length_c("meem"), " ", size_of(head))
 ```
 
-```الناتج
+```output
 1.4142135623730951 4 8
 ```
 
 
-**المقبض المبهم** (منذ 0.14.0): `cstruct name` بلا نقطتين ولا حقول نوع C مبهم (كـ `struct FILE;` في C)، يُستعمل `pointer[name]` وحده، فمقبض ملف ومقبض نافذة نوعان لا يختلطان؛ وبالقيمة أو `deref` أو `size_of` خطأ `E0478`.
+**An opaque handle** (since 0.14.0): `cstruct name` with no colon and no fields is an opaque C type (like `struct FILE;` in C). It is used only as `pointer[name]`, so a file handle and a window handle are two types that do not mix; by value, with `deref` or with `size_of` it is the error `E0478`.
 
-```ميم
+```meem
 cstruct file_c
 extern func open(path str, mode str) pointer[file_c] as "fopen"
 extern func close(m pointer[file_c]) i32 as "fclose"
@@ -42,14 +45,14 @@ func main():
         print(close(m))
 ```
 
-```الناتج
+```output
 0
 ```
 
 
-**الهيكل بالقيمة لا يُمرَّر إلى C** (منذ 0.14.0 خطأ برسالته `E0477`، لا نتيجة خاطئة صامتة): قواعد ABI لتمرير الهيكل بالقيمة لا يكتبها المجمّع بعد؛ مرّر مؤشراً، أو اكتب غلافاً صغيراً في C.
+**A struct is not passed to C by value** (since 0.14.0 this is an error with its own message, `E0477`, and not a silent wrong result): the compiler does not write the ABI rules for it yet. Pass a pointer, or write a small wrapper in C.
 
-```ميم
+```meem
 cstruct pair:
     a i32
     b i32
@@ -59,8 +62,8 @@ func main():
     print("not reached")
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -71,20 +74,21 @@ func main():
 ```
 
 
-**القيود المعروفة.** لا دوال متغيرة عدد الوسائط (`printf`). القوائم والقواميس والهياكل والصفوف بالقيمة لا تُمرَّر. و`long` في C يقابل `i64` في لينكس x86-64 وحده (وفي ويندوز `long` 4 بايتات: `i32`). دالة ميم إلى
-C تُمرَّر باسمها لا بمتغير. C التي تحتفظ بمؤشر نص بعد رجوعها مسؤولية كاتب التصريح.
+**Known limits.** There are no functions with a variable number of arguments (`printf`). Lists, maps, structs and tuples are not
+passed by value. C's `long` is `i64` on Linux x86-64 only (on Windows `long` is 4 bytes: `i32`). A Meem function is passed to C
+by its name, not through a variable. If C keeps a pointer to a text after it returns, that is for the writer of the declaration to handle.
 
-**أخطاء محتملة.**
+**Likely errors.**
 
-```ميم
+```meem
 extern "m" func odd(x f64) f64 as "no_such_function_xyz"
 
 func main():
     print(odd(1.0))
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 

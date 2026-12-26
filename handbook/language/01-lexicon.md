@@ -1,18 +1,18 @@
-# المفردات
+# Vocabulary
 
-**مولَّدة** من `language.describe_language()` (ما يطبعه `meem --list-keywords --json`)؛ والاختبار
-`tests/test_language.py` يتحقق أنها تطابق ما يعرفه المحلل اللفظي والنحوي.
+**Generated** from `language.describe_language()` (what `meem --list-keywords --json` prints); `tests/test_language.py`
+checks that it matches what the lexer and the parser know.
 
-- امتداد الملفات: `.me`. التعليق: `//` إلى آخر السطر، و`/* ... */` لعدة أسطر (متداخلة مسموحة)، و`#!` في أول سطر الملف وحده.
-- الكتل بالمسافة البادئة بعد `:`، لا بأقواس: المستوى 4 مسافات، والجدولة تُعدّ 4.
-- النص بين `"` و`"`، والرمز (حرف واحد) بين `'` و`'`. الصيغ داخل النص والرمز: `\n` `\r` `\t` `\\` `\'` `\"` `\0` (`lexer._ESCAPES`)، و`\xHH` برقمين ست عشريين و`\uHHHH` بأربعة: الحرف بنقطة ترميزه (`\x41` هو `A`، و`\u0628` هو `ب`) (منذ 0.8.0). صيغة رقمية ناقصة خطأ لفظي، وأي صيغة أخرى تبقى كما كُتبت.
-- الاسم تتابع أحرف ASCII (ومنها الأرقام و`_`) ينتهي عند مسافة أو أحد هذه: `!` `"` `#` `$` `%` `&` `'` `(` `)` `*` `+` `,` `-` `.` `/` `:` `;` `<` `=` `>` `?` `@` `[` `\` `]` `^` `{` `|` `}` `~` `،` `؛` `؟`.
+- Files end in `.me`. A comment is `//` to the end of the line, `/* ... */` over several lines (they nest), and `#!` on the first line of the file only.
+- Blocks are made by indentation after `:`, not by braces: a level is 4 spaces, and a tab counts as 4.
+- A text goes between `"` and `"`, and a character between `'` and `'`. The escapes inside both are `\n` `\r` `\t` `\\` `\'` `\"` `\0`, and `\xHH` with two hexadecimal digits or `\uHHHH` with four for a character by its code point (`\x41` is `A`) (since 0.8.0). An incomplete numeric escape is a lexical error, and any other escape stays as written.
+- A name is a run of ASCII characters (digits and `_` among them) that ends at a space or at one of these: `!` `"` `#` `$` `%` `&` `'` `(` `)` `*` `+` `,` `-` `.` `/` `:` `;` `<` `=` `>` `?` `@` `[` `\` `]` `^` `{` `|` `}` `~`.
 
-## الكلمات المفتاحية
+## Keywords
 
-«سياقية» تبقى اسماً عادياً خارج صيغتها؛ وغيرها محجوز.
+A "contextual" word is an ordinary name outside its own form; the others are reserved.
 
-| الكلمة | صيغ أخرى | الصنف | سياقية | الوصف |
+| Word | Other forms | Kind | Contextual | Description |
 |---|---|---|---|---|
 | `if` | — | control | — | a condition:  if condition: |
 | `elif` | — | control | — | an alternative condition:  elif condition: |
@@ -31,24 +31,24 @@
 | `with` | — | control | — | the error's message (since 0.11.0):  return error.name with "detail", value   (the values are print's arguments) |
 | `enum` | — | definition | — | define an enum:  enum Color:  then one member per line; the value is Color.red |
 | `errors` | — | declaration | — | define the program's errors:  errors:  then one error name per line |
-| `unchecked` | — | control | نعم | inside danger: indexing with no bounds check, and a numeric conversion that truncates with no range check:  unchecked a[i], unchecked u8(x) |
-| `no_default` | — | declaration | نعم | a header at the top of the unit: every allocation in it names its allocator (no default, no omitted allocator argument, no + on two non-constant strings, and no [...] or {} except inside list_of and copy with an allocator) |
+| `unchecked` | — | control | yes | inside danger: indexing with no bounds check, and a numeric conversion that truncates with no range check:  unchecked a[i], unchecked u8(x) |
+| `no_default` | — | declaration | yes | a header at the top of the unit: every allocation in it names its allocator (no default, no omitted allocator argument, no + on two non-constant strings, and no [...] or {} except inside list_of and copy with an allocator) |
 | `danger` | — | definition | — | the low-level region:  danger:  then a block, or  danger func name(...) type: |
 | `func` | — | definition | — | define a function:  func name(parameter type, ...) return_type: |
 | `struct` | — | definition | — | define a struct:  struct Name:  then one field per line:  field_name type [= default value] |
-| `cstruct` | — | definition | نعم | a struct with C layout (field order and the platform's alignment) whose fields are C types, and whose pointer is passed to extern:  cstruct Name:   and with no padding:  cstruct packed Name: |
-| `packed` | — | declaration | نعم | after cstruct: a struct with no padding between the fields:  cstruct packed Name: |
+| `cstruct` | — | definition | yes | a struct with C layout (field order and the platform's alignment) whose fields are C types, and whose pointer is passed to extern:  cstruct Name:   and with no padding:  cstruct packed Name: |
+| `packed` | — | declaration | yes | after cstruct: a struct with no padding between the fields:  cstruct packed Name: |
 | `const` | — | declaration | — | define a constant that never changes:  const name = value |
 | `import` | — | declaration | — | import a module or a file:  import math   or   import "tools/text"   (at the top of the file) |
-| `as` | — | declaration | نعم | a qualified name for the imported module:  import library as lib   then   lib.function(...); and the function's name in C after an extern declaration |
+| `as` | — | declaration | yes | a qualified name for the imported module:  import library as lib   then   lib.function(...); and the function's name in C after an extern declaration |
 | `extern` | — | definition | — | declare a function from a C library:  extern "m" func sqrt(x f64) f64 as "sqrt"   (with no body) |
 | `private` | — | declaration | — | before a function, a struct or a const: whoever imports the file does not see it:  private func helper(...) |
 | `and` | — | logic | — | true when both sides hold (the right side is not evaluated if the left is false) |
 | `or` | — | logic | — | true when either side holds (the right side is not evaluated if the left is true) |
 
-## القيم الثابتة
+## Constants
 
-| الاسم | النوع | الوصف |
+| Name | Type | Description |
 |---|---|---|
 | `true` | bool | the true boolean value |
 | `false` | bool | the false boolean value |
@@ -56,9 +56,9 @@
 | `system` | allocator | the system allocator (malloc/free) — since 0.7.0 |
 | `default` | allocator | the program's default allocator: system, with a tracker around it in a direct run (since 0.10.0) and with --debug — since 0.7.0 |
 
-## الأنواع
+## Types
 
-| النوع | الوصف |
+| Type | Description |
 |---|---|
 | `str` | text between double quotes |
 | `char` | a single character between single quotes |
@@ -83,9 +83,9 @@
 | `slice` | a pointer and a length over a block it does not own (from alloc or chunk or raw_slice): indexing it is bounds-checked, and len(s) is how many items it holds:  s = alloc(byte, 16) |
 | `error` | an error value by its name (error.NotFound, or a name from errors:): compared with == and printed by name; and it is the  err  of  value, err = f() |
 
-صيغ الأنواع المركّبة:
+The forms of compound types:
 
-| الصيغة | مثال |
+| Form | Example |
 |---|---|
 | `list[item_type]` | `names list[str] = []` |
 | `map[key_type, value_type]` | `ages map[str, i64] = {}` |
@@ -93,9 +93,9 @@
 | `pointer[pointee_type]` | `p pointer[i64] = new(42)` |
 | `func(parameter_types) return_type` | `f func(i64) i64 = double` |
 
-أنواع تواقيع `خارجي` وما يقابلها في C:
+The types of `extern` signatures and what they are in C:
 
-| النوع | C |
+| Type | C |
 |---|---|
 | `bool` | bool |
 | `char` | uint32_t (a code point) |
@@ -116,9 +116,9 @@
 | `f64` | double |
 | `byte` | uint8_t |
 
-## المعاملات
+## Operators
 
-| الرمز | الصنف | الوصف |
+| Symbol | Kind | Description |
 |---|---|---|
 | `+=` | assignment | add to a number, or append a str to a str |
 | `-=` | assignment | subtract and assign |
@@ -147,6 +147,24 @@
 | `and` | logical | true when both sides hold (the right side is not evaluated if the left is false) |
 | `or` | logical | true when either side holds (the right side is not evaluated if the left is true) |
 
-علامات الترقيم: `[` `]` `{` `}` `,` `:` `.` `?` `(` `)`.
+Punctuation: `[` `]` `{` `}` `,` `:` `.` `?` `(` `)`.
 
-المدمجات في [../stdlib/builtins.md](../stdlib/builtins.md).
+## Standard errors
+
+Defined in every program, with no `errors:` block (`error.NotFound`):
+
+| Name | Meaning |
+|---|---|
+| `NotFound` | there is nothing by this name (a file, a directory, a variable) |
+| `PermissionDenied` | the system refused access |
+| `AlreadyExists` | something by this name is already there |
+| `NotAFile` | the path is a directory, and a file is needed |
+| `NotADirectory` | the path is not a directory |
+| `NotText` | the bytes are not UTF-8 text, or hold a zero byte |
+| `TooLarge` | the content is bigger than what is accepted |
+| `InvalidFormat` | the text is not in the expected form (parse) |
+| `OutOfRange` | the value does not fit in the range (parse) |
+| `OutOfMemory` | an allocation failed (try_alloc) |
+| `SystemFailure` | another system error; errno(e) gives its number |
+
+The builtins are in [../stdlib/builtins.md](../stdlib/builtins.md).

@@ -1,10 +1,20 @@
 ---
 title: "Changelog"
-description: "What changed in the Meem compiler from 0.10.0 to 0.20.2, release by release: what breaks, what is added and what is fixed."
-keywords: ["changelog", "new", "changes", "release", "0.20.2", "0.20.1", "0.20", "upgrade"]
+description: "What changed in the Meem compiler from 0.10.0 to 0.20.3, release by release: what breaks, what is added and what is fixed."
+keywords: ["changelog", "new", "changes", "release", "0.20.3", "0.20.2", "0.20.1", "0.20", "upgrade"]
 ---
 
-Source: `CHANGELOG.md` in the compiler repository (tag `v0.20.2`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+Source: `CHANGELOG.md` in the compiler repository (tag `v0.20.3`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+
+## 0.20.3 (2026-12-26)
+
+A release for editors and other tools, with one language fix. Programs written for 0.20.2 need no change. The tools contract is now 4, and every field is in [tools contract 4](/docs/tools/contract-4/).
+
+- **Added:** `meem --symbols file.me --json` lists every name in a file: where it is defined, every use of it, and its type.
+- **Added:** `meem --check --library file.me` checks a file that has no `func main`.
+- **Added:** `--list-module` describes enums, error names and the documentation of each field, and marks `&` parameters. `--list-keywords --json` gives each builtin's `signatures`, and lists the standard errors.
+- **Breaking for tools:** a function that returns nothing has `returns` as `null` in `--list-module`; `files` and `imports` in `--check --json` are filled even when there are errors; and a builtin's `returns` is a type or `null`, not a description.
+- **Fixed:** `case module.Enum.member(field)` works in a `match` on an imported tagged union. It used to fail with [E0138](/docs/errors/catalog/#E0138).
 
 ## 0.20.2 (2026-12-26)
 

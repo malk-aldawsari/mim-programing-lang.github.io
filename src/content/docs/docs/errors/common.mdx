@@ -12,181 +12,181 @@ import HBSource from '../../../../components/HBSource.astro';
 
 <HBSource file="errors/common.md" />
 
-Each error has an example that causes it (the output as the compiler prints it, with its exit code) and an example that fixes it; both are run.
-The full catalog of every message is in [The catalog of error and warning messages](/docs/errors/catalog/). Code 2: a compile error, nothing was run; code 3: a runtime error,
-and what was printed before it stays.
+Each error has an example that causes it (its output is what the compiler prints, with its exit code) and one that fixes it; both are
+run by `tests/test_docs.py`. The full index of messages is in [Index of error and warning messages](/docs/errors/catalog/). Exit code 2 is a compile error, and nothing
+ran; exit code 3 is a runtime error, and what was printed before it stays.
 
-## A string with a number in `+`
+## A text and a number with `+`
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#1" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#2" />
 
-## Forgetting `:` after the condition
+## Forgetting `:` after a condition
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#3" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#4" />
 
 ## Indentation that does not match
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#5" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#6" />
 
-## An undefined variable (or a misspelling)
+## A variable that is not defined (or a typo)
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#7" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#8" />
 
 ## Changing a variable's type
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#9" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#10" />
 
 ## A constant that calls a function before its definition
 
-Since 0.20.0 the statements of `main` are analysed after all the definitions, so it can call any function in the file. A top-level constant is computed
-where it is written, so it does not see a function defined after it.
+Since 0.20.0 the statements of `main` are analysed after every definition, so they call any function in the file. A top-level constant
+is computed where it stands, so it does not see a function defined after it.
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#11" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#12" />
 
 ## An index outside the list
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#13" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#14" />
 
-## A key missing from the map
+## A key that is not in the map
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#15" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#16" />
 
-## Division by zero
+## Dividing by zero
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#17" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#18" />
 
-## A float in an integer variable
+## A fraction in an integer variable
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#19" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#20" />
 
-## Converting a string to a number without handling the failure
+## Turning a text into a number without handling the failure
 
-`parse(str, i64)` returns a value and an error: the string may not be a number, so the error is checked where it happens.
+`parse(str, i64)` returns a value and an error: the text may not be a number, so the error is checked where it happens.
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#21" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#22" />
 
-## Ignoring the result of a function that can fail
+## Ignoring the result of a function that may fail
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#23" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#24" />
 
 ## Returning an error from a function that does not declare one
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#25" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#26" />
 
 ## A function that does not return on every path
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#27" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#28" />
 
 ## Comparing lists directly
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#29" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#30" />
 
 ## Freeing twice
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#31" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#32" />
 
-## An unsafe operation outside `danger`
+## A dangerous operation outside `danger`
 
-**Causes it:**
+**The cause:**
 
 <HBExample id="errors/common.md#33" />
 
-**Fixes it:**
+**The fix:**
 
 <HBExample id="errors/common.md#34" />

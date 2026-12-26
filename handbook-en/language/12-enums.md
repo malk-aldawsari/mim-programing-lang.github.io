@@ -1,18 +1,18 @@
 # Enums
 
-**The rule (since 0.7.0).** `enum Name:` at the top level, then one member per line. The name is a type, the member is `Name.member`, and its number is its position
-from 0. The decision and its details are in `enums.md` in the compiler repository.
+**The rule (since 0.7.0).** `enum name:` at the top level, and then one member per line. The name is a type, a member is
+`name.member`, and its number is its position from 0. The decision and its details are in [../../enums.md](../../enums.md).
 
 | Operation | What it does |
 |---|---|
-| `==` and `!=` | Between two values of the same enum |
-| `print(l)` and `str(l)` | The member's name |
-| `i64(l)` | The member's number |
-| `Color(n)` | The member by its number: `!Color`, and outside the members `error.OutOfRange` |
-| `match l:` | Without `case _` every member must be named (a compile error names the missing one); a function whose complete `match` branches all `return` gets no complaint |
-| `loop l in Color:` | The members in their order of definition (since 0.8.0) |
-| A map key | `map[Color, i64]` and `{Color.red: 1}` (since 0.8.0) |
-| In an imported module | `Color` alone if it is not in two modules, and `module.Color.red` always; a `private enum` is not exported (since 0.8.0) |
+| `==` and `!=` | between two values of the same enum |
+| `print(l)` and `str(l)` | the member's name |
+| `i64(l)` | the member's number |
+| `color(n)` | the member by its number: `(color, error?)`, with `error.OutOfRange` for a number that is no member |
+| `match l:` | without `case _` every member must be named (a compile error names the missing ones); a function whose `match` is complete and returns in every branch needs no other `return` |
+| `loop l in color:` | the members in the order they are defined (since 0.8.0) |
+| a map key | `map[color, i64]` and `{color.red: 1}` (since 0.8.0) |
+| in an imported module | `color` alone if no two modules have it, and `module.color.red` always, in `case` as well; `private enum` is not exported (since 0.8.0) |
 
 ```meem
 enum Signal:
@@ -51,7 +51,7 @@ func main():
 yellow red
 ```
 
-`loop` over an enum, and a map key of it (since 0.8.0):
+A `loop` over the enum, and a map keyed by it (since 0.8.0):
 
 ```meem
 enum day:
@@ -72,7 +72,7 @@ func main():
 
 
 
-**Member values and the enum's width** (since 0.14.0). `enum Name: u8` sets its width (a sized integer type; with no width, `i32`), and `member = 5` its value (an integer literal, negative or hexadecimal); a member with no value takes its position, or the previous value + 1 after a member with a value (like C). An enum is stored as its member's value: `i64(l)` is the value, `Color(n)` goes by the value, and `loop` goes in definition order; an enum can be a field in a `cstruct` (binary files and C).
+**Member values and the enum's width** (since 0.14.0). `enum name: u8` sets the width (a sized integer; `i32` when it is left out), and `member = 5` a value (an integer literal, which may be negative or hexadecimal). A member with no value has its position, or the one before it plus 1 after a member with a value (as in C). An enum is stored as its member's value: `i64(l)` is the value, `color(n)` goes by value, `loop` by the order of definition, and it is a field of a `cstruct` (binary files, and C).
 
 ```meem
 enum state: u16
@@ -122,7 +122,7 @@ exit code: 2
 ```
 
 
-**The tagged union** (since 0.15.0). If you add fields after a member's name, `member(name type, ...)`, the enum becomes «tagged»: each member carries different data. It is built with `Enum.member(value, ...)` and unpacked with `case Enum.member(binding, ...):`. The tag is always i64 (the width of a tagged enum cannot be set). A member with no fields is written in `case` with no parentheses. A tagged enum cannot refer to itself by value (use `pointer[...]`).
+**The tagged union** (since 0.15.0). Fields after a member's name, `member(name type, ...)`, make the enum a tagged one: each member carries different data. It is built with `Enum.member(value, ...)` and taken apart with `case Enum.member(name, ...):`; for an imported one `case module.Enum.member(name, ...):` works too (since 0.20.3). The tag is always an i64 (a tagged enum's width is not set). A member with no fields is written in `case` with no brackets. A tagged enum does not hold itself by value (use `pointer[...]`).
 
 ```meem
 enum shape:
@@ -152,7 +152,7 @@ func main():
 0.0
 ```
 
-The binding `_` ignores a field without declaring a variable:
+The name `_` skips a field without making a variable:
 
 ```meem
 enum result:
@@ -176,12 +176,12 @@ passed:42
 failed:404
 ```
 
-**Known limits.** Since 0.20.0, `==` and `!=` between two values of a **tagged union** are derived automatically,
-the tag first and then the payload, **with no order** (`<`) between its members: that is a compile error (`E0581`), and the fix is `match` or
-a `func <` you write ([14-generics.md](14-generics.md)). An enum with no payload is an integer and is ordered as one.
-Errors are not an enum: their set is open and global ([13-errors.md](13-errors.md)).
+**Known limits.** Since 0.20.0 `==` and `!=` between two values of a **tagged union** are derived, by the tag and then the
+fields, with no declaration. Its members have **no order**: `<` is a compile error (`E0581`), and the way out is `match` or a
+`func <` of your own ([14-generics.md](14-generics.md)). An enum with no fields is an integer and is ordered as one.
+Errors are not an enum: their set is open and shared by the whole program ([13-errors.md](13-errors.md)).
 
-**Possible errors.**
+**Likely errors.**
 
 ```meem
 enum Signal:

@@ -6,7 +6,7 @@ keywords: ["allocation", "memory", "performance", "view", "split", "keys", "free
 
 import AllocationNotes from '../../../../components/AllocationNotes.astro';
 
-This page comes from the «allocation without naming an allocator» table in the direction 0.9.1 report in the compiler repository, which we measured again on 0.10.0 in the same way: each operation in its own program, a hundred times, under `--debug-mem`. The rule in 0.10.0: nothing is allocated except what you see in the code (a builtin that builds something, `+`, or a literal), and the only exception is growing with `+=`; it still holds in 0.20.2.
+This page comes from the «allocation without naming an allocator» table in the direction 0.9.1 report in the compiler repository, which we measured again on 0.10.0 in the same way: each operation in its own program, a hundred times, under `--debug-mem`. The rule in 0.10.0: nothing is allocated except what you see in the code (a builtin that builds something, `+`, or a literal), and the only exception is growing with `+=`; it still holds in 0.20.3.
 
 ## Who allocates, and who frees
 
@@ -28,7 +28,7 @@ This page comes from the «allocation without naming an allocator» table in the
 
 A «view» is the result of `sub`, `trim`, `path.extension`, `path.dir_name` and `path.file_name`: a string on the bytes of another string, with no copying, living as long as its original string. **In 0.9.1**, passing a view to the operations in the last row allocated a copy that was never given back, every time (one line in [tic-tac-toe](/learn/projects/tictactoe/) kept 1.1 million blocks until exit). That was removed in 0.10.0: the same measurement gives 0 blocks.
 
-**This measurement has not been redone on 0.20.2.** What changed after 0.10.0, in the words of the release notes: since 0.13.0 the compiler frees temporaries (anything without a name) wherever it is safe, and `remove` on a dictionary returns the removed value; since 0.14.0 a local allocation in a function that is neither freed nor passed out of it is compile error [E0472](/docs/errors/catalog/#E0472). Since 0.20.0 `concat` always names its allocator, and `+` is the form for the default one.
+**This measurement has not been redone on 0.20.3.** What changed after 0.10.0, in the words of the release notes: since 0.13.0 the compiler frees temporaries (anything without a name) wherever it is safe, and `remove` on a dictionary returns the removed value; since 0.14.0 a local allocation in a function that is neither freed nor passed out of it is compile error [E0472](/docs/errors/catalog/#E0472). Since 0.20.0 `concat` always names its allocator, and `+` is the form for the default one.
 
 **How to tell:** `--debug-mem` names the line and the number of blocks, not the operation.
 

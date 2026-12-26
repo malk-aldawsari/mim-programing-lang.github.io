@@ -1,84 +1,77 @@
-# الكتاب المرجعي للغة ميم
+# The Meem reference handbook
 
-**المصدر الوحيد الموثوق للغة.** يصف **0.20.2** (الوسم `v0.20.2`): دالة لا ترجع شيئاً تُكتب بلا نوع إرجاع، `func f():` و`func(str)`،
-و`void` حُذفت ([../release-0.20.2.md](../release-0.20.2.md)). وقبلها 0.20.0: **صيغة ميم الثانية**
-([../release-0.20.0.md](../release-0.20.0.md)) — `func main():` إلزامية ولا جمل ولا متغيرات خارج الدوال، و`meem run`،
-وحلقة واحدة `loop`، والمعاملات للقراءة والتعديل بـ`&`، والمُسنَد الذي لا يُقرأ خطأ، و`==` و`<` مشتقّتان لكل هيكل،
-وحُذفت `global` و`trait` و`impl` و`deref(p).f`؛ والترحيل بأداة `scripts/migrate_0_20.py`
-([migration/0.19-to-0.20.md](migration/0.19-to-0.20.md)).
-وقبلها 0.19.2 و0.19.1: نصوص الأمثلة والاختبارات
-والمكتبة إنجليزية (ميم لغة عامة الأغراض، والنص يحمل أيّ لغة: [language/02-types.md](language/02-types.md))،
-وقراءة حاوية قبل فحص خطئها خطأ ترجمة `E0560` حين يثبته المحلل ([../release-0.19.1.md](../release-0.19.1.md)).
-وقبلها 0.19.0: **معالجة الأخطاء بنمط Go**
-([../release-0.19.0.md](../release-0.19.0.md)) — الخطأ قيمةُ إرجاع تُفحص: `(T, error?)` و`error?`،
-وخطأ لا يُفحص خطأُ ترجمة، و`!T` و`try` و`iferr` و`err_closure` أُزيلت، والترحيل بأداة
-`scripts/err2go.py` ([migration/0.18-to-0.19.md](migration/0.18-to-0.19.md)).
-وقبلها 0.18.1 و0.18.0: **الصيغة الإنجليزية**
-([../release-0.18.0.md](../release-0.18.0.md)). كل كلمة مفتاحية واسم نوع ومدمجة ووحدة قياسية ورسالة
-صارت إنجليزية، والامتداد `.me`، والمعرّفات ASCII؛ والنصوص داخل علامات التنصيص تبقى UTF-8 (البرنامج
-يطبع العربية كما كان). **كل برنامج 0.17 يكسر**، والترحيل بأداة `scripts/ar2en.py`
-([migration/0.17-to-0.18.md](migration/0.17-to-0.18.md)). وقبلها 0.17.3: `==` على الاتحاد الموسوم بلا
-`impl Equatable` خطأ ترجمة، والنوع المعمَّم المؤهَّل يُكتب نوعاً (`collections.Stack[i64]`).
-وما قبله: **السمات والقيود** ومكتبة `collections` وسياسة التحذيرات في 0.17.0، و**الهياكل والتعدادات المعمَّمة** في 0.16.0،
-و**الاتحاد الموسوم والدوال المعمَّمة** في 0.15.0؛ والترحيل في [migration/0.16-to-0.17.md](migration/0.16-to-0.17.md)، و**الصيغة الإنجليزية** في 0.18.0 والترحيل إليها في [migration/0.17-to-0.18.md](migration/0.17-to-0.18.md).
-وحقل `version` في البيان يقول لكل مثال إن كان يعمل بحزمة الإصدار أم في شجرة التطوير وحدها؛ وفي 0.18.0 كلها شجرة التطوير: الصيغة الإنجليزية لا تعمل بحزمة 0.17. ما أُضيف في 0.8.0 موسوم «منذ 0.8.0» في الصفحات، وما في 0.10.0 «منذ 0.10.0»، وما في 0.11.0 «منذ 0.11.0»، وما في 0.12.0 «منذ 0.12.0»، وما في
-0.13.0 «منذ 0.13.0»، وما في 0.14.0 «منذ 0.14.0»، وما في 0.15.0 «منذ 0.15.0»، وما في 0.16.0 «منذ 0.16.0»، وما في 0.17.0
-«منذ 0.17.0»، وما لم يُنفَّذ بعد موسوم «مخطط»، ومفصول عن المنجز.
+**The single source of truth for the language.** It describes **0.20.3** (the tag `v0.20.3`), a release for tools:
+contract 4, [tools/contract-4.md](tools/contract-4.md), and `case module.Enum.member(field)` in a `match`
+([../release-0.20.3.md](../release-0.20.3.md)). The current syntax is that of 0.20: `func main():` is mandatory and
+nothing executable lives outside the functions, `meem run`, one `loop`, read-only parameters with `&` for the ones that
+change, no unread variables, `==` and `<` derived for structs, and no return type for a function that returns nothing.
+Coming from an older version: [migration/0.19-to-0.20.md](migration/0.19-to-0.20.md).
 
-**التجزئات.** أُعيدت كتابة المؤلف في كل الإيداعات في 2026-11-14، فتغيّرت تجزئاتها: الجدول القديم بالجديد في
-[../history-hashes.md](../history-hashes.md)، وما في الوثائق الأقدم من ذلك التاريخ يُترجم به.
+**The rules.** Every code example (a `meem` block followed by an `output` or an `error` block) is run by
+`tests/test_docs.py` and its output is compared. What is generated from the code (marked "generated") comes from
+`scripts/gen_handbook.py`, and the test fails when it is out of date. There are no performance numbers here; the
+measurements, their tables and their method are in [../performance.md](../performance.md). A note such as "since 0.14.0"
+says when something was added; what is not implemented yet is marked "planned" and kept apart from what is.
 
-**القواعد:** كل مثال شيفرة (كتلة `ميم` تتبعها `الناتج` أو `خطأ`) يُشغَّل في `tests/test_docs.py` ويُقارن ناتجه. ما يُولَّد
-من الشيفرة (موسوم «مولَّدة») ينتجه `scripts/gen_handbook.py`، والاختبار يفشل إن صار قديماً. لا أرقام أداء هنا؛ القياسات
-بجداولها ومنهجها في [../performance.md](../performance.md).
+**Commit hashes.** The author of every commit was rewritten on 2026-11-14, so the hashes changed. The table from old to
+new is in [../history-hashes.md](../history-hashes.md).
 
-## الخريطة
+## Map
 
-| القسم | ما فيه |
+| Section | What is in it |
 |---|---|
-| [language/](language/) | اللغة: [المفردات](language/01-lexicon.md) (مولَّدة)، [الأنواع](language/02-types.md)، [التعابير](language/03-expressions.md)، [العبارات](language/04-statements.md)، [الدوال](language/05-functions.md)، [الهياكل](language/06-structs.md)، [الوحدات](language/07-modules.md)، [الذاكرة والمخصصات وخاتمه](language/08-memory.md)، [الطبقة المنخفضة](language/09-low-level.md)، [FFI](language/10-ffi.md)، [ما يستطيعه البرنامج](language/11-security.md)، [التعداد](language/12-enums.md)، [معالجة الأخطاء](language/13-errors.md)، [الأنواع المعمَّمة والسمات](language/14-generics.md). لكل جزء: القاعدة، والأمثلة، والقيود المعروفة، والأخطاء المحتملة |
-| [stdlib/](stdlib/README.md) | [المدمجات](stdlib/builtins.md) والوحدات القياسية (مولَّدة): التوقيع والدلالة والأخطاء ومثال |
-| [errors/](errors/) | [فهرس كل رسالة](errors/catalog.md) (مولَّد) و[الأخطاء الشائعة بسببها وإصلاحها](errors/common.md) |
-| [tools/](tools/) | [خيارات سطر الأوامر](tools/options.md) (مولَّدة) و[مخطط `--check --json`](tools/check-json.md) |
-| [learn/](learn/README.md) | منهج مقترح للمبتدئ |
-| [migration/](migration/0.6-to-0.7.md) | الترحيل من 0.6 إلى 0.7، و[إلى معالجة الأخطاء](migration/errors.md)، و[من 0.7 إلى 0.8](migration/0.7-to-0.8.md)، و[من 0.9 إلى 0.10](migration/0.9-to-0.10.md)، و[من 0.10 إلى 0.11](migration/0.10-to-0.11.md)، و[من 0.11 إلى 0.12](migration/0.11-to-0.12.md)، و[من 0.12 إلى 0.13](migration/0.12-to-0.13.md)، و[من 0.13 إلى 0.14](migration/0.13-to-0.14.md)، و[من 0.14 إلى 0.15](migration/0.14-to-0.15.md)، و[من 0.15 إلى 0.16](migration/0.15-to-0.16.md)، و[من 0.16 إلى 0.17](migration/0.16-to-0.17.md)، و[من 0.17 إلى 0.18 (بالإنجليزية)](migration/0.17-to-0.18.md)، و[من 0.18 إلى 0.19 (بالإنجليزية)](migration/0.18-to-0.19.md)، و[من 0.19 إلى 0.20 (بالإنجليزية)](migration/0.19-to-0.20.md) |
-| [glossary.md](glossary.md) | المصطلحات العربية والإنجليزية |
-| [examples/manifest.json](examples/manifest.json) | كل مثال: المسار والعنوان والموضوع والوسوم والناتج ورمز الخروج والإصدار |
+| [language/](language/) | The language: [vocabulary](language/01-lexicon.md) (generated), [types](language/02-types.md), [expressions](language/03-expressions.md), [statements](language/04-statements.md), [functions](language/05-functions.md), [structs](language/06-structs.md), [modules](language/07-modules.md), [memory, allocators and `closure`](language/08-memory.md), [the low-level layer](language/09-low-level.md), [FFI](language/10-ffi.md), [what a program can do](language/11-security.md), [enums](language/12-enums.md), [error handling](language/13-errors.md), [generics](language/14-generics.md). Each part gives the rule, examples, known limits and likely errors |
+| [stdlib/](stdlib/README.md) | The [builtins](stdlib/builtins.md) and the standard modules (generated): signature, meaning, errors and an example |
+| [errors/](errors/) | [An index of every message](errors/catalog.md) (generated), and [common errors with their cause and fix](errors/common.md) |
+| [tools/](tools/) | [Command-line options](tools/options.md) (generated), [the tools contract](tools/contract-4.md), and [the schema of `--check --json`](tools/check-json.md) |
+| [learn/](learn/README.md) | A suggested path for beginners |
+| [migration/](migration/0.19-to-0.20.md) | From [0.19 to 0.20](migration/0.19-to-0.20.md) and [0.18 to 0.19](migration/0.18-to-0.19.md). The older guides are in Arabic: [0.6 to 0.7](migration/0.6-to-0.7.md), [error handling](migration/errors.md), [0.7 to 0.8](migration/0.7-to-0.8.md), [0.9 to 0.10](migration/0.9-to-0.10.md), [0.10 to 0.11](migration/0.10-to-0.11.md), [0.11 to 0.12](migration/0.11-to-0.12.md), [0.12 to 0.13](migration/0.12-to-0.13.md), [0.13 to 0.14](migration/0.13-to-0.14.md), [0.14 to 0.15](migration/0.14-to-0.15.md), [0.15 to 0.16](migration/0.15-to-0.16.md), [0.16 to 0.17](migration/0.16-to-0.17.md), [0.17 to 0.18](migration/0.17-to-0.18.md) |
+| [glossary.md](glossary.md) | The terms the compiler and this book use |
+| [examples/manifest.json](examples/manifest.json) | Every example: path, title, topic, tags, output, exit code and version |
 
-## ما في الإصدار وما في التطوير
+## Versions
 
-| | الحالة |
+What each release brought, with the details in its notes:
+
+| Version | What it brought |
 |---|---|
-| 0.7.0 | **صدرت**: `master` بالوسم `v0.7.0` (إيداع `9b798e1`)، والحزمة `meem-0.7.0-linux-x86_64.tar.xz` منشورة؛ ومحرر ميم 0.1.0 يعمل بميم 0.7.0، والموقع https://meemlang.org على 0.7.0. وفيها كل ما كان في فرع التطوير: `cstruct`، `c_str`، مؤشر الدالة، الدوال الرئيسية، دوال `fs` و`os.now` الجديدة، **معالجة الأخطاء** (`!n`، كاسرة)، **التعداد**، و`--no-system` |
-| 0.8.0 | **صدرت**: `master` بالوسم `v0.8.0` (إيداع `1923484`)، والحزمة `meem-0.8.0-linux-x86_64.tar.xz` **منشورة على https://meemlang.org**. وفيها: صيغ `\r` و`\xHH` و`\uHHHH`، وإزالة الصيغ المهجورة، ومعرّفات الرسائل الثابتة (`E0001`)، وتحرير ناتج `+` غير المسند، وتقرير `--debug-mem` بالسطر، و`sort_by` و`format_int` و`format_date` و`sleep` والوحدة `path`؛ و`for` على التعداد ومفتاح القاموس منه والتعداد في الوحدات، واستدعاء التعبير (`q[0](x)`)، والمكتبة القياسية بوضع `no_default` ([migration/0.7-to-0.8.md](migration/0.7-to-0.8.md)) |
-| 0.9.0 | **صدرت**: `master` بالوسم `v0.9.0` (إيداع `76ab708`)، والحزمة `meem-0.9.0-linux-x86_64.tar.xz` منشورة على https://meemlang.org. الإصدار التجريبي قبل 1.0: لا ميزة لغة جديدة ولا كسر؛ نص لا تتسع له الذاكرة صار خطأ تشغيل `E0427` «نفدت الذاكرة» بدل السقوط، وسلسلة استدعاء أعمق من الحد صارت `E0385` بدل «خطأ داخلي». البلاغ في GitHub Issues: https://github.com/mim-programing-lang/meem-feedback ([../beta-0.9.md](../beta-0.9.md)) |
-| 0.9.1 | **صدرت** (منشورة على https://meemlang.org): `master` بالوسم `v0.9.1` (إيداع `3f28847`)، والحزمة `meem-0.9.1-linux-x86_64.tar.xz`. إصدار تصحيحي استثنائي قبل 1.0: رخصة ميم 1.0 (الملفان `LICENSE`، والعربي هو المرجع، و`LICENSE.en`) في جذر الحزمة، وتصحيحات الوثائق؛ لا ميزة ولا تغيير في اللغة ولا الأدوات |
-| 0.10.0 | **صدرت، ولم تُنشر**: `master` بالوسم `v0.10.0` (إيداع `2cdbc13`)، والحزمة `meem-0.10.0-linux-x86_64.tar.xz` في `build/release/`. الذاكرة: قائمة أو قاموس بعد `free` خطأ تشغيل لا سقوط، ولا نسخ خفية للعروض، والكاشف افتراضي في التشغيل المباشر يرى الاستعمال بعد التحرير (`--release` يلغيه، و`build --debug` يبنيه)، و[../memory-safety.md](../memory-safety.md)؛ ونموذج الشيفرة الصغير في `build`، وإصلاحات رسائل ([migration/0.9-to-0.10.md](migration/0.9-to-0.10.md)) |
-| 0.11.0 | **صدرت، ولم تُنشر**: `master` بالوسم `v0.11.0` (إيداع `6693d2c`)، والحزمة `meem-0.11.0-linux-x86_64.tar.xz` في `build/release/`. يكسر: النوع الاختياري `n?` والنص لا يكون `nil`، والمكتبة بتواقيعها النهائية (`find` و`read_line` و`env`)، و`print(e)` بالسياق، واكتمال `match` على الأخطاء، والكلمات المحجوزة، و`.me` وحده. ويُضاف: سياق الخطأ (`with`، `from`، `message`، `cause`)، و«نشأ في» والتتبّع، ومجموعات الأخطاء `!{a, b} n`، و`closure ... iferr`، والتعبير على عدة أسطر ([migration/0.10-to-0.11.md](migration/0.10-to-0.11.md)) |
-| 0.12.0 | **صدرت، ولم تُنشر**: `master` بالوسم `v0.12.0` (إيداع `35ba103`)، والحزمة `meem-0.12.0-linux-x86_64.tar.xz` في `build/release/`. يكسر: الأعداد بأحجامها (`i8`..`i64`، `u8`..`u64`، `f32`/`f64`، و`count`/`float` أُزيلا، والخلط بلا نوع يسعه خطأ ترجمة)، و`message` والمسارات `str?`، و`--wrap-overflow` أُزيل. ويُضاف: `parse`، والأُسّ في الحرفيات، و`--fast` والالتفاف الصريح، والاستدعاء الموحَّد `x.f()`، وحماية التزامن (`pthread_create` يُبنى) ([migration/0.11-to-0.12.md](migration/0.11-to-0.12.md)، [../design-numerics.md](../design-numerics.md)) |
-| 0.13.0 | **صدرت، ولم تُنشر**: `master` بالوسم `v0.13.0` (إيداع `019863c`)، والحزمة `meem-0.13.0-linux-x86_64.tar.xz` في `build/release/`. الحجز المرئي (قرارات المالك 2026-11-07، [../design-memory-visibility.md](../design-memory-visibility.md)): المجمّع يعيد المؤقتات بنفسه، وتحذيرات `E0471` و`E0472` (التسريب المؤكد) و`E0473` افتراضية، و`--debug-mem=fail`، والتقرير بسطر النداء، و`copy` للنص، و`remove` ترجع القيمة، وإصلاح `for` على المحرَّر، والربط الداخلي وTBAA للأعداد العشرية. لا يكسر برنامجاً صحيحاً: الجديد تحذيرات (و`E0270` اعتُزل لصالح `E0471`)، وقيمة ترجعها `remove`، وتقرير الذاكرة؛ والوعد في [../memory-safety.md](../memory-safety.md) القسم 0 ([migration/0.12-to-0.13.md](migration/0.12-to-0.13.md)) |
-| 0.14.0 | **صدرت، ولم تُنشر**: `master` بالوسم `v0.14.0` (إيداع `5a39154`)، والحزمة `meem-0.14.0-linux-x86_64.tar.xz` في `build/release/` (قرارات المالك 2026-11-08 على [../design-types-survey.md](../design-types-survey.md)، و[../design-0.11.md](../design-0.11.md) الجزء الثاني): الصفوف والإرجاع المتعدد والتفكيك، والهيكل والصف الاختياريان، وقيم أعضاء التعداد وعرضه، والحرفيات السداسية والثنائية، والهيكل المبهم، و`E0472` خطأ ترجمة، والقارئ والكاتب والملفات الثنائية، والنص بالبايت، و`os.last_error()`، ومؤشرات الدوال التي ترجع `!n` ([migration/0.13-to-0.14.md](migration/0.13-to-0.14.md)) |
-| 0.15.0 | **صدرت، ولم تُنشر**: `master` بالوسم `v0.15.0` (إيداع `3ae0e3b`)، والحزمة `meem-0.15.0-linux-x86_64.tar.xz` في `build/release/` ([../design-generics.md](../design-generics.md) الأقسام 2 و4 و7 و17). يُضاف دون كسر: **الاتحاد الموسوم** (`enum` بحقول في أعضائه، يُبنى `enum.adw(value)` ويُفكَّك `case enum.adw(rabt):`)، و**الدوال المعمَّمة** `func name[n](...)` تُنسخ لكل تركيبة أنواع تُستدعى بها بالاستنتاج؛ أخطاء `E0496`–`E0505` ([migration/0.14-to-0.15.md](migration/0.14-to-0.15.md)) |
-| 0.16.0 | **صدرت، ولم تُنشر**: `master` بالوسم `v0.16.0` (إيداع `d7496d3`)، والحزمة `meem-0.16.0-linux-x86_64.tar.xz` في `build/release/` ([../design-generics.md](../design-generics.md) القسمان 3 و8). يُضاف: **الهياكل المعمَّمة** `struct pair[a, b]:` و**التعدادات المعمَّمة** `enum result[n]:` (كل تركيبة نوع مستقل بتخطيطه)، ومعاملات النوع الصريحة عند البناء (`pair[str, f64](...)`)، وأسماء النسخ ثابتة مشتقة من الأنواع، وحدّ عمق النسخ 10 (`E0508`)، ولا معمَّم في `cstruct` ولا `extern`. ويكسر: `E0476` (متغير باسم دالة) تحذيراً استشارياً ([migration/0.15-to-0.16.md](migration/0.15-to-0.16.md)) |
-| 0.17.0 | **صدرت، ولم تُنشر**: `master` بالوسم `v0.17.0` (إيداع `0162976`)، والحزمة `meem-0.17.0-linux-x86_64.tar.xz` في `build/release/`. **كلمتان محجوزتان جديدتان: `trait` و`impl`**: السمات والقيود (`[n impl trait]`)، واشتقاق `==` و`<` حقلاً حقلاً، والسمات القياسية الأربع، وعوامل أنواع المبرمج، ومفتاح القاموس من نوع المبرمج، ومكتبة **`collections`** بميم (كومة وطابور ومجموعة)، والخياران `--warn-unproven` و`--strict-memory`. ويكسر كذلك: **سياسة التحذيرات** (ثلاثة عشر تحذيراً صارت أخطاء ترجمة، وأحد عشر خرجت من الوضع الافتراضي، [../release-0.17.0.md](../release-0.17.0.md)) ([migration/0.16-to-0.17.md](migration/0.16-to-0.17.md)) |
-| 0.17.1 | **صدرت، ولم تُنشر**: `master` بالوسم `v0.17.1` (إيداع `53266ac`)، والحزمة `meem-0.17.1-linux-x86_64.tar.xz` في `build/release/`. تصحيحي بمطالب وكيل المحرر، ولا تغيير في اللغة: `type_args` لكل مدمجة في `--list-keywords --json`، و`number-exponent` في `features`، ومواضع `E0509` و`E0510` و`E0511` و`E0515`، ولا خطأ متتالٍ بعد خطأ في سطر يفتح كتلة ([../release-0.17.1.md](../release-0.17.1.md)) |
-| 0.17.2 | **صدرت، ولم تُنشر**: `master` بالوسم `v0.17.2`، والحزمة `meem-0.17.2-linux-x86_64.tar.xz` في `build/release/`. تصحيحي لهذا الكتاب ومعه **دوال تحرير `collections`** (`free_stack` و`free_queue` و`free_set`، [stdlib/README.md](stdlib/README.md))، ولا تغيير في المجمّع ولا في اللغة: الإصدار الذي يصفه الكتاب وجدول إصداراته، والأسماء المزالة (`count`/`float`/`size`) في الدروس وجدول التعداد وصفحات اللغة، والسلوك الذي تغيّر في 0.17 (`E0266` خطأ، و`E0471`/`E0473` خلف `--warn-unproven`، و`==` بالسمات)، وعدّ التحذيرات، وعمود رمز الخروج في فهرس الرسائل؛ وفحص آلي يمنع عودة الأسماء المزالة ([../release-0.17.2.md](../release-0.17.2.md)) |
-| 0.17.3 | **صدرت، ولم تُنشر**: `master` بالوسم `v0.17.3`، والحزمة `meem-0.17.3-linux-x86_64.tar.xz` في `build/release/`. إصلاحات قبل النشر الموحَّد (أمر المالك): `==` و`!=` على اتحاد موسوم بلا `impl Equatable` **خطأ ترجمة** `E0536` (كانت ترجع `false` بصمت)، وبين قيمتين اختياريتين `E0537` دلالياً (كان `E0289` من مرحلة التوليد)، و**النوع المعمَّم المؤهَّل يُكتب نوعاً** (`collections.Stack[i64]`)، ولا خطأ متتالياً بعد تعذّر استنتاج معامل النوع، ورسائل لا تسمّي أنواعاً مزالة ولا تكشف تمثيلاً داخلياً، والأسماء المزالة في الوثائق الحالية (وسجلّات التصميم بسطر «سجل تصميم تاريخي») ([../release-0.17.3.md](../release-0.17.3.md)) |
-| 0.18.0 | **الصيغة الإنجليزية**: كل كلمة مفتاحية واسم نوع ومدمجة ووحدة ورسالة إنجليزية، والامتداد `.me`، والمعرّفات ASCII، والنصوص داخل علامات التنصيص UTF-8 كما كانت. **كل برنامج 0.17 يكسر**، والترحيل بأداة `scripts/ar2en.py` ([migration/0.17-to-0.18.md](migration/0.17-to-0.18.md), [../release-0.18.0.md](../release-0.18.0.md)) |
-| 0.18.1 | **الامتداد `.me`** بدل `.meem`، و**التعليق `//`** لسطر و**`/* */`** لعدة أسطر ومتداخلة (و`#` حُذف، و`#!` في أول سطر الملف وحده، و`/*` بلا إغلاق خطأ `E0539`) ([../release-0.18.1.md](../release-0.18.1.md)) |
-| بعد 0.18.0 | **مخطط**: ما بقي قبل 1.0 في [../v1-readiness.md](../v1-readiness.md)؛ و«إعادة الحجز» ومعلومات الملف **لم يُعيَّن لهما إصدار بعد**؛ وويندوز بعد 1.0 ([../design-windows.md](../design-windows.md)) |
-| مخطط | نشر الملعب على خادم: الخدمة منجزة ومختبرة ولم تُنشر، وحدودها في [language/11-security.md](language/11-security.md) ([../playground.md](../playground.md))، وكل ما في [../v1-readiness.md](../v1-readiness.md) |
+| 0.20.3 | Tools contract 4: symbols, `--check --library`, builtin signatures; qualified names in `case` ([notes](../release-0.20.3.md)) |
+| 0.20.2 | `void` left the language ([notes](../release-0.20.2.md)) |
+| 0.20.1 | The return type is optional ([notes](../release-0.20.1.md)) |
+| 0.20.0 | The second syntax: one way for each thing ([notes](../release-0.20.0.md)) |
+| 0.19.1 | Reading a container before its error is checked is a compile error; example texts in English ([notes](../release-0.19.1.md)) |
+| 0.19.0 | Go-style errors: `(T, error?)`, checked by the compiler ([notes](../release-0.19.0.md)) |
+| 0.18.1 | The `.me` extension; `//` and `/* */` comments ([notes](../release-0.18.1.md)) |
+| 0.18.0 | The English syntax ([notes](../release-0.18.0.md)) |
+| 0.17.0 | The `collections` library and the warning policy; user types as map keys ([notes](../release-0.17.0.md)) |
+| 0.16.0 | Generic structs and enums ([notes](../release-0.16.0.md)) |
+| 0.15.0 | Tagged unions and generic functions ([notes](../release-0.15.0.md)) |
+| 0.14.0 | Tuples, optional structs, enum values, readers and writers, text by bytes ([notes](../release-0.14.0.md)) |
+| 0.13.0 | Visible allocation: temporaries are freed by the compiler, and a proven leak is reported ([notes](../release-0.13.0.md)) |
+| 0.12.0 | Integers and fractions with their widths; `parse` ([notes](../release-0.12.0.md)) |
+| 0.11.0 | Optional types `T?`, error context and traces ([notes](../release-0.11.0.md)) |
+| 0.10.0 | The memory tracker by default in a direct run ([notes](../release-0.10.0.md)) |
+| 0.9.0, 0.9.1 | The beta before 1.0 ([notes](../release-0.9.0.md)) |
+| 0.8.0 | Fixed message ids; old forms removed ([notes](../release-0.8.0.md)) |
+| 0.7.0 | Allocators, `closure`, enums, function pointers, C layout structs ([notes](../release-0.7.0.md)) |
 
-## الأمثلة والصفحات المولَّدة
+**Planned:** what is left before 1.0 is in [../v1-readiness.md](../v1-readiness.md). Windows comes after 1.0
+([../design-windows.md](../design-windows.md)). The playground service is finished and tested but not deployed; its limits
+are in [language/11-security.md](language/11-security.md) and [../playground.md](../playground.md).
 
-- البيان `examples/manifest.json` يكفي لعرض كل مثال بناتجه دون تشغيل.
-- الصفحات المولَّدة تتغير مع الشيفرة، فتتغير مع كل إصدار.
+## The examples and the generated pages
 
-## الرخصة
+- The manifest `examples/manifest.json` is enough to show every example with its output without running it. Its `version`
+  field says whether an example runs with the released bundle or only in the development tree.
+- The generated pages change with the code, so they change with every release.
 
-ميم (المجمّع وأدواته ومكتبته القياسية، ومحرر ميم، واللغة ومواصفاتها ووثائقها وأمثلتها، وهذا الكتاب منها) **مفتوحة
-المصدر برخصة Apache License 2.0** منذ 2026-12-12: الملف `LICENSE` في جذر مستودع المجمّع وفي جذر الحزمة (و`LICENSE.en`
-نسخته نفسها)، ومعه `NOTICE` («Copyright 2026 Malk Aldawsari»). والبرامج التي تكتبها بميم وملفاتها المبنية ملكك.
-والاسم والشعار علامتان تجاريتان لا تشملهما الرخصة (`TRADEMARKS.md`). ورخص ما تضمّه الحزمة من أطراف أخرى في
-`THIRD_PARTY.md` و[../third-party.md](../third-party.md).
-البلاغ عن الأخطاء: https://github.com/mim-programing-lang/meem-feedback/issues؛ والتواصل وطلب الأذونات: meemlang@outlook.sa.
+## License
+
+Meem (the compiler, its tools and standard library, the Meem editor, the language, its specification, documentation and
+examples, this book among them) is **open source under the Apache License 2.0** since 2026-12-12: the file `LICENSE` at
+the root of the compiler's repository and of the bundle, with `NOTICE` ("Copyright 2026 Malk Aldawsari"). The programs
+you write in Meem and the files built from them are yours. The name and the logo are trademarks that the license does not
+cover (`TRADEMARKS.md`). The licenses of the third-party parts in the bundle are in `THIRD_PARTY.md` and
+[../third-party.md](../third-party.md).
+Report a problem: https://github.com/mim-programing-lang/meem-feedback/issues. Contact and permission requests:
+meemlang@outlook.sa.

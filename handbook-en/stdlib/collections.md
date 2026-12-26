@@ -1,11 +1,11 @@
 # The module `collections`
 
-**Generated** from the doc comments in `stdlib/collections.me` (`meem --list-module collections --json`). It is imported with `import collections`
-and its functions are called as `collections.fn(...)`. The longer explanation and its examples are in `stdlib.md` in the compiler repository.
+**Generated** from the doc comments in `stdlib/collections.me` (`meem --list-module collections --json`). It is imported with
+`import collections`, and its functions are called `collections.fn(...)`. A longer explanation is in [../../stdlib.md](../../stdlib.md).
 
 ## `stack_of`
 
-**Signature:** `stack_of(items list[T])` ← `Stack[T]`
+`func stack_of[T](items list[T]) Stack[T]`
 
 A stack from items (and for an empty one pass an empty list with its type written:
 `items list[i64] = []`).
@@ -24,7 +24,7 @@ func main():
 
 ## `queue_of`
 
-**Signature:** `queue_of(items list[T])` ← `Queue[T]`
+`func queue_of[T](items list[T]) Queue[T]`
 
 A queue from items, the first of them the front of the queue.
 
@@ -41,7 +41,7 @@ func main():
 
 ## `set_of`
 
-**Signature:** `set_of(items list[T])` ← `Set[T]`
+`func set_of[T](items list[T]) Set[T]`
 
 A set from the items of a list (a repeat is merged). It requires that T be hashable.
 
@@ -58,21 +58,21 @@ func main():
 
 ## `push`
 
-**Signature:** `push(s &Stack[T], item T)`
+`func push[T](s &Stack[T], item T)`
 
 Puts `item` on top of the stack.
 usage: s = stack_of([1])  then  push(&s, 2)  and its top becomes 2
 
 ## `pop`
 
-**Signature:** `pop(s &Stack[T])` ← `T?`
+`func pop[T](s &Stack[T]) T?`
 
 Takes the top of the stack and returns it, or nil when the stack is empty.
 usage: s = stack_of([1, 2])  then  pop(&s)  gives 2  (nil when it is empty)
 
 ## `top`
 
-**Signature:** `top(s Stack[T])` ← `T?`
+`func top[T](s Stack[T]) T?`
 
 The top of the stack without taking it, or nil.
 
@@ -89,7 +89,7 @@ func main():
 
 ## `stack_len`
 
-**Signature:** `stack_len(s Stack[T])` ← `i64`
+`func stack_len[T](s Stack[T]) i64`
 
 How many items the stack holds.
 
@@ -106,7 +106,7 @@ func main():
 
 ## `free_stack`
 
-**Signature:** `free_stack(s &Stack[T])`
+`func free_stack[T](s &Stack[T])`
 
 Returns the stack's memory to the default allocator: it frees the list of items, so the stack is
 not used after it.
@@ -114,21 +114,21 @@ usage: s = stack_of([1, 2])  then  free_stack(&s)
 
 ## `push_back`
 
-**Signature:** `push_back(q &Queue[T], item T)`
+`func push_back[T](q &Queue[T], item T)`
 
 Puts `item` at the back of the queue.
 usage: q = queue_of([1])  then  push_back(&q, 2)  and its back becomes 2
 
 ## `pop_front`
 
-**Signature:** `pop_front(q &Queue[T])` ← `T?`
+`func pop_front[T](q &Queue[T]) T?`
 
 Takes the front of the queue and returns it, or nil when the queue is empty.
 usage: q = queue_of([1, 2])  then  pop_front(&q)  gives 1  (nil when it is empty)
 
 ## `queue_len`
 
-**Signature:** `queue_len(q Queue[T])` ← `i64`
+`func queue_len[T](q Queue[T]) i64`
 
 How many items the queue holds.
 
@@ -145,7 +145,7 @@ func main():
 
 ## `free_queue`
 
-**Signature:** `free_queue(q &Queue[T])`
+`func free_queue[T](q &Queue[T])`
 
 Returns the queue's memory to the default allocator: it frees the list of items, so the queue is
 not used after it.
@@ -153,14 +153,14 @@ usage: q = queue_of([1, 2])  then  free_queue(&q)
 
 ## `set_add`
 
-**Signature:** `set_add(s &Set[T], item T)`
+`func set_add[T](s &Set[T], item T)`
 
 Adds `item` to the set (what is already there is not repeated).
 usage: s = set_of([1])  then  set_add(&s, 2)  and its length becomes 2
 
 ## `set_has`
 
-**Signature:** `set_has(s Set[T], item T)` ← `bool`
+`func set_has[T](s Set[T], item T) bool`
 
 Is `item` in the set?
 
@@ -177,14 +177,14 @@ true
 
 ## `set_remove`
 
-**Signature:** `set_remove(s &Set[T], item T)` ← `bool`
+`func set_remove[T](s &Set[T], item T) bool`
 
 Removes `item` if it is there; returns whether it was.
 usage: s = set_of([1])  then  set_remove(&s, 1)  gives true
 
 ## `set_len`
 
-**Signature:** `set_len(s Set[T])` ← `i64`
+`func set_len[T](s Set[T]) i64`
 
 How many items the set holds.
 
@@ -201,7 +201,7 @@ func main():
 
 ## `free_set`
 
-**Signature:** `free_set(s &Set[T])`
+`func free_set[T](s &Set[T])`
 
 Returns the set's memory to the default allocator: it frees its table, so the set is not used
 after it.

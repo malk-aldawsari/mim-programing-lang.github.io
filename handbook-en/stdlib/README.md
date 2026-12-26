@@ -1,24 +1,24 @@
 # The standard library
 
-- **Builtins** (no import): [builtins.md](builtins.md), generated from `builtin_funcs.BUILTINS`, with a working example for each builtin.
-- **Modules** (`import name`), each page generated from the doc comments in the module's file:
+- **The builtins** (no import): [builtins.md](builtins.md), generated from `builtin_funcs.BUILTINS`, with a tested example for each.
+- **The modules** (`import name`), each page generated from the doc comments in the module's file:
 
 | Module | Page | Status |
 |---|---|---|
 | `math` | [math.md](math.md) | experimental |
 | `os` | [os.md](os.md) | experimental |
-| `fs` | [fs.md](fs.md) | experimental; its functions that can fail return an error |
+| `fs` | [fs.md](fs.md) | experimental; a function that may fail returns its value and an `error?` |
 | `random` | [random.md](random.md) | experimental |
-| `path` | [path.md](path.md) | experimental (since 0.8.0): joining paths, and a file's name, folder and extension; strings only |
+| `path` | [path.md](path.md) | experimental (since 0.8.0): joining paths, and a path's name, directory and extension; texts only |
 | `collections` | [collections.md](collections.md) | experimental (since 0.17.0): a stack, a queue and a set, generic structs written in Meem |
 
-The longer explanation and its examples are in `stdlib.md` in the compiler repository. What is missing for 1.0 is in `v1-readiness.md`
-section 2. No JSON, networking or running commands before 1.0.
+A longer explanation with examples is in [../../stdlib.md](../../stdlib.md). What is missing for 1.0 is in
+[../../v1-readiness.md](../../v1-readiness.md), section 2. There is no JSON, no network and no running of commands before 1.0.
 
-**Functions that allocate** take the allocator as an optional last argument. **What can fail** (converting a string to a number, files) returns `(T, error?)`
-or `error?` alone, and its error is checked ([../language/13-errors.md](../language/13-errors.md)).
+**Functions that allocate** take the allocator as an optional last argument. **What may fail** (turning a text into a
+number, files) returns `(type, error?)` or `error?` alone, and its error is checked ([../language/13-errors.md](../language/13-errors.md)).
 
-**An open file: readers and writers** (since 0.14.0, in `fs`). `open_read`, `open_write` and `open_append` return a handle by reference (`Reader` or `Writer`), closed with `fs.close`; `next_line` returns the line without its ending, or `nil` at the end of the file (it was called `read_line` until 0.19.0); `write`/`write_line` join their values like `concat` (no lists and no structs); and bytes go through `read_bytes`/`write_bytes` in a `slice[byte]`. Using a handle after it is closed, through any name, is runtime error `E0494`. And in `os`: `last_error()` for C functions called through `extern`.
+**An open file: the reader and the writer** (since 0.14.0, in `fs`). `open_read`, `open_write` and `open_append` return a handle by reference (`Reader` or `Writer`) that is closed with `fs.close`. `next_line` returns the line without its ending, or `nil` at the end of the file (it was `read_line` until 0.19.0). `write` and `write_line` join their values as `concat` does (no lists, no structs). Bytes go through `read_bytes` and `write_bytes` in a `slice[byte]`. Using a file after closing it, under any name, is the runtime error `E0494`. In `os`, `last_error()` serves C functions called through `extern`.
 
 ```meem
 import fs
@@ -64,11 +64,11 @@ func main():
 2
 ```
 
-**Stack, queue and set, and freeing them** (since 0.17.0, in `collections`). The three are generic structs that hold a list or a map,
-created with `stack_of`, `queue_of` and `set_of`, and **their memory is given back with `free_stack`, `free_queue` and `free_set`**:
-each frees its field (the list or the table). The struct is passed by value and the field is a reference, so freeing reaches the original; and the
-container is not used after it (the detector sees use after free). What was allocated with `new` also needs its slot freed:
-`free_stack(deref(s))` then `free(s)`. A list from an allocator other than the default is freed by hand: `free(s.items, m)`.
+**A stack, a queue and a set, and freeing them** (since 0.17.0, in `collections`). The three are generic structs that hold
+a list or a map. They are made with `stack_of`, `queue_of` and `set_of`, and **their memory goes back with `free_stack`,
+`free_queue` and `free_set`**: each frees its field (the list or the table), and the container is not used afterwards (the
+tracker sees a use after free). What was allocated with `new` needs its slot freed as well: `free_stack(&deref(k))` and then
+`free(k)`. A list from an allocator other than the default is freed by hand: `free(k.items, m)`.
 
 ```meem
 import collections

@@ -1,17 +1,17 @@
-# الوحدة `random`
+# The module `random`
 
-**مولَّدة** من تعليقات الشرح في `stdlib/random.me` (`meem --list-module random --json`). تُستورد بـ`import random`
-وتُستدعى دوالها `random.fn(...)`. الشرح الأطول وأمثلته في [../../stdlib.md](../../stdlib.md).
+**Generated** from the doc comments in `stdlib/random.me` (`meem --list-module random --json`). It is imported with
+`import random`, and its functions are called `random.fn(...)`. A longer explanation is in [../../stdlib.md](../../stdlib.md).
 
 ## `seed`
 
-**التوقيع:** `seed(n i64)`
+`func seed(n i64)`
 
 Fixes the generator's seed: what is drawn after it is one known sequence for that seed. Call it
 once at the start of the program for results that repeat.
 usage: seed(42)
 
-```ميم
+```meem
 import random
 
 func main():
@@ -22,44 +22,44 @@ func main():
     print(a == b)
 ```
 
-```الناتج
+```output
 true
 ```
 
 ## `randint`
 
-**التوقيع:** `randint(from_ i64, to i64)` ← `i64`
+`func randint(from_ i64, to i64) i64`
 
 A random integer between `from_` and `to`, **both included**, each value equally likely.
 `from_` greater than `to` is a runtime error.
 (Unlike range(from_, to), which excludes its end: for a random index in a list write
 randint(0, len(items) - 1).)
 
-```ميم
+```meem
 import random
 
 func main():
     print(random.randint(5, 5))
 ```
 
-```الناتج
+```output
 5
 ```
 
 ## `float`
 
-**التوقيع:** `float()` ← `f64`
+`func float() f64`
 
 A random fraction greater than or equal to 0 and less than 1, with the full precision of the
 fraction (53 bits).
 
-```ميم
+```meem
 import random
 
 func main():
     print(random.float() < 1.0)
 ```
 
-```الناتج
+```output
 true
 ```

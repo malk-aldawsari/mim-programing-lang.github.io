@@ -60,7 +60,7 @@ export const sections = [
         items: ['docs/stdlib', 'docs/stdlib/builtins', 'docs/stdlib/math', 'docs/stdlib/system', 'docs/stdlib/files', 'docs/stdlib/paths', 'docs/stdlib/random', 'docs/stdlib/collections'],
       },
       { label: 'Errors', items: ['docs/errors/common', 'docs/errors/catalog'] },
-      { label: 'Tools', items: ['docs/tools/options', 'docs/tools/check-json', 'docs/build'] },
+      { label: 'Tools', items: ['docs/tools/options', 'docs/tools/contract-4', 'docs/tools/check-json', 'docs/build'] },
       { label: 'Migration', items: ['docs/changelog', 'docs/migration/to-0-20', 'docs/migration/to-0-19', 'docs/migration/to-0-18', 'docs/migration/to-0-17', 'docs/migration/to-0-16', 'docs/migration/to-0-15', 'docs/migration/to-0-14', 'docs/migration/to-0-13', 'docs/migration/to-0-12', 'docs/migration/to-0-10', 'docs/migration/to-0-8', 'docs/migration'] },
     ],
   },

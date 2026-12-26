@@ -1,37 +1,39 @@
-# الأنواع
+# Types
 
-**القاعدة.** لكل قيمة نوع يُعرف عند الترجمة. نوع المتغير يثبت من أول إسناد، أو يُكتب بعد اسمه: `x i64 = 3`. والأعداد
-بأحجامها (منذ 0.12.0، [../../design-numerics.md](../../design-numerics.md)): **التوسيع الآمن ضمني** (`i32` إلى `i64`،
-`byte` إلى `i32`، `f32` إلى `f64`)، و**التضييق صريح باسم النوع ويُفحص مداه** (`i8(n)`)، و**الخلط بين نوعين لا
-يسعهما نوع واحد خطأ ترجمة** (صحيح وكسر: `f64(x) / 2`). والحرفية تأخذ النوع المطلوب وتُفحص سعته عند الترجمة
+**The rule.** Every value has a type known when the program is compiled. A variable's type is fixed by its first assignment,
+or written after its name: `x i64 = 3`. Numbers come with their widths (since 0.12.0,
+[../../design-numerics.md](../../design-numerics.md)): **safe widening is implicit** (`i32` to `i64`, `byte` to `i32`,
+`f32` to `f64`), **narrowing names the type and its range is checked** (`i8(n)`), and **mixing two types that no one type
+holds is a compile error** (an integer and a fraction: `f64(x) / 2`). A literal takes the type that is wanted, and whether it
+fits is checked when the program is compiled
 ([../../semantics.md](../../semantics.md)).
 
-| النوع | القيمة | ملاحظات |
+| Type | Value | Notes |
 |---|---|---|
-| `i64` (و`i8` `i16` `i32`) | صحيح بإشارة بحجمه | نوع الحرفية الصحيحة والأطوال والفهارس؛ التجاوز بعرض النوع خطأ تشغيل (يلتف في `--fast`، وبـ `wrapping_add` وأخواتها) |
-| `u8` .. `u64`، و`byte` (= `u8`) | صحيح بلا إشارة | `-` عليه خطأ ترجمة |
-| `f64` (و`f32`) | عشري IEEE-754 بحجمه | نوع الحرفية الكسرية (`2.5`، `1e10`)؛ `1 / 2` صحيحة، `1 / 2.0` كسرية؛ والكسر إلى صحيح بتقريب مسمّى: `math.trunc/floor/ceil/round` |
-| `str` | بايتات UTF-8 لا تتغير | الطول والفهرسة بنقاط الترميز؛ `+` بين نصين فقط؛ لا يكون `nil` (منذ 0.11.0) |
-| `char` | نقطة ترميز واحدة | `'م'`، وعنصر نص `n[0]` |
-| `bool` | `true` أو `false` | |
-| `nil` | غياب القيمة | يُسند إلى النوع الاختياري `n?` وإلى `pointer[...]` و`raw_pointer` و`c_str` وحدها |
-| `n?` | `n` أو `nil` (منذ 0.11.0) | `i64?`، `str?`، `list[str]?`... يُفحص قبل استعماله `n`: أدناه |
-| `list[n]` | عناصر من نوع واحد، تكبر | **مرجعية**: `b = q` اسمان للقائمة نفسها |
-| `map[m, q]` | مفاتيح `str` أو عدد صحيح بحجمه أو `char` أو `bool` | مرجعي؛ المرور بترتيب الإدراج |
-| `array[n, length]` | حجم ثابت | **بالقيمة**: تُنسخ عند الإسناد |
-| هيكل | حقول مسمّاة ([06-structs.md](06-structs.md)) | بالقيمة |
-| `pointer[n]` و`raw_pointer` و`slice[n]` | الطبقة المنخفضة ([09-low-level.md](09-low-level.md)) | |
-| `allocator` | مخصص ذاكرة ([08-memory.md](08-memory.md)) | |
-| `func(types) type` | مؤشر دالة ([05-functions.md](05-functions.md)) | منذ 0.7.0 |
+| `i64` (and `i8` `i16` `i32`) | a signed integer of its width | the type of an integer literal, of lengths and of indexes; overflowing the width is a runtime error (it wraps in `--fast`, and with `wrapping_add` and its siblings) |
+| `u8` .. `u64`, and `byte` (= `u8`) | an unsigned integer | `-` on it is a compile error |
+| `f64` (and `f32`) | an IEEE-754 fraction of its width | the type of a fraction literal (`2.5`, `1e10`); `1 / 2` is an integer, `1 / 2.0` a fraction; a fraction becomes an integer with a named rounding: `math.trunc/floor/ceil/round` |
+| `str` | UTF-8 bytes that do not change | length and indexing count code points; `+` only between two texts; never `nil` (since 0.11.0) |
+| `char` | one code point | `'m'`, and an item of a text `n[0]` |
+| `bool` | `true` or `false` | |
+| `nil` | the absence of a value | assigned only to an optional type `T?` and to `pointer[...]`, `raw_pointer` and `c_str` |
+| `T?` | a `T` or `nil` (since 0.11.0) | `i64?`, `str?`, `list[str]?`... checked before it is used as a `T`: below |
+| `list[T]` | items of one type; it grows | **by reference**: `b = q` makes two names for the same list |
+| `map[K, V]` | keys that are `str`, a sized integer, `char`, `bool`, or a struct or enum whose hash is derived | by reference; iteration follows insertion order |
+| `array[T, length]` | a fixed size | **by value**: copied on assignment |
+| a struct | named fields ([06-structs.md](06-structs.md)) | by value |
+| `pointer[T]`, `raw_pointer` and `slice[T]` | the low-level layer ([09-low-level.md](09-low-level.md)) | |
+| `allocator` | a memory allocator ([08-memory.md](08-memory.md)) | |
+| `func(types) type` | a function pointer ([05-functions.md](05-functions.md)) | since 0.7.0 |
 
-الاسمان `count` و`float` **أُزيلا** (منذ 0.12.0، `E0456`): يُكتب الحجم (`i64`، `f64` في الغالب). والأحجام كلها أنواع قيم
-كاملة: متغير، ومعامل، وإرجاع، وحقل، وعنصر قائمة وقاموس ومصفوفة، ومفتاح قاموس (الصحيحة). وقراءة نص عدداً بـ
-`value, err = parse(n, i64)` ثم فحص `err`.
+The names `count` and `float` **were removed** (0.12.0, `E0456`): write the width (`i64` and `f64` in most cases). Every width
+is a full value type: a variable, a parameter, a return type, a field, an item of a list, a map or an array, and (the
+integers) a map key. A text is read as a number with `value, err = parse(n, i64)` and then a check of `err`.
 
-```ميم
+```meem
 func main():
     x i64 = 7
-    k = f64(x) / 2       // صحيح وكسر لا يُخلطان بلا تحويل (منذ 0.12.0)
+    k = f64(x) / 2       // an integer and a fraction do not mix without a conversion (since 0.12.0)
     names list[str] = []
     append(names, "meem")
     b = names
@@ -42,22 +44,22 @@ func main():
     print(k, " ", names, " ", m, " ", n)
 ```
 
-```الناتج
+```output
 3.5 [meem, noon] [1, 2] [9, 2]
 ```
 
 
-**النوع الاختياري** (منذ 0.11.0). `n?` قيمة من `n` أو `nil`، ولا تُستعمل كأنها `n` قبل فحصها:
-- `if x != nil:` داخل الكتلة `x` من النوع `n`؛ و`if x == nil:` ثم `return`/`stop`/`skip`/`panic` بعدها كذلك؛
-  و`loop x != nil:` داخل الحلقة. التضييق لمتغير أو معامل، ويلغيه إسناد قيمة قد تكون لاشيء.
-- البديل يُكتب صريحاً: `if x == nil:` ثم `x = fallback` (و`x iferr fallback` أُزيلت في 0.19.0).
-- `print(x)` تطبع القيمة أو `nil`. وحقل `n?` في هيكل بلا قيمة يبدأ `nil`.
-- **`==` بين قيمتين اختياريتين خطأ ترجمة** (`E0537` منذ 0.17.3): ضيّق النوع أولاً (`if x != nil:`)، أو
-  أعطِ كل واحدة قيمتها قبل المقارنة. والمقارنة بـ`nil` نفسها مدعومة.
-- ما يرجع غياباً في المكتبة: `find` (`i64?`)، و`read_line()` (`str?`: لاشيء عند نهاية الإدخال)، و`os.env` و`from_c_str` (`str?`).
-- الهيكل والصف يكونان اختياريين منذ 0.14.0 (`point?`)؛ والمصفوفة والشريحة لا. والمؤشرات تقبل `nil` بلا `?` (كمؤشرات C).
+**The optional type** (since 0.11.0). `T?` is a `T` or `nil`, and it is not used as a `T` before a check:
+- inside `if x != nil:` the type of `x` is `T`; so it is after `if x == nil:` with `return`, `stop`, `skip` or `panic`, and
+  inside `loop x != nil:`. The narrowing is for a variable or a parameter, and assigning a value that may be nil ends it.
+- A fallback is written out: `if x == nil:` and then `x = fallback` (`x iferr fallback` was removed in 0.19.0).
+- `print(x)` prints the value or `nil`. A `T?` field of a struct with no value starts as `nil`.
+- **`==` between two optional values is a compile error** (`E0537` since 0.17.3): narrow first (`if x != nil:`), or give
+  each its value before comparing. Comparing with `nil` itself is supported.
+- What returns an absence in the library: `find` (`i64?`), `read_line()` (`str?`: nil at the end of the input), and `os.env` and `from_c_str` (`str?`).
+- A struct and a tuple may be optional since 0.14.0 (`point?`); an array and a slice may not. Pointers take `nil` without `?` (as C pointers do).
 
-```ميم
+```meem
 func first_even(q list[i64]) i64?:
     loop n in q:
         if n % 2 == 0:
@@ -74,14 +76,14 @@ func main():
     print(first_even([1]), " ", none_here, " ", find("meem", "y"))
 ```
 
-```الناتج
+```output
 60
 nil -1 nil
 ```
 
-**الهيكل الاختياري** (منذ 0.14.0): دالة ترجع هيكلاً أو لاشيء، والفحص كبقية `n?`.
+**The optional struct** (since 0.14.0): a function returns a struct or nil, and the check is that of any `T?`.
 
-```ميم
+```meem
 struct point:
     x i64
     y i64
@@ -100,15 +102,15 @@ func main():
     free(points)
 ```
 
-```الناتج
+```output
 4
 nil
 ```
 
 
-**الصف والإرجاع المتعدد** (منذ 0.14.0، [../../design-types-survey.md](../../design-types-survey.md) القسم 3). الصف هيكل بلا اسم بأسماء حقوله وأنواعها: `(outside i64, rest i64)`، حقلان فأكثر. يُكتب نوعاً حيث يُكتب نوع (إرجاع، ومتغير `zz (x i64, y i64) = (3, 4)`، ومعامل، وعنصر قائمة وقاموس)، وقيمته `(a, b)` تأخذ نوعها من موضعها. ويُفكّ `e, b = f()` (و`_` لحقل لا تريده)، وفي `loop (x, y) in ...`، ويُقرأ حقله `n.outside`، ويُطبع `(outside: 3, rest: 1)`. صفّان بالأسماء والأنواع نفسها بالترتيب نفسه نوع واحد. ومع الخطأ (0.19.0): `func f() (a i64, b i64, error?)` و`e, b, err = f()` ثم فحص `err`.
+**Tuples and several return values** (since 0.14.0, [../../design-types-survey.md](../../design-types-survey.md) section 3). A tuple is a struct with no name, written with its fields and their types: `(outside i64, rest i64)`, two fields or more. It is written wherever a type is (a return type, a variable `zz (x i64, y i64) = (3, 4)`, a parameter, an item of a list or a map), and its value `(a, b)` takes its type from its place. It is taken apart with `e, b = f()` (`_` for a field you do not want) and in `loop (x, y) in ...`, a field is read as `n.outside`, and it prints as `(outside: 3, rest: 1)`. Two tuples with the same names and types in the same order are one type. With an error (0.19.0): `func f() (a i64, b i64, error?)`, then `e, b, err = f()` and a check of `err`.
 
-```ميم
+```meem
 func section(a i64, b i64) (outside i64, rest i64):
     return (a / b, a % b)
 
@@ -122,16 +124,16 @@ func main():
     free(places)
 ```
 
-```الناتج
+```output
 3 2 (outside: 2, rest: 1) 2
 3.0
 4.0
 ```
 
 
-**النوع الجديد القوي نمطاً** (بلا ميزة جديدة): هيكل بحقل واحد يجعل المتر والثانية نوعين لا يختلطان، والشيفرة المولَّدة له هي شيفرة `f64` نفسها ([../../design-types-survey.md](../../design-types-survey.md)، التجربة 7).
+**A strong new type, as a pattern** (no new feature): a struct with one field makes metres and seconds two types that do not mix, and the code generated for it is that of `f64` itself ([../../design-types-survey.md](../../design-types-survey.md), experiment 7).
 
-```ميم
+```meem
 struct Metre:
     q f64
 struct Second:
@@ -143,12 +145,12 @@ func main():
     print(speed(Metre(100.0), Second(8.0)))
 ```
 
-```الناتج
+```output
 12.5
 ```
 
 
-```ميم
+```meem
 struct Metre:
     q f64
 struct Second:
@@ -160,8 +162,8 @@ func main():
     print(speed(Second(8.0), Metre(100.0)))
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -172,10 +174,10 @@ func main():
 ```
 
 
-**النص أيّ لغة** (0.19.1). ميم لغة عامة الأغراض: كلماتها المفتاحية ومكتبتها إنجليزية، وما بين
-علامتي التنصيص **UTF-8 كامل** — عربية أو صينية أو رموز تعبيرية — و`len` تعدّ الأحرف لا البايتات:
+**A text is in any language** (0.19.1). Meem is a general-purpose language: its keywords and library are English, and what is
+between the quotes is **full UTF-8** (Arabic, Chinese or emoji). `len` counts characters, not bytes:
 
-```ميم
+```meem
 func main():
     greeting = "Hello"
     arabic = "مرحبا بالعالم"
@@ -188,15 +190,15 @@ func main():
     free(mixed)
 ```
 
-```الناتج
+```output
 Hello | مرحبا بالعالم | 你好世界 | 🌍🚀
 13 25 4 12
 Hello / مرحبا بالعالم 21
 ```
 
-**النص بالبايت** (منذ 0.14.0): `len` و`sub` و`find` و`n[f]` بالحرف للنص قيمةً؛ و`byte_len` و`byte_at` و`byte_slice` (عرض، والحدّ على حدّ حرف UTF-8) و`find_byte` بالبايت للنص بيانات، و`bytes` و`str_from_bytes` بين النص و`slice[byte]`. والأعداد تُكتب سداسيةً `0xFF` وثنائيةً `0b1010` أيضاً.
+**Text by bytes** (since 0.14.0): `len`, `sub`, `find` and `n[i]` go by character, for text as a value; `byte_len`, `byte_at`, `byte_slice` (a view whose ends fall on UTF-8 character boundaries) and `find_byte` go by byte, for text as data; `bytes` and `str_from_bytes` go between a text and a `slice[byte]`. Numbers are also written in hexadecimal, `0xFF`, and in binary, `0b1010`.
 
-```ميم
+```meem
 func main():
     n = "meem: 3"
     print(len(n), " ", byte_len(n), " ", byte_at(n, 0), " ", find_byte(n, ":"), " [", byte_slice(n, 0, 6), "]")
@@ -209,33 +211,34 @@ func main():
     print(0xFF, " ", 0b1010, " ", 0x10 | 0b1)
 ```
 
-```الناتج
+```output
 7 7 109 4 [meem: ]
 7 meem: 3
 255 10 17
 ```
 
 
-**الأنواع المعمَّمة** (منذ 0.15.0 للدوال، و0.16.0 للهياكل والتعدادات) و**المقارنة المشتقة** (منذ 0.20.0) في
-[14-generics.md](14-generics.md): `struct pair[a, b]:` و`enum result[n]:` و`func max[n](...)`.
-و**الاتحاد الموسوم** (التعداد بحمولة، منذ 0.15.0) والتعداد (أعضاء بلا قيم) في [12-enums.md](12-enums.md).
+**Generic types** (since 0.15.0 for functions, 0.16.0 for structs and enums) and **the derived comparison** (since 0.20.0) are in
+[14-generics.md](14-generics.md): `struct pair[a, b]:`, `enum result[n]:` and `func max[n](...)`.
+**Tagged unions** (an enum whose members carry fields, since 0.15.0) and plain enums are in [12-enums.md](12-enums.md).
 
-**القيود المعروفة.** المعامل من صنف حاوية بلا نوع عناصر (`q list`) يبقى اختصاراً للمعمَّم لا طريقة ثانية
+**Known limits.** A parameter of a container kind with no item type (`q list`) stays a short form of a generic, not a second way
 ([05-functions.md](05-functions.md)).
-مقارنة عدد بكسر فوق 2^53 تقريبية. وفهرسة النص بالحرف (`n[f]`) كلفتها خطية في طوله: النص UTF-8، والوصول إلى الحرف رقم ف
-يعدّ من أوله؛ للمرور على النص كله `loop hh in n` ([../../strings-and-print.md](../../strings-and-print.md)).
+comparing an integer with a fraction above 2^53 is approximate. Indexing a text by character (`n[i]`) costs time in
+proportion to its length: the text is UTF-8, and reaching character number i counts from the start. To go over a whole text
+use `loop ch in n` ([../../strings-and-print.md](../../strings-and-print.md)).
 
-**أخطاء محتملة.**
+**Likely errors.**
 
-```ميم
+```meem
 func main():
     x = 1
     x = "text"
     print(x)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 

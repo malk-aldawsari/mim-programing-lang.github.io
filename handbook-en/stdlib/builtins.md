@@ -1,12 +1,15 @@
 # Builtins
 
-**Generated** from `builtin_funcs.BUILTINS` by `scripts/gen_handbook.py`; never edited by hand. A builtin needs no import.
-Every example is run in `tests/test_docs.py`. The errors listed for each builtin are the messages from its source (the catalog:
-[../errors/catalog.md](../errors/catalog.md)).
+**Generated** from `builtin_funcs.BUILTINS` and `builtin_signatures.py` by `scripts/gen_handbook.py`; not edited by
+hand. A builtin needs no import. Every example is run by `tests/test_docs.py`. The errors listed for a builtin are the
+messages of its source (the index: [../errors/catalog.md](../errors/catalog.md)).
+
+In a signature, `[...]` around a parameter means it may be left out, `...` that it repeats, and a parameter with no name
+is a type you write (`parse(text, i64)`). A capital letter stands for the type of your value.
 
 ## `alloc`
 
-**Form:** `alloc(type, count[, allocator])`
+- `alloc(T, count i64[, a allocator]) slice[T]`
 
 allocates a block of adjacent zeroed items and returns a slice over it (indexing it is bounds-checked); from the allocator if passed and otherwise from the default, and it is freed with free(slice[, allocator])
 
@@ -24,7 +27,7 @@ func main():
 
 ## `alloc_raw`
 
-**Form:** `alloc_raw(type, count[, allocator])`
+- `alloc_raw(T, count i64[, a allocator]) pointer[T]`
 
 allocates a block and returns a pointer to its start, whose indexing is not bounds-checked (inside danger); it is freed with free(pointer[, allocator])
 
@@ -43,7 +46,7 @@ func main():
 
 ## `append`
 
-**Form:** `append(list, value)`
+- `append(items list[T], value T)`
 
 appends a value to the end of the list
 
@@ -67,7 +70,7 @@ func main():
 
 ## `arena`
 
-**Form:** `arena(parent)`
+- `arena(parent allocator) allocator`
 
 an allocator that takes blocks from its parent and allocates from them in sequence; reset(a) returns them all at once (free alone returns nothing)
 
@@ -85,7 +88,7 @@ func main():
 
 ## `byte_at`
 
-**Form:** `byte_at(text, index)`
+- `byte_at(text str, index i64) i64`
 
 the byte at that index (from 0) in the text, as a number from 0 to 255; outside the text is a runtime error
 
@@ -104,7 +107,7 @@ func main():
 
 ## `byte_len`
 
-**Form:** `byte_len(text)`
+- `byte_len(text str) i64`
 
 how many bytes the text holds in UTF-8 (not how many characters, as len gives), at no cost
 
@@ -119,7 +122,7 @@ func main():
 
 ## `byte_slice`
 
-**Form:** `byte_slice(text, start, end)   or   byte_slice(text, start)`
+- `byte_slice(text str, start i64[, end i64]) str`
 
 a part of the text by byte positions, a view with no allocation like sub; both ends must fall on a UTF-8 character boundary or it is a runtime error, so the text stays valid. What falls outside the text is clipped to its ends
 
@@ -134,11 +137,11 @@ meem:
 
 ## `bytes`
 
-**Form:** `bytes(text[, allocator])`
+- `bytes(text str[, a allocator]) slice[byte]`
 
 a copy of the text's bytes as a slice[byte] (for binary writing, the network and C); it is freed with free(s[, allocator])
 
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
 ```meem
 func main():
@@ -153,11 +156,11 @@ func main():
 
 ## `c_str`
 
-**Form:** `c_str(text[, allocator])`
+- `c_str(text str[, a allocator]) c_str`
 
 a copy of the text ending in a zero for C functions (char *, the type c_str), allocated from the allocator if passed and otherwise from the default; it is freed with free(s[, allocator])
 
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
 **Its errors:**
 
@@ -178,15 +181,32 @@ meem 109
 
 ## `cause`
 
-**Form:** `cause(e)`
+- `cause(e error) error?`
 
 the earlier error that caused this one (after "from" when it was made), or nil
 
-(no example yet)
+```meem
+errors:
+    Unreadable
+func load() error?:
+    _, e = parse("x", i64)
+    if e != nil:
+        return error.Unreadable from e
+    return nil
+
+func main():
+    err = load()
+    if err != nil:
+        print(cause(err))
+```
+
+```output
+InvalidFormat: 'x' is not a number
+```
 
 ## `chunk`
 
-**Form:** `chunk(slice, from, to)`
+- `chunk(items slice[T], start i64, end i64) slice[T]`
 
 a part of a slice: from the index `from` up to but not including `to`, over the same memory (bounds-checked)
 
@@ -210,11 +230,9 @@ func main():
 
 ## `concat`
 
-**Form:** `concat(part, part, ..., allocator)`
+- `concat(parts T, ..., a allocator) str`
 
 builds a new string from single values (strings, integers, fractions, booleans and characters) as '+' joins them, from the allocator (since 0.20.0 the allocator is required: '+' is the default-allocator form)
-
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
 
 **Its errors:**
 
@@ -222,24 +240,20 @@ The last allocator argument is optional (it is recognised by its type): what the
 
 ```meem
 func main():
-    n = concat("x = ", 3, ", y = ", 4.5)
+    n = concat("x = ", 3, ", y = ", 4.5, system)
     print(n)
+    free(n, system)
 ```
 
-```error
-exit code: 2
---- stdout ---
---- stderr ---
-
-[semantic error E0564] line 2:9 - 'concat' needs an allocator since 0.20.0: it is the allocator form of a form the language already has
-   2 |     n = concat("x = ", 3, ", y = ", 4.5)
-     |         ^~~~~~
-  hint: concat(a, b, m) builds a str from an allocator, and a + b from the default; list_of(q, m) builds a list from an allocator, and [ ... ] from the default.
+```output
+x = 3, y = 4.5
 ```
 
 ## `contains`
 
-**Form:** `contains(text, part)   or   contains(list, value)   or   contains(map, key)`
+- `contains(text str, part str) bool`
+- `contains(items list[T], value T) bool`
+- `contains(table map[K, V], key K) bool`
 
 does the part appear in the text, or the value in the list, or the key in the map?
 
@@ -254,9 +268,7 @@ false false true
 
 ## `convert`
 
-**Form:** `convert(value, type)`
-
-Other spellings of the name: `convert`
+- `convert(value A, B) B`
 
 reinterprets a pointer or a slice as another type: pointer[A] to pointer[B] or raw_pointer, slice[A] to slice[B] (inside danger)
 
@@ -281,11 +293,11 @@ func main():
 
 ## `copy`
 
-**Form:** `copy(value[, allocator])`
+- `copy(value T[, a allocator]) T`
 
 an independent deep copy of a list, a map, a struct or an array (with every container inside it), or a copy of a str (since 0.13.0), from the allocator if passed and otherwise from the default; strings inside containers are shared, not copied
 
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
 **Its errors:**
 
@@ -306,7 +318,7 @@ func main():
 
 ## `deref`
 
-**Form:** `deref(pointer)`
+- `deref(p pointer[T]) T`
 
 the slot the pointer points at: it is read and assigned to (deref(p) = value)
 
@@ -323,7 +335,7 @@ text
 
 ## `ends_with`
 
-**Form:** `ends_with(text, suffix)`
+- `ends_with(text str, suffix str) bool`
 
 does the text end with the suffix? (an empty suffix: true)
 
@@ -338,7 +350,7 @@ true false
 
 ## `eof`
 
-**Form:** `eof()`
+- `eof() bool`
 
 has standard input ended (so read_line has no further line to read)?
 
@@ -348,41 +360,54 @@ func main():
     loop:
         if eof():
             stop
-        x = read_line()
+        _ = read_line()
         lines += 1
     print("lines: ", lines)
 ```
 
-```error
-exit code: 2
---- stdout ---
---- stderr ---
-
-[semantic error E0577] line 6:9 - the variable 'x' is assigned and never read
-   6 |         x = read_line()
-     |         ^
-  hint: read it, or drop the value with '_ = ...', or remove the line.
+```output
+lines: 0
 ```
 
 ## `errno`
 
-**Form:** `errno(e)`
+- `errno(e error) i64`
 
 the system error number (errno) carried by the error, or 0
 
-(no example yet)
+```meem
+import fs
+
+func main():
+    _, e = fs.read_file("missing.txt")
+    if e != nil:
+        print(errno(e))
+```
+
+```output
+2
+```
 
 ## `error_name`
 
-**Form:** `error_name(e)`
+- `error_name(e error) str`
 
 the error's name alone as text (without its message and cause), with no allocation: for a map key or a comparison
 
-(no example yet)
+```meem
+func main():
+    _, e = parse("x", i64)
+    if e != nil:
+        print(error_name(e))
+```
+
+```output
+InvalidFormat
+```
 
 ## `f32`
 
-**Form:** `f32(value)`
+- `f32(value T) f32`
 
 the value in the type 'f32': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
@@ -397,15 +422,23 @@ func main():
 
 ## `f64`
 
-**Form:** `f64(value)`
+- `f64(value T) f64`
 
 the value in the type 'f64': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-(no example yet)
+```meem
+func main():
+    print(f64(7) / 2)
+```
+
+```output
+3.5
+```
 
 ## `find`
 
-**Form:** `find(text, part)   or   find(list, value)`
+- `find(text str, part str) i64?`
+- `find(items list[T], value T) i64?`
 
 the index of the part's first occurrence in the text (counted in characters, from 0), or the index of the first item equal to the value in the list; nil when it is not there (i64? since 0.11.0, it used to be -1)
 
@@ -420,7 +453,7 @@ nil 2 nil
 
 ## `find_byte`
 
-**Form:** `find_byte(text, part)   or   find_byte(text, part, from)`
+- `find_byte(text str, part str[, start i64]) i64?`
 
 the index of the part's first occurrence in the text in bytes (from the index `from` if passed), or nil when it is not there
 
@@ -435,7 +468,7 @@ func main():
 
 ## `fixed_buffer`
 
-**Form:** `fixed_buffer(byte_slice)`
+- `fixed_buffer(buffer slice[byte]) allocator`
 
 an allocator that allocates in sequence from the bytes of a given slice, with no system call; allocating from it after it fills is a runtime error (or error.OutOfMemory with try_alloc). free on it returns nothing
 
@@ -460,7 +493,12 @@ func main():
 
 ## `free`
 
-**Form:** `free(pointer[, allocator])`
+- `free(p pointer[T][, a allocator])`
+- `free(items list[T][, a allocator])`
+- `free(table map[K, V][, a allocator])`
+- `free(text str[, a allocator])`
+- `free(items slice[T][, a allocator])`
+- `free(text c_str[, a allocator])`
 
 frees the slot the pointer points at and makes the pointer nil (with the allocator that allocated it; if left out, the default)
 
@@ -481,7 +519,7 @@ true
 
 ## `from_c_str`
 
-**Form:** `from_c_str(s)`
+- `from_c_str(s c_str) str?`
 
 a str viewing the bytes of a c_str with no copy, its length up to the first zero (inside danger); it stays valid as long as the memory does. A c_str whose value is nil gives nil (str? since 0.11.0)
 
@@ -493,24 +531,19 @@ a str viewing the bytes of a c_str with no copy, its length up to the first zero
 func main():
     e = c_str("C")
     danger:
-        print(len(from_c_str(e)))
+        n = from_c_str(e)
+        if n != nil:
+            print(n, " ", len(n))
     free(e)
 ```
 
-```error
-exit code: 2
---- stdout ---
---- stderr ---
-
-[semantic error E0440] line 4:19 - argument number 1 to 'len' is of type 'str?' and may be nil
-   4 |         print(len(from_c_str(e)))
-     |                   ^
-  hint: the value may be nil: check it first with  if x != nil:  (inside the block it has its own type), or give it a value before using it
+```output
+C 1
 ```
 
 ## `i16`
 
-**Form:** `i16(value)`
+- `i16(value T) i16`
 
 the value in the type 'i16': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
@@ -525,7 +558,7 @@ func main():
 
 ## `i32`
 
-**Form:** `i32(value)`
+- `i32(value T) i32`
 
 the value in the type 'i32': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
@@ -540,15 +573,22 @@ func main():
 
 ## `i64`
 
-**Form:** `i64(value)`
+- `i64(value T) i64`
 
 the value in the type 'i64': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-(no example yet)
+```meem
+func main():
+    print(i64(byte(200)) + 100, " ", i64(true))
+```
+
+```output
+300 1
+```
 
 ## `i8`
 
-**Form:** `i8(value)`
+- `i8(value T) i8`
 
 the value in the type 'i8': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
@@ -563,7 +603,7 @@ func main():
 
 ## `insert`
 
-**Form:** `insert(list, index, value)`
+- `insert(items list[T], index i64, value T)`
 
 inserts the value before the item at that index (0 to the list's length; the length means at its end, as append does)
 
@@ -585,11 +625,11 @@ func main():
 
 ## `join`
 
-**Form:** `join(strings, separator[, allocator])`
+- `join(parts list[str], separator str[, a allocator]) str`
 
 joins a list of strings into one string with the separator between them
 
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
 **Its errors:**
 
@@ -606,11 +646,11 @@ a - b - c
 
 ## `keys`
 
-**Form:** `keys(map[, allocator])`
+- `keys(table map[K, V][, a allocator]) list[K]`
 
 a new list of the map's keys in insertion order, from the allocator (if left out, the default); string keys are copies
 
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
 ```meem
 func main():
@@ -624,7 +664,11 @@ func main():
 
 ## `len`
 
-**Form:** `len(collection)`
+- `len(text str) i64`
+- `len(items list[T]) i64`
+- `len(table map[K, V]) i64`
+- `len(items slice[T]) i64`
+- `len(items array[T, N]) i64`
 
 how many items a list, an array or a map holds, or how many characters a str holds
 
@@ -644,11 +688,9 @@ func main():
 
 ## `list_of`
 
-**Form:** `list_of(list, allocator)`
+- `list_of(items list[T], a allocator) list[T]`
 
 a new list from the allocator with the same items as the list (a one-level copy: the containers and strings in it are shared); it grows from its allocator and is freed with free (0.7.0)
-
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
 
 **Its errors:**
 
@@ -668,11 +710,11 @@ func main():
 
 ## `lower`
 
-**Form:** `lower(text[, allocator])`
+- `lower(text str[, a allocator]) str`
 
 turns Latin letters into lower case
 
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
 ```meem
 func main():
@@ -685,17 +727,26 @@ meem meem
 
 ## `message`
 
-**Form:** `message(e[, allocator])`
+- `message(e error[, a allocator]) str?`
 
 a copy of the error's message (what followed 'with' when it was made) as text from the allocator, or nil when it has no message or its context was overwritten (since 0.12.0; it used to be an empty string). An empty message is nil too
 
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
-(no example yet)
+```meem
+func main():
+    _, e = parse("x", i64)
+    if e != nil:
+        print(message(e))
+```
+
+```output
+'x' is not a number
+```
 
 ## `new`
 
-**Form:** `new(value[, allocator])`
+- `new(value T[, a allocator]) pointer[T]`
 
 allocates a new slot on the heap holding the value and returns a pointer to it (from the allocator if passed, otherwise from the default)
 
@@ -712,7 +763,7 @@ func main():
 
 ## `panic`
 
-**Form:** `panic(message)`
+- `panic(message str)`
 
 ends the program with a runtime error (exit code 3) and its message: for a programmer's mistake that cannot be carried on from
 
@@ -733,9 +784,9 @@ before
 
 ## `parse`
 
-**Form:** `parse(text, type)`
+- `parse(text str, T) (T, error?)`
 
-reads the text as a number of the written type (i64, u8, f64...) and returns (type, error?), with error.InvalidFormat for text that is not a number, and error.OutOfRange for a number that does not fit in it
+reads the text as a number of the written type (i64, u8, f64...) and returns (type, error?): error.InvalidFormat for text that is not a number, and error.OutOfRange for a number that does not fit in it
 
 **Its errors:**
 
@@ -759,7 +810,7 @@ func main():
 
 ## `print`
 
-**Form:** `print(value, value, ...)`
+- `print(values T, ...)`
 
 prints the values one after another with no separator, then a newline
 
@@ -774,7 +825,8 @@ x = 3 [1, 2] true
 
 ## `range`
 
-**Form:** `loop i in range(end):   or   range(start, end)   or   range(start, end, step)`
+- `range(end i64)`
+- `range(start i64, end i64[, step i64])`
 
 consecutive numbers for a for loop, from start up to but not including end
 
@@ -798,7 +850,7 @@ func main():
 
 ## `raw_slice`
 
-**Form:** `raw_slice(raw_pointer, type, length)`
+- `raw_slice(p raw_pointer, T, length i64) slice[T]`
 
 a slice over memory that came from a C library (inside danger; the length is the writer's responsibility)
 
@@ -825,13 +877,11 @@ func main():
 
 ## `read_line`
 
-**Form:** `read_line()   or   read_line("message", value, ...)`
-
-Other spellings of the name: `read_line`
+- `read_line(prompt T, ...) str?`
 
 reads a line from the user's input (after showing an optional message); nil at the end of the input (str? since 0.11.0, it used to be an empty string indistinguishable from an empty line)
 
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
 **Its errors:**
 
@@ -849,7 +899,8 @@ func main():
 
 ## `remove`
 
-**Form:** `remove(map, key)   or   remove(list, index)`
+- `remove(table map[K, V], key K) V`
+- `remove(items list[T], index i64)`
 
 removes a key from the map and returns its value (since 0.13.0; a runtime error when it is not there, and the value is yours: free it if it is a string or a container you do not need), or the item at that index from the list (outside it is a runtime error)
 
@@ -868,11 +919,11 @@ func main():
 
 ## `replace`
 
-**Form:** `replace(text, old, new[, allocator])`
+- `replace(text str, old str, new str[, a allocator]) str`
 
 replaces every occurrence of the old text with the new one
 
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
 **Its errors:**
 
@@ -889,7 +940,7 @@ a dog and a dog
 
 ## `reset`
 
-**Form:** `reset(allocator)`
+- `reset(a allocator)`
 
 ends an arena (returning all of its blocks to its parent) or a tracker (reporting whatever was not freed); the allocator is not used afterwards
 
@@ -912,7 +963,7 @@ func main():
 
 ## `reverse`
 
-**Form:** `reverse(list)`
+- `reverse(items list[T])`
 
 reverses the order of the list's items in place
 
@@ -929,7 +980,7 @@ func main():
 
 ## `size_of`
 
-**Form:** `size_of(type)`
+- `size_of(T) i64`
 
 how many bytes one item of this type takes in a block or a slice
 
@@ -944,7 +995,7 @@ func main():
 
 ## `slice`
 
-**Form:** `slice(pointer, length)`
+- `slice(p pointer[T], length i64) slice[T]`
 
 a slice over a block: a pointer and a length that do not own the block; indexing it is bounds-checked (made inside danger)
 
@@ -971,9 +1022,9 @@ func main():
 
 ## `sort`
 
-**Form:** `sort(list)`
+- `sort(items list[T])`
 
-sorts a list of integers, fractions or strings in place, ascending. A not-a-number fraction goes last; strings go by code point (not a dictionary order)
+sorts a list of integers, fractions or strings in place, ascending. A not-a-number fraction goes last; strings go by code point (not Arabic dictionary order)
 
 **Its errors:**
 
@@ -994,7 +1045,7 @@ func main():
 
 ## `sort_by`
 
-**Form:** `sort_by(list, before)`
+- `sort_by(items list[T], before func(T, T) bool)`
 
 sorts the list in place with a comparator: before(a, b) is true when a comes before b. A stable sort (equals keep their order), and for any item type (since 0.8.0)
 
@@ -1024,11 +1075,11 @@ Sarah 30
 
 ## `split`
 
-**Form:** `split(text, separator[, allocator])`
+- `split(text str, separator str[, a allocator]) list[str]`
 
 splits the text at every occurrence of the separator into a list of strings
 
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
 **Its errors:**
 
@@ -1045,7 +1096,7 @@ func main():
 
 ## `starts_with`
 
-**Form:** `starts_with(text, prefix)`
+- `starts_with(text str, prefix str) bool`
 
 does the text start with the prefix? (an empty prefix: true)
 
@@ -1060,11 +1111,11 @@ true false
 
 ## `str`
 
-**Form:** `str(value[, allocator])`
+- `str(value T[, a allocator]) str`
 
 turns one single value (i64 and its siblings, f64, bool, char, nil) into text; a str stays as it is
 
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
 **Its errors:**
 
@@ -1081,11 +1132,11 @@ func main():
 
 ## `str_from_bytes`
 
-**Form:** `str_from_bytes(slice[, allocator])`
+- `str_from_bytes(data slice[byte][, a allocator]) (str, error?)`
 
 an independent str from the bytes of a slice[byte] after a UTF-8 check; NotText when they are not UTF-8 or hold a zero byte. The caller owns it and frees it with free
 
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
 **Its errors:**
 
@@ -1107,7 +1158,7 @@ meem
 
 ## `sub`
 
-**Form:** `sub(text, start, end)   or   sub(text, start)`
+- `sub(text str, start i64[, end i64]) str`
 
 a part of the text (counted in characters) as a view over its own bytes, with no allocation and no copy (0.7.0); it lives as long as the original text does, and is never freed
 
@@ -1123,7 +1174,7 @@ world|hello
 
 ## `tracker`
 
-**Form:** `tracker(parent)`
+- `tracker(parent allocator) allocator`
 
 an allocator that wraps its parent and records every block: it catches a double free and a free with another allocator, and reports whatever was not freed at reset or at the end of the program
 
@@ -1142,7 +1193,7 @@ no leak
 
 ## `trim`
 
-**Form:** `trim(text)`
+- `trim(text str) str`
 
 the text without the spaces at its start and end (space, \t, \n, \r, \v, \f), as a view over its own bytes with no allocation (like sub)
 
@@ -1157,9 +1208,9 @@ func main():
 
 ## `try_alloc`
 
-**Form:** `try_alloc(type, count[, allocator])`
+- `try_alloc(T, count i64[, a allocator]) (slice[T], error?)`
 
-like alloc, but it returns (slice, error?): error.OutOfMemory when the allocation fails, instead of the runtime error
+like alloc, but it returns (slice[type], error?): error.OutOfMemory when the allocation fails, instead of the runtime error
 
 ```meem
 func main():
@@ -1176,7 +1227,7 @@ func main():
 
 ## `u16`
 
-**Form:** `u16(value)`
+- `u16(value T) u16`
 
 the value in the type 'u16': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
@@ -1191,7 +1242,7 @@ func main():
 
 ## `u32`
 
-**Form:** `u32(value)`
+- `u32(value T) u32`
 
 the value in the type 'u32': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
@@ -1206,7 +1257,7 @@ func main():
 
 ## `u64`
 
-**Form:** `u64(value)`
+- `u64(value T) u64`
 
 the value in the type 'u64': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
@@ -1221,9 +1272,7 @@ func main():
 
 ## `u8`
 
-**Form:** `u8(value)`
-
-Other spellings of the name: `byte`
+- `u8(value T) u8`
 
 the value in the type 'u8': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
@@ -1239,11 +1288,11 @@ func main():
 
 ## `upper`
 
-**Form:** `upper(text[, allocator])`
+- `upper(text str[, a allocator]) str`
 
 turns Latin letters into upper case
 
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
 ```meem
 func main():
@@ -1256,11 +1305,11 @@ MEEM MEEM
 
 ## `values`
 
-**Form:** `values(map[, allocator])`
+- `values(table map[K, V][, a allocator]) list[V]`
 
 a new list of the map's values in insertion order, from the allocator (if left out, the default); the values themselves are not copied (a list in the map is that same list)
 
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
 ```meem
 func main():
@@ -1274,7 +1323,7 @@ func main():
 
 ## `wrapping`
 
-**Form:** `wrapping(value, type)`
+- `wrapping(value A, B) B`
 
 the value in the written integer type by cutting its bits (defined wrapping): wrapping(300, byte) is 44
 
@@ -1293,7 +1342,7 @@ func main():
 
 ## `wrapping_add`
 
-**Form:** `wrapping_add(a, b)`
+- `wrapping_add(a T, b T) T`
 
 adds two integers with defined wrapping on overflow (two's complement at their type's width), with no runtime error
 
@@ -1308,7 +1357,7 @@ func main():
 
 ## `wrapping_mul`
 
-**Form:** `wrapping_mul(a, b)`
+- `wrapping_mul(a T, b T) T`
 
 multiplies two integers with defined wrapping on overflow (two's complement at their type's width), with no runtime error
 
@@ -1323,7 +1372,7 @@ func main():
 
 ## `wrapping_sub`
 
-**Form:** `wrapping_sub(a, b)`
+- `wrapping_sub(a T, b T) T`
 
 subtracts two integers with defined wrapping on overflow (two's complement at their type's width), with no runtime error
 

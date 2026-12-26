@@ -1,18 +1,20 @@
-# الدوال
+# Functions
 
-**القاعدة.** `func name(param type, ...) kind_alirjaa:` ثم الجسم. ودالة لا ترجع قيمة تُكتب بلا نوع إرجاع: `func log(m str):`
-(منذ 0.20.1)، وكذلك نوع الدالة: `func(str)`. وكتابة `void` خطأ ترجمة (`E0587` منذ 0.20.2). الدالة في
-المستوى الأعلى وحده (لا دوال متداخلة)، وتُستدعى **بعد** تعريفها في الملف. كل مسار في دالة لها نوع إرجاع ينتهي بـ`return`،
-وإلا **خطأ ترجمة** (`E0266`؛ كان تحذيراً حتى 0.17.0).
+**The rule.** `func name(param type, ...) return_type:` and then the body. A function that returns nothing is written with no
+return type, `func log(m str):` (since 0.20.1), and so is a function type: `func(str)`. Writing `void` is a compile error
+(`E0587` since 0.20.2). A function is defined at the top level only (none inside another). Every path in a function with a
+return type ends with `return`, or it is **a compile error** (`E0266`; a warning until 0.17.0).
 
-- **الدالة العامة الضمنية** (القاعدة رسمية منذ 0.11.0): معامل نوعه صنف حاوية بلا عناصر (`q list`، `d map`) يجعل
-  الدالة تُنسخ لكل نوع وسيط تُستدعى به، ونوع ما ترجعه يُستنتج لكل نسخة. وهي اختصار للأنواع المعمَّمة التي صارت في اللغة منذ 0.15.0 (`داله
-  ف[ن](ق قائمة[ن])`، [14-generics.md](14-generics.md))، لا طريقة ثانية. ولا تُؤخذ قيمة (مؤشر الدالة بأنواع ثابتة).
-- **المعامل للقراءة، والتعديل بـ`&`** (منذ 0.20.0، البند 5): الدالة لا تسند إلى معاملها ولا تعدّل حقلاً ولا عنصراً
-  فيه ولا تعدّله بمدمجة (`append` و`insert` و`sort` و`reverse` و`remove` و`free`)، وإلا **خطأ ترجمة** (`E0565`).
-  ومن أراد أن يظهر تعديله عند المستدعي كتب `&النوع` في التوقيع و`&` عند النداء:
+- **The implicit generic function** (the rule is official since 0.11.0): a parameter whose type is a container kind with no item
+  type (`q list`, `d map`) makes the function copied for every argument type it is called with, and what it returns is
+  inferred for each copy. It is a short form of a generic function (`func f[T](q list[T])`,
+  [14-generics.md](14-generics.md)), not a second way. It is not taken as a value (a function pointer has fixed types).
+- **A parameter is read-only, and `&` lets a function change it** (since 0.20.0): a function does not assign to its parameter,
+  does not change a field or an item of it, and does not change it with a builtin (`append`, `insert`, `sort`, `reverse`,
+  `remove`, `free`), or it is **a compile error** (`E0565`). To let the caller see a change, write `&type` in the signature
+  and `&` at the call:
 
-```ميم
+```meem
 struct point:
     x i64
     y i64
@@ -26,23 +28,25 @@ func main():
     print(pt.x)
 ```
 
-```الناتج
+```output
 6
 ```
 
-- و`&` في الموضعين معاً: التوقيع يقول إن الدالة تغيّر، والنداء يقول إن هذه القيمة بالذات تُغيَّر. وتركها في
-  أحدهما خطأ ترجمة (`E0568` و`E0569`). والمعامل متغيرُ عملٍ يُكتب نسخةً محلية: `m = n` (والحاوية `m = copy(q)`).
-- المعامل العادي يُمرَّر كالإسناد: القائمة والقاموس مقبضان يشاركان عناصرهما، والهيكل والمصفوفة يُنسخان؛ و`&`
-  تجعل خانة المستدعي نفسها هي خانة المعامل، فيظهر فيها كل تغيير (حتى نموّ القائمة).
-- المرجع استعارة لا تُخزَّن: `&` تُكتب وسيطاً وحدها، لا في نوع متغير ولا حقل ولا إرجاع (`E0572`)، ومكانها متغير
-  أو حقل فيه (`E0571`)، ونوعها نوع المعامل نفسه بلا توسيع (`E0570`). والذاكرة اليدوية تبقى بـ`pointer[T]`
+- `&` is written in both places: the signature says the function changes it, and the call says this very value is changed.
+  Leaving it out of either is a compile error (`E0568` and `E0569`). For a working variable take a local copy: `m = n` (and
+  for a container `m = copy(q)`).
+- An ordinary parameter is passed as an assignment is: a list and a map are handles that share their items, a struct and an
+  array are copied. `&` makes the caller's own slot the parameter's slot, so every change shows in it (even a list growing).
+- A reference is a loan that is not stored: `&` is written on an argument only, not in the type of a variable, a field or a
+  return value (`E0572`). What it takes is a variable or a field of one (`E0571`), and its type is exactly the parameter's
+  with no widening (`E0570`). Manual memory stays with `pointer[T]`
   ([08-memory.md](08-memory.md)).
-- آخر معامل من النوع `allocator` يجوز تركه: يُمرَّر الافتراضي ([08-memory.md](08-memory.md)).
-- العودية مسموحة؛ امتلاء المكدس خطأ تشغيل لا انهيار.
-- **مؤشر الدالة** (منذ 0.7.0): النوع `func(i64) i64`، والقيمة اسم دالة معرَّفة بلا أقواس، ويُستدعى باسم متغير أو معامل، أو بتعبير (منذ 0.8.0): `q[0](x)`، `z.f(x)`، `pick(1)(9)`.
-- `danger func` دالة جسمها منطقة خطرة ([09-low-level.md](09-low-level.md)).
+- A last parameter of type `allocator` may be left out: the default is passed ([08-memory.md](08-memory.md)).
+- Recursion is allowed; a full stack is a runtime error, not a crash.
+- **A function pointer** (since 0.7.0): its type is `func(i64) i64`, its value is the name of a defined function with no brackets, and it is called through the name of a variable or a parameter, or through an expression (since 0.8.0): `q[0](x)`, `z.f(x)`, `pick(1)(9)`.
+- `danger func` is a function whose body is a danger region ([09-low-level.md](09-low-level.md)).
 
-```ميم
+```meem
 func akbr_item(q list) i64:
     max = q[0]
     loop z in q:
@@ -65,13 +69,13 @@ func main():
     print(akbr_item([3, 9, 2]), " ", apply(double, 21), " ", factorial(10))
 ```
 
-```الناتج
+```output
 9 42 3628800
 ```
 
-واستدعاء التعبير (منذ 0.8.0): عنصر قائمة من الدوال، وحقل من نوع `func`، ونتيجة دالة ترجع دالة:
+Calling an expression (since 0.8.0): an item of a list of functions, a field of a `func` type, and the result of a function that returns a function:
 
-```ميم
+```meem
 func twice(x i64) i64:
     return x * 2
 
@@ -93,15 +97,15 @@ func main():
     print(q[0](5), " ", z.f(7), " ", pick(1)(9))
 ```
 
-```الناتج
+```output
 10 49 81
 ```
 
 
 
-**مؤشر دالة قد تفشل** (منذ 0.14.0، وبصيغة 0.19.0): `func(i64) (i64, error?)` نوعاً لمتغير أو حقل أو معامل أو قيمة قاموس، والاستدعاء عبره يُفكَّك ويُفحص كأي نداء (`value, err = f(5)`). المطابقة في الفشل تامة (دالة `i64` لا تُسند إلى `func(i64) (i64, error?)`)، والدالة الخارجية لا تُؤخذ قيمة.
+**A pointer to a function that may fail** (since 0.14.0, in the form of 0.19.0): `func(i64) (i64, error?)` is the type of a variable, a field, a parameter or a map value, and a call through it is taken apart and checked like any other (`value, err = f(5)`). Whether it may fail must match exactly (a function returning `i64` is not assigned to `func(i64) (i64, error?)`), and an extern function is not taken as a value.
 
-```ميم
+```meem
 errors:
     negative
 func double_positive(x i64) (i64, error?):
@@ -122,19 +126,19 @@ func main():
     free(handlers)
 ```
 
-```الناتج
+```output
 10 -1
 ```
 
 
-**القيود المعروفة.** لا قيم افتراضية للمعاملات (إلا المخصص الأخير)، ولا وسائط مسمّاة (إلا لإنشاء الهياكل). لا إغلاقات.
-ومؤشر الدالة المعمَّم (نوع معامله من نوع آخر) بعد 1.0.
+**Known limits.** Parameters have no default values (except the last allocator), and arguments are not named (except when
+building a struct). There are no closures over variables. A generic function pointer comes after 1.0.
 
-**أخطاء محتملة.**
+**Likely errors.**
 
-المعامل للقراءة (منذ 0.20.0): الدالة التي تغيّره تأخذه بـ`&`، والمنادي يمرّره `&n`.
+A parameter is read-only (since 0.20.0): a function that changes it takes it with `&`, and the caller passes `&n`.
 
-```ميم
+```meem
 func bump(x i64):
     x += 1
 
@@ -144,8 +148,8 @@ func main():
     print(n)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 

@@ -1,23 +1,23 @@
-# المعمّم: الدوال والهياكل والتعدادات
+# Generics: functions, structs and enums
 
-**الميزة (الدوال منذ 0.15.0، والهياكل والتعدادات منذ 0.16.0).** `func name[n](...)` تُعلن دالة معمّمة، و`struct name[n]:`
-و`enum name[n]:` نوعاً معمّماً، بمعامل نوع واحد أو أكثر؛ المجمّع ينسخ كلاً منها لكل تركيبة أنواع تُستعمل بها،
-بلا كلفة وقت تشغيل: النسخة كما لو كتبتها بالأنواع الملموسة.
+**The feature (functions since 0.15.0, structs and enums since 0.16.0).** `func name[T](...)` declares a generic function, and
+`struct name[T]:` and `enum name[T]:` a generic type, with one type parameter or more. The compiler copies each of them for every
+combination of types it is used with, at no cost while the program runs: a copy is what you would have written with the concrete types.
 
-## الصيغة
+## The form
 
 ```
 func name[T](param T, ...) T:
     ...
 ```
 
-- معاملات النوع بين `[` و`]` مفصولة بفاصلة؛ أسماؤها حروف كبيرة أو كلمات قصيرة (العرف: `T` و`U` و`K`).
-- تُكتب في أنواع المعاملات ونوع الإرجاع مثلها مثل أي نوع آخر.
-- **لا كلمات محجوزة جديدة:** `[` و`]` رموز ترقيم موجودة.
+- The type parameters go between `[` and `]`, separated by commas; their names are capital letters or short words (by custom `T`, `U` and `K`).
+- They are written in the types of parameters and in the return type like any other type.
+- **No new reserved words:** `[` and `]` are punctuation that was already there.
 
-## مثال: دالة ذات معامل نوع واحد
+## Example: a function with one type parameter
 
-```ميم
+```meem
 func max[n](a n, b n) n:
     if a > b:
         return a
@@ -28,16 +28,16 @@ func main():
     print(max(1.5, 0.5))
 ```
 
-```الناتج
+```output
 20
 1.5
 ```
 
-استدعاء `max(10, 20)` ينشئ نسخة للأعداد الصحيحة داخلياً، واستدعاء `max(1.5, 0.5)` نسخة للكسور (`fn_max_1` و`fn_max_2` في الشيفرة المولَّدة)؛ كل نسخة مستقلة ومحسوبة بأنواعها.
+The call `max(10, 20)` makes a copy for integers, and `max(1.5, 0.5)` a copy for fractions (`fn_max_1` and `fn_max_2` in the generated code); each copy is independent and worked out with its own types.
 
-## مثال: معاملا نوع مستقلان
+## Example: two independent type parameters
 
-```ميم
+```meem
 func swap[n, m](a n, b m) m:
     return b
 
@@ -46,22 +46,22 @@ func main():
     print(swap("text", 3.14))
 ```
 
-```الناتج
+```output
 text
 3.14
 ```
 
-## التحقق من الأنواع
+## Checking the types
 
-الأنواع تُفحص داخل كل نسخة، لا في تعريف الدالة. إن استدعيتها بأنواع لا تدعم العملية المطلوبة (`>` بين نصين مثلاً) يبلّغ المجمّع عن الخطأ في موضع الاستدعاء.
+Types are checked inside each copy, not in the function's definition. If you call it with types that do not support the operation it needs (`>` between two lists, for example), the compiler reports the error at the call.
 
 ---
 
-# الهياكل المعمّمة (0.16.0)
+# Generic structs (0.16.0)
 
-`struct name[n]:` يُعلن هيكلاً بمعاملات نوع تُكتب في أنواع حقوله:
+`struct name[T]:` declares a struct whose type parameters are written in the types of its fields:
 
-```ميم
+```meem
 struct pair[a, b]:
     first a
     second b
@@ -71,18 +71,18 @@ func main():
     print(zz.first, " ", zz.second)
 ```
 
-```الناتج
+```output
 Oscar 31
 ```
 
-**البناء يستنتج معاملات النوع من قيم الحقول**، كما تستنتج الدالة أنواعها من وسائطها. و`pair[str, i64]`
-و`pair[f64, bool]` **نوعان مختلفان**، لكلٍّ نسخته وتخطيطه في الذاكرة.
+**Building one infers the type parameters from the values of the fields**, as a function infers its types from its arguments.
+`pair[str, i64]` and `pair[f64, bool]` are **two different types**, each with its own copy and layout in memory.
 
-## معاملات النوع الصريحة
+## Explicit type parameters
 
-حين لا تحدد القيم المعاملات — القائمة الفارغة مثلاً — تُكتب بين قوسين مربعين قبل الأقواس:
+When the values do not settle the parameters (an empty list, for example), they are written in square brackets before the round ones:
 
-```ميم
+```meem
 struct box[n]:
     items list[n]
 
@@ -92,24 +92,24 @@ func main():
     print(len(y.items), " ", y.items[0])
 ```
 
-```الناتج
+```output
 1 7
 ```
 
-الفاصلة داخل `[` بعد اسم نوع معمّم ليست فهرسةً، فلا التباس: `pair[str, f64]("طول", 2.5)`.
+A comma inside `[` after the name of a generic type is not an index, so there is no ambiguity: `pair[str, f64]("length", 2.5)`.
 
-## النوع المعمّم في التوقيعات والحقول
+## A generic type in signatures and fields
 
-يُكتب بمعاملاته الملموسة كأي نوع آخر:
+It is written with its concrete parameters like any other type:
 
 ```
 func first_pair(w pair[str, i64]) str:
     return w.first
 ```
 
-## العودية
+## Recursion
 
-الهيكل المعمّم يذكر نفسه **عبر المؤشر أو القائمة** بمعاملاته نفسها، لا بنوع مركّب منها:
+A generic struct names itself **through a pointer or a list** with the same parameters, not with a type built from them:
 
 ```
 struct node[n]:
@@ -117,16 +117,16 @@ struct node[n]:
     next pointer[node[n]]
 ```
 
-أما `struct x[n]: inside pointer[x[list[n]]]` فكل نسخة تطلب نسخة بنوع أكبر، فلا ينتهي النسخ: يرفضه المجمّع
-برسالة `E0508` عند عمق 10.
+In `struct x[n]: inside pointer[x[list[n]]]` every copy asks for a copy with a bigger type, so the copying never ends: the
+compiler refuses it with the message `E0508` at depth 10.
 
 ---
 
-# التعدادات المعمّمة (0.16.0)
+# Generic enums (0.16.0)
 
-`enum name[n]:` يُعلن اتحاداً موسوماً بمعاملات نوع في حمولة أعضائه:
+`enum name[T]:` declares a tagged union whose type parameters are in the fields of its members:
 
-```ميم
+```meem
 enum result[n]:
     done(value n)
     fail(line i64)
@@ -138,43 +138,43 @@ func show(r result[i64]):
         case result.fail(x):
             print("failed on line ", x)
 
-const r = result.done(2.5)          // ن = كسر64 من الحمولة
+const r = result.done(2.5)          // T = f64, from the field
 
 func main():
     show(result[i64].done(5))
 ```
 
-```الناتج
+```output
 done: 5
 ```
 
-- البناء الصريح `result[i64].done(5)`، والمستنتج `result.done(5)` من نوع الحمولة.
-- **في `match` يُكتب اسم القالب بلا معاملات** (`case result.done(q)`)، كما كُتب التعريف؛ ونوع الرابط `q`
-  هو نوع الحقل في تلك النسخة.
-- الاكتمال مفحوص لكل نسخة كالتعداد الموسوم العادي (انظر [12-enums.md](12-enums.md)).
+- The explicit form is `result[i64].done(5)`; `result.done(5)` infers the parameter from the field's type.
+- **In a `match` the template's name is written with no parameters** (`case result.done(q)`), as in the definition, and the type of
+  the name `q` is the field's type in that copy.
+- Completeness is checked for each copy as for an ordinary tagged union (see [12-enums.md](12-enums.md)).
 
-لا `choice[n]` ولا `result[n, e]` في المكتبة: اللغة فيها `n?` و`!n` أصلاً.
-
----
-
-# أسماء النسخ وعددها
-
-- **أسماء النسخ ثابتة** مشتقة من الأنواع لا من عدّاد: `pair[str,i64]`، فيُقرأ الـIR والتتبّع وتبقى الأسماء
-  نفسها بين بنائين.
-- **نسخة واحدة لكل تركيبة** في البرنامج كله؛ وما لا يُستعمل لا يُولَّد.
-- فوق **256 نسخة** لاسم واحد يُبلَّغ عنه مع `--warn-unproven` (`E0514`): كل نسخة شيفرة مستقلة في الملف المبني.
+The library has no `choice[n]` and no `result[n, e]`: the language already has `T?` and `(T, error?)`.
 
 ---
 
-# المقارنة المشتقة: `==` و`<` لكل هيكل (0.20.0)
+# The names and the number of copies
 
-منذ 0.20.0 (البند 4) **لا `trait` ولا `impl`**: المقارنة تُشتق من بنية النوع بلا إعلان، والدالة
-المعمّمة تأخذ معامل نوعها **بلا قيد** وتُفحص **عند النسخ**: إن استُدعيت بنوع لا يدعم العملية ظهر الخطأ
-على السطر الذي يعملها داخل الدالة.
+- **The names of copies are fixed**, made from the types and not from a counter: `pair[str,i64]`. The IR and the traces can be
+  read, and the names stay the same from one build to the next.
+- **One copy for each combination** in the whole program, and what is not used is not generated.
+- Above **256 copies** for one name it is reported with `--warn-unproven` (`E0514`): each copy is separate code in the built file.
 
-## الاشتقاق
+---
 
-```ميم
+# The derived comparison: `==` and `<` for structs (0.20.0)
+
+Since 0.20.0 there is **no `trait` and no `impl`**: the comparison is derived from the shape of the type with no declaration. A
+generic function takes its type parameter **with no constraint** and is checked **when it is copied**: called with a type that
+does not support the operation, the error shows on the line inside the function that uses it.
+
+## The derivation
+
+```meem
 struct point:
     x i64
     y i64
@@ -184,38 +184,38 @@ func main():
     print(a == point(1, 2), " ", a < point(1, 3), " ", a != point(3, 4), " ", a >= point(1, 2))
 ```
 
-```الناتج
+```output
 true true true true
 ```
 
-- `==` **تلقائية لكل هيكل**: كل الحقول متساوية.
-- `<` **تلقائية كذلك، معجمية بترتيب تعريف الحقول**: أول حقل يختلف يحكم.
-- `>` و`<=` و`>=` تُبنى من `<`، و`!=` من `==`.
-- **الحقل الذي هو هيكل يُقارن بالاشتقاق نفسه** (متداخلاً، حقلاً حقلاً).
-- **دالة المبرمج تتقدّم**: `func ==(a T, b T) bool` أو `func <(a T, b T) bool` في الوحدة تحكم محل
-  الاشتقاق، في الهيكل نفسه وفي الحقل الذي نوعه ذلك الهيكل.
+- `==` is **automatic for a struct**: every field is equal.
+- `<` is **automatic too, by the fields in the order they are defined**: the first field that differs decides.
+- `>`, `<=` and `>=` are built from `<`, and `!=` from `==`.
+- **A field that is a struct is compared by the same derivation** (nested, field by field).
+- **Your own function comes first**: `func ==(a T, b T) bool` or `func <(a T, b T) bool` in the module takes the place of the
+  derivation, for the struct itself and for a field whose type is that struct.
 
-## الحقل الذي لا يُقارن: خطأ ترجمة
+## A field that is not compared: a compile error
 
-الهيكل الذي فيه حقل لا يُقارن (قائمة أو مصفوفة أو قاموس أو مؤشر أو شريحة أو قيمة اختيارية) لا تُشتق له
-مقارنة، وأول مقارنة عليه **خطأ ترجمة يسمّي الحقل** (`E0580`):
+A struct with a field that is not compared (a list, an array, a map, a pointer, a slice or an optional value) gets no comparison,
+and the first comparison on it is **a compile error that names the field** (`E0580`):
 
 ```
 [semantic error E0580] 7:9 - 'struct holder' cannot be compared with '==': the field 'items' of type 'list[i64]' cannot be
   hint: the comparison of a struct is derived field by field, and 'holder.items' has no comparison. ...
 ```
 
-وعلاجه: قارن الحقول التي تُقارن واحداً واحداً، أو اكتب `func ==` للنوع.
+The way out: compare the fields that can be compared one by one, or write a `func ==` for the type.
 
-## التعداد
+## Enums
 
-- التعداد **بلا حمولة** عدد صحيح: يُساوى ويُرتَّب ويُجزَّأ كما هو.
-- **الاتحاد الموسوم** (عضو بحمولة): `==` و`!=` مشتقتان بالوسم ثم الحمولة، **ولا ترتيب** بين أعضائه
-  (`<` خطأ ترجمة `E0581`، وعلاجه `match` أو دالة مكتوبة).
+- An enum **with no fields** is an integer: it is equal, ordered and hashed as one.
+- **A tagged union** (a member with fields): `==` and `!=` are derived by the tag and then the fields, and its members have **no
+  order** (`<` is the compile error `E0581`; the way out is `match` or a function you write).
 
-## الدالة المعمّمة بلا قيد
+## A generic function with no constraint
 
-```ميم
+```meem
 func min[n](a n, b n) n:
     if a < b:
         return a
@@ -225,18 +225,18 @@ func main():
     print(min(7, 3), " ", min("b", "a"))
 ```
 
-```الناتج
+```output
 3 a
 ```
 
-ولو استُدعيت بنوع لا يُرتَّب ظهر الخطأ على `a < b` داخل `min` لا على توقيعها.
+Called with a type that has no order, the error shows on `a < b` inside `min`, not on its signature.
 
-## مفتاح القاموس من نوع المبرمج
+## Your own type as a map key
 
-كل هيكل **كل حقوله تُجزَّأ** (عدد صحيح أو نص أو رمز أو منطقي أو تعداد أو هيكل مثله) يصلح مفتاحاً بلا
-إعلان: تُجزَّأ حقوله وتُقارن، وحقل النص **ببايتاته لا بمؤشره**.
+A struct **whose every field is hashed** (an integer, a text, a character, a boolean, an enum, or a struct like it) is a map key
+with no declaration: its fields are hashed and compared, a text field **by its bytes and not by its pointer**.
 
-```ميم
+```meem
 struct key:
     number i64
     name str
@@ -247,21 +247,21 @@ func main():
     print(len(d), " ", d[key(1, "A")])
 ```
 
-```الناتج
+```output
 1 10
 ```
 
-وحقل الكسر (`f32`/`f64`) لا يُجزَّأ، فهيكل فيه كسر ليس مفتاحاً (`E0248`) وإن كان يُقارن.
+A fraction field (`f32`/`f64`) is not hashed, so a struct with one is not a key (`E0248`), although it is compared.
 
 ---
 
-# القيود
+# Limits
 
-- **لا تعدد أشكال حركي**: المعمّم قالب يُنسخ لكل تركيبة أنواع؛ ولقيم من أنواع مختلفة استعمل تعداداً بحمولة.
-- **لا قيود على معاملات النوع** منذ 0.20.0: الفحص عند النسخ، فرسالة الخطأ تقول السطر الذي يعمل العملية.
-- **لا معمّم في `cstruct` ولا `extern`** (`E0511` و`E0515`): تخطيط C وتوقيع دالته نوع واحد ثابت.
-- مؤشر الدالة المعمّمة (أخذها قيمة بلا استدعاء) غير مدعوم.
-- **معاملات نوع صريحة على اسم مؤهَّل** (`module.fn[i64](...)`) غير مدعومة؛ الاستنتاج يكفي، ومكتبة
-  `collections` مبنية عليه.
-- **النوع المعمَّم المؤهَّل يُكتب نوعاً منذ 0.17.3**: `collections.Stack[i64]` في التصريح والمعامل والإرجاع
-  والحقل وداخل `pointer[...]`، وبمعامل نوع كذلك (`collections.Stack[n]` في دالة معمَّمة). وكان خطأً نحوياً حتى 0.17.2.
+- **No dynamic polymorphism**: a generic is a template copied for each combination of types; for values of different types use an enum with fields.
+- **No constraints on type parameters** since 0.20.0: the check is made on copying, so the error names the line that does the operation.
+- **No generics in a `cstruct` or an `extern`** (`E0511` and `E0515`): C's layout and a C function's signature are one fixed type.
+- A pointer to a generic function (taking it as a value without a call) is not supported.
+- **Explicit type parameters on a qualified name** (`module.fn[i64](...)`, `module.Enum[i64].member(...)`) are not supported;
+  inference is enough, and the `collections` library is built on it.
+- **A qualified generic type is written as a type since 0.17.3**: `collections.Stack[i64]` in a declaration, a parameter, a return
+  type, a field and inside `pointer[...]`, and with a type parameter too (`collections.Stack[T]` in a generic function).

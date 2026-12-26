@@ -1,23 +1,24 @@
 # The low-level layer: `danger`, slices and pointers
 
-**The rule (since 0.7.0).** Raw memory operations go inside `danger:` (a block) or a `danger func`, and `--no-unsafe` forbids them. The details and the design
-decisions are in `low-level.md` in the compiler repository.
+**The rule (since 0.7.0).** Raw memory operations go inside `danger:` (a block) or a `danger func`, and `--no-unsafe` forbids them.
+The details and the design decisions are in [../../low-level.md](../../low-level.md).
 
 | Form | Where | What it does |
 |---|---|---|
-| `alloc(type, count[, m])` | Anywhere | A zeroed block as a **slice** `slice[type]`, with bounds checks; `free(s[, m])` |
-| `try_alloc(...)` | Anywhere | The same, but it returns `(slice[type], error?)`: on failure `error.OutOfMemory` |
-| `alloc_raw(type, count[, m])` | `danger` | The block as a pointer `pointer[type]`, indexed `m[f]` with no check (`--debug-mem` checks it) |
-| `slice(m, len)` and `raw_slice(p, type, len)` | `danger` | A slice over a pointer or over memory from C |
-| `chunk(s, from, to)` | Anywhere | A part of a slice, checked |
-| `convert(value, type)` | `danger` | A pointer to a pointer, a pointer to `raw_pointer` and back, and a slice to a slice |
-| `size_of(type)` | Anywhere | The bytes of an element |
-| `unchecked expression` | `danger` | Indexing with no bounds check, and a numeric conversion that truncates with no range check (`unchecked u8(x)`) |
-| `new(value[, m])`, `deref(m)` and `free(m)` | Anywhere | One slot on the heap |
+| `alloc(type, count[, m])` | anywhere | a zeroed block as **a slice** `slice[type]` with bounds checks; `free(sh[, m])` |
+| `try_alloc(...)` | anywhere | the same, but it returns `(slice[type], error?)`: `error.OutOfMemory` when it fails (since 0.7.0) |
+| `alloc_raw(type, count[, m])` | `danger` | the block as a pointer `pointer[type]`, whose indexing `m[i]` is not checked (`--debug-mem` checks it) |
+| `slice(m, len)` and `raw_slice(e, type, len)` | `danger` | a slice over a pointer, or over memory from C |
+| `chunk(sh, from, to)` | anywhere | a part of a slice, checked |
+| `convert(value, type)` | `danger` | a pointer to another pointer, a pointer to `raw_pointer` and back, and a slice to another slice |
+| `size_of(type)` | anywhere | the bytes of one item |
+| `unchecked expression` | `danger` | indexing with no bounds check, and a number conversion that cuts with no range check (`unchecked u8(x)`) |
+| `new(value[, m])`, `deref(m)` and `free(m)` | anywhere | one slot on the heap |
 
-The sized numbers (`i8` to `u64`, `byte`, `f32`, `f64`) are full value types since 0.12.0
-([02-types.md](02-types.md)): a block's element has its type, writing into it takes a value of its type or of a type that widens to it safely, and narrowing is explicit
-(`i32(x)`) and checks the range (runtime error `E0328`), except inside `unchecked`, where it truncates. A literal outside the type's range is a compile error (`E0457`).
+Numbers with their widths (`i8` to `u64`, `byte`, `f32`, `f64`) are full value types since 0.12.0 ([02-types.md](02-types.md)): an
+item of a block has the block's type, and is written with a value of that type or of one that widens to it safely. Narrowing is
+explicit (`i32(x)`) and its range is checked (the runtime error `E0328`), except inside `unchecked`, where it cuts. A literal
+outside the type's range is a compile error (`E0457`).
 
 ```meem
 func main():
@@ -38,10 +39,10 @@ func main():
 ```
 
 
-**Known limits.** No pointer arithmetic (`m + 1`). A pointer carries no length: indexing it outside the block is undefined behaviour in
-a normal run. The detector does not check the bounds of memory from C.
+**Known limits.** There is no address arithmetic on a pointer (`m + 1`). A pointer carries no length: indexing it outside the block
+is undefined behaviour in an ordinary run. The tracker does not check the bounds of memory that came from C.
 
-**Possible errors.**
+**Likely errors.**
 
 ```meem
 func main():

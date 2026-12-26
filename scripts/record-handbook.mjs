@@ -6,9 +6,10 @@
 //   MEEM_BIN=/path/to/meem node scripts/record-handbook.mjs           record
 //   MEEM_BIN=/path/to/meem node scripts/record-handbook.mjs --check   only compare, change nothing (fails on a difference)
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, mkdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
+import { execFile } from 'node:child_process';
 import path from 'node:path';
-import { meem, meemJson, root } from './lib/meem.mjs';
+import { MEEM_BIN, meemJson, root } from './lib/meem.mjs';
 import { hbDir, hbFiles, parseExamples, formatError } from './lib/handbook.mjs';
 
 const check = process.argv.includes('--check');
@@ -19,17 +20,32 @@ const problems = [];
 
 function run(code, flags = []) {
   const tmp = mkdtempSync(path.join(tmpdir(), 'meem-hb-'));
-  try {
-    const file = path.join(tmp, 'example.me');
-    writeFileSync(file, code.endsWith('\n') ? code : code + '\n');
-    const env = { ...process.env };
-    delete env.MEEM_PATH;
-    const r = meem(['run', file, ...flags], { cwd: tmp, input: '', env });
-    return { stdout: r.stdout, stderr: r.stderr, exit: r.status };
-  } finally {
-    rmSync(tmp, { recursive: true, force: true });
-  }
+  const file = path.join(tmp, 'example.me');
+  writeFileSync(file, code.endsWith('\n') ? code : code + '\n');
+  const env = { ...process.env };
+  delete env.MEEM_PATH;
+  return new Promise((resolve, reject) => {
+    const child = execFile(MEEM_BIN, ['run', file, ...flags], { cwd: tmp, env, encoding: 'utf8', timeout: 300_000, maxBuffer: 64 << 20 }, (e, stdout, stderr) => {
+      rmSync(tmp, { recursive: true, force: true });
+      if (e && typeof e.code !== 'number') reject(e); // could not start, or was killed
+      else resolve({ stdout, stderr, exit: e ? e.code : 0 });
+    });
+    child.stdin.on('error', () => {}); // the program ended without reading its input
+    child.stdin.end();
+  });
 }
+
+// Every example is a program of its own in its own folder, so they run a few at a time (three quarters of the cores).
+const results = new Map();
+const queue = hbFiles().flatMap((file) => parseExamples(readFileSync(path.join(hbDir, file), 'utf8')).map((e) => ({ key: `${file}#${e.n}`, code: e.code })));
+const worker = async () => {
+  for (let job; (job = queue.shift()); ) {
+    const r = await run(job.code);
+    const s = r.exit === 0 && r.stderr === '' ? await run(job.code, ['--strict']) : null;
+    results.set(job.key, { r, s });
+  }
+};
+await Promise.all(Array.from({ length: Math.max(1, Math.floor(availableParallelism() * 0.75)) }, worker));
 
 for (const file of hbFiles()) {
   const full = path.join(hbDir, file);
@@ -39,10 +55,9 @@ for (const file of hbFiles()) {
   const found = parseExamples(text);
   // from the last example to the first, so the line numbers of the earlier ones stay valid
   for (const e of [...found].reverse()) {
-    const r = run(e.code);
+    const { r, s } = results.get(`${file}#${e.n}`);
     const m = { path: `${prefix}${file}#${e.n}`, title, topic: file.split('/')[0], tags: [], flags: [], ...r, version: version.version };
-    if (r.exit === 0 && r.stderr === '') {
-      const s = run(e.code, ['--strict']);
+    if (s) {
       if (s.exit !== 0 || s.stdout !== r.stdout) problems.push(`${file}#${e.n}: fails with --strict (exit ${s.exit})`);
     }
     const kind = r.exit === 0 && r.stderr === '' ? 'output' : 'error';

@@ -1,17 +1,20 @@
 # Calling C (FFI)
 
-**The rule.** `extern "library" func name(param c_type, ...) c_type as "c_name"` at the top level declares a function from a C library;
-with no library it comes from the C library itself. The types in the signature are C types (their table is in [01-lexicon.md](01-lexicon.md)). The symbol is checked before
-running: a missing one is a compile error with code 2. `--no-ffi` forbids `extern` in the user's program (not in the standard library). The details are in
-`stdlib-design.md` and `low-level.md` in the compiler repository.
+**The rule.** `extern "library" func name(param C_type, ...) C_type as "name_in_C"` at the top level declares a function from a C
+library; with no library it comes from the C library itself. The types in the signature are C types (their table is in
+[01-lexicon.md](01-lexicon.md)). The symbol is looked for before the program runs: a missing one is a compile error with exit
+code 2. `--no-ffi` forbids `extern` in a user program (not in the standard library). The details are in
+[../../stdlib-design.md](../../stdlib-design.md) and [../../low-level.md](../../low-level.md).
 
-- `str` is passed null-terminated; a string returned by C is copied (`owned_str`: copied, then the original is freed with `free`). A `str` is never NULL: C returning
-  NULL is a runtime error (`E0443`); `str?` (since 0.11.0, instead of `str_or_nil`) accepts NULL as a parameter and as a return value, and is nil then.
-- Sized numbers: a value outside the range of `i32` is a runtime error at the call.
-- Since 0.7.0: `cstruct` (C layout, `size_of` matches `sizeof`) and `pointer[cstruct]` in a signature, `c_str` (a `char *`
-  with no copy, with `c_str(n[, m])` and `from_c_str(p)`), and a Meem function passed by name to C (a callback).
-- **Threads through `extern`** (`pthread_create`, `thrd_create`) work in a direct run and built (since 0.12.0), but the runtime state is not
-  thread-safe and a data race is undefined behaviour: what is allowed and what is not is in `memory-safety.md` section 6 in the compiler repository.
+- A `str` is passed ending in a zero; a text that C returns is copied (`owned_str`: copied, and the original freed with `free`).
+  A `str` is never NULL: C returning NULL for one is a runtime error (`E0443`). `str?` (since 0.11.0) takes NULL as a
+  parameter and a return value, and is then nil.
+- Numbers go by width: a value outside the range of `i32` is a runtime error at the call.
+- Since 0.7.0: `cstruct` (C's layout; `size_of` equals `sizeof`) and `pointer[cstruct]` in the signature, `c_str` (`char *`
+  with no copy, with `c_str(n[, m])` and `from_c_str(e)`), and a Meem function passed to C by its name (a callback).
+- **Threads through `extern`** (`pthread_create`, `thrd_create`) work in a direct run and in a build (since 0.12.0), but the
+  runtime's state is not thread-safe and a race is undefined behaviour: what is allowed and what is not is in
+  [../../memory-safety.md](../../memory-safety.md), section 6.
 
 ```meem
 extern "m" func sqrt(x f64) f64 as "sqrt"
@@ -29,7 +32,7 @@ func main():
 ```
 
 
-**The opaque handle** (since 0.14.0): `cstruct name` with no colon and no fields is an opaque C type (like `struct FILE;` in C), used only as `pointer[name]`, so a file handle and a window handle are two types that do not mix; by value, with `deref` or with `size_of` it is error `E0478`.
+**An opaque handle** (since 0.14.0): `cstruct name` with no colon and no fields is an opaque C type (like `struct FILE;` in C). It is used only as `pointer[name]`, so a file handle and a window handle are two types that do not mix; by value, with `deref` or with `size_of` it is the error `E0478`.
 
 ```meem
 cstruct file_c
@@ -47,7 +50,7 @@ func main():
 ```
 
 
-**A struct is not passed to C by value** (since 0.14.0 an error with its own message, `E0477`, not a silent wrong result): the compiler does not yet write the ABI rules for passing a struct by value; pass a pointer, or write a small wrapper in C.
+**A struct is not passed to C by value** (since 0.14.0 this is an error with its own message, `E0477`, and not a silent wrong result): the compiler does not write the ABI rules for it yet. Pass a pointer, or write a small wrapper in C.
 
 ```meem
 cstruct pair:
@@ -71,10 +74,11 @@ exit code: 2
 ```
 
 
-**Known limits.** No variadic functions (`printf`). Lists, maps, structs and tuples are not passed by value. `long` in C corresponds to `i64` on Linux x86_64 only (on Windows `long` is 4 bytes: `i32`). A Meem function is passed to
-C by its name, not through a variable. C code that keeps a string pointer after it returns is the declaration writer's responsibility.
+**Known limits.** There are no functions with a variable number of arguments (`printf`). Lists, maps, structs and tuples are not
+passed by value. C's `long` is `i64` on Linux x86_64 only (on Windows `long` is 4 bytes: `i32`). A Meem function is passed to C
+by its name, not through a variable. If C keeps a pointer to a text after it returns, that is for the writer of the declaration to handle.
 
-**Possible errors.**
+**Likely errors.**
 
 ```meem
 extern "m" func odd(x f64) f64 as "no_such_function_xyz"

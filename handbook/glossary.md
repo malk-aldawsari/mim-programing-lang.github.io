@@ -1,47 +1,46 @@
-# المصطلحات
+# Glossary
 
-المصطلح كما يُكتب في الكتاب، ومقابله بالإنجليزية كما **تكتبه رسائل المجمّع** (منذ 0.18.0: الرسائل كلها
-إنجليزية)، ومعناه في ميم. الكلمات المفتاحية والأنواع بأسمائها في
+The terms this book and the compiler's messages use, and what they mean in Meem. The keywords and types are listed in
 [language/01-lexicon.md](language/01-lexicon.md).
 
-| المصطلح | English | المعنى في ميم |
-|---|---|---|
-| المجمّع | compiler | `meem`: يترجم البرنامج وينفّذه (`meem run b.me`) أو يبنيه ملفاً تنفيذياً (`meem build`) |
-| التشغيل المباشر | direct run | ترجمة في الذاكرة وتنفيذ فوري |
-| البناء | build | ملف تنفيذي مستقل |
-| خطأ ترجمة | compile error | يُكتشف قبل التنفيذ؛ رمز الخروج 2 |
-| خطأ تشغيل | runtime error | أثناء التنفيذ؛ رمز الخروج 3 |
-| تحذير | warning | لا يمنع التنفيذ؛ يصير خطأً مع `--strict`. والمشكلة المؤكدة خطأ ترجمة لا تحذير (منذ 0.17.0) |
-| تحذير استشاري | advisory warning | يبقى تحذيراً مع `--strict` |
-| صيغة مُزالة | removed form | صيغة قديمة صارت خطأ ترجمة في 0.8.0، ويكتب `--fix` بديلها |
-| المحلل اللفظي / النحوي / الدلالي | lexer / parser / semantic analyzer | مراحل الترجمة، بأسمائها في الرسائل |
-| التشخيص | diagnostic | خطأ أو تحذير بموضعه، ومنه خرج `--check --json` |
-| عقد الأدوات | tools contract | ما يعد به خرج JSON ورموز الخروج للمحرر والأدوات |
-| وحدة | module | ملف `.me` يُستورد |
-| المكتبة القياسية | standard library | الوحدات التي تأتي مع المجمّع |
-| مدمجة | builtin | دالة يعرفها المجمّع بلا استيراد |
-| مخصص | allocator | ما تُحجز منه الذاكرة وتُعاد إليه |
-| المخصص الافتراضي | default allocator | ما يُحجز منه حين لا يُذكر مخصص |
-| ساحة | arena | مخصص يعيد كل ما حُجز منه دفعة بـ`reset` |
-| كاشف | debug allocator | مخصص يبلّغ عن التسريب وسوء الاستعمال |
-| تسريب | leak | ذاكرة لم تُحرَّر قبل الخروج |
-| تحرير | free | إعادة ذاكرة إلى مخصصها |
-| خاتمة | defer | جملة مؤجلة إلى الخروج من الكتلة (`closure`) |
-| المنطقة الخطرة | unsafe block | `danger:`: عمليات الذاكرة الخام |
-| شريحة | slice | مؤشر وطول، بالقيمة، لا تملك |
-| مؤشر | pointer | عنوان خانة أو كتلة |
-| مؤشر خام | raw pointer | `void *` من C |
-| نوع بحجم ثابت | fixed-size type | `i32`، `byte`...: عدد بعرض محدد، نوع قيمة كامل منذ 0.12.0 |
-| عرض (نص) | view | نص على بايتات نص آخر بلا نسخ (`sub`، `trim`) |
-| نقطة ترميز | code point | وحدة العدّ في النصوص |
-| استدعاء خارجي | FFI | استدعاء دالة C بـ`extern` |
-| استدعاء عكسي | callback | دالة ميم تستدعيها C |
-| مؤشر دالة | function pointer | قيمة من نوع `func(...) kind` |
-| هيكل بتخطيط C | C struct | `cstruct` |
-| نسخة الدالة | function instance | نسخة دالة عامة لأنواع وسائط معينة |
-| نوع معمَّم | generic type | نوع بمعاملات نوع: `struct pair[a, b]`، `enum result[n]` (منذ 0.16.0) |
-| معامل النوع | type parameter | الاسم بين `[` و`]` في التعريف، يقوم مقام نوع يُعطى عند الاستعمال |
-| نسخة المعمَّم | monomorphized instance | النوع أو الدالة المولَّدة لتركيبة أنواع بعينها (`pair[str,i64]`) |
-| اشتقاق | derivation | `==` و`<` يكتبهما المجمّع حقلاً حقلاً لكل هيكل حين لا تُكتب دوالهما (منذ 0.20.0 بلا إعلان؛ و`trait` و`impl` حُذفتا) |
-| اتحاد موسوم | tagged union | تعداد أعضاؤه تحمل حمولة (`adw(name kind)`، منذ 0.15.0) |
-| الملعب | playground | تشغيل برنامج صغير على الموقع ([../playground.md](../playground.md)) |
+| Term | Meaning in Meem |
+|---|---|
+| compiler | `meem`: it compiles a program and runs it (`meem run b.me`), or builds it into an executable (`meem build`) |
+| direct run | compiling in memory and running at once |
+| build | a standalone executable |
+| compile error | found before the program runs; exit code 2 |
+| runtime error | found while the program runs; exit code 3 |
+| warning | it does not stop the program, and becomes an error with `--strict`. A proven problem is a compile error, not a warning (since 0.17.0) |
+| advisory warning | it stays a warning even with `--strict` |
+| removed form | an old form that became a compile error in 0.8.0; `--fix` writes its replacement |
+| lexer, parser, semantic analyzer | the stages of compilation, by the names the messages use |
+| diagnostic | an error or a warning with its position; `--check --json` prints them |
+| tools contract | what the JSON output and the exit codes promise to editors and tools ([tools/contract-4.md](tools/contract-4.md)) |
+| module | a `.me` file that is imported |
+| standard library | the modules that come with the compiler |
+| builtin | a function the compiler knows without an import |
+| allocator | what memory is taken from and returned to |
+| default allocator | the one used when no allocator is named |
+| arena | an allocator that returns everything taken from it at once, with `reset` |
+| tracker | an allocator that reports leaks and misuse |
+| leak | memory that was not freed before the program ended |
+| free | returning memory to its allocator |
+| closure | a statement put off until the block is left (`closure`); other languages call it defer |
+| danger block | `danger:`, where raw memory operations are allowed |
+| slice | a pointer and a length, passed by value; it does not own its items |
+| pointer | the address of a slot or a block |
+| raw pointer | `void *` from C |
+| sized type | `i32`, `byte` and the rest: a number with a fixed width, a full value type since 0.12.0 |
+| view | a text over the bytes of another text, with no copy (`sub`, `trim`) |
+| code point | the unit texts are counted in |
+| FFI | calling a C function through `extern` |
+| callback | a Meem function that C calls |
+| function pointer | a value of a `func(...)` type |
+| C struct | a struct with C's layout, `cstruct` |
+| function instance | a copy of a generic function for particular argument types |
+| generic type | a type with type parameters: `struct pair[a, b]`, `enum result[n]` (since 0.16.0) |
+| type parameter | the name between `[` and `]` in a definition; it stands for a type given at the use |
+| monomorphized instance | the type or function generated for one combination of types (`pair[str,i64]`) |
+| derivation | the compiler writes `==` and `<` field by field for a struct whose own functions for them are not written |
+| tagged union | an enum whose members carry fields (`member(name type)`, since 0.15.0) |
+| playground | running a small program on the website ([../playground.md](../playground.md)) |

@@ -1,11 +1,13 @@
-# الوحدات
+# Modules
 
-**القاعدة.** `import name` في أول الملف يجلب وحدة قياسية أو `name.me` بجوار الملف، و`import "مسار/ملف"` ملفاً بمسار
-نسبي، و`as` يعطيها اسماً آخر. ما في الوحدة يُستعمل مؤهَّلاً `module.fn(...)` أو باسمه وحده إن لم يتعارض.
-`private` قبل دالة أو هيكل أو ثابت يخفيه عن المستورد. الوحدات القياسية: [../stdlib/README.md](../stdlib/README.md)؛
-وقواعد البحث والتهيئة في [../../stdlib-design.md](../../stdlib-design.md).
+**The rule.** `import name` at the top of the file brings in a standard module or `name.me` beside the file, `import "path/file"`
+a file by a relative path, and `as` gives it another name. What a module holds is used qualified, `module.fn(...)`, or by its
+name alone when nothing else has that name. The qualified form works for everything: `module.Struct`, `module.Enum.member`,
+and `case module.Enum.member(field)` in a `match` (since 0.20.3). `private` before a function, a struct, an enum or a constant
+hides it from the importer. The standard modules: [../stdlib/README.md](../stdlib/README.md);
+the search and initialization rules are in [../../stdlib-design.md](../../stdlib-design.md).
 
-```ميم
+```meem
 import math
 import random as z
 
@@ -14,22 +16,22 @@ func main():
     print(math.sqrt(16.0), " ", math.gcd(12, 18), " ", z.randint(1, 1))
 ```
 
-```الناتج
+```output
 4.0 6 1
 ```
 
 
-**القيود المعروفة.** الوحدة تُهيَّأ مرة واحدة بترتيب التبعيات. لا استيراد دائري. أمثلة الكتاب ملف واحد؛ الاستيراد بين
-الملفات مختبَر في `tests/programs/modules/` و`tests/programs/multi/`.
+**Known limits.** A module is initialized once, in the order of dependencies. There are no circular imports. The examples in this
+book are single files; importing between files is tested in `tests/programs/modules/` and `tests/programs/multi/`.
 
-**أخطاء محتملة.**
+**Likely errors.**
 
-```ميم
+```meem
 import no_such_module
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 

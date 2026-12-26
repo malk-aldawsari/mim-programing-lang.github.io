@@ -1,37 +1,39 @@
 # Types
 
-**The rule.** Every value has a type known at compile time. A variable's type is fixed by its first assignment, or written after its name: `x i64 = 3`. Numbers
-have sizes (since 0.12.0, `design-numerics.md` in the compiler repository): **safe widening is implicit** (`i32` to `i64`,
-`byte` to `i32`, `f32` to `f64`), **narrowing is explicit, by the type's name, and its range is checked** (`i8(n)`), and **mixing two types that
-no single type holds is a compile error** (an integer and a float: `f64(x) / 2`). A literal takes the type it is needed as, and its capacity is checked at compile time
+**The rule.** Every value has a type known when the program is compiled. A variable's type is fixed by its first assignment,
+or written after its name: `x i64 = 3`. Numbers come with their widths (since 0.12.0,
+[../../design-numerics.md](../../design-numerics.md)): **safe widening is implicit** (`i32` to `i64`, `byte` to `i32`,
+`f32` to `f64`), **narrowing names the type and its range is checked** (`i8(n)`), and **mixing two types that no one type
+holds is a compile error** (an integer and a fraction: `f64(x) / 2`). A literal takes the type that is wanted, and whether it
+fits is checked when the program is compiled
 ([../../semantics.md](../../semantics.md)).
 
 | Type | Value | Notes |
 |---|---|---|
-| `i64` (and `i8` `i16` `i32`) | A signed integer of its size | The type of integer literals, lengths and indexes; overflowing the type's width is a runtime error (it wraps with `--fast`, and with `wrapping_add` and its siblings) |
-| `u8` .. `u64`, and `byte` (= `u8`) | An unsigned integer | `-` on it is a compile error |
-| `f64` (and `f32`) | An IEEE-754 float of its size | The type of fractional literals (`2.5`, `1e10`); `1 / 2` is integer division, `1 / 2.0` fractional; a float becomes an integer by a named rounding: `math.trunc/floor/ceil/round` |
-| `str` | Immutable UTF-8 bytes | Length and indexing count code points; `+` only between two strings; never `nil` (since 0.11.0) |
-| `char` | One code point | `'m'`, and an element of a string `n[0]` |
+| `i64` (and `i8` `i16` `i32`) | a signed integer of its width | the type of an integer literal, of lengths and of indexes; overflowing the width is a runtime error (it wraps in `--fast`, and with `wrapping_add` and its siblings) |
+| `u8` .. `u64`, and `byte` (= `u8`) | an unsigned integer | `-` on it is a compile error |
+| `f64` (and `f32`) | an IEEE-754 fraction of its width | the type of a fraction literal (`2.5`, `1e10`); `1 / 2` is an integer, `1 / 2.0` a fraction; a fraction becomes an integer with a named rounding: `math.trunc/floor/ceil/round` |
+| `str` | UTF-8 bytes that do not change | length and indexing count code points; `+` only between two texts; never `nil` (since 0.11.0) |
+| `char` | one code point | `'m'`, and an item of a text `n[0]` |
 | `bool` | `true` or `false` | |
-| `nil` | The absence of a value | Assigned to the optional type `T?`, to `pointer[...]`, `raw_pointer` and `c_str` only |
-| `T?` | `T` or `nil` (since 0.11.0) | `i64?`, `str?`, `list[str]?`... checked before it is used as `T`: below |
-| `list[T]` | Elements of one type; it grows | **By reference**: `b = q` gives two names for the same list |
-| `map[K, V]` | Keys of type `str`, a sized integer, `char` or `bool` | By reference; iteration in insertion order |
-| `array[T, length]` | A fixed size | **By value**: copied on assignment |
-| struct | Named fields ([06-structs.md](06-structs.md)) | By value |
-| `pointer[T]`, `raw_pointer` and `slice[T]` | The low-level layer ([09-low-level.md](09-low-level.md)) | |
-| `allocator` | A memory allocator ([08-memory.md](08-memory.md)) | |
-| `func(types) type` | A function pointer ([05-functions.md](05-functions.md)) | Since 0.7.0 |
+| `nil` | the absence of a value | assigned only to an optional type `T?` and to `pointer[...]`, `raw_pointer` and `c_str` |
+| `T?` | a `T` or `nil` (since 0.11.0) | `i64?`, `str?`, `list[str]?`... checked before it is used as a `T`: below |
+| `list[T]` | items of one type; it grows | **by reference**: `b = q` makes two names for the same list |
+| `map[K, V]` | keys that are `str`, a sized integer, `char`, `bool`, or a struct or enum whose hash is derived | by reference; iteration follows insertion order |
+| `array[T, length]` | a fixed size | **by value**: copied on assignment |
+| a struct | named fields ([06-structs.md](06-structs.md)) | by value |
+| `pointer[T]`, `raw_pointer` and `slice[T]` | the low-level layer ([09-low-level.md](09-low-level.md)) | |
+| `allocator` | a memory allocator ([08-memory.md](08-memory.md)) | |
+| `func(types) type` | a function pointer ([05-functions.md](05-functions.md)) | since 0.7.0 |
 
-The old unsized integer and float types **were removed** (since 0.12.0, `E0456`): you write the size (`i64` and `f64` most of the time). All the sizes are full value
-types: a variable, a parameter, a return value, a field, an element of a list, map or array, and a map key (the integers). Reading a string as a number is
-`value, err = parse(n, i64)` and then a check of `err`.
+The names `count` and `float` **were removed** (0.12.0, `E0456`): write the width (`i64` and `f64` in most cases). Every width
+is a full value type: a variable, a parameter, a return type, a field, an item of a list, a map or an array, and (the
+integers) a map key. A text is read as a number with `value, err = parse(n, i64)` and then a check of `err`.
 
 ```meem
 func main():
     x i64 = 7
-    k = f64(x) / 2       // an integer and a float do not mix without a conversion (since 0.12.0)
+    k = f64(x) / 2       // an integer and a fraction do not mix without a conversion (since 0.12.0)
     names list[str] = []
     append(names, "meem")
     b = names
@@ -47,15 +49,15 @@ func main():
 ```
 
 
-**The optional type** (since 0.11.0). `T?` is a value of `T` or `nil`, and it is not used as a `T` before it is checked:
-- `if x != nil:` inside the block `x` has type `T`; and after `if x == nil:` followed by `return`/`stop`/`skip`/`panic`, so it does too;
-  and inside the loop `loop x != nil:`. Narrowing works for a variable or a parameter, and an assignment of a value that may be nil cancels it.
-- A fallback is written out: `if x == nil:` and then `x = fallback`.
+**The optional type** (since 0.11.0). `T?` is a `T` or `nil`, and it is not used as a `T` before a check:
+- inside `if x != nil:` the type of `x` is `T`; so it is after `if x == nil:` with `return`, `stop`, `skip` or `panic`, and
+  inside `loop x != nil:`. The narrowing is for a variable or a parameter, and assigning a value that may be nil ends it.
+- A fallback is written out: `if x == nil:` and then `x = fallback` (`x iferr fallback` was removed in 0.19.0).
 - `print(x)` prints the value or `nil`. A `T?` field of a struct with no value starts as `nil`.
-- **`==` between two optional values is a compile error** (`E0537` since 0.17.3): narrow the type first (`if x != nil:`), or give
-  each of them its value before the comparison. Comparing with `nil` itself is supported.
-- What returns an absence in the library: `find` (`i64?`), `read_line()` (`str?`: nil at the end of input), and `os.env` and `from_c_str` (`str?`).
-- Structs and tuples can be optional since 0.14.0 (`point?`); arrays and slices cannot. Pointers accept `nil` with no `?` (like C pointers).
+- **`==` between two optional values is a compile error** (`E0537` since 0.17.3): narrow first (`if x != nil:`), or give
+  each its value before comparing. Comparing with `nil` itself is supported.
+- What returns an absence in the library: `find` (`i64?`), `read_line()` (`str?`: nil at the end of the input), and `os.env` and `from_c_str` (`str?`).
+- A struct and a tuple may be optional since 0.14.0 (`point?`); an array and a slice may not. Pointers take `nil` without `?` (as C pointers do).
 
 ```meem
 func first_even(q list[i64]) i64?:
@@ -79,7 +81,7 @@ func main():
 nil -1 nil
 ```
 
-**The optional struct** (since 0.14.0): a function that returns a struct or nothing, checked like any other `T?`.
+**The optional struct** (since 0.14.0): a function returns a struct or nil, and the check is that of any `T?`.
 
 ```meem
 struct point:
@@ -106,7 +108,7 @@ nil
 ```
 
 
-**Tuples and multiple return values** (since 0.14.0, `design-types-survey.md` section 3 in the compiler repository). A tuple is a struct with no name, with named, typed fields: `(quotient i64, remainder i64)`, two fields or more. It is written as a type wherever a type is written (a return type, a variable `p (x i64, y i64) = (3, 4)`, a parameter, an element of a list or map), and its value `(a, b)` takes its type from where it is. It is unpacked with `q, r = f()` (and `_` for a field you do not want), and in `loop (x, y) in ...`; a field is read with `n.quotient`, and it prints as `(quotient: 3, remainder: 1)`. Two tuples with the same names and types in the same order are one type. With an error (0.19.0): `func f() (a i64, b i64, error?)` and `q, r, err = f()`, then a check of `err`.
+**Tuples and several return values** (since 0.14.0, [../../design-types-survey.md](../../design-types-survey.md) section 3). A tuple is a struct with no name, written with its fields and their types: `(outside i64, rest i64)`, two fields or more. It is written wherever a type is (a return type, a variable `zz (x i64, y i64) = (3, 4)`, a parameter, an item of a list or a map), and its value `(a, b)` takes its type from its place. It is taken apart with `e, b = f()` (`_` for a field you do not want) and in `loop (x, y) in ...`, a field is read as `n.outside`, and it prints as `(outside: 3, rest: 1)`. Two tuples with the same names and types in the same order are one type. With an error (0.19.0): `func f() (a i64, b i64, error?)`, then `e, b, err = f()` and a check of `err`.
 
 ```meem
 func section(a i64, b i64) (outside i64, rest i64):
@@ -129,7 +131,7 @@ func main():
 ```
 
 
-**A strong newtype** (no new feature): a struct with one field makes metres and seconds two types that do not mix, and the code generated for it is the same code as for `f64` (`design-types-survey.md`, experiment 7).
+**A strong new type, as a pattern** (no new feature): a struct with one field makes metres and seconds two types that do not mix, and the code generated for it is that of `f64` itself ([../../design-types-survey.md](../../design-types-survey.md), experiment 7).
 
 ```meem
 struct Metre:
@@ -172,8 +174,8 @@ exit code: 2
 ```
 
 
-**A string holds any language** (0.19.1). The keywords and the library are English, and what is between the quotes is
-**full UTF-8**; `len` counts characters, not bytes:
+**A text is in any language** (0.19.1). Meem is a general-purpose language: its keywords and library are English, and what is
+between the quotes is **full UTF-8** (Greek, Russian or any other script). `len` counts characters, not bytes:
 
 ```meem
 func main():
@@ -194,7 +196,7 @@ Hello | déjà vu | Καλημέρα | Привет
 Hello / Καλημέρα 16
 ```
 
-**Strings by the byte** (since 0.14.0): `len`, `sub`, `find` and `n[f]` work by character, for a string as a value; `byte_len`, `byte_at`, `byte_slice` (a view, cut on a UTF-8 character boundary) and `find_byte` work by the byte, for a string as data, and `bytes` and `str_from_bytes` convert between a string and `slice[byte]`. Numbers can also be written in hexadecimal `0xFF` and binary `0b1010`.
+**Text by bytes** (since 0.14.0): `len`, `sub`, `find` and `n[i]` go by character, for text as a value; `byte_len`, `byte_at`, `byte_slice` (a view whose ends fall on UTF-8 character boundaries) and `find_byte` go by byte, for text as data; `bytes` and `str_from_bytes` go between a text and a `slice[byte]`. Numbers are also written in hexadecimal, `0xFF`, and in binary, `0b1010`.
 
 ```meem
 func main():
@@ -216,16 +218,17 @@ func main():
 ```
 
 
-**Generic types** (since 0.15.0 for functions, and 0.16.0 for structs and enums) and **derived comparison** (since 0.20.0) are in
-[14-generics.md](14-generics.md): `struct Pair[A, B]:`, `enum Result[T]:` and `func max[T](...)`.
-**The tagged union** (an enum with a payload, since 0.15.0) and the enum (members with no values) are in [12-enums.md](12-enums.md).
+**Generic types** (since 0.15.0 for functions, 0.16.0 for structs and enums) and **the derived comparison** (since 0.20.0) are in
+[14-generics.md](14-generics.md): `struct pair[a, b]:`, `enum result[n]:` and `func max[n](...)`.
+**Tagged unions** (an enum whose members carry fields, since 0.15.0) and plain enums are in [12-enums.md](12-enums.md).
 
-**Known limits.** A container parameter with no element type (`q list`) stays a shorthand for a generic, not a second way
+**Known limits.** A parameter of a container kind with no item type (`q list`) stays a short form of a generic, not a second way
 ([05-functions.md](05-functions.md)).
-Comparing an integer with a float above 2^53 is approximate. Indexing a string by character (`n[f]`) costs time linear in its length: the string is UTF-8, and reaching character number f
-counts from its start; to go through the whole string, use `loop c in n` (`strings-and-print.md` in the compiler repository).
+comparing an integer with a fraction above 2^53 is approximate. Indexing a text by character (`n[i]`) costs time in
+proportion to its length: the text is UTF-8, and reaching character number i counts from the start. To go over a whole text
+use `loop ch in n` ([../../strings-and-print.md](../../strings-and-print.md)).
 
-**Possible errors.**
+**Likely errors.**
 
 ```meem
 func main():

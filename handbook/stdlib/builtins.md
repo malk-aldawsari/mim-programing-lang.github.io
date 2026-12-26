@@ -1,16 +1,19 @@
-# المدمجات
+# Builtins
 
-**مولَّدة** من `builtin_funcs.BUILTINS` بـ`scripts/gen_handbook.py`؛ لا تُحرَّر باليد. المدمجة لا تحتاج استيراداً.
-كل مثال يُشغَّل في `tests/test_docs.py`. الأخطاء المذكورة لكل مدمجة هي رسائل مصدرها (الفهرس:
-[../errors/catalog.md](../errors/catalog.md)).
+**Generated** from `builtin_funcs.BUILTINS` and `builtin_signatures.py` by `scripts/gen_handbook.py`; not edited by
+hand. A builtin needs no import. Every example is run by `tests/test_docs.py`. The errors listed for a builtin are the
+messages of its source (the index: [../errors/catalog.md](../errors/catalog.md)).
+
+In a signature, `[...]` around a parameter means it may be left out, `...` that it repeats, and a parameter with no name
+is a type you write (`parse(text, i64)`). A capital letter stands for the type of your value.
 
 ## `alloc`
 
-**الصيغة:** `alloc(type, count[, allocator])`
+- `alloc(T, count i64[, a allocator]) slice[T]`
 
 allocates a block of adjacent zeroed items and returns a slice over it (indexing it is bounds-checked); from the allocator if passed and otherwise from the default, and it is freed with free(slice[, allocator])
 
-```ميم
+```meem
 func main():
     sh = alloc(i32, 3)
     sh[0] = 7
@@ -18,17 +21,17 @@ func main():
     free(sh)
 ```
 
-```الناتج
+```output
 [7, 0, 0] 3
 ```
 
 ## `alloc_raw`
 
-**الصيغة:** `alloc_raw(type, count[, allocator])`
+- `alloc_raw(T, count i64[, a allocator]) pointer[T]`
 
 allocates a block and returns a pointer to its start, whose indexing is not bounds-checked (inside danger); it is freed with free(pointer[, allocator])
 
-```ميم
+```meem
 func main():
     danger:
         m = alloc_raw(i64, 2)
@@ -37,41 +40,41 @@ func main():
         free(m)
 ```
 
-```الناتج
+```output
 5
 ```
 
 ## `append`
 
-**الصيغة:** `append(list, value)`
+- `append(items list[T], value T)`
 
 appends a value to the end of the list
 
-**أخطاؤها:**
+**Its errors:**
 
 - 'append' cannot be used with the map …
 - 'append' only works with lists but the type '…' was found
 - 'append' only works with lists but … is of type '…'
 - an item cannot be appended to the array … because its size is fixed
 
-```ميم
+```meem
 func main():
     q = [1]
     append(q, 2)
     print(q)
 ```
 
-```الناتج
+```output
 [1, 2]
 ```
 
 ## `arena`
 
-**الصيغة:** `arena(parent)`
+- `arena(parent allocator) allocator`
 
 an allocator that takes blocks from its parent and allocates from them in sequence; reset(a) returns them all at once (free alone returns nothing)
 
-```ميم
+```meem
 func main():
     arena = arena(default)
     closure reset(arena)
@@ -79,92 +82,92 @@ func main():
     print(q)
 ```
 
-```الناتج
+```output
 [a, b, c]
 ```
 
 ## `byte_at`
 
-**الصيغة:** `byte_at(text, index)`
+- `byte_at(text str, index i64) i64`
 
 the byte at that index (from 0) in the text, as a number from 0 to 255; outside the text is a runtime error
 
-**أخطاؤها:**
+**Its errors:**
 
 - the index %lld is out of bounds (the size is %lld)
 
-```ميم
+```meem
 func main():
     print(byte_at("abc", 1))
 ```
 
-```الناتج
+```output
 98
 ```
 
 ## `byte_len`
 
-**الصيغة:** `byte_len(text)`
+- `byte_len(text str) i64`
 
 how many bytes the text holds in UTF-8 (not how many characters, as len gives), at no cost
 
-```ميم
+```meem
 func main():
     print(len("meem"), " ", byte_len("meem"))
 ```
 
-```الناتج
+```output
 4 4
 ```
 
 ## `byte_slice`
 
-**الصيغة:** `byte_slice(text, start, end)   or   byte_slice(text, start)`
+- `byte_slice(text str, start i64[, end i64]) str`
 
 a part of the text by byte positions, a view with no allocation like sub; both ends must fall on a UTF-8 character boundary or it is a runtime error, so the text stays valid. What falls outside the text is clipped to its ends
 
-```ميم
+```meem
 func main():
     print(byte_slice("meem: 3", 0, 6))
 ```
 
-```الناتج
+```output
 meem: 
 ```
 
 ## `bytes`
 
-**الصيغة:** `bytes(text[, allocator])`
+- `bytes(text str[, a allocator]) slice[byte]`
 
 a copy of the text's bytes as a slice[byte] (for binary writing, the network and C); it is freed with free(s[, allocator])
 
-المخصص الأخير اختياري (يُعرف بنوعه): ما تبنيه يُحجز منه، وإلا من الافتراضي.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
-```ميم
+```meem
 func main():
     sh = bytes("ab")
     print(sh)
     free(sh)
 ```
 
-```الناتج
+```output
 [97, 98]
 ```
 
 ## `c_str`
 
-**الصيغة:** `c_str(text[, allocator])`
+- `c_str(text str[, a allocator]) c_str`
 
 a copy of the text ending in a zero for C functions (char *, the type c_str), allocated from the allocator if passed and otherwise from the default; it is freed with free(s[, allocator])
 
-المخصص الأخير اختياري (يُعرف بنوعه): ما تبنيه يُحجز منه، وإلا من الافتراضي.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
-**أخطاؤها:**
+**Its errors:**
 
 - 'c_str' on a str whose value is nil (was it freed with free?)
 - 'c_str' takes a str but '…' was found
 
-```ميم
+```meem
 func main():
     e = c_str("meem")
     danger:
@@ -172,31 +175,48 @@ func main():
     free(e)
 ```
 
-```الناتج
+```output
 meem 109
 ```
 
 ## `cause`
 
-**الصيغة:** `cause(e)`
+- `cause(e error) error?`
 
 the earlier error that caused this one (after "from" when it was made), or nil
 
-(لا مثال بعد)
+```meem
+errors:
+    Unreadable
+func load() error?:
+    _, e = parse("x", i64)
+    if e != nil:
+        return error.Unreadable from e
+    return nil
+
+func main():
+    err = load()
+    if err != nil:
+        print(cause(err))
+```
+
+```output
+InvalidFormat: 'x' is not a number
+```
 
 ## `chunk`
 
-**الصيغة:** `chunk(slice, from, to)`
+- `chunk(items slice[T], start i64, end i64) slice[T]`
 
 a part of a slice: from the index `from` up to but not including `to`, over the same memory (bounds-checked)
 
-**أخطاؤها:**
+**Its errors:**
 
 - 'piece' takes a slice but '…' was found
 - a piece's two bounds are integers, not '…'
 - the piece from %lld to %lld is outside the slice (its length is %lld)
 
-```ميم
+```meem
 func main():
     sh = alloc(i64, 5)
     sh[3] = 3
@@ -204,68 +224,60 @@ func main():
     free(sh)
 ```
 
-```الناتج
+```output
 [0, 3]
 ```
 
 ## `concat`
 
-**الصيغة:** `concat(part, part, ..., allocator)`
+- `concat(parts T, ..., a allocator) str`
 
 builds a new string from single values (strings, integers, fractions, booleans and characters) as '+' joins them, from the allocator (since 0.20.0 the allocator is required: '+' is the default-allocator form)
 
-المخصص الأخير اختياري (يُعرف بنوعه): ما تبنيه يُحجز منه، وإلا من الافتراضي.
-
-**أخطاؤها:**
+**Its errors:**
 
 - argument number … to 'concat' is of type '…' and is not joined into a str
 
-```ميم
+```meem
 func main():
-    n = concat("x = ", 3, ", y = ", 4.5)
+    n = concat("x = ", 3, ", y = ", 4.5, system)
     print(n)
+    free(n, system)
 ```
 
-```خطأ
-رمز الخروج: 2
---- stdout ---
---- stderr ---
-
-[semantic error E0564] line 2:9 - 'concat' needs an allocator since 0.20.0: it is the allocator form of a form the language already has
-   2 |     n = concat("x = ", 3, ", y = ", 4.5)
-     |         ^~~~~~
-  hint: concat(a, b, m) builds a str from an allocator, and a + b from the default; list_of(q, m) builds a list from an allocator, and [ ... ] from the default.
+```output
+x = 3, y = 4.5
 ```
 
 ## `contains`
 
-**الصيغة:** `contains(text, part)   or   contains(list, value)   or   contains(map, key)`
+- `contains(text str, part str) bool`
+- `contains(items list[T], value T) bool`
+- `contains(table map[K, V], key K) bool`
 
 does the part appear in the text, or the value in the list, or the key in the map?
 
-```ميم
+```meem
 func main():
     print(contains("meem", "y"), " ", contains([1, 2], 3), " ", contains({"a": 1}, "a"))
 ```
 
-```الناتج
+```output
 false false true
 ```
 
 ## `convert`
 
-**الصيغة:** `convert(value, type)`
-
-صيغ أخرى للاسم: `convert`
+- `convert(value A, B) B`
 
 reinterprets a pointer or a slice as another type: pointer[A] to pointer[B] or raw_pointer, slice[A] to slice[B] (inside danger)
 
-**أخطاؤها:**
+**Its errors:**
 
 - cast: the slice's size of %lld bytes does not divide by the new item's size %lld
 - no cast from '…' to '…'
 
-```ميم
+```meem
 func main():
     danger:
         m = alloc_raw(u8, 8)
@@ -275,24 +287,24 @@ func main():
         free(m)
 ```
 
-```الناتج
+```output
 1
 ```
 
 ## `copy`
 
-**الصيغة:** `copy(value[, allocator])`
+- `copy(value T[, a allocator]) T`
 
 an independent deep copy of a list, a map, a struct or an array (with every container inside it), or a copy of a str (since 0.13.0), from the allocator if passed and otherwise from the default; strings inside containers are shared, not copied
 
-المخصص الأخير اختياري (يُعرف بنوعه): ما تبنيه يُحجز منه، وإلا من الافتراضي.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
-**أخطاؤها:**
+**Its errors:**
 
 - 'copy' does not work with the type '…'
 - 'copy' works with lists, maps, structs, arrays and strings but the type '…' was found
 
-```ميم
+```meem
 func main():
     a = [[1], [2]]
     b = copy(a)
@@ -300,150 +312,171 @@ func main():
     print(a, " ", b)
 ```
 
-```الناتج
+```output
 [[1], [2]] [[1, 9], [2]]
 ```
 
 ## `deref`
 
-**الصيغة:** `deref(pointer)`
+- `deref(p pointer[T]) T`
 
 the slot the pointer points at: it is read and assigned to (deref(p) = value)
 
-```ميم
+```meem
 func main():
     m = new("text")
     print(deref(m))
     free(m)
 ```
 
-```الناتج
+```output
 text
 ```
 
 ## `ends_with`
 
-**الصيغة:** `ends_with(text, suffix)`
+- `ends_with(text str, suffix str) bool`
 
 does the text end with the suffix? (an empty suffix: true)
 
-```ميم
+```meem
 func main():
     print(ends_with("file.txt", ".txt"), " ", ends_with("file.txt", ".me"))
 ```
 
-```الناتج
+```output
 true false
 ```
 
 ## `eof`
 
-**الصيغة:** `eof()`
+- `eof() bool`
 
 has standard input ended (so read_line has no further line to read)?
 
-```ميم
+```meem
 func main():
     lines = 0
     loop:
         if eof():
             stop
-        x = read_line()
+        _ = read_line()
         lines += 1
     print("lines: ", lines)
 ```
 
-```خطأ
-رمز الخروج: 2
---- stdout ---
---- stderr ---
-
-[semantic error E0577] line 6:9 - the variable 'x' is assigned and never read
-   6 |         x = read_line()
-     |         ^
-  hint: read it, or drop the value with '_ = ...', or remove the line.
+```output
+lines: 0
 ```
 
 ## `errno`
 
-**الصيغة:** `errno(e)`
+- `errno(e error) i64`
 
 the system error number (errno) carried by the error, or 0
 
-(لا مثال بعد)
+```meem
+import fs
+
+func main():
+    _, e = fs.read_file("missing.txt")
+    if e != nil:
+        print(errno(e))
+```
+
+```output
+2
+```
 
 ## `error_name`
 
-**الصيغة:** `error_name(e)`
+- `error_name(e error) str`
 
 the error's name alone as text (without its message and cause), with no allocation: for a map key or a comparison
 
-(لا مثال بعد)
+```meem
+func main():
+    _, e = parse("x", i64)
+    if e != nil:
+        print(error_name(e))
+```
+
+```output
+InvalidFormat
+```
 
 ## `f32`
 
-**الصيغة:** `f32(value)`
+- `f32(value T) f32`
 
 the value in the type 'f32': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-```ميم
+```meem
 func main():
     print(f32(0.1))
 ```
 
-```الناتج
+```output
 0.1
 ```
 
 ## `f64`
 
-**الصيغة:** `f64(value)`
+- `f64(value T) f64`
 
 the value in the type 'f64': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-(لا مثال بعد)
+```meem
+func main():
+    print(f64(7) / 2)
+```
+
+```output
+3.5
+```
 
 ## `find`
 
-**الصيغة:** `find(text, part)   or   find(list, value)`
+- `find(text str, part str) i64?`
+- `find(items list[T], value T) i64?`
 
 the index of the part's first occurrence in the text (counted in characters, from 0), or the index of the first item equal to the value in the list; nil when it is not there (i64? since 0.11.0, it used to be -1)
 
-```ميم
+```meem
 func main():
     print(find("hello world", "wel"), " ", find([5, 7, 9], 9), " ", find([1], 4))
 ```
 
-```الناتج
+```output
 nil 2 nil
 ```
 
 ## `find_byte`
 
-**الصيغة:** `find_byte(text, part)   or   find_byte(text, part, from)`
+- `find_byte(text str, part str[, start i64]) i64?`
 
 the index of the part's first occurrence in the text in bytes (from the index `from` if passed), or nil when it is not there
 
-```ميم
+```meem
 func main():
     print(find_byte("meem: 3", ":"), " ", find_byte("meem", "x"))
 ```
 
-```الناتج
+```output
 4 nil
 ```
 
 ## `fixed_buffer`
 
-**الصيغة:** `fixed_buffer(byte_slice)`
+- `fixed_buffer(buffer slice[byte]) allocator`
 
 an allocator that allocates in sequence from the bytes of a given slice, with no system call; allocating from it after it fills is a runtime error (or error.OutOfMemory with try_alloc). free on it returns nothing
 
-**أخطاؤها:**
+**Its errors:**
 
 - 'fixed_buffer' takes a slice[byte], not '…'
 
-```ميم
+```meem
 func main():
     danger:
         raw = alloc(byte, 256)
@@ -454,124 +487,131 @@ func main():
         free(raw)
 ```
 
-```الناتج
+```output
 7
 ```
 
 ## `free`
 
-**الصيغة:** `free(pointer[, allocator])`
+- `free(p pointer[T][, a allocator])`
+- `free(items list[T][, a allocator])`
+- `free(table map[K, V][, a allocator])`
+- `free(text str[, a allocator])`
+- `free(items slice[T][, a allocator])`
+- `free(text c_str[, a allocator])`
 
 frees the slot the pointer points at and makes the pointer nil (with the allocator that allocated it; if left out, the default)
 
-**أخطاؤها:**
+**Its errors:**
 
 - the constant '…' cannot be freed: 'free' makes the pointer nil, which changes the constant
 
-```ميم
+```meem
 func main():
     m = new(1)
     free(m)
     print(m == nil)
 ```
 
-```الناتج
+```output
 true
 ```
 
 ## `from_c_str`
 
-**الصيغة:** `from_c_str(s)`
+- `from_c_str(s c_str) str?`
 
 a str viewing the bytes of a c_str with no copy, its length up to the first zero (inside danger); it stays valid as long as the memory does. A c_str whose value is nil gives nil (str? since 0.11.0)
 
-**أخطاؤها:**
+**Its errors:**
 
 - 'from_c_str' takes a c_str (pointer[u8]) but '…' was found
 
-```ميم
+```meem
 func main():
     e = c_str("C")
     danger:
-        print(len(from_c_str(e)))
+        n = from_c_str(e)
+        if n != nil:
+            print(n, " ", len(n))
     free(e)
 ```
 
-```خطأ
-رمز الخروج: 2
---- stdout ---
---- stderr ---
-
-[semantic error E0440] line 4:19 - argument number 1 to 'len' is of type 'str?' and may be nil
-   4 |         print(len(from_c_str(e)))
-     |                   ^
-  hint: the value may be nil: check it first with  if x != nil:  (inside the block it has its own type), or give it a value before using it
+```output
+C 1
 ```
 
 ## `i16`
 
-**الصيغة:** `i16(value)`
+- `i16(value T) i16`
 
 the value in the type 'i16': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-```ميم
+```meem
 func main():
     print(i16(-30000))
 ```
 
-```الناتج
+```output
 -30000
 ```
 
 ## `i32`
 
-**الصيغة:** `i32(value)`
+- `i32(value T) i32`
 
 the value in the type 'i32': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-```ميم
+```meem
 func main():
     print(i32(2000000000))
 ```
 
-```الناتج
+```output
 2000000000
 ```
 
 ## `i64`
 
-**الصيغة:** `i64(value)`
+- `i64(value T) i64`
 
 the value in the type 'i64': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-(لا مثال بعد)
+```meem
+func main():
+    print(i64(byte(200)) + 100, " ", i64(true))
+```
+
+```output
+300 1
+```
 
 ## `i8`
 
-**الصيغة:** `i8(value)`
+- `i8(value T) i8`
 
 the value in the type 'i8': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-```ميم
+```meem
 func main():
     print(i8(100), " ", u8(255))
 ```
 
-```الناتج
+```output
 100 255
 ```
 
 ## `insert`
 
-**الصيغة:** `insert(list, index, value)`
+- `insert(items list[T], index i64, value T)`
 
 inserts the value before the item at that index (0 to the list's length; the length means at its end, as append does)
 
-**أخطاؤها:**
+**Its errors:**
 
 - the insert position %lld is outside the list (0 to %lld)
 
-```ميم
+```meem
 func main():
     q = [1, 3]
     insert(q, 1, 2)
@@ -579,82 +619,84 @@ func main():
     print(q)
 ```
 
-```الناتج
+```output
 [1, 2, 3, 4]
 ```
 
 ## `join`
 
-**الصيغة:** `join(strings, separator[, allocator])`
+- `join(parts list[str], separator str[, a allocator]) str`
 
 joins a list of strings into one string with the separator between them
 
-المخصص الأخير اختياري (يُعرف بنوعه): ما تبنيه يُحجز منه، وإلا من الافتراضي.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
-**أخطاؤها:**
+**Its errors:**
 
 - argument number 1 to 'join' must be a list of strings but the type '…' was found
 
-```ميم
+```meem
 func main():
     print(join(["a", "b", "c"], " - "))
 ```
 
-```الناتج
+```output
 a - b - c
 ```
 
 ## `keys`
 
-**الصيغة:** `keys(map[, allocator])`
+- `keys(table map[K, V][, a allocator]) list[K]`
 
 a new list of the map's keys in insertion order, from the allocator (if left out, the default); string keys are copies
 
-المخصص الأخير اختياري (يُعرف بنوعه): ما تبنيه يُحجز منه، وإلا من الافتراضي.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
-```ميم
+```meem
 func main():
     q = {"a": 1, "b": 2}
     print(keys(q))
 ```
 
-```الناتج
+```output
 [a, b]
 ```
 
 ## `len`
 
-**الصيغة:** `len(collection)`
+- `len(text str) i64`
+- `len(items list[T]) i64`
+- `len(table map[K, V]) i64`
+- `len(items slice[T]) i64`
+- `len(items array[T, N]) i64`
 
 how many items a list, an array or a map holds, or how many characters a str holds
 
-**أخطاؤها:**
+**Its errors:**
 
 - 'len' does not work with the type '…'
 - 'len' only works with lists, arrays, maps and strings but the type '…' was found
 
-```ميم
+```meem
 func main():
     print(len("hello"), " ", len([1, 2, 3]), " ", len({"a": 1}))
 ```
 
-```الناتج
+```output
 5 3 1
 ```
 
 ## `list_of`
 
-**الصيغة:** `list_of(list, allocator)`
+- `list_of(items list[T], a allocator) list[T]`
 
 a new list from the allocator with the same items as the list (a one-level copy: the containers and strings in it are shared); it grows from its allocator and is freed with free (0.7.0)
 
-المخصص الأخير اختياري (يُعرف بنوعه): ما تبنيه يُحجز منه، وإلا من الافتراضي.
-
-**أخطاؤها:**
+**Its errors:**
 
 - 'list_of' takes a list, not '…'
 
-```ميم
+```meem
 func main():
     arena = arena(default)
     q = list_of([1, 2, 3], arena)
@@ -662,68 +704,77 @@ func main():
     reset(arena)
 ```
 
-```الناتج
+```output
 [1, 2, 3]
 ```
 
 ## `lower`
 
-**الصيغة:** `lower(text[, allocator])`
+- `lower(text str[, a allocator]) str`
 
 turns Latin letters into lower case
 
-المخصص الأخير اختياري (يُعرف بنوعه): ما تبنيه يُحجز منه، وإلا من الافتراضي.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
-```ميم
+```meem
 func main():
     print(lower("MEEM meem"))
 ```
 
-```الناتج
+```output
 meem meem
 ```
 
 ## `message`
 
-**الصيغة:** `message(e[, allocator])`
+- `message(e error[, a allocator]) str?`
 
 a copy of the error's message (what followed 'with' when it was made) as text from the allocator, or nil when it has no message or its context was overwritten (since 0.12.0; it used to be an empty string). An empty message is nil too
 
-المخصص الأخير اختياري (يُعرف بنوعه): ما تبنيه يُحجز منه، وإلا من الافتراضي.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
-(لا مثال بعد)
+```meem
+func main():
+    _, e = parse("x", i64)
+    if e != nil:
+        print(message(e))
+```
+
+```output
+'x' is not a number
+```
 
 ## `new`
 
-**الصيغة:** `new(value[, allocator])`
+- `new(value T[, a allocator]) pointer[T]`
 
 allocates a new slot on the heap holding the value and returns a pointer to it (from the allocator if passed, otherwise from the default)
 
-```ميم
+```meem
 func main():
     m = new(41)
     print(deref(m) + 1)
     free(m)
 ```
 
-```الناتج
+```output
 42
 ```
 
 ## `panic`
 
-**الصيغة:** `panic(message)`
+- `panic(message str)`
 
 ends the program with a runtime error (exit code 3) and its message: for a programmer's mistake that cannot be carried on from
 
-```ميم
+```meem
 func main():
     print("before")
     panic("stopped here")
 ```
 
-```خطأ
-رمز الخروج: 3
+```error
+exit code: 3
 --- stdout ---
 before
 --- stderr ---
@@ -733,16 +784,16 @@ before
 
 ## `parse`
 
-**الصيغة:** `parse(text, type)`
+- `parse(text str, T) (T, error?)`
 
-reads the text as a number of the written type (i64, u8, f64...): !type, with error.InvalidFormat for text that is not a number, and error.OutOfRange for a number that does not fit in it
+reads the text as a number of the written type (i64, u8, f64...) and returns (type, error?): error.InvalidFormat for text that is not a number, and error.OutOfRange for a number that does not fit in it
 
-**أخطاؤها:**
+**Its errors:**
 
 - 'parse' reads a number of the numeric types, not '…'
 - 'parse' reads text, not '…'
 
-```ميم
+```meem
 func main():
     n, err = parse("42", i64)
     if err != nil:
@@ -753,44 +804,45 @@ func main():
     print(n + 1, " ", bad)
 ```
 
-```الناتج
+```output
 43 -1
 ```
 
 ## `print`
 
-**الصيغة:** `print(value, value, ...)`
+- `print(values T, ...)`
 
 prints the values one after another with no separator, then a newline
 
-```ميم
+```meem
 func main():
     print("x = ", 3, " ", [1, 2], " ", true)
 ```
 
-```الناتج
+```output
 x = 3 [1, 2] true
 ```
 
 ## `range`
 
-**الصيغة:** `loop i in range(end):   or   range(start, end)   or   range(start, end, step)`
+- `range(end i64)`
+- `range(start i64, end i64[, step i64])`
 
 consecutive numbers for a for loop, from start up to but not including end
 
-**أخطاؤها:**
+**Its errors:**
 
 - 'range' is only used in the head of a 'loop'
 - the bounds of 'range' must be integers but the type '…' was found
 - the step of 'range' cannot be zero
 
-```ميم
+```meem
 func main():
     loop z in range(0, 3):
         print(z)
 ```
 
-```الناتج
+```output
 0
 1
 2
@@ -798,16 +850,16 @@ func main():
 
 ## `raw_slice`
 
-**الصيغة:** `raw_slice(raw_pointer, type, length)`
+- `raw_slice(p raw_pointer, T, length i64) slice[T]`
 
 a slice over memory that came from a C library (inside danger; the length is the writer's responsibility)
 
-**أخطاؤها:**
+**Its errors:**
 
 - 'raw_slice' takes a raw_pointer but '…' was found
 - raw_slice: a negative length, or a nil pointer with the length %lld
 
-```ميم
+```meem
 extern func copy(n str) raw_pointer as "strdup"
 extern func ahrr_c(m raw_pointer) as "free"
 
@@ -819,41 +871,40 @@ func main():
     ahrr_c(raw)
 ```
 
-```الناتج
+```output
 [97, 98, 99]
 ```
 
 ## `read_line`
 
-**الصيغة:** `read_line()   or   read_line("message", value, ...)`
-
-صيغ أخرى للاسم: `read_line`
+- `read_line(prompt T, ...) str?`
 
 reads a line from the user's input (after showing an optional message); nil at the end of the input (str? since 0.11.0, it used to be an empty string indistinguishable from an empty line)
 
-المخصص الأخير اختياري (يُعرف بنوعه): ما تبنيه يُحجز منه، وإلا من الافتراضي.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
-**أخطاؤها:**
+**Its errors:**
 
 - argument number … to '…' is of type '…' and cannot be put in a message
 
-```ميم
+```meem
 func main():
     x = read_line()
     print("[", x, "]")
 ```
 
-```الناتج
+```output
 [nil]
 ```
 
 ## `remove`
 
-**الصيغة:** `remove(map, key)   or   remove(list, index)`
+- `remove(table map[K, V], key K) V`
+- `remove(items list[T], index i64)`
 
 removes a key from the map and returns its value (since 0.13.0; a runtime error when it is not there, and the value is yours: free it if it is a string or a container you do not need), or the item at that index from the list (outside it is a runtime error)
 
-```ميم
+```meem
 func main():
     q = {"a": 1, "b": 2}
     remove(q, "a")
@@ -862,43 +913,43 @@ func main():
     print(q, " ", l)
 ```
 
-```الناتج
+```output
 {b: 2} [10, 30]
 ```
 
 ## `replace`
 
-**الصيغة:** `replace(text, old, new[, allocator])`
+- `replace(text str, old str, new str[, a allocator]) str`
 
 replaces every occurrence of the old text with the new one
 
-المخصص الأخير اختياري (يُعرف بنوعه): ما تبنيه يُحجز منه، وإلا من الافتراضي.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
-**أخطاؤها:**
+**Its errors:**
 
 - the text to replace in 'replace' cannot be empty
 
-```ميم
+```meem
 func main():
     print(replace("a cat and a cat", "cat", "dog"))
 ```
 
-```الناتج
+```output
 a dog and a dog
 ```
 
 ## `reset`
 
-**الصيغة:** `reset(allocator)`
+- `reset(a allocator)`
 
 ends an arena (returning all of its blocks to its parent) or a tracker (reporting whatever was not freed); the allocator is not used afterwards
 
-**أخطاؤها:**
+**Its errors:**
 
 - system and default are not reset: 'reset' is for an arena and a tracker
 - the allocator was already ended with 'reset'
 
-```ميم
+```meem
 func main():
     arena = arena(default)
     q = list_of([1, 2], arena)
@@ -906,56 +957,56 @@ func main():
     reset(arena)
 ```
 
-```الناتج
+```output
 2
 ```
 
 ## `reverse`
 
-**الصيغة:** `reverse(list)`
+- `reverse(items list[T])`
 
 reverses the order of the list's items in place
 
-```ميم
+```meem
 func main():
     q = [1, 2, 3]
     reverse(q)
     print(q)
 ```
 
-```الناتج
+```output
 [3, 2, 1]
 ```
 
 ## `size_of`
 
-**الصيغة:** `size_of(type)`
+- `size_of(T) i64`
 
 how many bytes one item of this type takes in a block or a slice
 
-```ميم
+```meem
 func main():
     print(size_of(i64), " ", size_of(i32), " ", size_of(byte))
 ```
 
-```الناتج
+```output
 8 4 1
 ```
 
 ## `slice`
 
-**الصيغة:** `slice(pointer, length)`
+- `slice(p pointer[T], length i64) slice[T]`
 
 a slice over a block: a pointer and a length that do not own the block; indexing it is bounds-checked (made inside danger)
 
-**أخطاؤها:**
+**Its errors:**
 
 - 'slice' takes a pointer to a block but '…' was found
 - a slice's length is an integer, not '…'
 - the slice is longer than its block: its length is %lld items and the block is %lld bytes
 - the slice's length %lld is negative
 
-```ميم
+```meem
 func main():
     danger:
         m = alloc_raw(i64, 3)
@@ -965,21 +1016,21 @@ func main():
         free(m)
 ```
 
-```الناتج
+```output
 [0, 0, 9]
 ```
 
 ## `sort`
 
-**الصيغة:** `sort(list)`
+- `sort(items list[T])`
 
 sorts a list of integers, fractions or strings in place, ascending. A not-a-number fraction goes last; strings go by code point (not Arabic dictionary order)
 
-**أخطاؤها:**
+**Its errors:**
 
 - 'sort' on a list whose items are '…' is not supported
 
-```ميم
+```meem
 func main():
     q = [3, 1, 2]
     sort(q)
@@ -988,21 +1039,21 @@ func main():
     print(q, " ", n)
 ```
 
-```الناتج
+```output
 [1, 2, 3] [a, b]
 ```
 
 ## `sort_by`
 
-**الصيغة:** `sort_by(list, before)`
+- `sort_by(items list[T], before func(T, T) bool)`
 
 sorts the list in place with a comparator: before(a, b) is true when a comes before b. A stable sort (equals keep their order), and for any item type (since 0.8.0)
 
-**أخطاؤها:**
+**Its errors:**
 
 - the comparator of 'sort_by' is of type '…' but '…' was found
 
-```ميم
+```meem
 struct person:
     name str
     age i64
@@ -1016,7 +1067,7 @@ func main():
         print(sh.name, " ", sh.age)
 ```
 
-```الناتج
+```output
 Mona 25
 Alice 30
 Sarah 30
@@ -1024,74 +1075,74 @@ Sarah 30
 
 ## `split`
 
-**الصيغة:** `split(text, separator[, allocator])`
+- `split(text str, separator str[, a allocator]) list[str]`
 
 splits the text at every occurrence of the separator into a list of strings
 
-المخصص الأخير اختياري (يُعرف بنوعه): ما تبنيه يُحجز منه، وإلا من الافتراضي.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
-**أخطاؤها:**
+**Its errors:**
 
 - the separator of 'split' cannot be an empty string
 
-```ميم
+```meem
 func main():
     print(split("a,b,,c", ","))
 ```
 
-```الناتج
+```output
 [a, b, , c]
 ```
 
 ## `starts_with`
 
-**الصيغة:** `starts_with(text, prefix)`
+- `starts_with(text str, prefix str) bool`
 
 does the text start with the prefix? (an empty prefix: true)
 
-```ميم
+```meem
 func main():
     print(starts_with("hello", "hel"), " ", starts_with("hello", "lo"))
 ```
 
-```الناتج
+```output
 true false
 ```
 
 ## `str`
 
-**الصيغة:** `str(value[, allocator])`
+- `str(value T[, a allocator]) str`
 
 turns one single value (i64 and its siblings, f64, bool, char, nil) into text; a str stays as it is
 
-المخصص الأخير اختياري (يُعرف بنوعه): ما تبنيه يُحجز منه، وإلا من الافتراضي.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
-**أخطاؤها:**
+**Its errors:**
 
 - cannot convert … into a str
 
-```ميم
+```meem
 func main():
     print(str(12) + str(0.5) + str(true))
 ```
 
-```الناتج
+```output
 120.5true
 ```
 
 ## `str_from_bytes`
 
-**الصيغة:** `str_from_bytes(slice[, allocator])`
+- `str_from_bytes(data slice[byte][, a allocator]) (str, error?)`
 
 an independent str from the bytes of a slice[byte] after a UTF-8 check; NotText when they are not UTF-8 or hold a zero byte. The caller owns it and frees it with free
 
-المخصص الأخير اختياري (يُعرف بنوعه): ما تبنيه يُحجز منه، وإلا من الافتراضي.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
-**أخطاؤها:**
+**Its errors:**
 
 - 'str_from_bytes' takes a slice[byte], not '…'
 
-```ميم
+```meem
 func main():
     sh = bytes("meem")
     value, err = str_from_bytes(sh)
@@ -1101,33 +1152,33 @@ func main():
     free(sh)
 ```
 
-```الناتج
+```output
 meem
 ```
 
 ## `sub`
 
-**الصيغة:** `sub(text, start, end)   or   sub(text, start)`
+- `sub(text str, start i64[, end i64]) str`
 
 a part of the text (counted in characters) as a view over its own bytes, with no allocation and no copy (0.7.0); it lives as long as the original text does, and is never freed
 
-```ميم
+```meem
 func main():
     n = "hello world"
     print(sub(n, 6), "|", sub(n, 0, 5))
 ```
 
-```الناتج
+```output
 world|hello
 ```
 
 ## `tracker`
 
-**الصيغة:** `tracker(parent)`
+- `tracker(parent allocator) allocator`
 
 an allocator that wraps its parent and records every block: it catches a double free and a free with another allocator, and reports whatever was not freed at reset or at the end of the program
 
-```ميم
+```meem
 func main():
     k = tracker(default)
     m = new(1, k)
@@ -1136,32 +1187,32 @@ func main():
     print("no leak")
 ```
 
-```الناتج
+```output
 no leak
 ```
 
 ## `trim`
 
-**الصيغة:** `trim(text)`
+- `trim(text str) str`
 
 the text without the spaces at its start and end (space, \t, \n, \r, \v, \f), as a view over its own bytes with no allocation (like sub)
 
-```ميم
+```meem
 func main():
     print("[", trim("  text  \n"), "]")
 ```
 
-```الناتج
+```output
 [text]
 ```
 
 ## `try_alloc`
 
-**الصيغة:** `try_alloc(type, count[, allocator])`
+- `try_alloc(T, count i64[, a allocator]) (slice[T], error?)`
 
-like alloc, but it returns !slice: error.OutOfMemory when the allocation fails, instead of the runtime error
+like alloc, but it returns (slice[type], error?): error.OutOfMemory when the allocation fails, instead of the runtime error
 
-```ميم
+```meem
 func main():
     sh, e = try_alloc(i64, 4)
     if e != nil:
@@ -1170,168 +1221,166 @@ func main():
     free(sh)
 ```
 
-```الناتج
+```output
 4
 ```
 
 ## `u16`
 
-**الصيغة:** `u16(value)`
+- `u16(value T) u16`
 
 the value in the type 'u16': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-```ميم
+```meem
 func main():
     print(u16(65535))
 ```
 
-```الناتج
+```output
 65535
 ```
 
 ## `u32`
 
-**الصيغة:** `u32(value)`
+- `u32(value T) u32`
 
 the value in the type 'u32': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-```ميم
+```meem
 func main():
     print(u32(4000000000))
 ```
 
-```الناتج
+```output
 4000000000
 ```
 
 ## `u64`
 
-**الصيغة:** `u64(value)`
+- `u64(value T) u64`
 
 the value in the type 'u64': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-```ميم
+```meem
 func main():
     print(u64(9223372036854775807))
 ```
 
-```الناتج
+```output
 9223372036854775807
 ```
 
 ## `u8`
 
-**الصيغة:** `u8(value)`
-
-صيغ أخرى للاسم: `byte`
+- `u8(value T) u8`
 
 the value in the type 'u8': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-```ميم
+```meem
 func main():
     danger:
         print(unchecked u8(256 + 7))
 ```
 
-```الناتج
+```output
 7
 ```
 
 ## `upper`
 
-**الصيغة:** `upper(text[, allocator])`
+- `upper(text str[, a allocator]) str`
 
 turns Latin letters into upper case
 
-المخصص الأخير اختياري (يُعرف بنوعه): ما تبنيه يُحجز منه، وإلا من الافتراضي.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
-```ميم
+```meem
 func main():
     print(upper("Meem meem"))
 ```
 
-```الناتج
+```output
 MEEM MEEM
 ```
 
 ## `values`
 
-**الصيغة:** `values(map[, allocator])`
+- `values(table map[K, V][, a allocator]) list[V]`
 
 a new list of the map's values in insertion order, from the allocator (if left out, the default); the values themselves are not copied (a list in the map is that same list)
 
-المخصص الأخير اختياري (يُعرف بنوعه): ما تبنيه يُحجز منه، وإلا من الافتراضي.
+The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
-```ميم
+```meem
 func main():
     q = {"a": 1, "b": 2}
     print(values(q))
 ```
 
-```الناتج
+```output
 [1, 2]
 ```
 
 ## `wrapping`
 
-**الصيغة:** `wrapping(value, type)`
+- `wrapping(value A, B) B`
 
 the value in the written integer type by cutting its bits (defined wrapping): wrapping(300, byte) is 44
 
-**أخطاؤها:**
+**Its errors:**
 
 - 'wrapping' converts an integer into an integer type
 
-```ميم
+```meem
 func main():
     print(wrapping(300, byte), " ", wrapping(-1, u16))
 ```
 
-```الناتج
+```output
 44 65535
 ```
 
 ## `wrapping_add`
 
-**الصيغة:** `wrapping_add(a, b)`
+- `wrapping_add(a T, b T) T`
 
 adds two integers with defined wrapping on overflow (two's complement at their type's width), with no runtime error
 
-```ميم
+```meem
 func main():
     print(wrapping_add(i8(127), i8(1)), " ", wrapping_add(u8(250), 10))
 ```
 
-```الناتج
+```output
 -128 4
 ```
 
 ## `wrapping_mul`
 
-**الصيغة:** `wrapping_mul(a, b)`
+- `wrapping_mul(a T, b T) T`
 
 multiplies two integers with defined wrapping on overflow (two's complement at their type's width), with no runtime error
 
-```ميم
+```meem
 func main():
     print(wrapping_mul(u8(16), 16), " ", wrapping_mul(i64(4611686018427387904), 2))
 ```
 
-```الناتج
+```output
 0 -9223372036854775808
 ```
 
 ## `wrapping_sub`
 
-**الصيغة:** `wrapping_sub(a, b)`
+- `wrapping_sub(a T, b T) T`
 
 subtracts two integers with defined wrapping on overflow (two's complement at their type's width), with no runtime error
 
-```ميم
+```meem
 func main():
     print(wrapping_sub(u8(0), 1))
 ```
 
-```الناتج
+```output
 255
 ```

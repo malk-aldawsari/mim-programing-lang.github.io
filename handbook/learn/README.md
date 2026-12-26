@@ -1,77 +1,78 @@
-# منهج مقترح للمبتدئ
+# A suggested path for beginners
 
-لكل درس: هدفه، وبرنامج مثال بمخرجه (يُشغَّل في `tests/test_docs.py`)، والأخطاء
-الشائعة فيه (مشروحة مع إصلاحها في [../errors/common.md](../errors/common.md))، والمرجع. الترتيب مقترح: كل درس
-يستعمل ما قبله وحده. الأمثلة تُشغَّل بإدخال فارغ، فـ`read_line` ترجع نصاً فارغاً.
+Each lesson has a goal, an example program with its output (run by `tests/test_docs.py`), its common errors (explained with their
+fixes in [../errors/common.md](../errors/common.md)) and a reference. The order is a suggestion: each lesson uses only what came
+before it. The examples run with no input, so `read_line` returns nil.
 
-| الدرس | الهدف |
+| Lesson | Goal |
 |---|---|
-| 1. الطباعة والنصوص | أن تطبع نصاً وأعداداً، وتعرف أن `print` تأخذ قيماً كثيرة |
-| 2. المتغيرات والحساب | أن تحفظ قيمة باسم وتحسب بها، وتفرّق بين القسمة الصحيحة والكسرية |
-| 3. الإدخال | أن تقرأ سطراً من المستخدم وتحوّله عدداً |
-| 4. الشروط | أن تختار بين طريقين بـ`if` و`else` |
-| 5. الحلقات | أن تكرر بـ`loop` و`range`، وتوقف التكرار بـ`stop` |
-| 6. القوائم | أن تضيف إلى قائمة وترتبها وتبحث فيها |
-| 7. القواميس | أن تربط مفتاحاً بقيمة، وتمر على المفاتيح بترتيب إدراجها |
-| 8. الدوال | أن تكتب دالة بمعاملات ونوع إرجاع، وتستدعيها بعد تعريفها |
-| 9. الهياكل | أن تجمع بيانات شيء واحد في هيكل |
-| 10. المزيد عن النصوص | أن تقسم النص وتبحث فيه وتقص فراغاته |
-| 11. الوحدات | أن تستورد وحدة قياسية وتستعمل دوالها |
-| 12. الملفات | أن تكتب ملفاً وتقرأ سطوره |
-| 13. الذاكرة للمبتدئ | أن تعرف أن ما يُحجز يعود عند الخروج، ومتى تكتب `closure free` في الحلقات الطويلة |
+| 1. Printing and texts | print a text and numbers, and see that `print` takes many values |
+| 2. Variables and arithmetic | keep a value under a name and calculate with it, and tell integer division from fraction division |
+| 3. Input | read a line from the user and turn it into a number |
+| 4. Conditions | choose between two ways with `if` and `else` |
+| 5. Loops | repeat with `loop` and `range`, and end the repetition with `stop` |
+| 6. Lists | add to a list, sort it and search it |
+| 7. Maps | tie a key to a value, and go over the keys in the order they were added |
+| 8. Functions | write a function with parameters and a return type, and call it |
+| 9. Structs | gather the data of one thing in a struct |
+| 10. More about texts | split a text, search it and trim its spaces |
+| 11. Modules | import a standard module and use its functions |
+| 12. Files | write a file and read its lines |
+| 13. Memory for beginners | see that what is allocated goes back when the program ends, and when to write `closure free` in long loops |
 
-## 1. الطباعة والنصوص
+## 1. Printing and texts
 
-**الهدف:** أن تطبع نصاً وأعداداً، وتعرف أن `print` تأخذ قيماً كثيرة.
+**Goal:** print a text and numbers, and see that `print` takes many values.
 
-**قبل كل شيء:** منذ 0.20.0 يبدأ البرنامج من `func main():`، وجمله مزاحة تحتها بأربع مسافات.
-وخارج الدوال التعريفات وحدها (`import` و`const` و`struct` و`enum` و`errors` و`extern` و`func`).
-ويُشغَّل الملف بـ`meem run file.me`.
+**Before anything else:** a program starts at `func main():`, and its statements are indented under it by four spaces. Outside the
+functions there are definitions only (`import`, `const`, `struct`, `enum`, `errors`, `extern` and `func`).
+The file is run with `meem run file.me`.
 
-```ميم
+```meem
 func main():
     print("hello world")
     print("my age ", 12, " years")
 ```
 
-```الناتج
+```output
 hello world
 my age 12 years
 ```
 
 
-**أخطاء شائعة:** نص بلا علامتي تنصيص؛ `+` بين نص وعدد.
+**Common errors:** a text with no quotes; `+` between a text and a number.
 
-**المرجع:** [03-expressions.md](../language/03-expressions.md)
+**Reference:** [03-expressions.md](../language/03-expressions.md)
 
-## 2. المتغيرات والحساب
+## 2. Variables and arithmetic
 
-**الهدف:** أن تحفظ قيمة باسم وتحسب بها، وتفرّق بين القسمة الصحيحة والكسرية.
+**Goal:** keep a value under a name and calculate with it, and tell integer division from fraction division.
 
-```ميم
+```meem
 func main():
     length = 7
     width = 2
     print(length * width, " ", length / width, " ", f64(length) / 2)
 ```
 
-```الناتج
+```output
 14 3 3.5
 ```
 
-**العدد الصحيح والكسر نوعان.** `7` عدد صحيح، واسم نوعه `i64`: الرقم حجمه بالبتات. و`2.5` كسر، ونوعه `f64`. لا تكتب
-الاسمين الآن: ميم تعرفهما من القيمة. **القسمة بين صحيحين صحيحة** (`7 / 2` هو `3`)؛ ولتحصل على `3.5` حوّل أحدهما:
-`f64(length) / 2`. ولا تجمع ميم صحيحاً وكسراً بلا تحويل، فلا تخفي عنك أيهما أردت (منذ 0.12.0).
+**Integers and fractions are two types.** `7` is an integer, and its type is called `i64`: the number is its size in bits. `2.5` is a
+fraction, of type `f64`. You need not write the names now: Meem knows them from the value. **Dividing two integers gives an
+integer** (`7 / 2` is `3`); for `3.5` convert one of them: `f64(length) / 2`. Meem does not add an integer to a fraction without a
+conversion, so it never hides from you which one you meant (since 0.12.0).
 
-**أخطاء شائعة:** `length / 2.0` (صحيح وكسر بلا تحويل: «لا نوع يسعهما»)؛ وتغيير نوع المتغير بعد أول إسناد؛ وتسمية متغير باسم مدمجة محجوزة (`len = 7` خطأ نحوي: «متوقع '('»).
+**Common errors:** `length / 2.0` (an integer and a fraction with no conversion); changing a variable's type after its first assignment; naming a variable after a builtin (`len = 7`).
 
-**المرجع:** [02-types.md](../language/02-types.md)
+**Reference:** [02-types.md](../language/02-types.md)
 
-## 3. الإدخال
+## 3. Input
 
-**الهدف:** أن تقرأ سطراً من المستخدم وتحوّله عدداً.
+**Goal:** read a line from the user and turn it into a number.
 
-```ميم
+```meem
 func main():
     name = read_line("what is your name? ")
     if name == nil:
@@ -79,21 +80,21 @@ func main():
     print("welcome ", name)
 ```
 
-```الناتج
+```output
 what is your name? welcome 
 ```
 
 
-**أخطاء شائعة:** `read_line()` ناتجها `str?` (لاشيء عند نهاية الإدخال)، فتُفحص بـ`if text == nil:`؛
-و`parse(...)` ترجع قيمة وخطأً: `value, err = parse(text, i64)` ثم `if err != nil:`.
+**Common errors:** `read_line()` gives a `str?` (nil at the end of the input), so check it with `if text == nil:`; and
+`parse(...)` returns a value and an error: `value, err = parse(text, i64)`, then `if err != nil:`.
 
-**المرجع:** [builtins.md](../stdlib/builtins.md)
+**Reference:** [builtins.md](../stdlib/builtins.md)
 
-## 4. الشروط
+## 4. Conditions
 
-**الهدف:** أن تختار بين طريقين بـ`if` و`else`.
+**Goal:** choose between two ways with `if` and `else`.
 
-```ميم
+```meem
 func main():
     grade = 75
     if grade >= 90:
@@ -104,20 +105,20 @@ func main():
         print("failing")
 ```
 
-```الناتج
+```output
 passing
 ```
 
 
-**أخطاء شائعة:** نسيان `:`، أو مسافة بادئة غير متساوية.
+**Common errors:** forgetting the `:`, or uneven indentation.
 
-**المرجع:** [04-statements.md](../language/04-statements.md)
+**Reference:** [04-statements.md](../language/04-statements.md)
 
-## 5. الحلقات
+## 5. Loops
 
-**الهدف:** أن تكرر بـ`loop` و`range`، وتوقف التكرار بـ`stop`.
+**Goal:** repeat with `loop` and `range`, and end the repetition with `stop`.
 
-```ميم
+```meem
 func main():
     total = 0
     loop z in range(1, 11):
@@ -129,21 +130,21 @@ func main():
     print(n)
 ```
 
-```الناتج
+```output
 55
 128
 ```
 
 
-**أخطاء شائعة:** `range(1, 10)` لا تشمل 10.
+**Common errors:** `range(1, 10)` does not include 10.
 
-**المرجع:** [04-statements.md](../language/04-statements.md)
+**Reference:** [04-statements.md](../language/04-statements.md)
 
-## 6. القوائم
+## 6. Lists
 
-**الهدف:** أن تضيف إلى قائمة وترتبها وتبحث فيها.
+**Goal:** add to a list, sort it and search it.
 
-```ميم
+```meem
 func main():
     grades = [70, 95, 82]
     append(grades, 60)
@@ -151,20 +152,20 @@ func main():
     print(grades, " ", len(grades), " ", find(grades, 95))
 ```
 
-```الناتج
+```output
 [60, 70, 82, 95] 4 3
 ```
 
 
-**أخطاء شائعة:** فهرس خارج القائمة؛ والقائمة مرجعية (`b = q` لا تنسخ).
+**Common errors:** an index outside the list; and a list goes by reference (`b = q` does not copy it).
 
-**المرجع:** [builtins.md](../stdlib/builtins.md)
+**Reference:** [builtins.md](../stdlib/builtins.md)
 
-## 7. القواميس
+## 7. Maps
 
-**الهدف:** أن تربط مفتاحاً بقيمة، وتمر على المفاتيح بترتيب إدراجها.
+**Goal:** tie a key to a value, and go over the keys in the order they were added.
 
-```ميم
+```meem
 func main():
     ages = {"Sarah": 30, "Alice": 25}
     ages["Mona"] = 28
@@ -173,7 +174,7 @@ func main():
     print(keys(ages))
 ```
 
-```الناتج
+```output
 Sarah: 30
 Alice: 25
 Mona: 28
@@ -181,15 +182,15 @@ Mona: 28
 ```
 
 
-**أخطاء شائعة:** قراءة مفتاح غائب (افحص بـ`contains`).
+**Common errors:** reading a missing key (check with `contains`).
 
-**المرجع:** [builtins.md](../stdlib/builtins.md)
+**Reference:** [builtins.md](../stdlib/builtins.md)
 
-## 8. الدوال
+## 8. Functions
 
-**الهدف:** أن تكتب دالة بمعاملات ونوع إرجاع، وتستدعيها بعد تعريفها.
+**Goal:** write a function with parameters and a return type, and call it.
 
-```ميم
+```meem
 func area(t f64, z f64) f64:
     return t * z
 
@@ -197,20 +198,20 @@ func main():
     print(area(2.5, 4.0))
 ```
 
-```الناتج
+```output
 10.0
 ```
 
 
-**أخطاء شائعة:** استدعاء قبل التعريف؛ مسار بلا `return`.
+**Common errors:** a path with no `return`; changing a parameter that is not written with `&`.
 
-**المرجع:** [05-functions.md](../language/05-functions.md)
+**Reference:** [05-functions.md](../language/05-functions.md)
 
-## 9. الهياكل
+## 9. Structs
 
-**الهدف:** أن تجمع بيانات شيء واحد في هيكل.
+**Goal:** gather the data of one thing in a struct.
 
-```ميم
+```meem
 struct talb:
     name str
     grade i64
@@ -221,61 +222,61 @@ func main():
     print(t)
 ```
 
-```الناتج
+```output
 Lily 91
 talb { name: Lily, grade: 91 }
 ```
 
 
-**أخطاء شائعة:** عدد القيم لا يطابق عدد الحقول.
+**Common errors:** the number of values does not match the number of fields.
 
-**المرجع:** [06-structs.md](../language/06-structs.md)
+**Reference:** [06-structs.md](../language/06-structs.md)
 
-## 10. المزيد عن النصوص
+## 10. More about texts
 
-**الهدف:** أن تقسم النص وتبحث فيه وتقص فراغاته.
+**Goal:** split a text, search it and trim its spaces.
 
-```ميم
+```meem
 func main():
     line = "  apple, banana, grapes  "
     qta = split(trim(line), ", ")
     print(qta, " ", contains(line, "banana"), " ", starts_with(qta[0], "ap"))
 ```
 
-```الناتج
+```output
 [apple, banana, grapes] true true
 ```
 
 
-**أخطاء شائعة:** الطول بنقاط الترميز لا بالبايتات، والتشكيل يُعدّ.
+**Common errors:** a length counts code points, not bytes, and a combining mark counts as one.
 
-**المرجع:** [builtins.md](../stdlib/builtins.md)
+**Reference:** [builtins.md](../stdlib/builtins.md)
 
-## 11. الوحدات
+## 11. Modules
 
-**الهدف:** أن تستورد وحدة قياسية وتستعمل دوالها.
+**Goal:** import a standard module and use its functions.
 
-```ميم
+```meem
 import math
 
 func main():
     print(math.sqrt(81.0), " ", math.format_float(math.pi, 2))
 ```
 
-```الناتج
+```output
 9.0 3.14
 ```
 
 
-**أخطاء شائعة:** اسم وحدة غير موجود.
+**Common errors:** the name of a module that does not exist.
 
-**المرجع:** [07-modules.md](../language/07-modules.md)
+**Reference:** [07-modules.md](../language/07-modules.md)
 
-## 12. الملفات
+## 12. Files
 
-**الهدف:** أن تكتب ملفاً وتقرأ سطوره.
+**Goal:** write a file and read its lines.
 
-```ميم
+```meem
 import fs
 
 func main() error?:
@@ -289,22 +290,22 @@ func main() error?:
         print("- ", purpose)
 ```
 
-```الناتج
+```output
 - bread
 - milk
 ```
 
 
 
-**أخطاء شائعة:** نسيان فحص الخطأ (خطأ ترجمة `E0540` يقول ما يُكتب)؛ و`return err` من `func main() error?:` تنهي البرنامج برمز 3.
+**Common errors:** forgetting to check the error (the compile error `E0540` says what to write); and `return err` from `func main() error?:` ends the program with exit code 3.
 
-**المرجع:** [fs.md](../stdlib/fs.md)
+**Reference:** [fs.md](../stdlib/fs.md)
 
-## 13. الذاكرة للمبتدئ
+## 13. Memory for beginners
 
-**الهدف:** أن تعرف أن ما يُحجز يعود عند الخروج، ومتى تكتب `closure free` في الحلقات الطويلة.
+**Goal:** see that what is allocated goes back when the program ends, and when to write `closure free` in long loops.
 
-```ميم
+```meem
 func main():
     loop z in range(0, 3):
         n = "line " + str(z)
@@ -312,44 +313,48 @@ func main():
         print(n)
 ```
 
-```الناتج
+```output
 line 0
 line 1
 line 2
 ```
 
 
-ثلاث قواعد تكفي المبتدئ:
+Three rules are enough for a beginner:
 
-1. ما تبنيه (نص بـ`+` أو `str(...)`، قائمة، قاموس) يبقى حتى نهاية البرنامج إن لم تحرره، ثم يعود كله عند الخروج. في
-   برنامج قصير لا ضرر في ذلك.
-2. نص تبنيه **وتسنده إلى متغير داخل حلقة طويلة** حرّره بـ`closure free(name)` بعد إنشائه: يعود في آخر كل دورة.
-3. نص تبنيه **ولا تسنده** إلى متغير، بل تمرره مباشرة إلى `print` أو `len` أو مقارنة، يعود وحده بعد استعماله (منذ 0.8.0):
-   `print("سطر " + str(z))` لا يحتاج `free`.
+1. What you build (a text with `+` or `str(...)`, a list, a map) stays until the program ends if you do not free it, and then all of
+   it goes back. In a short program there is no harm in that.
+2. A text you build **and assign to a variable inside a long loop**: free it with `closure free(name)` right after making it. It goes
+   back at the end of every round.
+3. A text you build **and do not assign**, passing it straight to `print`, `len` or a comparison, goes back by itself after it is used
+   (since 0.8.0): `print("line " + str(z))` needs no `free`.
 
-لترى ما بقي، شغّل البرنامج بـ`--debug-mem`: يطبع في آخره كل سطر حجز ولم يحرَّر، بعدد كتله وحجمها، الأكبر أولاً. هذا
-البرنامج يبني ألف نص في حلقة بلا `free`:
-
-```
-a = "x"
-loop z in range(0, 1000):
-    n = "line " + str(z)
-```
-
-وما يطبعه `meem run program.me --debug-mem` في آخره:
+To see what is left, run the program with `--debug-mem`: at the end it prints every line that allocated something that was not freed,
+with the number of blocks and their size, the biggest first. This program builds a thousand texts in a loop with no `free`:
 
 ```
-[memory] note: blocks not freed from default: 1000 (26890 bytes), returned to the system at exit
-  line 3: 1000 blocks, 26890 bytes
+func main():
+    total = 0
+    loop z in range(0, 1000):
+        n = "line " + str(z)
+        total += len(n)
+    print(total)
+```
+
+This is what `meem run program.me --debug-mem` prints at its end:
+
+```
+[memory] note: blocks not freed from default: 1000 (24890 bytes), returned to the system at exit
+  line 4: 1000 blocks, 24890 bytes
   hint: a repeated allocation on one line (a loop, most likely) is returned with  closure free(...)  right after it is made, or with an arena for the stage
 ```
 
-**أخطاء شائعة:** نسيان التحرير في حلقة طويلة يرفع ذروة الذاكرة (يكشفها `--debug-mem` بالسطر). وتحرير نص ثم استعماله
-بعد ذلك: `--debug-mem` يكشفه خطأ تشغيل.
+**Common errors:** forgetting to free inside a long loop raises the memory peak (`--debug-mem` shows the line). Freeing a text and then
+using it is a runtime error that the tracker catches.
 
-**المرجع:** [08-memory.md](../language/08-memory.md)
+**Reference:** [08-memory.md](../language/08-memory.md)
 
-## ما بعد المنهج
+## After the lessons
 
-الطبقة المنخفضة (`danger`، الشرائح، `extern`) ليست للمبتدئ: [../language/09-low-level.md](../language/09-low-level.md)
-و[../language/10-ffi.md](../language/10-ffi.md).
+The low-level layer (`danger`, slices, `extern`) is not for beginners: [../language/09-low-level.md](../language/09-low-level.md)
+and [../language/10-ffi.md](../language/10-ffi.md).

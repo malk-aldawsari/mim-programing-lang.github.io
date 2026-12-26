@@ -1,33 +1,34 @@
-# فهرس رسائل الأخطاء والتحذيرات
+# Index of error and warning messages
 
-**مولَّد** من مصادر المجمّع والمكتبة القياسية بـ`scripts/gen_handbook.py` (كل نداء يبلّغ رسالة ثابتة النص؛ `…`
-موضع جزء متغير). لا يُحرَّر باليد.
+**Generated** from the sources of the compiler and the standard library by `scripts/gen_handbook.py` (every call that
+reports a message with a fixed text; `…` stands for a part that varies). It is not edited by hand.
 
-- **المعرّف** ثابت (منذ 0.8.0): يطبعه المجمّع في وسم الرسالة (`[semantic error E0123]`) وفي `--check --json`
-  (الحقل `id`)، وسجلّه الواحد `message_ids.py`. لا يتغير بتحسين نص الرسالة، ولا يُعاد استعمال معرّف رسالة حُذفت.
-  رسالة يكتبها البرنامج نفسه (`panic` في شيفرتك) بلا معرّف.
-- **رمز الخروج:** 2 لأخطاء الترجمة (لا يُنفَّذ شيء)، 3 لأخطاء التشغيل، 1 لسطر الأوامر، 0 للتحذير (يصير 2 مع
-  `--strict` إلا الاستشاري). ([cli.md](../../cli.md))
-- **ما في قسم «تحذير» ورمز خروجه 2** تحذير صار **خطأ ترجمة** بسياسة التحذيرات (منذ 0.17.0،
-  `my_compiler/warning_policy.py`): مرحلته في السجلّ تبقى «تحذير» لأن معرّفه لا يتغير. وما بقي منها برمز 0
-  إمّا خلف `--warn-unproven` فلا يُعرض افتراضياً، وإمّا تحذير افتراضي.
-- **مثال يسببها:** أول برنامج مرجعي في `tests/programs/` يطبع معرّفها؛ «—» حين لا برنامج يطبعها بعد. الأخطاء الشائعة
-  بسببها وإصلاحها مشغَّلين في [common.md](common.md).
-- رسائل `توليد الكود` غير رمز خارجي مفقود شبكة أمان: لا يبلغها برنامج يمرّ من الفحص الدلالي.
+- **The id** is fixed (since 0.8.0): the compiler prints it in the message's tag (`[semantic error E0123]`) and in
+  `--check --json` (the field `id`), and its one register is `message_ids.py`. It does not change when a message's text is
+  improved, and the id of a removed message is never used again. A message your program writes itself (`panic`) has no id.
+- **The exit code** is 2 for compile errors (nothing ran), 3 for runtime errors, 1 for the command line, and 0 for a
+  warning (2 with `--strict`, except advisory ones). ([cli.md](../../cli.md))
+- **A message in the section "warning" with exit code 2** is a warning that became **a compile error** under the warning
+  policy (since 0.17.0, `my_compiler/warning_policy.py`): its phase in the register stays "warning" because its id does not
+  change. One with exit code 0 is either behind `--warn-unproven`, and not shown by default, or a default warning.
+- **An example that causes it** is the first reference program in `tests/programs/` that prints its id; "—" when no program
+  prints it yet. Common errors, with their cause and fix as tested examples, are in [common.md](common.md).
+- The messages of the phase `codegen`, except a missing external symbol, are a safety net: no program that passes the
+  semantic check reaches them.
 
-## أكثر الرسائل ظهوراً، بمثال
+## The most frequent messages, with an example
 
-عُدّت في مخرجات البرامج المرجعية. ما ليس منها في [common.md](common.md) (هناك بسببه وإصلاحه):
+Counted in the outputs of the reference programs. Those in [common.md](common.md) are not repeated here:
 
-### وسيط مدمجة من نوع آخر
+### A builtin's argument of another type
 
-```ميم
+```meem
 func main():
     print(len(5))
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -36,9 +37,9 @@ func main():
      |           ^
 ```
 
-### وسيط دالة من نوع آخر
+### A function's argument of another type
 
-```ميم
+```meem
 func twice(x i64) i64:
     return x * 2
 
@@ -46,8 +47,8 @@ func main():
     print(twice("two"))
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -56,15 +57,15 @@ func main():
      |                 ^
 ```
 
-### هيكل غير معرَّف
+### A struct that is not defined
 
-```ميم
+```meem
 func main():
     n = point(1, 2)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -74,15 +75,15 @@ func main():
   hint: did you mean 'print'?
 ```
 
-### متوقع شيء ووُجد غيره (نحوي)
+### Something else was expected (syntax)
 
-```ميم
+```meem
 func main():
     print(1 2)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -92,15 +93,15 @@ func main():
   hint: did you forget to close the call bracket of 'print', or a comma ',' between the arguments?
 ```
 
-### عملية لا تدعمها الأنواع
+### An operation the types do not support
 
-```ميم
+```meem
 func main():
     print(true * 2)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -110,37 +111,37 @@ func main():
   hint: boolean values do not take part in arithmetic.
 ```
 
-### خطأ لم يُعالَج من main
+### An error main does not handle
 
-```ميم
+```meem
 func main() error?:
-    n, err = parse("ليس عدداً", i64)
+    n, err = parse("not a number", i64)
     if err != nil:
         return err
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
 [semantic error E0577] line 2:5 - the variable 'n' is assigned and never read
-   2 |     n, err = parse("ليس عدداً", i64)
+   2 |     n, err = parse("not a number", i64)
      |     ^
   hint: read it, or drop the value with '_ = ...', or remove the line.
 ```
 
-### وضع بلا_افتراضي
+### no_default mode
 
-```ميم
+```meem
 no_default
 
 func main():
     q = [1, 2]
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -150,31 +151,31 @@ func main():
   hint: write it as list_of([...], a) with an explicit allocator, so it is built there directly.
 ```
 
-### مفتاح غائب (تشغيل)
+### A missing key (runtime)
 
-```ميم
+```meem
 func main():
     q = {"a": 1}
     print(q["b"])
 ```
 
-```خطأ
-رمز الخروج: 3
+```error
+exit code: 3
 --- stdout ---
 --- stderr ---
 [runtime error E0337] line 3:12 - the key 'b' is not in the map
       print(q["b"])
 ```
 
-### وسيط مدمجة يجب أن يكون نصاً
+### A builtin's argument must be a str
 
-```ميم
+```meem
 func main():
     print(upper(5))
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -183,17 +184,17 @@ func main():
      |                 ^
 ```
 
-### اسم خاص بوحدة
+### A name the module does not show
 
-```ميم
+```meem
 import math
 
 func main():
     print(math.root_c(4.0))
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -203,9 +204,9 @@ func main():
   hint: what it holds: sqrt, pow, abs, abs_int, floor, ceil, round, trunc, round_to, min, max, min_int, max_int, sin, cos, tan, asin, acos, atan, atan2, to_radians, to_degrees, log, log10, log2, exp, gcd, lcm, is_nan, is_inf, format_float, format_int, pi, e
 ```
 
-### حقل بلا نوع (صيغة مُزالة)
+### A field with no type (a removed form)
 
-```ميم
+```meem
 struct point:
     x
     y i64
@@ -215,8 +216,8 @@ func main():
     print(n.y)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -226,17 +227,17 @@ func main():
   hint: write the field's type, like: x i64 (or run --fix and it writes them for you)
 ```
 
-### تعبير بلا عمل (خطأ)
+### An expression that does no work (error)
 
-```ميم
+```meem
 func main():
     x = 1
     x + 1
     print(x)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -246,14 +247,14 @@ func main():
   hint: use print(...) to show the value, or assign it to a variable.
 ```
 
-### نوع غير مسموح في توقيع خارجي
+### A type not allowed in an extern signature
 
-```ميم
+```meem
 extern "c" func length_c(n list[i64]) i64 as "strlen"
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -270,9 +271,9 @@ extern "c" func length_c(n list[i64]) i64 as "strlen"
 could not finish: 2 errors found.
 ```
 
-### تعريف يحجب اسماً مستورداً (خطأ)
+### A definition that shadows an imported name (error)
 
-```ميم
+```meem
 import math
 func sqrt(x f64) f64:
     return x
@@ -281,8 +282,8 @@ func main():
     print(sqrt(4.0))
 ```
 
-```خطأ
-رمز الخروج: 0
+```error
+exit code: 0
 --- stdout ---
 4.0
 --- stderr ---
@@ -293,15 +294,15 @@ func main():
   hint: inside this file 'sqrt' is your definition; the imported one stays available under the qualified name math.sqrt
 ```
 
-### حقل هيكل_سي بلا تخطيط C
+### A cstruct field with no layout in C
 
-```ميم
+```meem
 cstruct window:
     address str
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -318,9 +319,9 @@ cstruct window:
 could not finish: 2 errors found.
 ```
 
-### كسر خارج مدى العدد (تشغيل)
+### A fraction outside the integer range (runtime)
 
-```ميم
+```meem
 import math
 
 func main():
@@ -330,8 +331,8 @@ func main():
     print(math.trunc(x))
 ```
 
-```خطأ
-رمز الخروج: 3
+```error
+exit code: 3
 --- stdout ---
 --- stderr ---
 [runtime error E0370] <stdlib>/math.me:88:25 - cannot convert the fraction 9.999999999999998e+299 to an integer: outside the integer range, or not a number
@@ -340,42 +341,42 @@ func main():
       print(math.trunc(x))
 ```
 
-### نص قيمته لاشيء (تشغيل)
+### A str whose value is nil (runtime)
 
-```ميم
+```meem
 func main():
     n = "a" + str(1)
     free(n)
     print(len(n))
 ```
 
-```خطأ
-رمز الخروج: 3
+```error
+exit code: 3
 --- stdout ---
 --- stderr ---
 [runtime error E0369] line 4:15 - a str whose value is nil cannot be used here (was it freed with free?)
       print(len(n))
 ```
 
-### تجاوز حدود 64 بت (تشغيل)
+### Overflowing 64 bits (runtime)
 
-```ميم
+```meem
 func main():
     x = 9223372036854775807
     print(x + 1)
 ```
 
-```خطأ
-رمز الخروج: 3
+```error
+exit code: 3
 --- stdout ---
 --- stderr ---
 [runtime error E0341] line 3:13 - the type 'i64' overflowed in the operation '+'
       print(x + 1)
 ```
 
-### قيمة حقل من نوع آخر
+### A field's value of another type
 
-```ميم
+```meem
 struct person:
     name str
     age i64
@@ -384,8 +385,8 @@ func main():
     sh = person("Sarah", "thirty")
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -394,9 +395,9 @@ func main():
      |                          ^
 ```
 
-### حقل غير موجود
+### A field that does not exist
 
-```ميم
+```meem
 struct point:
     x i64
 
@@ -405,8 +406,8 @@ func main():
     print(n.z)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -416,9 +417,9 @@ func main():
   hint: the available fields: x
 ```
 
-### نوع القيمة المرجعة
+### The type of the returned value
 
-```ميم
+```meem
 func half(x i64) i64:
     return "half"
 
@@ -426,8 +427,8 @@ func main():
     print(half(4))
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -437,9 +438,9 @@ func main():
   hint: strings are not turned into numbers on their own.
 ```
 
-### قيمة لا تُطبع
+### A value that cannot be printed
 
-```ميم
+```meem
 func log_line():
     x = 1
 
@@ -447,8 +448,8 @@ func main():
     print("the result: ", log_line())
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -465,17 +466,17 @@ func main():
 could not finish: 2 errors found.
 ```
 
-### تعديل ثابت
+### Changing a constant
 
-```ميم
+```meem
 const limit = 10
 
 func main():
     limit = 20
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -485,15 +486,15 @@ func main():
   hint: constants do not change after they are defined; use an ordinary variable if you want to change the value.
 ```
 
-### مخصص من نوع آخر
+### An allocator of another type
 
-```ميم
+```meem
 func main():
     m = new(1, 5)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -503,32 +504,32 @@ func main():
   hint: the allocators: system, default, arena(parent), tracker(parent), fixed_buffer(slice).
 ```
 
-### فك مؤشر قيمته لاشيء (تشغيل)
+### Dereferencing a nil pointer (runtime)
 
-```ميم
+```meem
 func main():
     m pointer[i64] = nil
     print(deref(m))
 ```
 
-```خطأ
-رمز الخروج: 3
+```error
+exit code: 3
 --- stdout ---
 --- stderr ---
 [runtime error E0368] line 3:11 - dereferencing a pointer whose value is nil (check it first: pointer != nil)
       print(deref(m))
 ```
 
-### جملة غير بسيطة بعد خاتمه
+### A statement that is not simple after closure
 
-```ميم
+```meem
 func main():
     closure if true:
         print(1)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -538,9 +539,9 @@ func main():
   hint: the form is:  closure free(p)   or   closure x = 0   or, for a cleanup that may fail, closure _ = f()  (its error is dropped on purpose) or  closure cleanup(...)  where 'cleanup' checks the error itself
 ```
 
-### تعديل معامل للقراءة في دالة
+### Changing a read-only parameter
 
-```ميم
+```meem
 func inc(x i64):
     x += 1
 
@@ -550,8 +551,8 @@ func main():
     print(n)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -561,15 +562,15 @@ func main():
   hint: if the change is meant for the caller write it a reference: x &i64 in the signature and &value at the call site. And if it is a working variable take a local copy: m = x.
 ```
 
-### نوع غير معروف
+### An unknown type
 
-```ميم
+```meem
 func main():
     x Numeric = 1
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -579,15 +580,15 @@ func main():
   hint: the available types: i64, f64 (and the other widths), str, char, bool, map, list, array, or the name of a defined struct.
 ```
 
-### صيغة نوع غير صحيحة
+### A type written in the wrong form
 
-```ميم
+```meem
 func main():
     q list[i64, str] = []
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -597,9 +598,9 @@ func main():
   hint: the form is: list[item_type]
 ```
 
-### حقل إلزامي متروك
+### A required field left out
 
-```ميم
+```meem
 struct point:
     x i64
     y i64
@@ -608,8 +609,8 @@ func main():
     n = point(x = 1)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -619,9 +620,9 @@ func main():
   hint: pass its value in order or by name (point(y = ...)), or give it a default value in the definition: y i64 = ...
 ```
 
-### قيم مسمّاة لغير هيكل
+### Named values for something that is not a struct
 
-```ميم
+```meem
 func add(a i64, b i64) i64:
     return a + b
 
@@ -629,8 +630,8 @@ func main():
     print(add(a = 1, b = 2))
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -640,16 +641,16 @@ func main():
   hint: pass the arguments in order, or use '==' if you meant a comparison.
 ```
 
-### نتيجة جديد مهملة (خطأ)
+### The result of new dropped (error)
 
-```ميم
+```meem
 func main():
     new(5)
     print("done")
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -659,15 +660,15 @@ func main():
   hint: assign the pointer to a variable: p = new(...)
 ```
 
-### عملية بتات على غير عدد64
+### A bitwise operation on something that is not an integer
 
-```ميم
+```meem
 func main():
     print(1.5 & 1)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -677,17 +678,17 @@ func main():
   hint: the bitwise operations are on integers (in two's complement).
 ```
 
-### مدمجة تحجز بلا مخصص في بلا_افتراضي
+### A builtin that allocates with no allocator in no_default
 
-```ميم
+```meem
 no_default
 
 func main():
     n = str(5)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -697,15 +698,15 @@ func main():
   hint: pass the allocator last: str(..., a).
 ```
 
-### نسخ على غير حاوية
+### copy on something that is not a container
 
-```ميم
+```meem
 func main():
     print(copy(5))
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -715,17 +716,17 @@ func main():
   hint: single values are copied on assignment on their own.
 ```
 
-### الوحدة لا تحوي الاسم
+### The module does not hold the name
 
-```ميم
+```meem
 import math
 
 func main():
     print(math.square_root(4.0))
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -735,15 +736,15 @@ func main():
   hint: what it holds: sqrt, pow, abs, abs_int, floor, ceil, round, trunc, round_to, min, max, min_int, max_int, sin, cos, tan, asin, acos, atan, atan2, to_radians, to_degrees, log, log10, log2, exp, gcd, lcm, is_nan, is_inf, format_float, format_int, pi, e
 ```
 
-### العامل .. ملغى
+### The removed operator ..
 
-```ميم
+```meem
 func main():
     print("a" .. "b")
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -753,15 +754,15 @@ func main():
   hint: "the number " + str(5) or print("the number ", 5)
 ```
 
-### نص غير مغلق
+### A text that is not closed
 
-```ميم
+```meem
 func main():
     print("mrhba)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -771,16 +772,16 @@ func main():
   hint: add a " at the end of the text.
 ```
 
-### تعبير غير مكتمل
+### An incomplete expression
 
-```ميم
+```meem
 func main():
     x = 1 +
     print(x)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -790,9 +791,9 @@ func main():
   hint: complete the expression with a value or a variable (after '=' or '+', say).
 ```
 
-### وحدة في موضع قيمة
+### A module where a value is needed
 
-```ميم
+```meem
 import math
 
 func main():
@@ -800,8 +801,8 @@ func main():
     print(x)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -811,15 +812,15 @@ func main():
   hint: write what you want from it after the dot: math.name or math.function(...)
 ```
 
-### نوع بلا أنواع عناصر يأخذها
+### A type that takes no item types
 
-```ميم
+```meem
 func main():
     x i64[str] = 1
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -829,17 +830,17 @@ func main():
   hint: the brackets are for containers and pointers only: list[i64] map[str, i64] array[i64, 3] pointer[i64]
 ```
 
-### مقارنة غير مدعومة
+### A comparison that is not supported
 
-```ميم
+```meem
 func main():
     a = [1]
     b = [2]
     print(a < b)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -849,17 +850,17 @@ func main():
   hint: lists, arrays, maps and optional values have no order: compare their items one by one.
 ```
 
-### هيكل معرّف مرتين
+### A struct defined twice
 
-```ميم
+```meem
 struct point:
     x i64
 struct point:
     y i64
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -876,15 +877,15 @@ struct point:
 could not finish: 2 errors found.
 ```
 
-### مقارنة نوعين مختلفين
+### Comparing two different types
 
-```ميم
+```meem
 func main():
     print(1 == "1")
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -893,15 +894,15 @@ func main():
      |             ^~
 ```
 
-### عناصر من أنواع مختلفة
+### Items of different types
 
-```ميم
+```meem
 func main():
     q = [1, "two", 3]
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -910,15 +911,15 @@ func main():
      |         ^
 ```
 
-### مصفوفة بحجم مخالف
+### An array of another size
 
-```ميم
+```meem
 func main():
     m array[i64, 3] = [1, 2]
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -928,17 +929,17 @@ func main():
   hint: how many items are in the brackets must equal the size written in the type.
 ```
 
-### متغير الحلقة بنوع آخر
+### A loop variable of another type
 
-```ميم
+```meem
 func main():
     z = "text"
     loop z in range(0, 3):
         print(z)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -948,16 +949,16 @@ func main():
   hint: pick another name for the loop variable.
 ```
 
-### هيكل يحوي نفسه
+### A struct that holds itself
 
-```ميم
+```meem
 struct node:
     value i64
     next node
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -974,15 +975,15 @@ struct node:
 could not finish: 2 errors found.
 ```
 
-### دمج على غير قائمة نصوص
+### join on something that is not a list of strings
 
-```ميم
+```meem
 func main():
     print(join([1, 2], ","))
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -992,16 +993,16 @@ func main():
   hint: convert the items into strings first with str() and add them to a list of strings.
 ```
 
-### اضف على غير قائمة
+### append on something that is not a list
 
-```ميم
+```meem
 func main():
     n = "text"
     append(n, "s")
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -1010,16 +1011,16 @@ func main():
      |     ^
 ```
 
-### خطوة مدى صفر
+### A range step of zero
 
-```ميم
+```meem
 func main():
     loop z in range(0, 10, 0):
         print(z)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -1029,15 +1030,15 @@ func main():
   hint: use a positive step to count up, or a negative one to count down.
 ```
 
-### أمر في موضع قيمة
+### A command where a value is needed
 
-```ميم
+```meem
 func main():
     x = print("a")
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -1050,7 +1051,7 @@ func main():
 
 ## lexical
 
-| المعرّف | الرسالة | رمز الخروج | المصدر | مثال يسببها |
+| Id | Message | Exit code | Source | An example that causes it |
 |---|---|---|---|---|
 | `E0001` | '\u…' is half a surrogate pair, not a character | 2 | `lexer.py (unescape)` | — |
 | `E0002` | the character '…' is not supported | 2 | `lexer.py (tokenize)` | `tests/programs/errors/comment_hash_removed.me` |
@@ -1069,7 +1070,7 @@ func main():
 
 ## syntax
 
-| المعرّف | الرسالة | رمز الخروج | المصدر | مثال يسببها |
+| Id | Message | Exit code | Source | An example that causes it |
 |---|---|---|---|---|
 | `E0009` | 'errors:' needs at least one error name on a following line | 2 | `parser.py (_parse_statement)` | — |
 | `E0011` | one error name per line | 2 | `parser.py (_parse_statement)` | — |
@@ -1128,7 +1129,7 @@ func main():
 
 ## semantic
 
-| المعرّف | الرسالة | رمز الخروج | المصدر | مثال يسببها |
+| Id | Message | Exit code | Source | An example that causes it |
 |---|---|---|---|---|
 | `E0037` | '+' on two non-constant strings allocates from the default allocator | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | — |
 | `E0038` | '+=' on a str allocates from the default allocator | 2 | `semantic_analyzer.py (visit_AugAssignNode)` | — |
@@ -1449,7 +1450,7 @@ func main():
 
 ## warning
 
-| المعرّف | الرسالة | رمز الخروج | المصدر | مثال يسببها |
+| Id | Message | Exit code | Source | An example that causes it |
 |---|---|---|---|---|
 | `E0259` | '…' is a standard module's name; the standard one was imported, not the file … | 2 | `modules.py (locate)` | — |
 | `E0260` | '…' is manual memory: a double free and use after free are only caught with --debug-mem | 0 | `semantic_analyzer.py (analyze_builtin)` | — |
@@ -1477,7 +1478,7 @@ func main():
 
 ## codegen
 
-| المعرّف | الرسالة | رمز الخروج | المصدر | مثال يسببها |
+| Id | Message | Exit code | Source | An example that causes it |
 |---|---|---|---|---|
 | `E0277` | 'return' outside a function | 2 | `codegen.py (_execute_statement)` | — |
 | `E0278` | 'skip' outside a loop | 2 | `codegen.py (_execute_statement)` | — |
@@ -1526,7 +1527,7 @@ func main():
 
 ## runtime
 
-| المعرّف | الرسالة | رمز الخروج | المصدر | مثال يسببها |
+| Id | Message | Exit code | Source | An example that causes it |
 |---|---|---|---|---|
 | `E0319` | 'c_str' on a str whose value is nil (was it freed with free?) | 3 | `lowlevel.py (emit)` | — |
 | `E0320` | the slice is longer than its block: its length is %lld items and the block is %lld bytes | 3 | `lowlevel.py (emit)` | — |
@@ -1610,4 +1611,4 @@ func main():
 | `E0534` | a key of type '…' is not in the map | 3 | `codegen.py (emit_missing_key_error)` | — |
 | `E0559` | the container '…' came from a call that failed: check its error first | 3 | `codegen.py (_eval_expr)` | `tests/programs/errors/errors_zero_container.me` |
 
-الرسائل: 532، ولها مثال من البرامج المرجعية: 281.
+Messages: 532; with an example in the reference programs: 281.

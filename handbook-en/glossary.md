@@ -1,48 +1,46 @@
 # Glossary
 
-The terms the handbook uses, as **the compiler's messages write them** (since 0.18.0 every message is English), and what they
-mean in Meem. The keywords and types are listed by name in [language/01-lexicon.md](language/01-lexicon.md).
+The terms this book and the compiler's messages use, and what they mean in Meem. The keywords and types are listed in
+[language/01-lexicon.md](language/01-lexicon.md).
 
 | Term | Meaning in Meem |
 |---|---|
-| compiler | `meem`: translates the program and runs it (`meem run b.me`), or builds it into an executable (`meem build`) |
-| direct run | Translating in memory and running at once |
-| build | A standalone executable |
-| compile error | Found before running; exit code 2 |
-| runtime error | While running; exit code 3 |
-| warning | Does not stop the program; becomes an error with `--strict`. A confirmed problem is a compile error, not a warning (since 0.17.0) |
-| advisory warning | Stays a warning with `--strict` |
-| removed form | An old form that became a compile error in 0.8.0; `--fix` writes its replacement |
-| lexer / parser / semantic analyzer | The stages of translation, named in the messages |
-| diagnostic | An error or a warning with its position; the output of `--check --json` is made of them |
-| tools contract | What the JSON output and the exit codes promise to the editor and to tools |
-| module | A `.me` file that is imported |
-| standard library | The modules that come with the compiler |
-| builtin | A function the compiler knows with no import |
-| allocator | Where memory is allocated from and given back to |
-| default allocator | What memory is allocated from when no allocator is named |
-| arena | An allocator that gives back everything allocated from it at once, with `reset` |
-| debug allocator | An allocator that reports leaks and misuse (`tracker`) |
-| leak | Memory not freed before exit |
-| free | Giving memory back to its allocator |
-| defer | A statement postponed to the exit from the block (`closure`) |
-| unsafe block | `danger:`: raw memory operations |
-| slice | A pointer and a length, by value; it owns nothing |
-| pointer | The address of a slot or a block |
-| raw pointer | A `void *` from C |
-| fixed-size type | `i32`, `byte`...: an integer of a set width, a full value type since 0.12.0 |
-| view | A string on the bytes of another string, with no copying (`sub`, `trim`) |
-| code point | The unit strings are counted in |
-| FFI | Calling a C function with `extern` |
-| callback | A Meem function that C calls |
-| function pointer | A value of type `func(...) type` |
-| C struct | `cstruct` |
-| function instance | A copy of a generic function for particular argument types |
-| generic type | A type with type parameters: `struct Pair[A, B]`, `enum Result[T]` (since 0.16.0) |
-| type parameter | The name between `[` and `]` in a definition, standing for a type given when it is used |
-| monomorphized instance | The type or function generated for one particular combination of types (`Pair[str,i64]`) |
-| derivation | `==` and `<` written by the compiler field by field for every struct, when their functions are not written (since 0.20.0) |
-| tagged union | An enum whose members carry a payload (`Circle(radius f64)`, since 0.15.0) |
-| LLVM | The compilation library the compiler generates machine code with (`--emit-ir` saves what it gives it) |
-| IEEE-754 | The standard for representing floating-point numbers; `f64` in Meem is double precision on it (64 bits), and `f32` single precision |
-| playground | Running a small program on the website |
+| compiler | `meem`: it compiles a program and runs it (`meem run b.me`), or builds it into an executable (`meem build`) |
+| direct run | compiling in memory and running at once |
+| build | a standalone executable |
+| compile error | found before the program runs; exit code 2 |
+| runtime error | found while the program runs; exit code 3 |
+| warning | it does not stop the program, and becomes an error with `--strict`. A proven problem is a compile error, not a warning (since 0.17.0) |
+| advisory warning | it stays a warning even with `--strict` |
+| removed form | an old form that became a compile error in 0.8.0; `--fix` writes its replacement |
+| lexer, parser, semantic analyzer | the stages of compilation, by the names the messages use |
+| diagnostic | an error or a warning with its position; `--check --json` prints them |
+| tools contract | what the JSON output and the exit codes promise to editors and tools ([tools/contract-4.md](tools/contract-4.md)) |
+| module | a `.me` file that is imported |
+| standard library | the modules that come with the compiler |
+| builtin | a function the compiler knows without an import |
+| allocator | what memory is taken from and returned to |
+| default allocator | the one used when no allocator is named |
+| arena | an allocator that returns everything taken from it at once, with `reset` |
+| tracker | an allocator that reports leaks and misuse |
+| leak | memory that was not freed before the program ended |
+| free | returning memory to its allocator |
+| closure | a statement put off until the block is left (`closure`); other languages call it defer |
+| danger block | `danger:`, where raw memory operations are allowed |
+| slice | a pointer and a length, passed by value; it does not own its items |
+| pointer | the address of a slot or a block |
+| raw pointer | `void *` from C |
+| sized type | `i32`, `byte` and the rest: a number with a fixed width, a full value type since 0.12.0 |
+| view | a text over the bytes of another text, with no copy (`sub`, `trim`) |
+| code point | the unit texts are counted in |
+| FFI | calling a C function through `extern` |
+| callback | a Meem function that C calls |
+| function pointer | a value of a `func(...)` type |
+| C struct | a struct with C's layout, `cstruct` |
+| function instance | a copy of a generic function for particular argument types |
+| generic type | a type with type parameters: `struct pair[a, b]`, `enum result[n]` (since 0.16.0) |
+| type parameter | the name between `[` and `]` in a definition; it stands for a type given at the use |
+| monomorphized instance | the type or function generated for one combination of types (`pair[str,i64]`) |
+| derivation | the compiler writes `==` and `<` field by field for a struct whose own functions for them are not written |
+| tagged union | an enum whose members carry fields (`member(name type)`, since 0.15.0) |
+| playground | running a small program on the website ([../playground.md](../playground.md)) |

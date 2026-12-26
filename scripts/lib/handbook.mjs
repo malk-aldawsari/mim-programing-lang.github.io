@@ -1,5 +1,5 @@
-// Reading the reference handbook and its examples. The site shows the English translation in handbook-en/ (translated from
-// the compiler's docs/handbook/, imported verbatim in handbook/ by scripts/import-handbook.mjs).
+// Reading the reference handbook and its examples. The site shows handbook-en/, made from the compiler's
+// docs/handbook/ (imported verbatim in handbook/) by scripts/sync-handbook-en.mjs.
 //
 // An example is a ```meem block followed by an ```output or ```error block. The manifest handbook-en/examples/manifest.json
 // (written by scripts/record-handbook.mjs, which runs every example with the compiler) lists each example by its path
@@ -13,7 +13,7 @@ import { root, BuildError } from './meem.mjs';
 export const hbDir = path.join(root, 'handbook-en');
 
 export function hbSource() {
-  // the commit of the compiler's handbook this translation follows (handbook/SOURCE.json, written by import-handbook.mjs)
+  // the commit of the compiler's handbook handbook-en/ follows (handbook/SOURCE.json, written by import-handbook.mjs)
   return JSON.parse(readFileSync(path.join(root, 'handbook', 'SOURCE.json'), 'utf8'));
 }
 

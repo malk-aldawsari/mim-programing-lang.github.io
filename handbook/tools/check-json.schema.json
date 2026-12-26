@@ -1,11 +1,11 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "meem --check --json (version 3, tools contract 2)",
- "description": "مخطط خرج الفحص كما في docs/tools-contract.md. يتحقق منه tests/test_docs.py على خرج المجمّع الفعلي.",
+ "title": "meem --check --json (version 4, tools contract 4)",
+ "description": "The schema of the check output, as described in contract-4.md. tests/test_docs.py checks it against the compiler's real output.",
  "type": "object",
  "required": ["version", "ok", "file", "path", "summary", "diagnostics", "imports", "files"],
  "properties": {
-  "version": {"type": "integer", "enum": [3]},
+  "version": {"type": "integer", "enum": [4]},
   "ok": {"type": "boolean"},
   "file": {"type": ["string", "null"]},
   "path": {"type": ["string", "null"]},
@@ -52,11 +52,11 @@
    "type": "array",
    "items": {
     "type": "object",
-    "required": ["target", "quoted", "alias", "module", "line", "column", "file", "path", "standard"],
+    "required": ["target", "quoted", "alias", "module", "line", "column", "file", "path", "standard", "resolved"],
     "properties": {"target": {"type": "string"}, "quoted": {"type": "boolean"}, "alias": {"type": "string"},
-                   "module": {"type": "string"}, "line": {"type": "integer"}, "column": {"type": "integer"},
+                   "module": {"type": ["string", "null"]}, "line": {"type": "integer"}, "column": {"type": "integer"},
                    "file": {"type": ["string", "null"]}, "path": {"type": ["string", "null"]},
-                   "standard": {"type": "boolean"}}
+                   "standard": {"type": "boolean"}, "resolved": {"type": "boolean"}}
    }
   },
   "files": {

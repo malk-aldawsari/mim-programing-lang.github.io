@@ -1,9 +1,11 @@
 # Modules
 
-**The rule.** `import name` at the top of the file brings in a standard module or `name.me` next to the file, `import "path/file"` a file by a relative
-path, and `as` gives it another name. What is in the module is used qualified, `module.fn(...)`, or by its name alone if it does not clash.
-`private` before a function, a struct or a constant hides it from whoever imports it. The standard modules: [../stdlib/README.md](../stdlib/README.md);
-the search and initialisation rules are in `stdlib-design.md` in the compiler repository.
+**The rule.** `import name` at the top of the file brings in a standard module or `name.me` beside the file, `import "path/file"`
+a file by a relative path, and `as` gives it another name. What a module holds is used qualified, `module.fn(...)`, or by its
+name alone when nothing else has that name. The qualified form works for everything: `module.Struct`, `module.Enum.member`,
+and `case module.Enum.member(field)` in a `match` (since 0.20.3). `private` before a function, a struct, an enum or a constant
+hides it from the importer. The standard modules: [../stdlib/README.md](../stdlib/README.md);
+the search and initialization rules are in [../../stdlib-design.md](../../stdlib-design.md).
 
 ```meem
 import math
@@ -19,10 +21,10 @@ func main():
 ```
 
 
-**Known limits.** A module is initialised once, in dependency order. No circular imports. The handbook's examples are one file each; importing between
-files is tested in `tests/programs/modules/` and `tests/programs/multi/` in the compiler repository.
+**Known limits.** A module is initialized once, in the order of dependencies. There are no circular imports. The examples in this
+book are single files; importing between files is tested in `tests/programs/modules/` and `tests/programs/multi/`.
 
-**Possible errors.**
+**Likely errors.**
 
 ```meem
 import no_such_module

@@ -1,11 +1,11 @@
 # The module `random`
 
-**Generated** from the doc comments in `stdlib/random.me` (`meem --list-module random --json`). It is imported with `import random`
-and its functions are called as `random.fn(...)`. The longer explanation and its examples are in `stdlib.md` in the compiler repository.
+**Generated** from the doc comments in `stdlib/random.me` (`meem --list-module random --json`). It is imported with
+`import random`, and its functions are called `random.fn(...)`. A longer explanation is in [../../stdlib.md](../../stdlib.md).
 
 ## `seed`
 
-**Signature:** `seed(n i64)`
+`func seed(n i64)`
 
 Fixes the generator's seed: what is drawn after it is one known sequence for that seed. Call it
 once at the start of the program for results that repeat.
@@ -28,7 +28,7 @@ true
 
 ## `randint`
 
-**Signature:** `randint(from_ i64, to i64)` ← `i64`
+`func randint(from_ i64, to i64) i64`
 
 A random integer between `from_` and `to`, **both included**, each value equally likely.
 `from_` greater than `to` is a runtime error.
@@ -48,7 +48,7 @@ func main():
 
 ## `float`
 
-**Signature:** `float()` ← `f64`
+`func float() f64`
 
 A random fraction greater than or equal to 0 and less than 1, with the full precision of the
 fraction (53 bits).

@@ -12,9 +12,9 @@ import HBSource from '../../../../components/HBSource.astro';
 
 <HBSource file="language/14-generics.md" />
 
-**The feature (functions since 0.15.0, structs and enums since 0.16.0).** `func name[T](...)` declares a generic function, and `struct Name[T]:`
-and `enum Name[T]:` a generic type, with one type parameter or more; the compiler copies each of them for every combination of types it is used with,
-with no run-time cost: the copy is as if you had written it with the concrete types.
+**The feature (functions since 0.15.0, structs and enums since 0.16.0).** `func name[T](...)` declares a generic function, and
+`struct name[T]:` and `enum name[T]:` a generic type, with one type parameter or more. The compiler copies each of them for every
+combination of types it is used with, at no cost while the program runs: a copy is what you would have written with the concrete types.
 
 ## The form
 
@@ -23,140 +23,140 @@ func name[T](param T, ...) T:
     ...
 ```
 
-- Type parameters go between `[` and `]`, separated by commas; their names are capital letters or short words (by convention `T`, `U` and `K`).
-- They are written in the parameter types and the return type like any other type.
-- **No new reserved words:** `[` and `]` are existing punctuation.
+- The type parameters go between `[` and `]`, separated by commas; their names are capital letters or short words (by custom `T`, `U` and `K`).
+- They are written in the types of parameters and in the return type like any other type.
+- **No new reserved words:** `[` and `]` are punctuation that was already there.
 
 ## Example: a function with one type parameter
 
 <HBExample id="language/14-generics.md#1" />
 
-The call `max(10, 20)` creates a copy for integers internally, and the call `max(1.5, 0.5)` a copy for floats (`fn_max_1` and `fn_max_2` in the generated code); each copy is separate and computed with its own types.
+The call `max(10, 20)` makes a copy for integers, and `max(1.5, 0.5)` a copy for fractions (`fn_max_1` and `fn_max_2` in the generated code); each copy is independent and worked out with its own types.
 
 ## Example: two independent type parameters
 
 <HBExample id="language/14-generics.md#2" />
 
-## Type checking
+## Checking the types
 
-Types are checked inside each copy, not in the function's definition. If you call it with types that do not support the operation it needs (`>` between two structs, for example), the compiler reports the error at the call.
+Types are checked inside each copy, not in the function's definition. If you call it with types that do not support the operation it needs (`>` between two lists, for example), the compiler reports the error at the call.
 
 ---
 
-`struct Name[T]:` declares a struct with type parameters written in the types of its fields:
+`struct name[T]:` declares a struct whose type parameters are written in the types of its fields:
 
 <HBExample id="language/14-generics.md#3" />
 
-**Construction infers the type parameters from the field values**, just as a function infers its types from its arguments. `Pair[str, i64]`
-and `Pair[f64, bool]` are **two different types**, each with its own copy and its own layout in memory.
+**Building one infers the type parameters from the values of the fields**, as a function infers its types from its arguments.
+`pair[str, i64]` and `pair[f64, bool]` are **two different types**, each with its own copy and layout in memory.
 
-## Explicit type arguments
+## Explicit type parameters
 
-When the values do not settle the parameters (an empty list, for example), they are written in square brackets before the parentheses:
+When the values do not settle the parameters (an empty list, for example), they are written in square brackets before the round ones:
 
 <HBExample id="language/14-generics.md#4" />
 
-A comma inside `[` after the name of a generic type is not indexing, so there is no ambiguity: `Pair[str, f64]("length", 2.5)`.
+A comma inside `[` after the name of a generic type is not an index, so there is no ambiguity: `pair[str, f64]("length", 2.5)`.
 
 ## A generic type in signatures and fields
 
-It is written with its concrete arguments like any other type:
+It is written with its concrete parameters like any other type:
 
 ```meem nocheck
-func first_of(w Pair[str, i64]) str:
+func first_pair(w pair[str, i64]) str:
     return w.first
 ```
 
 ## Recursion
 
-A generic struct refers to itself **through a pointer or a list**, with the same parameters, not with a type built from them:
+A generic struct names itself **through a pointer or a list** with the same parameters, not with a type built from them:
 
 ```meem nocheck
-struct Node[T]:
-    value T
-    next pointer[Node[T]]
+struct node[n]:
+    value n
+    next pointer[node[n]]
 ```
 
-A `struct X[T]: inside pointer[X[list[T]]]`, on the other hand, makes each copy ask for a copy with a bigger type, so the copying never ends: the compiler refuses it
-with message `E0508` at depth 10.
+In `struct x[n]: inside pointer[x[list[n]]]` every copy asks for a copy with a bigger type, so the copying never ends: the
+compiler refuses it with the message `E0508` at depth 10.
 
 ---
 
-`enum Name[T]:` declares a tagged union with type parameters in its members' payloads:
+`enum name[T]:` declares a tagged union whose type parameters are in the fields of its members:
 
 <HBExample id="language/14-generics.md#5" />
 
-- Explicit construction `Result[i64].done(5)`, and inferred `Result.done(5)` from the payload's type.
-- **In `match`, the template's name is written without arguments** (`case Result.done(q)`), as in the definition; the type of the binding `q`
-  is the field's type in that copy.
-- Completeness is checked for each copy, as for an ordinary tagged union (see [Enums](/docs/language/enums/)).
+- The explicit form is `result[i64].done(5)`; `result.done(5)` infers the parameter from the field's type.
+- **In a `match` the template's name is written with no parameters** (`case result.done(q)`), as in the definition, and the type of
+  the name `q` is the field's type in that copy.
+- Completeness is checked for each copy as for an ordinary tagged union (see [Enums](/docs/language/enums/)).
 
-There is no `Option[T]` and no `Result[T, E]` in the library: the language already has `T?` and `(T, error?)`.
-
----
-
-- **Instance names are stable**, derived from the types and not from a counter: `Pair[str,i64]`, so the IR and the trace read well and the names stay
-  the same between two builds.
-- **One copy for each combination** in the whole program; what is not used is not generated.
-- Above **256 copies** of one name, it is reported with `--warn-unproven` (`E0514`): each copy is separate code in the built file.
+The library has no `choice[n]` and no `result[n, e]`: the language already has `T?` and `(T, error?)`.
 
 ---
 
-Comparison is derived from the structure of a type, with no declaration, and a generic function takes its type parameter
-**with no constraint** and is checked **when it is copied**: if it is called with a type that does not support an operation, the error appears
-on the line inside the function that performs it.
+- **The names of copies are fixed**, made from the types and not from a counter: `pair[str,i64]`. The IR and the traces can be
+  read, and the names stay the same from one build to the next.
+- **One copy for each combination** in the whole program, and what is not used is not generated.
+- Above **256 copies** for one name it is reported with `--warn-unproven` (`E0514`): each copy is separate code in the built file.
 
-## Derivation
+---
+
+Since 0.20.0 there is **no `trait` and no `impl`**: the comparison is derived from the shape of the type with no declaration. A
+generic function takes its type parameter **with no constraint** and is checked **when it is copied**: called with a type that
+does not support the operation, the error shows on the line inside the function that uses it.
+
+## The derivation
 
 <HBExample id="language/14-generics.md#6" />
 
-- `==` is **automatic for every struct**: all the fields are equal.
-- `<` is **automatic too, lexicographic in the order the fields are defined**: the first field that differs decides.
+- `==` is **automatic for a struct**: every field is equal.
+- `<` is **automatic too, by the fields in the order they are defined**: the first field that differs decides.
 - `>`, `<=` and `>=` are built from `<`, and `!=` from `==`.
 - **A field that is a struct is compared by the same derivation** (nested, field by field).
-- **A function you write comes first**: `func ==(a T, b T) bool` or `func <(a T, b T) bool` in the module takes the place of the
-  derived one, for the struct itself and for a field whose type is that struct.
+- **Your own function comes first**: `func ==(a T, b T) bool` or `func <(a T, b T) bool` in the module takes the place of the
+  derivation, for the struct itself and for a field whose type is that struct.
 
-## A field that cannot be compared: a compile error
+## A field that is not compared: a compile error
 
-A struct with a field that cannot be compared (a list, an array, a map, a pointer, a slice or an optional value) gets no derived
-comparison, and the first comparison of it is a **compile error that names the field** (`E0580`):
+A struct with a field that is not compared (a list, an array, a map, a pointer, a slice or an optional value) gets no comparison,
+and the first comparison on it is **a compile error that names the field** (`E0580`):
 
 ```text
 [semantic error E0580] 7:9 - 'struct holder' cannot be compared with '==': the field 'items' of type 'list[i64]' cannot be
   hint: the comparison of a struct is derived field by field, and 'holder.items' has no comparison. ...
 ```
 
-The fix: compare the comparable fields one by one, or write `func ==` for the type.
+The way out: compare the fields that can be compared one by one, or write a `func ==` for the type.
 
 ## Enums
 
-- An enum **with no payload** is an integer: it is compared, ordered and hashed as one.
-- **A tagged union** (a member with a payload): `==` and `!=` are derived, the tag first and then the payload, **with no order** between its members
-  (`<` is compile error `E0581`, and the fix is `match` or a function you write).
+- An enum **with no fields** is an integer: it is equal, ordered and hashed as one.
+- **A tagged union** (a member with fields): `==` and `!=` are derived by the tag and then the fields, and its members have **no
+  order** (`<` is the compile error `E0581`; the way out is `match` or a function you write).
 
 ## A generic function with no constraint
 
 <HBExample id="language/14-generics.md#7" />
 
-If it is called with a type that has no order, the error appears on `a < b` inside `min`, not on its signature.
+Called with a type that has no order, the error shows on `a < b` inside `min`, not on its signature.
 
-## A map key of the programmer's type
+## Your own type as a map key
 
-Every struct **whose fields can all be hashed** (an integer, a string, a character, a boolean, an enum, or a struct like it) can be a key with no
-declaration: its fields are hashed and compared, and a string field **by its bytes, not by its pointer**.
+A struct **whose every field is hashed** (an integer, a text, a character, a boolean, an enum, or a struct like it) is a map key
+with no declaration: its fields are hashed and compared, a text field **by its bytes and not by its pointer**.
 
 <HBExample id="language/14-generics.md#8" />
 
-A float field (`f32`/`f64`) is not hashed, so a struct that has one is not a key (`E0248`), although it can be compared.
+A fraction field (`f32`/`f64`) is not hashed, so a struct with one is not a key (`E0248`), although it is compared.
 
 ---
 
-- **No dynamic polymorphism**: a generic is a template copied for each combination of types; for values of different types, use an enum with a payload.
-- **No constraints on type parameters** since 0.20.0: the check is made when the function is copied, so the error message names the line that performs the operation.
-- **No generics in `cstruct` or `extern`** (`E0511` and `E0515`): a C layout and a C function's signature are one fixed type.
-- A pointer to a generic function (taking it as a value without calling it) is not supported.
-- **Explicit type arguments on a qualified name** (`module.fn[i64](...)`) are not supported; inference is enough, and the
-  `collections` library is built on it.
-- **A qualified generic type can be written as a type since 0.17.3**: `collections.Stack[i64]` in a declaration, a parameter, a return type,
-  a field and inside `pointer[...]`, and with a type parameter too (`collections.Stack[T]` in a generic function). It was a syntax error until 0.17.2.
+- **No dynamic polymorphism**: a generic is a template copied for each combination of types; for values of different types use an enum with fields.
+- **No constraints on type parameters** since 0.20.0: the check is made on copying, so the error names the line that does the operation.
+- **No generics in a `cstruct` or an `extern`** (`E0511` and `E0515`): C's layout and a C function's signature are one fixed type.
+- A pointer to a generic function (taking it as a value without a call) is not supported.
+- **Explicit type parameters on a qualified name** (`module.fn[i64](...)`, `module.Enum[i64].member(...)`) are not supported;
+  inference is enough, and the `collections` library is built on it.
+- **A qualified generic type is written as a type since 0.17.3**: `collections.Stack[i64]` in a declaration, a parameter, a return
+  type, a field and inside `pointer[...]`, and with a type parameter too (`collections.Stack[T]` in a generic function).

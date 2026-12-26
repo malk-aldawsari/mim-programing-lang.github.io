@@ -1,9 +1,9 @@
-# خيارات سطر الأوامر
+# Command-line options
 
-**مولَّدة** من `meem --list-options --json` (العقد 3؛ الشرح في
-[../../cli.md](../../cli.md) و[../../tools-contract.md](../../tools-contract.md).
+**Generated** from `meem --list-options --json` (contract 4; explained in
+[../../cli.md](../../cli.md) and [contract-4.md](contract-4.md)).
 
-| الخيار | القيمة | النطاق | منذ | الوصف |
+| Option | Value | Scope | Since | Description |
 |---|---|---|---|---|
 | `--check` | — | tool | — | check the file without running it |
 | `--fix` | — | tool | — | write a copy in the new forms (file_fixed.me) beside the original |
@@ -12,6 +12,7 @@
 | `--overlay` | path=file | check | — | the imported file 'path' is read from 'file' (a copy not yet saved) |
 | `--strict` | — | run | — | every warning is an error that stops the run (except advisory warnings) |
 | `--warn-unproven` | — | run | 0.17.0 | show what the compiler cannot prove (no evidence of a free, may be used before assignment, how many generic instances): outside the default mode (my_compiler/warning_policy.py) |
+| `--library` | — | check | 0.20.3 | with --check: the file is a library, so it needs no 'func main', and every function in it is checked as if another file called it |
 | `--strict-memory` | — | run | 0.17.0 | memory level two: every allocation needs a proven free in the same unit. The default for the standard library only, and optional for a user program |
 | `--debug-mem` | fail | run | — | the tracker and a report of what was never freed at the end (the tracker alone is the default in a direct run since 0.10.0); and --debug-mem=fail (since 0.13.0): whatever is left at exit fails the run with code 4 |
 | `--release` | — | run | 0.10.0 | no memory tracker: faster and lighter, and use after free is undefined behaviour (the default with build) |
@@ -41,4 +42,5 @@
 | `--list-types` | — | tool | — | the types, their forms, and the types allowed in extern signatures |
 | `--list-modules` | — | tool | — | the modules 'import' can find from the file's directory or the current one |
 | `--list-module` | — | tool | — | a module's interface: its functions, structs and constants with their signatures and doc comments (the name or the path is a positional argument) |
+| `--symbols` | — | tool | 0.20.3 | every name in the file: where it is defined, every use of it, and its type, by line and column (the file is a positional argument; --stdin and --overlay work with it) |
 | `--list-options` | — | tool | 0.5.2 | these command-line options, with what each takes and when it was added |

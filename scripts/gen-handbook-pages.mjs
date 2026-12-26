@@ -1,5 +1,5 @@
-// Generates the site's reference pages from the English translation of the handbook in handbook-en/ (translated from the
-// compiler's docs/handbook/, imported verbatim in handbook/ by import-handbook.mjs).
+// Generates the site's reference pages from handbook-en/: the compiler's docs/handbook/ (imported verbatim in handbook/ by
+// import-handbook.mjs) with the site's corrections (sync-handbook-en.mjs), and the site's translation of the older guides.
 // The text is taken as it is; what changes: examples become the HBExample component (the code from the handbook and the
 // output from the manifest), links between handbook pages become site links, links to documents outside the handbook
 // become text, and headings start at h2. The generated pages are overwritten on every run; never edit them by hand.
@@ -42,6 +42,7 @@ export const PAGES = {
   'errors/common.md': { slug: 'docs/errors/common', description: 'The most common Meem errors, each with an example that causes it and one that fixes it.', keywords: ['error', 'errors', 'fix'] },
   'tools/options.md': { slug: 'docs/tools/options', description: 'Every command-line option of the meem compiler, generated from the compiler.' },
   'tools/check-json.md': { slug: 'docs/tools/check-json', schema: true, description: 'The JSON output of meem --check --json and its schema, for editors and tools.' },
+  'tools/contract-4.md': { slug: 'docs/tools/contract-4', description: 'What editors and other tools can rely on in the output of meem: checking, symbols, modules, builtin signatures and exit codes.', keywords: ['tools contract', 'symbols', 'editor', 'json', 'check --library', 'contract 4'] },
   'migration/0.19-to-0.20.md': { slug: 'docs/migration/to-0-20', description: 'What changed between Meem 0.19 and 0.20: func main, meem run, one loop, read-only parameters and &, variables that are never read, and the migrate_0_20.py migration tool.', keywords: ['migration', 'upgrade', '0.20', 'loop', 'main', 'migrate_0_20'] },
   'migration/0.18-to-0.19.md': { slug: 'docs/migration/to-0-19', description: 'What changed between Meem 0.18 and 0.19: explicit error handling with (T, error?) and if err != nil, and the err2go.py migration tool.', keywords: ['migration', 'upgrade', '0.19', 'error handling', 'err2go'] },
   'migration/0.17-to-0.18.md': { slug: 'docs/migration/to-0-18', description: 'What changed between Meem 0.17 and 0.18: the English syntax, the .me extension, // comments, and the ar2en.py migration tool.', keywords: ['migration', 'upgrade', '0.18', 'English', 'ar2en'] },
@@ -179,7 +180,7 @@ for (const [file, meta] of Object.entries(PAGES)) {
   let schema = '';
   if (meta.schema) {
     const json = readFileSync(path.join(hbDir, 'tools/check-json.schema.json'), 'utf8').trimEnd();
-    schema = `\n## The schema\n\nThe file \`tools/check-json.schema.json\` in the reference handbook, as it is (its one description string translated):\n\n\`\`\`json\n${json}\n\`\`\`\n`;
+    schema = `\n## The schema\n\nThe file \`tools/check-json.schema.json\` in the reference handbook, as it is:\n\n\`\`\`json\n${json}\n\`\`\`\n`;
   }
   // ملاحظات الموقع في آخر قسم كل مدمجة (src/components/BuiltinNotes.astro): أخطاؤها بمعرّفاتها، والحجز والأداء.
   let text = body;

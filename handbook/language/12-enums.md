@@ -1,20 +1,20 @@
-# التعداد
+# Enums
 
-**القاعدة (منذ 0.7.0).** `enum name:` في المستوى الأعلى، ثم عضو في كل سطر. الاسم نوع، والعضو `name.aladw`، ورقمه موضعه
-من 0. القرار وتفصيله في [../../enums.md](../../enums.md).
+**The rule (since 0.7.0).** `enum name:` at the top level, and then one member per line. The name is a type, a member is
+`name.member`, and its number is its position from 0. The decision and its details are in [../../enums.md](../../enums.md).
 
-| العملية | ما تفعله |
+| Operation | What it does |
 |---|---|
-| `==` و`!=` | بين قيمتين من التعداد نفسه |
-| `print(l)` و`str(l)` | اسم العضو |
-| `i64(l)` | رقم العضو |
-| `color(n)` | العضو برقمه: `!color`، وخارج الأعضاء `error.OutOfRange` |
-| `match l:` | بلا `case _` يجب أن يُذكر كل عضو (خطأ ترجمة يسمّي الناقص)؛ ودالة كل فروع `match` المكتملة فيها `return` لا تُحذَّر |
-| `loop l in color:` | الأعضاء بترتيب تعريفها (منذ 0.8.0) |
-| مفتاح قاموس | `map[color, i64]` و`{color.red: 1}` (منذ 0.8.0) |
-| في وحدة مستوردة | `color` وحده إن لم يتكرر في وحدتين، و`module.color.red` دائماً؛ و`private enum` لا يُصدَّر (منذ 0.8.0) |
+| `==` and `!=` | between two values of the same enum |
+| `print(l)` and `str(l)` | the member's name |
+| `i64(l)` | the member's number |
+| `color(n)` | the member by its number: `(color, error?)`, with `error.OutOfRange` for a number that is no member |
+| `match l:` | without `case _` every member must be named (a compile error names the missing ones); a function whose `match` is complete and returns in every branch needs no other `return` |
+| `loop l in color:` | the members in the order they are defined (since 0.8.0) |
+| a map key | `map[color, i64]` and `{color.red: 1}` (since 0.8.0) |
+| in an imported module | `color` alone if no two modules have it, and `module.color.red` always, in `case` as well; `private enum` is not exported (since 0.8.0) |
 
-```ميم
+```meem
 enum Signal:
     red
     yellow
@@ -43,7 +43,7 @@ func main():
     print(value, " ", value2)
 ```
 
-```الناتج
+```output
 0: red (0)
 1: green (2)
 2: yellow (1)
@@ -51,9 +51,9 @@ func main():
 yellow red
 ```
 
-`loop` على التعداد ومفتاح القاموس منه (منذ 0.8.0):
+A `loop` over the enum, and a map keyed by it (since 0.8.0):
 
-```ميم
+```meem
 enum day:
     seven
     one
@@ -66,15 +66,15 @@ func main():
     print(hours, " ", hours[day.one])
 ```
 
-```الناتج
+```output
 {seven: 8, one: 7, two: 6} 7
 ```
 
 
 
-**قيم الأعضاء وعرض التعداد** (منذ 0.14.0). `enum name: u8` يحدد عرضه (نوع صحيح بحجمه؛ بلا عرض `i32`)، و`aladw = 5` قيمته (عدد صحيح حرفي، سالب أو سداسي)؛ والعضو بلا قيمة موضعه، أو السابق + 1 بعد عضو بقيمة (كـ C). التعداد يُخزَّن بقيمة عضوه: `i64(l)` القيمة، و`color(n)` بالقيمة، و`loop` بترتيب التعريف، وهو حقل في `cstruct` (الملفات الثنائية وC).
+**Member values and the enum's width** (since 0.14.0). `enum name: u8` sets the width (a sized integer; `i32` when it is left out), and `member = 5` a value (an integer literal, which may be negative or hexadecimal). A member with no value has its position, or the one before it plus 1 after a member with a value (as in C). An enum is stored as its member's value: `i64(l)` is the value, `color(n)` goes by value, `loop` by the order of definition, and it is a field of a `cstruct` (binary files, and C).
 
-```ميم
+```meem
 enum state: u16
     done = 200
     NotFound = 404
@@ -94,7 +94,7 @@ func main():
         print(a, " = ", i64(a))
 ```
 
-```الناتج
+```output
 NotFound 404 2 server_error
 left = -1
 middle = 0
@@ -102,7 +102,7 @@ right = 1
 ```
 
 
-```ميم
+```meem
 enum color: u8
     red = 300
 
@@ -110,8 +110,8 @@ func main():
     print("not reached")
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -122,9 +122,9 @@ func main():
 ```
 
 
-**الاتحاد الموسوم** (منذ 0.15.0). إن أضفت حقولاً بعد اسم العضو `adw(name kind, ...)` صار التعداد «موسوماً»: كل عضو يحمل بيانات مختلفة. البناء `enum.adw(value, ...)` والفك `case enum.adw(rabt, ...):`. الوسم i64 دائماً (عرض التعداد الموسوم لا يُحدَّد). العضو بلا حقول يُكتب في `case` بلا أقواس. التعداد الموسوم لا يُشير إلى نفسه بالقيمة (استخدم `pointer[...]`).
+**The tagged union** (since 0.15.0). Fields after a member's name, `member(name type, ...)`, make the enum a tagged one: each member carries different data. It is built with `Enum.member(value, ...)` and taken apart with `case Enum.member(name, ...):`; for an imported one `case module.Enum.member(name, ...):` works too (since 0.20.3). The tag is always an i64 (a tagged enum's width is not set). A member with no fields is written in `case` with no brackets. A tagged enum does not hold itself by value (use `pointer[...]`).
 
-```ميم
+```meem
 enum shape:
     circle(radius f64)
     rect(z f64, t f64)
@@ -146,15 +146,15 @@ func main():
     print(area(shape.point_only))
 ```
 
-```الناتج
+```output
 3.14159
 12.0
 0.0
 ```
 
-الربط `_` يتجاهل الحقل دون إعلان متغير:
+The name `_` skips a field without making a variable:
 
-```ميم
+```meem
 enum result:
     passed(value i64)
     fail(cause str, code i64)
@@ -171,19 +171,19 @@ func main():
     show(result.fail("error", 404))
 ```
 
-```الناتج
+```output
 passed:42
 failed:404
 ```
 
-**القيود المعروفة.** منذ 0.20.0 (البند 4) `==` و`!=` بين قيمتين من **اتحاد موسوم** مشتقتان تلقائياً
-بالوسم ثم الحمولة بلا أي إعلان، **ولا ترتيب** (`<`) بين أعضائه: خطأ ترجمة (`E0581`) وعلاجه `match` أو
-دالة `func <` مكتوبة ([14-generics.md](14-generics.md)). والتعداد بلا حمولة عدد صحيح يُرتَّب كما هو.
-الأخطاء ليست تعداداً: مجموعتها مفتوحة عامة ([13-errors.md](13-errors.md)).
+**Known limits.** Since 0.20.0 `==` and `!=` between two values of a **tagged union** are derived, by the tag and then the
+fields, with no declaration. Its members have **no order**: `<` is a compile error (`E0581`), and the way out is `match` or a
+`func <` of your own ([14-generics.md](14-generics.md)). An enum with no fields is an integer and is ordered as one.
+Errors are not an enum: their set is open and shared by the whole program ([13-errors.md](13-errors.md)).
 
-**أخطاء محتملة.**
+**Likely errors.**
 
-```ميم
+```meem
 enum Signal:
     red
     green
@@ -195,8 +195,8 @@ func main():
             print("stop")
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 

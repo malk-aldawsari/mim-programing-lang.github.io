@@ -1,5 +1,5 @@
 ---
-title: "The check output meem --check --json"
+title: "The output of meem --check --json"
 description: "The JSON output of meem --check --json and its schema, for editors and tools."
 ---
 
@@ -11,36 +11,36 @@ import HBSource from '../../../../components/HBSource.astro';
 
 <HBSource file="tools/check-json.md" />
 
-`meem --check --json file.me` prints one line of JSON and does not run the program; the exit code is 0 with no errors and 2 with errors. Its schema (JSON Schema)
-is in [check-json.schema.json](/docs/tools/check-json/#the-schema), **and the compiler's tests check it against the compiler's real output** for programs
-with errors, warnings, imports and a danger region. The meaning of the fields and their rules (the value of `file`, `related`, and advisory warnings)
-are in `tools-contract.md` in the compiler repository, which is the contract: its number, `contract`, does not change meaning without being raised.
+`meem --check --json file.me` prints one line of JSON and does not run the program. The exit code is 0 with no errors and 2
+with them. Its JSON Schema is [check-json.schema.json](/docs/tools/check-json/#the-schema), **and `tests/test_docs.py` checks it against
+the compiler's real output** for programs with errors, warnings, imports and a danger block. The contract that covers this
+output is [Tools contract 4](/docs/tools/contract-4/): the meaning of its number does not change unless the number rises.
 
 | Top-level field | Meaning |
 |---|---|
-| `version` | 3 (since 0.8.0) |
-| `ok` | no errors |
-| `file`, `path` | the main file for display, and its full path |
-| `summary` | the number of errors and warnings |
-| `diagnostics` | each diagnostic: `id` (the message's stable ID, since 0.8.0), `severity`, `phase`, `message`, `line`, `column`, `length`, `hint`, `notes`, `related`, `source_line` and `advisory`, and `unsafe` when present |
-| `imports` | what the main file imports directly |
-| `files` | every file of the program, in load order |
+| `version` | 4 (since 0.20.3; 3 since 0.8.0) |
+| `ok` | there are no errors |
+| `file`, `path` | the main file as shown, and its full path |
+| `summary` | how many errors and warnings |
+| `diagnostics` | every diagnostic: `id` (the message's fixed id), `severity`, `phase`, `message`, `line`, `column`, `length`, `hint`, `notes`, `related`, `source_line`, `advisory`, and `unsafe` where there is one |
+| `imports` | what the main file imports directly, filled even when the file has errors. An import whose file was not found has `resolved` false, and its `file`, `path` and `module` are null |
+| `files` | every file of the program in load order, filled even when the file has errors |
 
-All the command-line options are in [Command-line options](/docs/tools/options/).
+`--library` checks a file that has no `func main` ([Tools contract 4](/docs/tools/contract-4/)). Every command-line option is in [Command-line options](/docs/tools/options/).
 
 ## The schema
 
-The file `tools/check-json.schema.json` in the reference handbook, as it is (its one description string translated):
+The file `tools/check-json.schema.json` in the reference handbook, as it is:
 
 ```json
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "meem --check --json (version 3, tools contract 2)",
- "description": "The schema of the check output, as in docs/tools-contract.md. tests/test_docs.py checks the real compiler output against it.",
+ "title": "meem --check --json (version 4, tools contract 4)",
+ "description": "The schema of the check output, as described in contract-4.md. tests/test_docs.py checks it against the compiler's real output.",
  "type": "object",
  "required": ["version", "ok", "file", "path", "summary", "diagnostics", "imports", "files"],
  "properties": {
-  "version": {"type": "integer", "enum": [3]},
+  "version": {"type": "integer", "enum": [4]},
   "ok": {"type": "boolean"},
   "file": {"type": ["string", "null"]},
   "path": {"type": ["string", "null"]},
@@ -87,11 +87,11 @@ The file `tools/check-json.schema.json` in the reference handbook, as it is (its
    "type": "array",
    "items": {
     "type": "object",
-    "required": ["target", "quoted", "alias", "module", "line", "column", "file", "path", "standard"],
+    "required": ["target", "quoted", "alias", "module", "line", "column", "file", "path", "standard", "resolved"],
     "properties": {"target": {"type": "string"}, "quoted": {"type": "boolean"}, "alias": {"type": "string"},
-                   "module": {"type": "string"}, "line": {"type": "integer"}, "column": {"type": "integer"},
+                   "module": {"type": ["string", "null"]}, "line": {"type": "integer"}, "column": {"type": "integer"},
                    "file": {"type": ["string", "null"]}, "path": {"type": ["string", "null"]},
-                   "standard": {"type": "boolean"}}
+                   "standard": {"type": "boolean"}, "resolved": {"type": "boolean"}}
    }
   },
   "files": {

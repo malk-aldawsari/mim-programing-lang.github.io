@@ -1,18 +1,18 @@
-# التعابير
+# Expressions
 
-**القاعدة.** الأولوية من الأضعف: `or`، `and`، المقارنات، `|`، `^`، `&`، `<<` `>>`، `+` `-`، `*` `/` `%`، ثم الأحادية
-`!` `-` `~`. كلها من اليسار. المقارنات لا تتسلسل. `and` و`or` مختصرتا التقييم. الجدول وتفصيله في
+**The rule.** Precedence from the weakest: `or`, `and`, comparisons, `|`, `^`, `&`, `<<` `>>`, `+` `-`, `*` `/` `%`, and then
+the unary `!` `-` `~`. All group from the left. Comparisons do not chain. `and` and `or` stop at the first value that decides. The table and its details are in
 [../../semantics.md](../../semantics.md).
 
-- `/` بين عددين صحيحين تقطع نحو الصفر، و`%` بإشارة المقسوم. القسمة على صفر خطأ تشغيل.
-- `+` بين نصين دمج؛ نص مع غيره خطأ ترجمة: `"س = " + str(3)`، أو `concat("س = ", 3)`، أو `print("س = ", 3)`.
-- `==` و`!=` على الأعداد والكسور والنصوص والرموز والمنطقي والمؤشرات؛ و`<` على النصوص بترتيب نقاط الترميز. **مقارنة
-  القوائم والمصفوفات والقواميس مباشرةً خطأ ترجمة** (`E0147`): قارن عناصرها. و**للهيكل تُشتق `==` و`<` تلقائياً**
-  حقلاً حقلاً بلا إعلان (منذ 0.20.0، [14-generics.md](14-generics.md))، وللاتحاد الموسوم `==` وحدها.
-- عمليات البتات على الأعداد الصحيحة (`i64` وأخواتها، و`u8`..`u64`) وحدها، وتلتف دائماً.
-- الفهرسة `q[f]` من 0؛ خارج الحدود خطأ تشغيل. `map[key]` لمفتاح غائب خطأ تشغيل (افحص بـ`contains` أو `has`).
+- `/` between two integers cuts toward zero, and `%` takes the sign of the dividend. Dividing by zero is a runtime error.
+- `+` between two texts joins them; a text with anything else is a compile error: `"x = " + str(3)`, or `print("x = ", 3)`.
+- `==` and `!=` work on integers, fractions, texts, characters, booleans and pointers; `<` on texts goes by code point. **Comparing
+  lists, arrays and maps directly is a compile error** (`E0147`): compare their items. **For a struct `==` and `<` are derived**
+  field by field with no declaration (since 0.20.0, [14-generics.md](14-generics.md)), and for a tagged union `==` alone.
+- Bitwise operations are for integers only (`i64` and its siblings, and `u8`..`u64`), and they always wrap.
+- Indexing `q[i]` starts at 0; outside the bounds is a runtime error. `map[key]` for a missing key is a runtime error (check with `contains`).
 
-```ميم
+```meem
 func main():
     print(2 + 3 * 4, " ", -7 / 2, " ", -7 % 2, " ", 1 / 2.0)
     print("a" + "b", " ", "b" > "a", " ", 6 & 3, " ", 1 << 4)
@@ -20,7 +20,7 @@ func main():
     print(contains(q, "b") or q["a"] == 1)
 ```
 
-```الناتج
+```output
 14 -3 -1 0.5
 ab true 2 16
 true
@@ -28,40 +28,41 @@ true
 
 
 
-**التعبير على عدة أسطر** (منذ 0.11.0). ما دام قوس `(` أو `[` أو `{` مفتوحاً فنهاية السطر لا تُنهي الجملة إن كان السطر
-التالي تكملة: أعمق من السطر الذي فُتح فيه القوس، أو يبدأ بقوس إغلاق. ومسافة التكملة البادئة لا معنى لها، والتعليق في آخر
-السطر جائز. وسطر ليس تكملة بعد قوس مفتوح يعني قوساً منسيّاً: يُبلَّغ في سطره. وفي القائمة والقاموس فاصلة أخيرة قبل الإغلاق. قوس لم
-يُغلق حتى آخر الملف خطأ بموضعه (`E0434`).
+**An expression over several lines** (since 0.11.0). While a bracket `(`, `[` or `{` is open, the end of a line does not end the
+statement if the next line continues it: it is indented deeper than the line that opened the bracket, or starts with a closing
+bracket. How deep it is indented has no other meaning, and a comment at the end of a line is fine. A line that does not continue
+an open bracket means a forgotten bracket, and it is reported on its own line. A list and a map take a last comma before the
+closing bracket. A bracket that is still open at the end of the file is an error at its position (`E0434`).
 
-```ميم
+```meem
 func main():
     prices = {
-        "bread": 2,      // بالريال
+        "bread": 2,      // in riyals
         "dates": 30,
     }
     print(prices["bread"] + prices["dates"],
          " riyals")
 ```
 
-```الناتج
+```output
 32 riyals
 ```
 
-**القيود المعروفة.** لا معامل أُسّ (`math.pow`). لا شرطي ثلاثي. المقارنة `1 < x < 3` خطأ ترجمة. ولا مقارنة
-مباشرة للحاويات، ولا للهيكل والاتحاد الموسوم بلا إعلان السمة.
-**ترتيب النصوص بنقاط الترميز** (`<` و`sort`) لا بالترتيب المعجمي العربي: الحروف بترتيب جدول Unicode، فالهمزات
-والتاء المربوطة والألف المقصورة ليست في مواضعها المعجمية، والحروف اللاتينية الكبيرة قبل الصغيرة. حدّ معروف مقصود قبل
-1.0؛ لترتيب آخر استعمل `sort_by` بمقارنك.
+**Known limits.** There is no power operator (`math.pow`) and no conditional expression. `1 < x < 3` is a compile error.
+Containers are not compared directly.
+**Texts are ordered by code point** (`<` and `sort`), not alphabetically: letters follow the Unicode table, so Latin capitals
+come before small letters, and accented or non-Latin letters are not where a dictionary puts them. This is a known limit
+before 1.0; for another order use `sort_by` with your own comparison.
 
-**أخطاء محتملة.**
+**Likely errors.**
 
-```ميم
+```meem
 func main():
     print("age " + 30)
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -72,14 +73,14 @@ func main():
 ```
 
 
-```ميم
+```meem
 func main():
     q = [1, 2]
     print(q[5])
 ```
 
-```خطأ
-رمز الخروج: 3
+```error
+exit code: 3
 --- stdout ---
 --- stderr ---
 [runtime error E0321] line 3:12 - the index 5 is out of bounds (the size is 2)

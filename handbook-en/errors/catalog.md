@@ -1,23 +1,24 @@
-# The catalog of error and warning messages
+# Index of error and warning messages
 
-**Generated** from the sources of the compiler and the standard library by `scripts/gen_handbook.py` (each call reports a message with fixed text; `…`
-marks a variable part). Never edited by hand.
+**Generated** from the sources of the compiler and the standard library by `scripts/gen_handbook.py` (every call that
+reports a message with a fixed text; `…` stands for a part that varies). It is not edited by hand.
 
-- **The ID** is stable (since 0.8.0): the compiler prints it in the message's tag (`[semantic error E0123]`) and in `--check --json`
-  (the `id` field), and its one register is `message_ids.py`. It does not change when a message's wording is improved, and the ID of a removed message is never reused.
-  A message the program writes itself (`panic` in your code) has no ID.
-- **The exit code:** 2 for compile errors (nothing runs), 3 for runtime errors, 1 for the command line, 0 for a warning (it becomes 2 with
-  `--strict`, except an advisory one). (`cli.md` in the compiler repository)
-- **A message in the «warning» section with exit code 2** is a warning that became a **compile error** under the warning policy (since 0.17.0,
-  `my_compiler/warning_policy.py`): its phase in the register stays «warning» because its ID does not change. Those that stay at code 0
-  are either behind `--warn-unproven`, so not shown by default, or a default warning.
-- **An example that causes it:** the first reference program in `tests/programs/` that prints its ID; «—» when no program prints it yet. The common errors,
-  with their causes and fixes, run in [common.md](common.md).
-- `codegen` messages other than a missing external symbol are a safety net: a program that passes the semantic checks never reaches them.
+- **The id** is fixed (since 0.8.0): the compiler prints it in the message's tag (`[semantic error E0123]`) and in
+  `--check --json` (the field `id`), and its one register is `message_ids.py`. It does not change when a message's text is
+  improved, and the id of a removed message is never used again. A message your program writes itself (`panic`) has no id.
+- **The exit code** is 2 for compile errors (nothing ran), 3 for runtime errors, 1 for the command line, and 0 for a
+  warning (2 with `--strict`, except advisory ones). ([cli.md](../../cli.md))
+- **A message in the section "warning" with exit code 2** is a warning that became **a compile error** under the warning
+  policy (since 0.17.0, `my_compiler/warning_policy.py`): its phase in the register stays "warning" because its id does not
+  change. One with exit code 0 is either behind `--warn-unproven`, and not shown by default, or a default warning.
+- **An example that causes it** is the first reference program in `tests/programs/` that prints its id; "—" when no program
+  prints it yet. Common errors, with their cause and fix as tested examples, are in [common.md](common.md).
+- The messages of the phase `codegen`, except a missing external symbol, are a safety net: no program that passes the
+  semantic check reaches them.
 
 ## The most frequent messages, with an example
 
-Counted in the output of the reference programs. Those not in [common.md](common.md) (where each has its cause and fix):
+Counted in the outputs of the reference programs. Those in [common.md](common.md) are not repeated here:
 
 ### A builtin's argument of another type
 
@@ -56,7 +57,7 @@ exit code: 2
      |                 ^
 ```
 
-### An undefined struct
+### A struct that is not defined
 
 ```meem
 func main():
@@ -74,7 +75,7 @@ exit code: 2
   hint: did you mean 'print'?
 ```
 
-### Expected one thing, found another (syntax)
+### Something else was expected (syntax)
 
 ```meem
 func main():
@@ -110,7 +111,7 @@ exit code: 2
   hint: boolean values do not take part in arithmetic.
 ```
 
-### An unhandled error from `main`
+### An error main does not handle
 
 ```meem
 func main() error?:
@@ -166,7 +167,7 @@ exit code: 3
       print(q["b"])
 ```
 
-### A builtin's argument that must be a string
+### A builtin's argument must be a str
 
 ```meem
 func main():
@@ -183,7 +184,7 @@ exit code: 2
      |                 ^
 ```
 
-### A name private to a module
+### A name the module does not show
 
 ```meem
 import math
@@ -226,7 +227,7 @@ exit code: 2
   hint: write the field's type, like: x i64 (or run --fix and it writes them for you)
 ```
 
-### An expression that does nothing (error)
+### An expression that does no work (error)
 
 ```meem
 func main():
@@ -293,7 +294,7 @@ exit code: 0
   hint: inside this file 'sqrt' is your definition; the imported one stays available under the qualified name math.sqrt
 ```
 
-### A cstruct field with no C layout
+### A cstruct field with no layout in C
 
 ```meem
 cstruct window:
@@ -318,7 +319,7 @@ exit code: 2
 could not finish: 2 errors found.
 ```
 
-### A float outside the integer's range (runtime)
+### A fraction outside the integer range (runtime)
 
 ```meem
 import math
@@ -340,7 +341,7 @@ exit code: 3
       print(math.trunc(x))
 ```
 
-### A string whose value is nil (runtime)
+### A str whose value is nil (runtime)
 
 ```meem
 func main():
@@ -373,7 +374,7 @@ exit code: 3
       print(x + 1)
 ```
 
-### A field value of another type
+### A field's value of another type
 
 ```meem
 struct person:
@@ -503,7 +504,7 @@ exit code: 2
   hint: the allocators: system, default, arena(parent), tracker(parent), fixed_buffer(slice).
 ```
 
-### Dereferencing a pointer whose value is nil (runtime)
+### Dereferencing a nil pointer (runtime)
 
 ```meem
 func main():
@@ -519,7 +520,7 @@ exit code: 3
       print(deref(m))
 ```
 
-### A non-simple statement after closure
+### A statement that is not simple after closure
 
 ```meem
 func main():
@@ -538,7 +539,7 @@ exit code: 2
   hint: the form is:  closure free(p)   or   closure x = 0   or, for a cleanup that may fail, closure _ = f()  (its error is dropped on purpose) or  closure cleanup(...)  where 'cleanup' checks the error itself
 ```
 
-### Changing a read-only parameter in a function
+### Changing a read-only parameter
 
 ```meem
 func inc(x i64):
@@ -579,7 +580,7 @@ exit code: 2
   hint: the available types: i64, f64 (and the other widths), str, char, bool, map, list, array, or the name of a defined struct.
 ```
 
-### An invalid type form
+### A type written in the wrong form
 
 ```meem
 func main():
@@ -640,7 +641,7 @@ exit code: 2
   hint: pass the arguments in order, or use '==' if you meant a comparison.
 ```
 
-### An ignored result of new (error)
+### The result of new dropped (error)
 
 ```meem
 func main():
@@ -659,7 +660,7 @@ exit code: 2
   hint: assign the pointer to a variable: p = new(...)
 ```
 
-### A bit operation on something that is not an integer
+### A bitwise operation on something that is not an integer
 
 ```meem
 func main():
@@ -715,7 +716,7 @@ exit code: 2
   hint: single values are copied on assignment on their own.
 ```
 
-### The module does not contain the name
+### The module does not hold the name
 
 ```meem
 import math
@@ -735,7 +736,7 @@ exit code: 2
   hint: what it holds: sqrt, pow, abs, abs_int, floor, ceil, round, trunc, round_to, min, max, min_int, max_int, sin, cos, tan, asin, acos, atan, atan2, to_radians, to_degrees, log, log10, log2, exp, gcd, lcm, is_nan, is_inf, format_float, format_int, pi, e
 ```
 
-### The operator .. is removed
+### The removed operator ..
 
 ```meem
 func main():
@@ -753,7 +754,7 @@ exit code: 2
   hint: "the number " + str(5) or print("the number ", 5)
 ```
 
-### An unclosed string
+### A text that is not closed
 
 ```meem
 func main():
@@ -790,7 +791,7 @@ exit code: 2
   hint: complete the expression with a value or a variable (after '=' or '+', say).
 ```
 
-### A module in the place of a value
+### A module where a value is needed
 
 ```meem
 import math
@@ -811,7 +812,7 @@ exit code: 2
   hint: write what you want from it after the dot: math.name or math.function(...)
 ```
 
-### A type with no element types to take
+### A type that takes no item types
 
 ```meem
 func main():
@@ -829,7 +830,7 @@ exit code: 2
   hint: the brackets are for containers and pointers only: list[i64] map[str, i64] array[i64, 3] pointer[i64]
 ```
 
-### An unsupported comparison
+### A comparison that is not supported
 
 ```meem
 func main():
@@ -893,7 +894,7 @@ exit code: 2
      |             ^~
 ```
 
-### Elements of different types
+### Items of different types
 
 ```meem
 func main():
@@ -910,7 +911,7 @@ exit code: 2
      |         ^
 ```
 
-### An array of the wrong size
+### An array of another size
 
 ```meem
 func main():
@@ -928,7 +929,7 @@ exit code: 2
   hint: how many items are in the brackets must equal the size written in the type.
 ```
 
-### The loop variable of another type
+### A loop variable of another type
 
 ```meem
 func main():
@@ -948,7 +949,7 @@ exit code: 2
   hint: pick another name for the loop variable.
 ```
 
-### A struct that contains itself
+### A struct that holds itself
 
 ```meem
 struct node:
@@ -1029,7 +1030,7 @@ exit code: 2
   hint: use a positive step to count up, or a negative one to count down.
 ```
 
-### A command in the place of a value
+### A command where a value is needed
 
 ```meem
 func main():
@@ -1050,7 +1051,7 @@ exit code: 2
 
 ## lexical
 
-| ID | Message | Exit code | Source | An example that causes it |
+| Id | Message | Exit code | Source | An example that causes it |
 |---|---|---|---|---|
 | `E0001` | '\u…' is half a surrogate pair, not a character | 2 | `lexer.py (unescape)` | — |
 | `E0002` | the character '…' is not supported | 2 | `lexer.py (tokenize)` | `tests/programs/errors/comment_hash_removed.me` |
@@ -1069,7 +1070,7 @@ exit code: 2
 
 ## syntax
 
-| ID | Message | Exit code | Source | An example that causes it |
+| Id | Message | Exit code | Source | An example that causes it |
 |---|---|---|---|---|
 | `E0009` | 'errors:' needs at least one error name on a following line | 2 | `parser.py (_parse_statement)` | — |
 | `E0011` | one error name per line | 2 | `parser.py (_parse_statement)` | — |
@@ -1128,7 +1129,7 @@ exit code: 2
 
 ## semantic
 
-| ID | Message | Exit code | Source | An example that causes it |
+| Id | Message | Exit code | Source | An example that causes it |
 |---|---|---|---|---|
 | `E0037` | '+' on two non-constant strings allocates from the default allocator | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | — |
 | `E0038` | '+=' on a str allocates from the default allocator | 2 | `semantic_analyzer.py (visit_AugAssignNode)` | — |
@@ -1449,7 +1450,7 @@ exit code: 2
 
 ## warning
 
-| ID | Message | Exit code | Source | An example that causes it |
+| Id | Message | Exit code | Source | An example that causes it |
 |---|---|---|---|---|
 | `E0259` | '…' is a standard module's name; the standard one was imported, not the file … | 2 | `modules.py (locate)` | — |
 | `E0260` | '…' is manual memory: a double free and use after free are only caught with --debug-mem | 0 | `semantic_analyzer.py (analyze_builtin)` | — |
@@ -1477,7 +1478,7 @@ exit code: 2
 
 ## codegen
 
-| ID | Message | Exit code | Source | An example that causes it |
+| Id | Message | Exit code | Source | An example that causes it |
 |---|---|---|---|---|
 | `E0277` | 'return' outside a function | 2 | `codegen.py (_execute_statement)` | — |
 | `E0278` | 'skip' outside a loop | 2 | `codegen.py (_execute_statement)` | — |
@@ -1526,7 +1527,7 @@ exit code: 2
 
 ## runtime
 
-| ID | Message | Exit code | Source | An example that causes it |
+| Id | Message | Exit code | Source | An example that causes it |
 |---|---|---|---|---|
 | `E0319` | 'c_str' on a str whose value is nil (was it freed with free?) | 3 | `lowlevel.py (emit)` | — |
 | `E0320` | the slice is longer than its block: its length is %lld items and the block is %lld bytes | 3 | `lowlevel.py (emit)` | — |
@@ -1610,4 +1611,4 @@ exit code: 2
 | `E0534` | a key of type '…' is not in the map | 3 | `codegen.py (emit_missing_key_error)` | — |
 | `E0559` | the container '…' came from a call that failed: check its error first | 3 | `codegen.py (_eval_expr)` | `tests/programs/errors/errors_zero_container.me` |
 
-Messages: 532, of which 281 have an example among the reference programs.
+Messages: 532; with an example in the reference programs: 281.

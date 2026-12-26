@@ -1,26 +1,26 @@
-# المكتبة القياسية
+# The standard library
 
-- **المدمجات** (بلا استيراد): [builtins.md](builtins.md)، مولَّدة من `builtin_funcs.BUILTINS`، بمثال مشغَّل لكل مدمجة.
-- **الوحدات** (`import name`)، كل صفحة مولَّدة من تعليقات الشرح في ملف الوحدة:
+- **The builtins** (no import): [builtins.md](builtins.md), generated from `builtin_funcs.BUILTINS`, with a tested example for each.
+- **The modules** (`import name`), each page generated from the doc comments in the module's file:
 
-| الوحدة | الصفحة | الحالة |
+| Module | Page | Status |
 |---|---|---|
-| `math` | [math.md](math.md) | تجريبية |
-| `os` | [os.md](os.md) | تجريبية |
-| `fs` | [fs.md](fs.md) | تجريبية؛ دوالها التي قد تفشل ترجع `!kind` |
-| `random` | [random.md](random.md) | تجريبية |
-| `path` | [path.md](path.md) | تجريبية (منذ 0.8.0): ضم المسارات، واسم الملف ومجلده وامتداده؛ نصوص فقط |
-| `collections` | [collections.md](collections.md) | تجريبية (منذ 0.17.0): كومة وطابور ومجموعة، هياكل معمَّمة مكتوبة بميم |
+| `math` | [math.md](math.md) | experimental |
+| `os` | [os.md](os.md) | experimental |
+| `fs` | [fs.md](fs.md) | experimental; a function that may fail returns its value and an `error?` |
+| `random` | [random.md](random.md) | experimental |
+| `path` | [path.md](path.md) | experimental (since 0.8.0): joining paths, and a path's name, directory and extension; texts only |
+| `collections` | [collections.md](collections.md) | experimental (since 0.17.0): a stack, a queue and a set, generic structs written in Meem |
 
-الشرح الموسّع وأمثلته في [../../stdlib.md](../../stdlib.md). ما ينقص لـ1.0 في [../../v1-readiness.md](../../v1-readiness.md)
-القسم 2. لا JSON ولا شبكة ولا تشغيل أوامر قبل 1.0.
+A longer explanation with examples is in [../../stdlib.md](../../stdlib.md). What is missing for 1.0 is in
+[../../v1-readiness.md](../../v1-readiness.md), section 2. There is no JSON, no network and no running of commands before 1.0.
 
-**الدوال التي تحجز** تأخذ المخصص آخر وسيط اختيارياً. **ما قد يفشل** (تحويل نص إلى عدد، الملفات) يرجع `(kind, error?)`
-أو `error?` وحده، ويُفحص خطؤه ([../language/13-errors.md](../language/13-errors.md)).
+**Functions that allocate** take the allocator as an optional last argument. **What may fail** (turning a text into a
+number, files) returns `(type, error?)` or `error?` alone, and its error is checked ([../language/13-errors.md](../language/13-errors.md)).
 
-**الملف المفتوح: القارئ والكاتب** (منذ 0.14.0، في `fs`). `open_read` و`open_write` و`open_append` ترجع مقبضاً مرجعياً (`Reader` أو `Writer`) يُغلق بـ `fs.close`؛ و`next_line` ترجع السطر بلا نهايته أو `nil` عند نهاية الملف (كانت `read_line` حتى 0.19.0)؛ و`write`/`write_line` تدمج قيمها كـ `concat` (لا قوائم ولا هياكل)؛ والبايتات بـ `read_bytes`/`write_bytes` في `slice[byte]`. الاستعمال بعد الإغلاق بأي اسم خطأ تشغيل `E0494`. وفي `os`: `last_error()` لدوال C عبر `extern`.
+**An open file: the reader and the writer** (since 0.14.0, in `fs`). `open_read`, `open_write` and `open_append` return a handle by reference (`Reader` or `Writer`) that is closed with `fs.close`. `next_line` returns the line without its ending, or `nil` at the end of the file (it was `read_line` until 0.19.0). `write` and `write_line` join their values as `concat` does (no lists, no structs). Bytes go through `read_bytes` and `write_bytes` in a `slice[byte]`. Using a file after closing it, under any name, is the runtime error `E0494`. In `os`, `last_error()` serves C functions called through `extern`.
 
-```ميم
+```meem
 import fs
 func write_then_read(path str) (i64, error?):
     k, err = fs.open_write(path)
@@ -60,17 +60,17 @@ func main():
     print(value)
 ```
 
-```الناتج
+```output
 2
 ```
 
-**كومة وطابور ومجموعة، وتحريرها** (منذ 0.17.0، في `collections`). الثلاثة هياكل معمَّمة تحمل قائمة أو قاموساً،
-فتُنشأ بـ`stack_of` و`queue_of` و`set_of`، و**ذاكرتها تعود بـ`free_stack` و`free_queue` و`free_set`**:
-كلٌّ تحرّر حقلها (القائمة أو الجدول). الهيكل يُمرَّر بالقيمة والحقل مرجعي، فالتحرير يصيب الأصل؛ ولا تُستعمل
-الحاوية بعده (الكاشف يرى الاستعمال بعد التحرير). وما حُجز بـ`new` يلزمه تحرير الخانة كذلك:
-`free_stack(deref(k))` ثم `free(k)`. وقائمة من مخصص غير الافتراضي تُحرَّر باليد: `free(k.items, m)`.
+**A stack, a queue and a set, and freeing them** (since 0.17.0, in `collections`). The three are generic structs that hold
+a list or a map. They are made with `stack_of`, `queue_of` and `set_of`, and **their memory goes back with `free_stack`,
+`free_queue` and `free_set`**: each frees its field (the list or the table), and the container is not used afterwards (the
+tracker sees a use after free). What was allocated with `new` needs its slot freed as well: `free_stack(&deref(k))` and then
+`free(k)`. A list from an allocator other than the default is freed by hand: `free(k.items, m)`.
 
-```ميم
+```meem
 import collections
 
 func main():
@@ -85,7 +85,7 @@ func main():
     collections.free_set(&c)
 ```
 
-```الناتج
+```output
 3 3
 2 true
 ```

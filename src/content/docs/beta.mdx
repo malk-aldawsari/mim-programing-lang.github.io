@@ -1,13 +1,13 @@
 ---
-title: "Try 0.20.2 with us"
-description: "Meem 0.20.2 is a beta release before 1.0: what we ask you to test, how to report a bug with one template, what is already known, and when 1.0 comes."
-keywords: ["beta", "testing", "bug report", "reports", "bug", "test", "0.20", "0.20.2", "detector", "1.0"]
+title: "Try 0.20.3 with us"
+description: "Meem 0.20.3 is a beta release before 1.0: what we ask you to test, how to report a bug with one template, what is already known, and when 1.0 comes."
+keywords: ["beta", "testing", "bug report", "reports", "bug", "test", "0.20", "0.20.3", "detector", "1.0"]
 template: splash
 ---
 
 import IssuesLink from '../../components/IssuesLink.astro';
 
-Meem **0.20.2** is **the beta before 1.0**. The aim is for many people to write real programs in Meem on their own machines, so that what automated testing misses comes to light before the language is frozen in 1.0. Download it from the [download](/download/) page; what changed in each release is in [the changelog](/docs/changelog/).
+Meem **0.20.3** is **the beta before 1.0**. The aim is for many people to write real programs in Meem on their own machines, so that what automated testing misses comes to light before the language is frozen in 1.0. Download it from the [download](/download/) page; what changed in each release is in [the changelog](/docs/changelog/).
 
 ## What we ask you to test
 
@@ -19,7 +19,7 @@ In order, most important first:
 4. **The newest parts of the language:** the 0.20 syntax (`func main()`, `loop`, and [parameters changed with `&`](/docs/language/functions/)), [error handling](/docs/understand/errors/), sized numbers and the optional type, [tuples](/learn/tuples/), [enums with a payload](/docs/language/enums/), [generics](/docs/language/generics/), and [memory](/docs/memory/) (`--warn-unproven`, `--strict-memory` and the detector): can you write what you want with them, and does the message point you to the line? And does the output of `meem run program.me` differ from `--release`?
 5. **The standard modules:** `fs` (with the reader, the writer and binary files), `os`, `path`, `math`, `random` and `collections`, on non-ASCII text and on large files and paths.
 6. **`meem build`:** does the built file run on another machine that has no Meem?
-7. **The tools:** `--check --json` and `--fix`, for anyone writing a tool or an editor plugin ([the tools contract](/docs/tools/check-json/)).
+7. **The tools:** `--check --json` and `--fix`, for anyone writing a tool or an editor plugin ([the tools contract](/docs/tools/contract-4/)).
 
 Not needed: precise performance, and behaviour inside `danger` (which is undefined anyway).
 
@@ -72,7 +72,7 @@ The output of `meem --check --json program.me`:
 
 | What you attach | Why |
 |---|---|
-| `meem --version` | It holds the commit (such as `0.20.2+abcdef0`), which identifies the exact package |
+| `meem --version` | It holds the commit (such as `0.20.3+abcdef0`), which identifies the exact package |
 | The system and glibc | The package was tested on Debian 12 and Ubuntu 22.04 only |
 | The program as text (the `.me` file, not a screenshot) | To reproduce the bug; a smaller program is fixed faster |
 | stderr and the exit code | The most important part is the message's ID, explained in the [error catalog](/docs/errors/catalog/) |
@@ -93,7 +93,7 @@ The output of `meem --check --json program.me`:
 
 ## Known issues
 
-Meem Editor 0.6.0 has Meem 0.18.1 built in, so it does not support 0.20 yet: programs written for 0.20 do not run in it. Use the 0.20.2 compiler from the [download](/download/) page with the [VS Code extension](/download/#vs-code--vscodium) or any text editor.
+Meem Editor 0.6.0 has Meem 0.18.1 built in, so it does not support 0.20 yet: programs written for 0.20 do not run in it. Use the 0.20.3 compiler from the [download](/download/) page with the [VS Code extension](/download/#vs-code--vscodium) or any text editor.
 
 ## What is already known (no report needed)
 

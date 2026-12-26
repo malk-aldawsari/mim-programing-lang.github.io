@@ -1,11 +1,11 @@
 # The module `os`
 
-**Generated** from the doc comments in `stdlib/os.me` (`meem --list-module os --json`). It is imported with `import os`
-and its functions are called as `os.fn(...)`. The longer explanation and its examples are in `stdlib.md` in the compiler repository.
+**Generated** from the doc comments in `stdlib/os.me` (`meem --list-module os --json`). It is imported with
+`import os`, and its functions are called `os.fn(...)`. A longer explanation is in [../../stdlib.md](../../stdlib.md).
 
 ## `args`
 
-**Signature:** `args(a allocator)` ← `list[str]`
+`func args(a allocator) list[str]`
 
 The command-line arguments given to the program, without the program's name. An empty list when
 nothing was given.
@@ -14,7 +14,7 @@ the allocator `a` if passed, otherwise from the default.
 In a direct run they are what follows "--":  meem run program.me -- a b   and in a built file:
 ./program a b
 
-The last allocator argument is optional: when it is left out, the default one is used.
+The last allocator is optional: if it is left out, the default one is used.
 
 ```meem
 import os
@@ -29,7 +29,7 @@ func main():
 
 ## `env`
 
-**Signature:** `env(name str)` ← `str?`
+`func env(name str) str?`
 
 The value of an environment variable, or nil when it is not defined. A variable defined with an
 empty value gives an empty string, not nil.
@@ -48,7 +48,7 @@ true
 
 ## `exit`
 
-**Signature:** `exit(code i64)`
+`func exit(code i64)`
 
 Ends the program at once with the given exit code (0 is success). The code is between 0 and 255;
 anything else is a runtime error.
@@ -73,7 +73,7 @@ before exiting
 
 ## `time`
 
-**Signature:** `time()` ← `f64`
+`func time() f64`
 
 The time now: the seconds since the start of 1970 (UTC) with their fraction. A wall clock: it may
 be adjusted and jump, so to measure a duration use monotonic.
@@ -91,7 +91,7 @@ true
 
 ## `monotonic`
 
-**Signature:** `monotonic()` ← `f64`
+`func monotonic() f64`
 
 A steady clock in seconds for measuring durations: it never goes backwards and is not affected by
 adjusting the system clock. Its value alone means nothing; the meaning is in the difference
@@ -110,7 +110,7 @@ true
 
 ## `now`
 
-**Signature:** `now()` ← `DateTime`
+`func now() DateTime`
 
 The date now in the machine's local time (the zone from the TZ environment variable, otherwise
 from the system setting). The Gregorian calendar.
@@ -128,13 +128,13 @@ true
 
 ## `format_date`
 
-**Signature:** `format_date(d DateTime, a allocator)` ← `str`
+`func format_date(d DateTime, a allocator) str`
 
 The date as text in local ISO 8601 with no time zone: year-month-day then T and
 hour:minute:second, two digits for every part after the year (since 0.8.0). The text comes from
 the allocator `a` if passed, otherwise from the default.
 
-The last allocator argument is optional: when it is left out, the default one is used.
+The last allocator is optional: if it is left out, the default one is used.
 
 ```meem
 import os
@@ -149,7 +149,7 @@ func main():
 
 ## `sleep`
 
-**Signature:** `sleep(milliseconds i64)`
+`func sleep(milliseconds i64)`
 
 Waits for a duration in milliseconds and then the program carries on (since 0.8.0). 0 does not
 wait; a negative duration is a runtime error. A signal that interrupts the wait does not shorten
@@ -171,7 +171,7 @@ true
 
 ## `last_error`
 
-**Signature:** `last_error()` ← `error`
+`func last_error() error`
 
 The standard error matching the last error from a C function (errno), with the system's number
 and its description (read with errno(e)), since 0.14.0:

@@ -1,12 +1,12 @@
-# معالجة الأخطاء
+# Error handling
 
-## الفكرة في سطر واحد
+## The idea in one line
 
-**الخطأ قيمةٌ ترجعها الدالة، وأنت تفحصها.** لا شيء يُرمى ولا شيء يُلتقط من بعيد.
+**An error is a value the function returns, and you check it.** Nothing is thrown, and nothing is caught from afar.
 
-الدالة التي قد تفشل ترجع شيئين: النتيجة، والخطأ. وفي موضع النداء تأخذهما معاً:
+A function that may fail returns two things: the result and the error. The call takes both:
 
-```ميم
+```meem
 func main():
     value, err = parse("42", i64)
     if err != nil:
@@ -15,25 +15,25 @@ func main():
     print(value)
 ```
 
-```الناتج
+```output
 42
 ```
 
-و`err` قيمة نوعها `error?`: إمّا خطأ، وإمّا `nil` أي «نجحت». وهذا كل شيء.
+`err` is a value of type `error?`: either an error, or `nil`, which means it succeeded. That is all.
 
-## كيف تكتب دالة قد تفشل
+## Writing a function that may fail
 
-ضع `error?` آخر نوع الإرجاع:
+Put `error?` last in the return type:
 
-| التوقيع | معناه |
+| Signature | Meaning |
 |---|---|
-| `func f() (i64, error?):` | ترجع عدداً، وقد تفشل |
-| `func g() error?:` | لا ترجع قيمة، وقد تفشل |
-| `func h() i64:` | لا تفشل أبداً |
+| `func f() (i64, error?):` | returns a number, and may fail |
+| `func g() error?:` | returns no value, and may fail |
+| `func h() i64:` | never fails |
 
-وفي جسمها: `return error.name` عند الفشل، و`return value, nil` عند النجاح.
+In its body: `return error.name` on failure, and `return value, nil` on success.
 
-```ميم
+```meem
 errors:
     InsufficientBalance
 
@@ -50,19 +50,19 @@ func main():
     print(rest)
 ```
 
-```الناتج
+```output
 70
 ```
 
-و`errors:` في أعلى الملف تُعلن أخطاء برنامجك. وفوقها مجموعة قياسية جاهزة: `NotFound`
-و`PermissionDenied` و`AlreadyExists` و`NotAFile` و`NotADirectory` و`NotText` و`TooLarge`
-و`InvalidFormat` و`OutOfRange` و`OutOfMemory` و`SystemFailure`.
+`errors:` at the top of the file declares your program's errors. On top of them there is a standard set that is always there:
+`NotFound`, `PermissionDenied`, `AlreadyExists`, `NotAFile`, `NotADirectory`, `NotText`, `TooLarge`, `InvalidFormat`,
+`OutOfRange`, `OutOfMemory` and `SystemFailure`.
 
-## ثلاث طرائق للتعامل مع الخطأ، لا رابعة
+## Three ways to deal with an error, and no fourth
 
-**١ — افحصه هنا:**
+**1. Check it here:**
 
-```ميم
+```meem
 func main():
     value, err = parse("s", i64)
     if err != nil:
@@ -70,13 +70,13 @@ func main():
     print(value)
 ```
 
-```الناتج
+```output
 -1
 ```
 
-**٢ — مرّره إلى من ناداك** (`return err` في دالة ترجع `error?` هي كذلك):
+**2. Pass it on to your caller** (`return err` in a function that returns `error?` as well):
 
-```ميم
+```meem
 func double_it(text str) (i64, error?):
     value, err = parse(text, i64)
     if err != nil:
@@ -90,27 +90,27 @@ func main():
     print(n)
 ```
 
-```الناتج
+```output
 42
 ```
 
-**٣ — أهمِله صراحةً بـ`_`:**
+**3. Drop it on purpose with `_`:**
 
-```ميم
+```meem
 func main():
     value, _ = parse("s", i64)
     print(value)
 ```
 
-```الناتج
+```output
 0
 ```
 
-## القاعدة التي يحرسها المترجم
+## The rule the compiler enforces
 
-**خطأٌ لا يُفحص ولا يُهمَل بـ`_` خطأُ ترجمة، لا تنبيه.** جرّب أن تنساه:
+**An error that is neither checked nor dropped with `_` is a compile error, not a notice.** Try to forget one:
 
-```ميم
+```meem
 func store(n i64) error?:
     if n < 0:
         return error.OutOfRange
@@ -121,8 +121,8 @@ func main():
     print("done")
 ```
 
-```خطأ
-رمز الخروج: 2
+```error
+exit code: 2
 --- stdout ---
 --- stderr ---
 
@@ -132,23 +132,23 @@ func main():
   hint: write  if err != nil:  (or match err), or pass it on with  return err, or ignore it on purpose with  _  in place of the name
 ```
 
-وكذلك إن ناديتها في سطر وحدها (`store(5)`)، أو كتبت فوق خطأ لم تفحصه بعد (`err = f()` ثم
-`err = g()`): كلها أخطاء ترجمة. وهذا أضيق من Go: هناك يمرّ النسيان، وهنا لا يمرّ.
+So it is when you call it on a line of its own (`store(5)`), or write over an error you have not checked yet (`err = f()` and
+then `err = g()`): all are compile errors. This is stricter than Go, where forgetting goes through.
 
-## قيمة الفشل: أصفار
+## The value on failure: zeros
 
-عند الفشل تكون القيمة المرجَعة مع الخطأ **صفر نوعها**: `0` للأعداد، و`0.0` للكسور، و`false`،
-و`""` للنصوص، وبنية بحقول صفرية. لا حجز، ولا قيمة مهملة تُقرأ سهواً.
+On failure the value returned with the error is **the zero of its type**: `0` for integers, `0.0` for fractions, `false`,
+`""` for texts, and a struct whose fields are zeros. Nothing is allocated, and no garbage value is read by accident.
 
-والقائمة والقاموس وحدهما لا يُقرآن عند الفشل: لا شيء يُحجز لهما. فإن قرأتهما قبل فحص الخطأ:
+Only a list and a map are not read on failure: nothing is allocated for them. If you read one before checking the error:
 
-- **والترتيب ظاهر للمترجم** (الخطأ لم يُقرأ بعد في هذا المسار) فهو **خطأ ترجمة** `E0560`.
-- **وإن لم يظهر** (فحصتَ الخطأ داخل فرع قد لا يُنفَّذ، أو أهملته بـ`_`) فهو **خطأ تشغيل** `E0559`
-  يقول «جاءت من نداء فشل: افحص خطأه» — لا انهيار ولا قيمة عشوائية.
+- **If the compiler can see the order** (the error has not been read yet on this path), it is **the compile error** `E0560`.
+- **If it cannot** (you checked the error inside a branch that may not run, or dropped it with `_`), it is **the runtime error**
+  `E0559`, which says the value came from a call that failed. There is no crash and no random value.
 
-وفحصُك الخطأ أولاً يجعل الأمر كله طبيعياً:
+Checking the error first makes all of it natural:
 
-```ميم
+```meem
 func numbers(n i64) (list[i64], error?):
     if n < 0:
         return error.OutOfRange
@@ -159,18 +159,18 @@ func numbers(n i64) (list[i64], error?):
 func main():
     q, err = numbers(-1)
     if err != nil:
-        q = [0]                 // قيمة بديلة صريحة قبل الاستعمال
+        q = [0]                 // a clear replacement before it is used
     print(q, " ", len(q))
     free(q)
 ```
 
-```الناتج
+```output
 [0] 1
 ```
 
-## حين تختلف الأخطاء: `match`
+## When errors differ: `match`
 
-```ميم
+```meem
 func to_number(text str) (i64, error?):
     value, err = parse(text, i64)
     if err != nil:
@@ -191,27 +191,27 @@ func main():
                 print(text, " <- another error")
 ```
 
-```الناتج
+```output
 12 ← 12
 s <- not a number
 99999999999999999999 <- too big to store
 ```
 
-`case nil` فرع النجاح، و`case _` لكل ما بقي. و`match err` فحصٌ كامل للخطأ كـ`if err != nil`.
+`case nil` is the branch for success, and `case _` for whatever is left. `match err` is a full check of the error, as `if err != nil` is.
 
-## ما في الخطأ من معلومات
+## What an error carries
 
-| الصيغة | ما تعطيه |
+| Form | What it gives |
 |---|---|
-| `print(err)` و`str(err)` | الخطأ كله: `name: the message (system number n: its description) ← the cause` |
-| `error_name(err)` | اسمه وحده |
-| `message(err)` | رسالته |
-| `errno(err)` | رقم النظام، أو 0 |
-| `cause(err)` | الخطأ السابق الذي سبّبه (`error?`) |
+| `print(err)` and `str(err)` | the whole error: `name: the message (system number n: its description) ← the cause` |
+| `error_name(err)` | its name alone |
+| `message(err)` | its message |
+| `errno(err)` | the system number, or 0 |
+| `cause(err)` | the earlier error that caused it (`error?`) |
 
-وأنت تضيف السياق عند الإرجاع: `with` تبني رسالة من قيم (كوسائط `print`)، و`from` تحفظ الخطأ السابق.
+You add the context when you return: `with` builds a message from values (like the arguments of `print`), and `from` keeps the earlier error.
 
-```ميم
+```meem
 import fs
 errors:
     SettingsUnavailable
@@ -231,20 +231,20 @@ func main():
             print(error_name(reason), " | system number: ", errno(reason))
 ```
 
-```الناتج
+```output
 SettingsUnavailable: could not load ← NotFound: /no/such/settings.txt (system number 2: no file or directory by this name)
 NotFound | system number: 2
 ```
 
-والسياق في مخزن ثابت من 64 خطأً: لا يحجز ولا يُحرَّر. فخطأٌ قديم بعد 64 خطأً أحدث يبقى **اسمه**
-سليماً وتصير رسالته «لم يعد متاحاً»؛ ومن أرادها دائماً نسخها بـ`message(err, m)` في وقتها.
-والرسالة 256 بايتاً تُقطع على حدّ حرف.
+The context is in a fixed store of 64 errors: it allocates nothing and is not freed. An old error, after 64 newer ones, keeps
+**its name**, and its message becomes "no longer available"; if you need the message for good, copy it in time with
+`message(err, m)`. A message is 256 bytes, cut at a character boundary.
 
-## الخاتمات (`closure`) والأخطاء
+## `closure` and errors
 
-`closure` تُنفَّذ عند خروج الدالة — نجحت أو فشلت — وبعكس ترتيب إعلانها:
+A `closure` runs when the function is left, whether it succeeded or failed, in the reverse of the order they are declared:
 
-```ميم
+```meem
 func work(fail_now bool) error?:
     closure print("cleaned up")
     if fail_now:
@@ -258,39 +258,38 @@ func main():
         print("failed: ", error_name(err))
 ```
 
-```الناتج
+```output
 cleaned up
 failed: NotFound
 ```
 
-وتنظيفٌ قد يفشل هو نداء كغيره: إمّا `closure _ = close(k)` فيُهمل خطؤه صراحةً، وإمّا تنقله إلى
-دالة تفحص الخطأ فيها ثم `closure cleanup(k)`.
+A cleanup that may fail is a call like any other: either `closure _ = close(k)`, which drops its error on purpose, or move it into
+a function that checks the error, and then `closure cleanup(k)`.
 
-## خطأ لم يُعالَج من `main`
+## An error `main` does not handle
 
-منذ 0.20.0 تُكتب `func main() error?:` لبرنامج ينتهي بخطأ لم يُعالَج: خطأ ترجعه `main` يُطبع كاملاً
-برمز خروج 3، ومعه موضع نشأته ومواضع تمريره:
+Since 0.20.0 a program that may end with an unhandled error is written `func main() error?:`. An error `main` returns is printed in
+full with exit code 3, with the place it was raised and the places it passed through:
 
 ```
-[خطأ تشغيل E0353] سطر 13:1 - خطأ لم يُعالَج: BadNumbers: النص فارغ
-  نشأ في: سطر 7 (third)
-  ثم:     سطر 10 (second)
-  ثم:     سطر 12 (first)
-  ثم:     سطر 13
-  جرّب first("")
+[runtime error E0353] line 17:1 - unhandled error: BadNumbers: the text is empty
+  raised in: line 6 (third)
+  then:      line 11 (second)
+  then:      line 15 (first)
+  then:      line 19 (main)
 ```
 
-## وأخطاء التشغيل ليست من هذا الباب
+## Runtime errors are something else
 
-الفهرس خارج الحدود، والقسمة على صفر، والتجاوز، والمفتاح الغائب، وامتلاء المكدس، و`i64(f64)` خارج
-المدى، ونفاد الذاكرة (إلا في `try_alloc`): هذه **أخطاء برمجة**، تُنهي البرنامج برمز 3 ولا تُعالَج،
-ولا تُنفَّذ معها `closure` (كـ`panic` في Zig)، فالملف المؤقت الذي كانت ستحذفه يبقى على القرص
-([../../memory-safety.md](../../memory-safety.md)، القسم 5). التنظيف الذي يجب أن يقع يلزمه خطأ
-متوقَّع (`error?`) لا خطأ برمجة.
+An index outside the bounds, dividing by zero, overflow, a missing key, a full stack, `i64(f64)` outside the range, and running
+out of memory (except in `try_alloc`) are **programming errors**. They end the program with exit code 3 and are not handled, and
+no `closure` runs with them, so a temporary file one would have deleted stays on the disk
+([../../memory-safety.md](../../memory-safety.md), section 5). A cleanup that must happen needs an expected error (`error?`),
+not a programming error.
 
-## قادم من 0.18؟
+## Coming from 0.18?
 
-`!T` و`try` و`iferr` و`err_closure` ومجموعات الأخطاء المكتوبة أُزيلت كلها في 0.19.0، وخرجت هذه
-الكلمات من المحجوزات. والأداة `scripts/err2go.py` تحوّل برامجك، والتفصيل في
-[../migration/errors.md](../migration/errors.md) وقرار التصميم في
+`!T`, `try`, `iferr`, `err_closure` and written error sets were all removed in 0.19.0, and the words are no longer reserved. The
+tool `scripts/err2go.py` converts your programs. The details are in
+[../migration/0.18-to-0.19.md](../migration/0.18-to-0.19.md), and the design decision in
 [../../design-errors-go.md](../../design-errors-go.md).

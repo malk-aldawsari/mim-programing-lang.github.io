@@ -1,8 +1,8 @@
 # Structs
 
-**The rule.** `struct name:` then one field per line: `name type` or `name type = default_value` (the ones with default values come
-last). Construction is `name(values in order)`, or by name `name(field = value)`. A struct is **by value**: assignment and passing copy it.
-A field `x.field` is read and assigned to. `cstruct` is a struct with C layout ([10-ffi.md](10-ffi.md)).
+**The rule.** `struct name:` and then one field per line: `name type` or `name type = default_value` (the fields with default
+values come last). It is built with `name(values in order)` or by name, `name(field = value)`. A struct is **by value**:
+assigning and passing copy it. A field `x.field` is read and assigned. `cstruct` is a struct with C's layout ([10-ffi.md](10-ffi.md)).
 
 ```meem
 struct point:
@@ -22,13 +22,13 @@ point { x: 3, y: 4 } 10 point { x: 1, y: 7 } point { x: 5, y: 0 }
 ```
 
 
-**Generic structs** (`struct Pair[A, B]:`) and **derived `==` and `<`** for every struct (since 0.20.0, with no declaration) are in
+**Generic structs** (`struct pair[a, b]:`) and **the derivation of `==` and `<`** for structs (since 0.20.0, with no declaration) are in
 [14-generics.md](14-generics.md).
 
-**Known limits.** No functions inside a struct (write functions that take it as a parameter). A struct that contains itself by value is an error; through `pointer[...]` or
-`list[...]` it is fine. A field with no type is a compile error (since 0.8.0; `--fix` writes its type).
+**Known limits.** A struct holds no functions (write functions that take it as a parameter). A struct that holds itself by value
+is an error; through `pointer[...]` or `list[...]` it is fine. A field with no type is a compile error (since 0.8.0; `--fix` writes its type).
 
-**Possible errors.**
+**Likely errors.**
 
 ```meem
 struct point:
