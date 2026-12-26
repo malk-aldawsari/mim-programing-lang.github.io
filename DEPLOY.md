@@ -170,7 +170,7 @@ GitHub Pages لا يتيح رؤوس HTTP مخصصة. لذلك تكتب الخط�
 
 - `meemlang.org`: أربعة `A` إلى `185.199.108.153` و`185.199.109.153` و`185.199.110.153` و`185.199.111.153`.
   (لا `AAAA`؛ إن أُضيفت فإلى `2606:50c0:8000::153` … `2606:50c0:8003::153`.)
-- `www.meemlang.org`: `CNAME` إلى `mim-programing-lang.github.io` (الاسم القديم: يُحدَّث عند مسجّل النطاق إلى `malk-aldawsari.github.io`).
+- `www.meemlang.org`: `CNAME` إلى `malk-aldawsari.github.io` (حُدِّث في 2026-12-26).
 
 في الموقع: `public/CNAME` و`SITE_URL=https://meemlang.org` (الافتراضي).
 
