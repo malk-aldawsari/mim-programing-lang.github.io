@@ -1,7 +1,7 @@
 # Functions
 
 **The rule.** `func name(param type, ...) return_type:` then the body. A function that returns no value is written with no return type: `func log(m str):`
-(since 0.20.1; writing `void` still means the same, and it is required only in a function type: `func(str) void`). A function lives at the
+(since 0.20.1), and so is a function type: `func(str)`. Writing `void` is a compile error (`E0587`, since 0.20.2). A function lives at the
 top level only (no nested functions), and any function in the file can call it, whatever their order. Every path of a function with a return type ends with `return`,
 or it is a **compile error** (`E0266`; it was a warning until 0.17.0).
 

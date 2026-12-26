@@ -265,7 +265,7 @@ exit code: 2
 [semantic error E0155] line 1:28 - the type 'list[i64]' in the parameter 'n' of the extern function 'length_c': is not passed to C
    1 | extern "c" func length_c(n list[i64]) i64 as "strlen"
      |                            ^~~~~~~~~
-  hint: the types of an extern function's signature: bool, char, str, str?, owned_str, raw_pointer, c_str, void, i8, i16, i32, i64, u8, u16, u32, u64, f32, f64, byte, and pointer[a C type] (cstruct, i32...)
+  hint: the types of an extern function's signature: bool, char, str, str?, owned_str, raw_pointer, c_str, i8, i16, i32, i64, u8, u16, u32, u64, f32, f64, byte, and pointer[a C type] (cstruct, i32...)
 
 could not finish: 2 errors found.
 ```
@@ -457,7 +457,7 @@ exit code: 2
      |     ^
   hint: read it, or drop the value with '_ = ...', or remove the line.
 
-[semantic error E0173] line 5:27 - argument number 2 to 'print' cannot be printed: the function 'log_line' is of type 'void' and returns no value
+[semantic error E0173] line 5:27 - argument number 2 to 'print' cannot be printed: the function 'log_line' returns nothing
    5 |     print("the result: ", log_line())
      |                           ^~~~~~~~
   hint: call it on a line of its own before this line, or change its return type if you want to print its result.
@@ -1124,6 +1124,7 @@ exit code: 2
 | `E0578` | 'trait' was removed in 0.20.0: '==' and '<' are derived for every struct | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/trait_removed.me` |
 | `E0579` | 'impl' was removed in 0.20.0: '==' and '<' are derived for every struct | 2 | `parser.py (reject_impl)` | `tests/programs/errors/impl_removed.me` |
 | `E0586` | 'global' was removed in 0.20.0: there are no variables outside the functions | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/global_removed.me` |
+| `E0587` | remove 'void': a function with no return type returns nothing | 2 | `parser.py (void_error)` | `tests/programs/errors/void_removed.me` |
 
 ## semantic
 
@@ -1201,8 +1202,8 @@ exit code: 2
 | `E0118` | the function '…' is not defined | 2 | `semantic_analyzer.py (visit_FuncCallNode)` | — |
 | `E0119` | the function '…' cannot be taken as a value: its parameter or return types are not fully specified | 2 | `semantic_analyzer.py (function_value)` | `tests/programs/errors/function_global_value.me` |
 | `E0120` | the function '…' is declared with the return type '…' but it returns no value | 2 | `semantic_analyzer.py (instantiate)` | `tests/programs/errors/semantic_batch_a.me` |
-| `E0121` | the function '…' is of type 'void' and returns no value that can be used | 2 | `semantic_analyzer.py (analyze_value)` | — |
-| `E0122` | the function '…' is of type 'void' and cannot return a value | 2 | `semantic_analyzer.py (visit_ReturnNode)` | `tests/programs/errors/semantic_functions_and_structs.me` |
+| `E0121` | the function '…' returns nothing, so there is no value to use | 2 | `semantic_analyzer.py (analyze_value)` | — |
+| `E0122` | the function '…' has no return type and cannot return a value | 2 | `semantic_analyzer.py (visit_ReturnNode)` | `tests/programs/errors/semantic_functions_and_structs.me` |
 | `E0123` | the function '…' must return a value of type '…' | 2 | `semantic_analyzer.py (visit_ReturnNode)` | — |
 | `E0124` | the function '…' …, got … | 2 | `semantic_analyzer.py (analyze_extern_call)` | `tests/programs/errors/allocator_errors_compile.me` |
 | `E0125` | the function or struct '…' is not defined | 2 | `semantic_analyzer.py (visit_FuncCallNode)` | `tests/programs/errors/convert_removed.me` |
@@ -1285,11 +1286,11 @@ exit code: 2
 | `E0203` | a literal value that allocates from the default allocator | 2 | `semantic_analyzer.py (check_literal_allocation)` | — |
 | `E0205` | no cast from '…' to '…' | 2 | `lowlevel.py (check)` | `tests/programs/errors/layer_low_errors.me` |
 | `E0206` | pointers are only compared with '==' and '!=' | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/semantic_pointers.me` |
-| `E0207` | the items of '…' cannot be of type '…' | 2 | `semantic_analyzer.py (element)` | `tests/programs/errors/semantic_types.me` |
-| `E0208` | the field '…' cannot be of type '…' | 2 | `semantic_analyzer.py (struct_field_type)` | `tests/programs/errors/semantic_structs_nominal.me` |
+| `E0207` | the items of '…' cannot be of type '…' | 2 | `semantic_analyzer.py (element)` | — |
+| `E0208` | the field '…' cannot be of type '…' | 2 | `semantic_analyzer.py (struct_field_type)` | — |
 | `E0209` | the type of the parameter '…' cannot be '…' | 2 | `semantic_analyzer.py (visit_FuncDefNode)` | — |
 | `E0210` | an item cannot be appended to the array … because its size is fixed | 2 | `builtin_funcs.py (check)` | — |
-| `E0211` | cannot make a pointer to 'void' | 2 | `semantic_analyzer.py (analyze_new)` | `tests/programs/errors/semantic_pointers.me` |
+| `E0211` | cannot make a pointer: there is no value to point to | 2 | `semantic_analyzer.py (analyze_new)` | — |
 | `E0212` | cannot make a pointer to 'nil' without a type | 2 | `semantic_analyzer.py (analyze_new)` | `tests/programs/errors/semantic_pointers.me` |
 | `E0213` | cannot make a pointer to '…' | 2 | `semantic_analyzer.py (resolve_container_type)` | — |
 | `E0214` | cannot build … of type '…': the item type is not fully specified | 2 | `semantic_analyzer.py (empty_literal_type)` | `tests/programs/errors/semantic_structs_nominal.me` |
@@ -1315,7 +1316,7 @@ exit code: 2
 | `E0237` | the comparator of 'sort_by' is of type '…' but '…' was found | 2 | `collection_builtins.py (check)` | `tests/programs/errors/semantic_sort_b.me` |
 | `E0238` | the result of '…' here is of type '…' and cannot be stored in a place of type '…' | 2 | `semantic_analyzer.py (visit_AugAssignNode)` | `tests/programs/errors/semantic_builtin.me` |
 | `E0239` | the bitwise not '~' is only for integers but the type '…' was found | 2 | `semantic_analyzer.py (visit_UnaryOpNode)` | `tests/programs/errors/ops_bits_errors.me` |
-| `E0240` | the return type 'nil' is not supported; use 'void' for functions that return no value | 2 | `semantic_analyzer.py (visit_FuncDefNode)` | — |
+| `E0240` | the return type 'nil' is not supported: a function that returns nothing is written with no return type | 2 | `semantic_analyzer.py (visit_FuncDefNode)` | — |
 | `E0241` | the return type '…' is not valid | 2 | `semantic_analyzer.py (resolve_declared)` | — |
 | `E0242` | the return type '…' in '…' is not valid | 2 | `semantic_analyzer.py (resolve_function_type)` | — |
 | `E0243` | the case's type '…' does not match the expression's type '…' | 2 | `semantic_analyzer.py (visit_SwitchNode)` | — |
@@ -1489,7 +1490,7 @@ exit code: 2
 | `E0285` | the field '…' has no value | 2 | `codegen.py (build_struct)` | — |
 | `E0286` | the function '…' needs … arguments, got … | 2 | `codegen.py (call_function)` | — |
 | `E0287` | the function or struct '…' is not defined | 2 | `codegen.py (_eval_expr)` | — |
-| `E0288` | the function is of type 'void' and cannot return a value | 2 | `codegen.py (_execute_statement)` | — |
+| `E0288` | the function has no return type and cannot return a value | 2 | `codegen.py (_execute_statement)` | — |
 | `E0289` | the operation '…' is not supported for the types '…' and '…' | 2 | `codegen.py (apply_bin_op)` | — |
 | `E0290` | the operation '…' is not supported for the type '…' | 2 | `codegen.py (numeric_bin_op)` | — |
 | `E0291` | the variable '…' is not defined | 2 | `codegen.py (lookup_var)` | — |
@@ -1509,10 +1510,10 @@ exit code: 2
 | `E0305` | the constant '…' cannot be defined again | 2 | `codegen.py (_execute_statement)` | — |
 | `E0306` | cannot iterate over the type '…' | 2 | `codegen.py (_execute_statement)` | — |
 | `E0307` | cannot convert the type '…' to '…' | 2 | `codegen.py (coerce)` | — |
-| `E0308` | a value of type 'void' cannot be stored in a map | 2 | `codegen.py (dict_runtime)` | — |
+| `E0308` | a call that returns nothing cannot be stored in a map | 2 | `codegen.py (dict_runtime)` | — |
 | `E0309` | the value of the constant '…' cannot be changed | 2 | `codegen.py (_execute_statement)` | — |
 | `E0310` | the type '…' cannot be joined with strings | 2 | `codegen.py (text_pieces)` | — |
-| `E0311` | a value of type 'void' cannot be printed | 2 | `codegen.py (emit_print_plain)` | — |
+| `E0311` | a call that returns nothing cannot be printed | 2 | `codegen.py (emit_print_plain)` | — |
 | `E0313` | this call's result is not a place that can be modified | 2 | `codegen.py (eval_slot)` | — |
 | `E0314` | the expression type '…' is not supported in code generation | 2 | `codegen.py (_eval_expr)` | — |
 | `E0315` | the key type '…' is not supported in maps | 2 | `codegen.py (dict_runtime)` | — |
@@ -1609,4 +1610,4 @@ exit code: 2
 | `E0534` | a key of type '…' is not in the map | 3 | `codegen.py (emit_missing_key_error)` | — |
 | `E0559` | the container '…' came from a call that failed: check its error first | 3 | `codegen.py (_eval_expr)` | `tests/programs/errors/errors_zero_container.me` |
 
-Messages: 531, of which 283 have an example among the reference programs.
+Messages: 532, of which 281 have an example among the reference programs.

@@ -333,7 +333,7 @@ usage:  line, err = fs.next_line(r)  then  if line == nil: stop
 
 ## `close`
 
-**التوقيع:** `close(r Reader)` ← `void`
+**التوقيع:** `close(r Reader)`
 
 Closes the file. For a reader it does not fail; for a writer it flushes what is left in its
 buffer first, so it may fail (error?): write  closure _ = fs.close(w)  or check it before the end.

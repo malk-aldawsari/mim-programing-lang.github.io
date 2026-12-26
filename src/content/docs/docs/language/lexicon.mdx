@@ -84,7 +84,6 @@ A «contextual» word stays an ordinary name outside its form; the others are re
 | `f32` | a 32-bit fraction (float) |
 | `f64` | a 64-bit fraction (double; the type of a fraction literal) |
 | `bool` | true or false |
-| `void` | the return type of a function that returns no value |
 | `nil` | the type of the value nil |
 | `map` | a map \{key: value\} |
 | `list` | a list [items] that can grow |
@@ -116,7 +115,6 @@ The types of `extern` signatures and what they correspond to in C:
 | `owned_str` | char * copied and then freed with free (on return) |
 | `raw_pointer` | void * |
 | `c_str` | char * ending in a zero, passed as it is (no copy) |
-| `void` | void (on return) |
 | `i8` | int8_t |
 | `i16` | int16_t |
 | `i32` | int32_t (int) |

@@ -48,7 +48,7 @@ true
 
 ## `exit`
 
-**التوقيع:** `exit(code i64)` ← `void`
+**التوقيع:** `exit(code i64)`
 
 Ends the program at once with the given exit code (0 is success). The code is between 0 and 255;
 anything else is a runtime error.
@@ -149,7 +149,7 @@ func main():
 
 ## `sleep`
 
-**التوقيع:** `sleep(milliseconds i64)` ← `void`
+**التوقيع:** `sleep(milliseconds i64)`
 
 Waits for a duration in milliseconds and then the program carries on (since 0.8.0). 0 does not
 wait; a negative duration is a runtime error. A signal that interrupts the wait does not shorten

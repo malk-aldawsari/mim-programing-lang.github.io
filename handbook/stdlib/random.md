@@ -5,7 +5,7 @@
 
 ## `seed`
 
-**التوقيع:** `seed(n i64)` ← `void`
+**التوقيع:** `seed(n i64)`
 
 Fixes the generator's seed: what is drawn after it is one known sequence for that seed. Call it
 once at the start of the program for results that repeat.

@@ -58,7 +58,7 @@ func main():
 
 ## `push`
 
-**التوقيع:** `push(s Stack[T], item T)` ← `void`
+**التوقيع:** `push(s Stack[T], item T)`
 
 Puts `item` on top of the stack.
 usage: s = stack_of([1])  then  push(&s, 2)  and its top becomes 2
@@ -106,7 +106,7 @@ func main():
 
 ## `free_stack`
 
-**التوقيع:** `free_stack(s Stack[T])` ← `void`
+**التوقيع:** `free_stack(s Stack[T])`
 
 Returns the stack's memory to the default allocator: it frees the list of items, so the stack is
 not used after it.
@@ -114,7 +114,7 @@ usage: s = stack_of([1, 2])  then  free_stack(&s)
 
 ## `push_back`
 
-**التوقيع:** `push_back(q Queue[T], item T)` ← `void`
+**التوقيع:** `push_back(q Queue[T], item T)`
 
 Puts `item` at the back of the queue.
 usage: q = queue_of([1])  then  push_back(&q, 2)  and its back becomes 2
@@ -145,7 +145,7 @@ func main():
 
 ## `free_queue`
 
-**التوقيع:** `free_queue(q Queue[T])` ← `void`
+**التوقيع:** `free_queue(q Queue[T])`
 
 Returns the queue's memory to the default allocator: it frees the list of items, so the queue is
 not used after it.
@@ -153,7 +153,7 @@ usage: q = queue_of([1, 2])  then  free_queue(&q)
 
 ## `set_add`
 
-**التوقيع:** `set_add(s Set[T], item T)` ← `void`
+**التوقيع:** `set_add(s Set[T], item T)`
 
 Adds `item` to the set (what is already there is not repeated).
 usage: s = set_of([1])  then  set_add(&s, 2)  and its length becomes 2
@@ -201,7 +201,7 @@ func main():
 
 ## `free_set`
 
-**التوقيع:** `free_set(s Set[T])` ← `void`
+**التوقيع:** `free_set(s Set[T])`
 
 Returns the set's memory to the default allocator: it frees its table, so the set is not used
 after it.

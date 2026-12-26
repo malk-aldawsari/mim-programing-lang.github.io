@@ -1,14 +1,20 @@
 ---
 title: "Changelog"
-description: "What changed in the Meem compiler from 0.10.0 to 0.20.1, release by release: what breaks, what is added and what is fixed."
-keywords: ["changelog", "new", "changes", "release", "0.20.1", "0.20", "upgrade"]
+description: "What changed in the Meem compiler from 0.10.0 to 0.20.2, release by release: what breaks, what is added and what is fixed."
+keywords: ["changelog", "new", "changes", "release", "0.20.2", "0.20.1", "0.20", "upgrade"]
 ---
 
-Source: `CHANGELOG.md` in the compiler repository (tag `v0.20.1`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+Source: `CHANGELOG.md` in the compiler repository (tag `v0.20.2`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+
+## 0.20.2 (2026-12-26)
+
+- **Breaking:** `void` is gone from the language. Writing it is compile error [E0587](/docs/errors/catalog/#E0587), and `python scripts/migrate_0_20.py --only=void` in the compiler repository removes it from a program. ([migration](/docs/migration/to-0-20/))
+- **Changed:** a function type that returns nothing has no return type either: `func(str)`.
+- **Changed:** the messages that named `void` now say that the function returns nothing or has no return type. Their IDs are the same.
 
 ## 0.20.1 (2026-12-26)
 
-- **Added:** the return type is optional. A function that returns nothing is written `func f():`, and so is an `extern` declaration. Writing `void` still means the same, and it is required only in a function type, `func(str) void`.
+- **Added:** the return type is optional. A function that returns nothing is written `func f():`, and so is an `extern` declaration. In 0.20.1 `void` could still be written; 0.20.2 removed it.
 - **Fixed:** the quotes in the error message of `parse`: `'five' is not a number`.
 
 ## 0.20.0 (2026-12-25)

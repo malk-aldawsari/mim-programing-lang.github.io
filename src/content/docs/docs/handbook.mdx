@@ -11,7 +11,7 @@ import HBSource from '../../../components/HBSource.astro';
 
 <HBSource file="README.md" />
 
-**The one authoritative source for the language.** It describes **0.20.1** (tag `v0.20.1`). A program starts at `func main():`, and outside the
+**The one authoritative source for the language.** It describes **0.20.2** (tag `v0.20.2`). A program starts at `func main():`, and outside the
 functions there are declarations only; `meem run` runs it. There is one loop, `loop`. A parameter is read-only, and a function that changes it takes
 `&T`. A variable that is assigned and never read is a compile error, and `==` and `<` are derived for every struct. The return type is written only
 when there is one. Programs written for 0.19 migrate with `scripts/migrate_0_20.py` ([Migrating from 0.19 to 0.20 — one way for each thing](/docs/migration/to-0-20/)).
@@ -74,7 +74,8 @@ and the output under each example is what that compiler printed.
 | 0.19.2 | **Released and published** (tag `v0.19.2`): the Apache License 2.0 and installation documentation, with no change to the compiler or the language |
 | 0.20.0 | **One way for each thing**: `func main()` is required and nothing runs outside the functions, `meem run`, one loop (`loop`), read-only parameters with `&T` for the ones a function changes, a variable never read is a compile error, a pointer's field is `p.x`, and `==` and `<` are derived for every struct. **0.19 programs break**, and the migration tool is `scripts/migrate_0_20.py` ([Migrating from 0.19 to 0.20 — one way for each thing](/docs/migration/to-0-20/)) |
 | 0.20.1 | **Released and published** (tag `v0.20.1`): the return type is optional, so a function that returns nothing is written `func f():`; and the quotes in the message of `parse` are fixed |
-| After 0.20.1 | **Planned**: what remains before 1.0 is in the compiler repository's `v1-readiness.md`; «reallocation» and file information **have no release yet**; Windows after 1.0 |
+| 0.20.2 | **Released and published** (tag `v0.20.2`): `void` is gone from the language, and a function type that returns nothing is written `func(str)`. Programs that write `void` break, and `scripts/migrate_0_20.py --only=void` removes it |
+| After 0.20.2 | **Planned**: what remains before 1.0 is in the compiler repository's `v1-readiness.md`; «reallocation» and file information **have no release yet**; Windows after 1.0 |
 | Planned | Putting the playground on a server: the service is done and tested and not published; its limits are in [What a Meem program can do on your machine](/docs/language/security/) |
 
 ## Examples and generated pages

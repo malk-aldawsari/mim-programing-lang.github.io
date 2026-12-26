@@ -168,7 +168,7 @@ The last allocator argument is optional: when it is left out, the default one is
 
 ## `close`
 
-**Signature:** `close(r Reader)` ← `void`
+**Signature:** `close(r Reader)`
 
 Closes the file. For a reader it does not fail; for a writer it flushes what is left in its
 buffer first, so it may fail (error?): write  closure _ = fs.close(w)  or check it before the end.
