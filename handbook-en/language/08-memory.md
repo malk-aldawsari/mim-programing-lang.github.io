@@ -32,15 +32,16 @@ The fix is usually one line after the allocation: `closure free(x)`.
 | `no_default` (a header) and `--no-default-allocator` | Every allocation names its allocator explicitly |
 
 ```meem
-total = 0
-for round in range(0, 3):
-    arena = arena(default)
-    closure reset(arena)
-    words = split(concat("a b c ", round, arena), " ", arena)
-    total += len(words)
-n = "hello " + str(1)
-closure free(n)
-print(total, " ", n)
+func main():
+    total = 0
+    loop round in range(0, 3):
+        arena = arena(default)
+        closure reset(arena)
+        words = split(concat("a b c ", round, arena), " ", arena)
+        total += len(words)
+    n = "hello " + str(1)
+    closure free(n)
+    print(total, " ", n)
 ```
 
 ```output
@@ -56,16 +57,17 @@ print(total, " ", n)
 **Possible errors.**
 
 ```meem
-m = new(1)
-free(m)
-free(m)
+func main():
+    m = new(1)
+    free(m)
+    free(m)
 ```
 
 ```error
 exit code: 3
 --- stdout ---
 --- stderr ---
-[runtime error E0349] line 3:1 - freeing a pointer whose value is nil (was it freed before?)
-  free(m)
+[runtime error E0349] line 4:5 - freeing a pointer whose value is nil (was it freed before?)
+      free(m)
 ```
 

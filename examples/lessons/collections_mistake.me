@@ -1,7 +1,8 @@
 import collections
 
-struct Point:
-    x i64
-    y i64
+struct Reading:
+    sensor str
+    value f64
 
-visits = collections.set_of([Point(1, 2), Point(1, 2)])
+func main():
+    _ = collections.set_of([Reading("north", 1.5), Reading("south", 2.0)])

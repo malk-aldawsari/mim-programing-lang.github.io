@@ -1,2 +1,2 @@
-[runtime error E0321] line 3:8 - the index 3 is out of bounds (the size is 3)
-  print(q[3])
+[runtime error E0321] line 4:12 - the index 3 is out of bounds (the size is 3)
+      print(q[3])

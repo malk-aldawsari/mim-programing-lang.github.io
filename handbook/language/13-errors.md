@@ -7,11 +7,12 @@
 الدالة التي قد تفشل ترجع شيئين: النتيجة، والخطأ. وفي موضع النداء تأخذهما معاً:
 
 ```ميم
-value, err = parse("42", i64)
-if err != nil:
-    print("not a number")
-    value = 0
-print(value)
+func main():
+    value, err = parse("42", i64)
+    if err != nil:
+        print("not a number")
+        value = 0
+    print(value)
 ```
 
 ```الناتج
@@ -41,11 +42,12 @@ func withdraw(balance i64, amount i64) (i64, error?):
         return error.InsufficientBalance
     return balance - amount, nil
 
-rest, err = withdraw(100, 30)
-if err != nil:
-    print("did not succeed")
-    rest = -1
-print(rest)
+func main():
+    rest, err = withdraw(100, 30)
+    if err != nil:
+        print("did not succeed")
+        rest = -1
+    print(rest)
 ```
 
 ```الناتج
@@ -61,10 +63,11 @@ print(rest)
 **١ — افحصه هنا:**
 
 ```ميم
-value, err = parse("s", i64)
-if err != nil:
-    value = -1
-print(value)
+func main():
+    value, err = parse("s", i64)
+    if err != nil:
+        value = -1
+    print(value)
 ```
 
 ```الناتج
@@ -80,10 +83,11 @@ func double_it(text str) (i64, error?):
         return err
     return value * 2, nil
 
-n, err = double_it("21")
-if err != nil:
-    n = 0
-print(n)
+func main():
+    n, err = double_it("21")
+    if err != nil:
+        n = 0
+    print(n)
 ```
 
 ```الناتج
@@ -93,8 +97,9 @@ print(n)
 **٣ — أهمِله صراحةً بـ`_`:**
 
 ```ميم
-value, _ = parse("s", i64)
-print(value)
+func main():
+    value, _ = parse("s", i64)
+    print(value)
 ```
 
 ```الناتج
@@ -111,8 +116,9 @@ func store(n i64) error?:
         return error.OutOfRange
     return nil
 
-err = store(5)
-print("done")
+func main():
+    err = store(5)
+    print("done")
 ```
 
 ```خطأ
@@ -120,9 +126,9 @@ print("done")
 --- stdout ---
 --- stderr ---
 
-[semantic error E0540] line 6:1 - the error in 'err' is never checked
-   6 | err = store(5)
-     | ^~~
+[semantic error E0540] line 7:5 - the error in 'err' is never checked
+   7 |     err = store(5)
+     |     ^~~
   hint: write  if err != nil:  (or match err), or pass it on with  return err, or ignore it on purpose with  _  in place of the name
 ```
 
@@ -150,11 +156,12 @@ func numbers(n i64) (list[i64], error?):
     append(q, n)
     return q, nil
 
-q, err = numbers(-1)
-if err != nil:
-    q = [0]                 // قيمة بديلة صريحة قبل الاستعمال
-print(q, " ", len(q))
-free(q)
+func main():
+    q, err = numbers(-1)
+    if err != nil:
+        q = [0]                 // قيمة بديلة صريحة قبل الاستعمال
+    print(q, " ", len(q))
+    free(q)
 ```
 
 ```الناتج
@@ -170,17 +177,18 @@ func to_number(text str) (i64, error?):
         return err
     return value, nil
 
-for text in ["12", "s", "99999999999999999999"]:
-    number, err = to_number(text)
-    match err:
-        case nil:
-            print(text, " ← ", number)
-        case error.InvalidFormat:
-            print(text, " <- not a number")
-        case error.OutOfRange:
-            print(text, " <- too big to store")
-        case _:
-            print(text, " <- another error")
+func main():
+    loop text in ["12", "s", "99999999999999999999"]:
+        number, err = to_number(text)
+        match err:
+            case nil:
+                print(text, " ← ", number)
+            case error.InvalidFormat:
+                print(text, " <- not a number")
+            case error.OutOfRange:
+                print(text, " <- too big to store")
+            case _:
+                print(text, " <- another error")
 ```
 
 ```الناتج
@@ -214,12 +222,13 @@ func load_settings() (str, error?):
         return error.SettingsUnavailable from err with "could not load"
     return text, nil
 
-text, err = load_settings()
-if err != nil:
-    print(err)
-    reason = cause(err)
-    if reason != nil:
-        print(error_name(reason), " | system number: ", errno(reason))
+func main():
+    _, err = load_settings()
+    if err != nil:
+        print(err)
+        reason = cause(err)
+        if reason != nil:
+            print(error_name(reason), " | system number: ", errno(reason))
 ```
 
 ```الناتج
@@ -243,9 +252,10 @@ func work(fail_now bool) error?:
     print("worked")
     return nil
 
-err = work(true)
-if err != nil:
-    print("failed: ", error_name(err))
+func main():
+    err = work(true)
+    if err != nil:
+        print("failed: ", error_name(err))
 ```
 
 ```الناتج
@@ -256,9 +266,10 @@ failed: NotFound
 وتنظيفٌ قد يفشل هو نداء كغيره: إمّا `closure _ = close(k)` فيُهمل خطؤه صراحةً، وإمّا تنقله إلى
 دالة تفحص الخطأ فيها ثم `closure cleanup(k)`.
 
-## خطأ لم يُعالَج في المستوى الأعلى
+## خطأ لم يُعالَج من `main`
 
-خطأ يُرجَع من المستوى الأعلى يُطبع كاملاً برمز خروج 3، ومعه موضع نشأته ومواضع تمريره:
+منذ 0.20.0 تُكتب `func main() error?:` لبرنامج ينتهي بخطأ لم يُعالَج: خطأ ترجعه `main` يُطبع كاملاً
+برمز خروج 3، ومعه موضع نشأته ومواضع تمريره:
 
 ```
 [خطأ تشغيل E0353] سطر 13:1 - خطأ لم يُعالَج: BadNumbers: النص فارغ

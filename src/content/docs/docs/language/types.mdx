@@ -44,7 +44,7 @@ types: a variable, a parameter, a return value, a field, an element of a list, m
 
 **The optional type** (since 0.11.0). `T?` is a value of `T` or `nil`, and it is not used as a `T` before it is checked:
 - `if x != nil:` inside the block `x` has type `T`; and after `if x == nil:` followed by `return`/`stop`/`skip`/`panic`, so it does too;
-  and inside `while x != nil:` the loop. Narrowing works for a variable or a parameter, and an assignment of a value that may be nil cancels it.
+  and inside the loop `loop x != nil:`. Narrowing works for a variable or a parameter, and an assignment of a value that may be nil cancels it.
 - A fallback is written out: `if x == nil:` and then `x = fallback`.
 - `print(x)` prints the value or `nil`. A `T?` field of a struct with no value starts as `nil`.
 - **`==` between two optional values is a compile error** (`E0537` since 0.17.3): narrow the type first (`if x != nil:`), or give
@@ -58,7 +58,7 @@ types: a variable, a parameter, a return value, a field, an element of a list, m
 
 <HBExample id="language/02-types.md#3" />
 
-**Tuples and multiple return values** (since 0.14.0, `design-types-survey.md` section 3 in the compiler repository). A tuple is a struct with no name, with named, typed fields: `(quotient i64, remainder i64)`, two fields or more. It is written as a type wherever a type is written (a return type, a variable `p (x i64, y i64) = (3, 4)`, a parameter, an element of a list or map), and its value `(a, b)` takes its type from where it is. It is unpacked with `q, r = f()` (and `_` for a field you do not want), and in `for (x, y) in ...`; a field is read with `n.quotient`, and it prints as `(quotient: 3, remainder: 1)`. Two tuples with the same names and types in the same order are one type. With an error (0.19.0): `func f() (a i64, b i64, error?)` and `q, r, err = f()`, then a check of `err`.
+**Tuples and multiple return values** (since 0.14.0, `design-types-survey.md` section 3 in the compiler repository). A tuple is a struct with no name, with named, typed fields: `(quotient i64, remainder i64)`, two fields or more. It is written as a type wherever a type is written (a return type, a variable `p (x i64, y i64) = (3, 4)`, a parameter, an element of a list or map), and its value `(a, b)` takes its type from where it is. It is unpacked with `q, r = f()` (and `_` for a field you do not want), and in `loop (x, y) in ...`; a field is read with `n.quotient`, and it prints as `(quotient: 3, remainder: 1)`. Two tuples with the same names and types in the same order are one type. With an error (0.19.0): `func f() (a i64, b i64, error?)` and `q, r, err = f()`, then a check of `err`.
 
 <HBExample id="language/02-types.md#4" />
 
@@ -77,14 +77,14 @@ types: a variable, a parameter, a return value, a field, an element of a list, m
 
 <HBExample id="language/02-types.md#8" />
 
-**Generic types** (since 0.15.0 for functions, and 0.16.0 for structs and enums) and traits (since 0.17.0) are in
-[Generics: functions, structs and enums](/docs/language/generics/): `struct Pair[A, B]:`, `enum Result[T]:`, `func max[T](...)`, `trait` and `impl`.
+**Generic types** (since 0.15.0 for functions, and 0.16.0 for structs and enums) and **derived comparison** (since 0.20.0) are in
+[Generics: functions, structs and enums](/docs/language/generics/): `struct Pair[A, B]:`, `enum Result[T]:` and `func max[T](...)`.
 **The tagged union** (an enum with a payload, since 0.15.0) and the enum (members with no values) are in [Enums](/docs/language/enums/).
 
 **Known limits.** A container parameter with no element type (`q list`) stays a shorthand for a generic, not a second way
 ([Functions](/docs/language/functions/)).
 Comparing an integer with a float above 2^53 is approximate. Indexing a string by character (`n[f]`) costs time linear in its length: the string is UTF-8, and reaching character number f
-counts from its start; to go through the whole string, use `for c in n` (`strings-and-print.md` in the compiler repository).
+counts from its start; to go through the whole string, use `loop c in n` (`strings-and-print.md` in the compiler repository).
 
 **Possible errors.**
 

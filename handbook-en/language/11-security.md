@@ -15,8 +15,9 @@
 `--no-ffi` and `--no-unsafe` refuse with a compile error before anything runs:
 
 ```meem
-danger:
-    m = alloc_raw(i64, 1)
+func main():
+    danger:
+        _ = alloc_raw(i64, 1)
 ```
 
 ```output

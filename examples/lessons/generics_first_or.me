@@ -4,10 +4,11 @@ func first_or[T](items list[T], fallback T) T:
         return fallback
     return items[0]
 
-names list[str] = ["Salma", "Khalid"]
-empty list[i64] = []
-print(first_or(names, "nobody"))
-print(first_or(empty, -1))
-print(first_or([2.5, 4.0], 0.0))
-free(names)
-free(empty)
+func main():
+    names list[str] = ["Salma", "Khalid"]
+    empty list[i64] = []
+    print(first_or(names, "nobody"))
+    print(first_or(empty, -1))
+    print(first_or([2.5, 4.0], 0.0))
+    free(names)
+    free(empty)

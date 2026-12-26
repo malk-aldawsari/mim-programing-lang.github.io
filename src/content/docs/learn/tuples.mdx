@@ -1,6 +1,6 @@
 ---
 title: "17. Tuples and multiple return values"
-description: "Return more than one value from a function with a tuple, unpack it into names, and go through a list of tuples with `for`."
+description: "Return more than one value from a function with a tuple, unpack it into names, and go through a list of tuples with `loop`."
 keywords: ["tuple", "tuples", "destructuring", "multiple return"]
 ---
 
@@ -28,7 +28,7 @@ To write a function that returns more than one value in a single call, and to un
 
 <Example file="lessons/tuples_bounds.me" title="The smallest and the largest mark" />
 
-A tuple can also be a list element, and `for` unpacks it on every round:
+A tuple can also be a list element, and `loop` unpacks it on every round:
 
 <Example file="lessons/tuples_places.me" title="A list of tuples" />
 
@@ -44,7 +44,7 @@ The number of names in the destructuring does not match the number of fields in 
 
 <Example file="lessons/tuples_mistake.me" title="Causes the error" />
 
-The fix: one name for each field, and `_` for what you do not want (`a, _ = point()`). Note also that two tuples are not compared with `==` directly ([E0147](/docs/errors/catalog/#E0147)); compare their fields.
+The fix: one name for each field, and `_` for what you do not want (`a, _ = point()`). Two tuples of the same type are compared with `==`, field by field.
 
 ## See also
 

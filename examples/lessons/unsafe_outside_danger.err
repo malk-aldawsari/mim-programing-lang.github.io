@@ -1,5 +1,5 @@
 
-[semantic error E0414] line 1:5 - 'alloc_raw' is only written inside a 'danger' region
-   1 | m = alloc_raw(i64, 2)
-     |     ^~~~~~~~~
+[semantic error E0414] line 2:9 - 'alloc_raw' is only written inside a 'danger' region
+   2 |     _ = alloc_raw(i64, 2)
+     |         ^~~~~~~~~
   hint: put it in a  danger:  block, or in a function defined with  danger func ...

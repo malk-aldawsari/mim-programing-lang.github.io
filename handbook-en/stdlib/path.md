@@ -15,7 +15,9 @@ The last allocator argument is optional: when it is left out, the default one is
 
 ```meem
 import path
-print(path.join("data", "log.txt"))
+
+func main():
+    print(path.join("data", "log.txt"))
 ```
 
 ```output
@@ -24,7 +26,9 @@ data/log.txt
 
 ```meem
 import path
-print(path.join("data/", "log.txt"))
+
+func main():
+    print(path.join("data/", "log.txt"))
 ```
 
 ```output
@@ -33,7 +37,9 @@ data/log.txt
 
 ```meem
 import path
-print(path.join("data", "/tmp/x"))
+
+func main():
+    print(path.join("data", "/tmp/x"))
 ```
 
 ```output
@@ -49,7 +55,9 @@ when it ends in one (since 0.12.0; it used to be the empty string).
 
 ```meem
 import path
-print(path.file_name("data/2026/log.txt"))
+
+func main():
+    print(path.file_name("data/2026/log.txt"))
 ```
 
 ```output
@@ -58,7 +66,9 @@ log.txt
 
 ```meem
 import path
-print(path.file_name("log.txt"))
+
+func main():
+    print(path.file_name("log.txt"))
 ```
 
 ```output
@@ -67,7 +77,9 @@ log.txt
 
 ```meem
 import path
-print(path.file_name("data/") == nil)
+
+func main():
+    print(path.file_name("data/") == nil)
 ```
 
 ```output
@@ -83,7 +95,9 @@ The directory: what comes before the last "/", nil when the path holds no separa
 
 ```meem
 import path
-print(path.dir_name("data/2026/log.txt"))
+
+func main():
+    print(path.dir_name("data/2026/log.txt"))
 ```
 
 ```output
@@ -92,7 +106,9 @@ data/2026
 
 ```meem
 import path
-print(path.dir_name("/log.txt"))
+
+func main():
+    print(path.dir_name("/log.txt"))
 ```
 
 ```output
@@ -101,7 +117,9 @@ print(path.dir_name("/log.txt"))
 
 ```meem
 import path
-print(path.dir_name("log.txt") == nil)
+
+func main():
+    print(path.dir_name("log.txt") == nil)
 ```
 
 ```output
@@ -118,7 +136,9 @@ in a separator (since 0.12.0; it used to be the empty string).
 
 ```meem
 import path
-print(path.extension("images/trip.png"))
+
+func main():
+    print(path.extension("images/trip.png"))
 ```
 
 ```output
@@ -127,7 +147,9 @@ print(path.extension("images/trip.png"))
 
 ```meem
 import path
-print(path.extension("backup.tar.gz"))
+
+func main():
+    print(path.extension("backup.tar.gz"))
 ```
 
 ```output
@@ -136,7 +158,9 @@ print(path.extension("backup.tar.gz"))
 
 ```meem
 import path
-print(path.extension(".bashrc") == nil)
+
+func main():
+    print(path.extension(".bashrc") == nil)
 ```
 
 ```output

@@ -20,9 +20,8 @@
 | `match` | — | control | — | match a value:  match expression: |
 | `case` | — | control | — | a branch inside match:  case value:   or   case value or value:   or   case _: |
 | `_` | — | control | — | the default branch in match:  case _: |
-| `while` | — | loop | — | a conditional loop:  while condition: |
-| `for` | — | loop | — | a loop over items:  for item in items: |
-| `in` | — | loop | — | separates the loop variable from the items:  for item in items: |
+| `loop` | — | loop | — | the only loop, in three forms:  loop item in items:   loop condition:   loop:  (no end) |
+| `in` | — | loop | — | separates the loop variable from the items:  loop item in items: |
 | `stop` | — | jump | — | leave the current loop |
 | `skip` | — | jump | — | go on to the loop's next turn |
 | `return` | — | jump | — | return a value from the function:  return value |
@@ -31,8 +30,6 @@
 | `from` | — | control | — | the error's cause (since 0.11.0):  return error.name from e   (the earlier error is kept and printed after it) |
 | `with` | — | control | — | the error's message (since 0.11.0):  return error.name with "detail", value   (the values are print's arguments) |
 | `enum` | — | definition | — | define an enum:  enum Color:  then one member per line; the value is Color.red |
-| `trait` | — | definition | — | define a trait (a capability as functions with no body):  trait Comparable[T]:  then  func <(a T, b T) bool |
-| `impl` | — | definition | — | declare that a trait is implemented:  struct Point impl Comparable:   or a type-parameter constraint:  func max[T impl Comparable](...) |
 | `errors` | — | declaration | — | define the program's errors:  errors:  then one error name per line |
 | `unchecked` | — | control | نعم | inside danger: indexing with no bounds check, and a numeric conversion that truncates with no range check:  unchecked a[i], unchecked u8(x) |
 | `no_default` | — | declaration | نعم | a header at the top of the unit: every allocation in it names its allocator (no default, no omitted allocator argument, no + on two non-constant strings, and no [...] or {} except inside list_of and copy with an allocator) |
@@ -42,7 +39,6 @@
 | `cstruct` | — | definition | نعم | a struct with C layout (field order and the platform's alignment) whose fields are C types, and whose pointer is passed to extern:  cstruct Name:   and with no padding:  cstruct packed Name: |
 | `packed` | — | declaration | نعم | after cstruct: a struct with no padding between the fields:  cstruct packed Name: |
 | `const` | — | declaration | — | define a constant that never changes:  const name = value |
-| `global` | — | declaration | — | inside a function: assigning to the name changes the global variable:  global name, name |
 | `import` | — | declaration | — | import a module or a file:  import math   or   import "tools/text"   (at the top of the file) |
 | `as` | — | declaration | نعم | a qualified name for the imported module:  import library as lib   then   lib.function(...); and the function's name in C after an extern declaration |
 | `extern` | — | definition | — | declare a function from a C library:  extern "m" func sqrt(x f64) f64 as "sqrt"   (with no body) |

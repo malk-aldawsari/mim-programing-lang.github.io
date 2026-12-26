@@ -1,6 +1,6 @@
 ---
 title: "Reference documentation"
-description: "The reference for the Meem language 0.19, from the reference handbook: the language, the standard library, errors, tools, memory and migration."
+description: "The reference for the Meem language 0.20, from the reference handbook: the language, the standard library, errors, tools, memory and migration."
 ---
 
 import VersionBanner from '../../../components/VersionBanner.astro';
@@ -21,17 +21,17 @@ The compiler's handbook is written in Arabic prose around English code. The page
 | [Understand Meem](/docs/understand/capabilities/) | What Meem can and cannot do, memory, errors, `danger`, and the comparison with C and Zig: short pages with examples that were run |
 | [Coming from another language](/docs/from/c/) | What corresponds to the concepts of [C](/docs/from/c/), [Python](/docs/from/python/) and [Zig](/docs/from/zig/) in Meem |
 | [Quick references](/docs/reference/) | [The reference index](/docs/reference/) (keywords, types, builtins and modules), the [cheat sheet](/docs/cheatsheet/), and [allocation and performance](/docs/stdlib/allocation/) |
-| [The language](/docs/language/lexicon/) | Lexicon, types, expressions, statements, functions, structs, modules, the low-level layer, calling C, what a program can do, enums, error handling, generics and traits |
+| [The language](/docs/language/lexicon/) | Lexicon, types, expressions, statements, functions, structs, modules, the low-level layer, calling C, what a program can do, enums, error handling and generics |
 | [Manual memory](/docs/memory/) | Allocators and `closure`: a simple introduction, then the reference |
 | [Standard library](/docs/stdlib/) | The builtins and modules (including `collections`, collections), with an example for each function |
 | [Errors](/docs/errors/catalog/) | A catalog of every message, and the common errors with their causes and fixes |
 | [Tools](/docs/tools/options/) | Command-line options, and the schema of the `--check --json` output |
-| [Migration](/docs/migration/to-0-19/) | [The changelog](/docs/changelog/), and migration release by release, from [0.18 to 0.19](/docs/migration/to-0-19/) back to [0.9 to 0.10](/docs/migration/to-0-10/), [from 0.7 to 0.8](/docs/migration/to-0-8/) and [from 0.6 to 0.7](/docs/migration/): what changed and what may break |
+| [Migration](/docs/migration/to-0-20/) | [The changelog](/docs/changelog/), and migration release by release, from [0.19 to 0.20](/docs/migration/to-0-20/) and [0.18 to 0.19](/docs/migration/to-0-19/) back to [0.9 to 0.10](/docs/migration/to-0-10/), [from 0.7 to 0.8](/docs/migration/to-0-8/) and [from 0.6 to 0.7](/docs/migration/): what changed and what may break |
 | [Glossary](/docs/glossary/) | The terms of the handbook and what each means |
 
 ## Releases
 
-The handbook describes release 0.19.2, where [error handling](/docs/understand/errors/) is explicit: a function that may fail returns `(T, error?)`, and a forgotten error is a compile error. Everything added is marked with its release («since 0.12.0», for example), and what is not implemented yet is marked «planned». The current download on this site is 0.19.2, and what changed, release by release, is in [the changelog](/docs/changelog/) and [the migration pages](/docs/migration/to-0-19/).
+The handbook describes release 0.20.1: a program starts at `func main():`, there is one `loop`, a parameter is changed only through `&`, and [errors](/docs/understand/errors/) are values that must be checked. Everything added is marked with its release («since 0.12.0», for example), and what is not implemented yet is marked «planned». The current download on this site is 0.20.1, and what changed, release by release, is in [the changelog](/docs/changelog/) and [the migration pages](/docs/migration/to-0-20/).
 
 ## Pages from outside the handbook
 

@@ -1,6 +1,6 @@
 # Command-line options
 
-**Generated** from `meem --list-options --json` (contract 2; explained in
+**Generated** from `meem --list-options --json` (contract 3; explained in
 `cli.md` and `tools-contract.md` in the compiler repository).
 
 | Option | Value | Scope | Since | Description |

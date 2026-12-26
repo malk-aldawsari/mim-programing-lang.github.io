@@ -32,31 +32,31 @@ The example was run with the `--debug-mem` option, which prints at the end of th
 
 ## How the detector tells you
 
-`meem program.me` runs your program with the **memory detector**: it watches what you allocate and what you free. If you break the second rule, it stops the program with a message that names the line.
+`meem run program.me` runs your program with the **memory detector**: it watches what you allocate and what you free. If you break the second rule, it stops the program with a message that names the line.
 
 Using a list after freeing it:
 
 <Example file="lessons/memory_basics_after_free.me" title="Use after free" />
 
-`line 3:10` means line 3, character 10. `E0428` is the error's ID, explained in the [error catalog](/docs/errors/catalog/#E0428).
+`line 4:15` means line 4, character 15. `E0428` is the error's ID, explained in the [error catalog](/docs/errors/catalog/#E0428).
 
 If you reach the same list through another name, the detector also says where it was created and where it was freed:
 
 <Example file="lessons/memory_basics_other_name.me" title="The other name sees the freed list" />
 
-`copy = grades` does not copy the list: the two names are for one list, so when it was freed on line 3, nothing was left for `copy`. ([E0429](/docs/errors/catalog/#E0429))
+`same = grades` does not copy the list: the two names are for one list, so when it was freed on line 4, nothing was left for `same`. ([E0429](/docs/errors/catalog/#E0429))
 
-If you forget to free at the top level of the file, there is no error: everything returns on exit. But `--debug-mem` tells you what was left and its line:
+If you forget to free in `main`, there is no error: everything returns on exit. But `--debug-mem` tells you what was left and its line:
 
 <Example file="lessons/memory_basics_forgot.me" title="Forgetting to free" />
 
-Line 1 allocated the list (two blocks: its header and its data), and line 2 allocated the string.
+Line 2 allocated the list (two blocks: its header and its data), and line 3 allocated the string.
 
-**Inside a function**, though, forgetting is a compile error (since 0.14.0): a string or list you build in a local variable, and neither free nor return nor pass out of the function, is lost on every call, so the compiler rejects it with error [E0472](/docs/errors/catalog/#E0472), and its hint says what to write: `closure free(n)` after the allocation, or `return n` if the caller should own it.
+**Inside any other function**, though, forgetting is a compile error (since 0.14.0): a string or list you build in a local variable, and neither free nor return nor pass out of the function, is lost on every call, so the compiler rejects it with error [E0472](/docs/errors/catalog/#E0472), and its hint says what to write: `closure free(n)` after the allocation, or `return n` if the caller should own it.
 
 <aside class="lesson-note">
 
-**Note:** the detector works when you run the program with `meem program.me`. A file you build with `meem build` (lesson [building a standalone executable](/learn/build/)) has no detector so that it is faster, and in it, use after free through another name is **undefined behaviour**: it may print something you do not expect, or crash the program. Try your program with a direct run first.
+**Note:** the detector works when you run the program with `meem run program.me`. A file you build with `meem build` (lesson [building a standalone executable](/learn/build/)) has no detector so that it is faster, and in it, use after free through another name is **undefined behaviour**: it may print something you do not expect, or crash the program. Try your program with a direct run first.
 
 </aside>
 

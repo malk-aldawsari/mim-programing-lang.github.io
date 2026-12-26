@@ -22,7 +22,7 @@ The command-line arguments given to the program, without the program's name. An 
 nothing was given.
 The strings are views over the arguments themselves (not copied, not freed); the list comes from
 the allocator `a` if passed, otherwise from the default.
-In a direct run they are what follows "--":  meem program.meem -- a b   and in a built file:
+In a direct run they are what follows "--":  meem run program.me -- a b   and in a built file:
 ./program a b
 
 The last allocator argument is optional: when it is left out, the default one is used.

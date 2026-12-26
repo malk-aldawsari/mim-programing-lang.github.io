@@ -22,7 +22,8 @@
 ### وسيط مدمجة من نوع آخر
 
 ```ميم
-print(len(5))
+func main():
+    print(len(5))
 ```
 
 ```خطأ
@@ -30,9 +31,9 @@ print(len(5))
 --- stdout ---
 --- stderr ---
 
-[semantic error E0193] line 1:7 - 'len' only works with lists, arrays, maps and strings but the type 'i64' was found
-   1 | print(len(5))
-     |       ^
+[semantic error E0193] line 2:11 - 'len' only works with lists, arrays, maps and strings but the type 'i64' was found
+   2 |     print(len(5))
+     |           ^
 ```
 
 ### وسيط دالة من نوع آخر
@@ -40,7 +41,9 @@ print(len(5))
 ```ميم
 func twice(x i64) i64:
     return x * 2
-print(twice("two"))
+
+func main():
+    print(twice("two"))
 ```
 
 ```خطأ
@@ -48,15 +51,16 @@ print(twice("two"))
 --- stdout ---
 --- stderr ---
 
-[semantic error E0179] line 3:13 - the argument for the parameter 'x' in the function 'twice' must be of type 'i64' but 'str' was passed
-   3 | print(twice("two"))
-     |             ^
+[semantic error E0179] line 5:17 - the argument for the parameter 'x' in the function 'twice' must be of type 'i64' but 'str' was passed
+   5 |     print(twice("two"))
+     |                 ^
 ```
 
 ### هيكل غير معرَّف
 
 ```ميم
-n = point(1, 2)
+func main():
+    n = point(1, 2)
 ```
 
 ```خطأ
@@ -64,16 +68,17 @@ n = point(1, 2)
 --- stdout ---
 --- stderr ---
 
-[semantic error E0125] line 1:5 - the function or struct 'point' is not defined
-   1 | n = point(1, 2)
-     |     ^~~~~
+[semantic error E0125] line 2:9 - the function or struct 'point' is not defined
+   2 |     n = point(1, 2)
+     |         ^~~~~
   hint: did you mean 'print'?
 ```
 
 ### متوقع شيء ووُجد غيره (نحوي)
 
 ```ميم
-print(1 2)
+func main():
+    print(1 2)
 ```
 
 ```خطأ
@@ -81,16 +86,17 @@ print(1 2)
 --- stdout ---
 --- stderr ---
 
-[syntax error E0035] line 1:9 - expected ')' but found '2'
-   1 | print(1 2)
-     |         ^
+[syntax error E0035] line 2:13 - expected ')' but found '2'
+   2 |     print(1 2)
+     |             ^
   hint: did you forget to close the call bracket of 'print', or a comma ',' between the arguments?
 ```
 
 ### عملية لا تدعمها الأنواع
 
 ```ميم
-print(true * 2)
+func main():
+    print(true * 2)
 ```
 
 ```خطأ
@@ -98,34 +104,39 @@ print(true * 2)
 --- stdout ---
 --- stderr ---
 
-[semantic error E0130] line 1:12 - the operation '*' is not supported for the types 'bool' and 'i64'
-   1 | print(true * 2)
-     |            ^
+[semantic error E0130] line 2:16 - the operation '*' is not supported for the types 'bool' and 'i64'
+   2 |     print(true * 2)
+     |                ^
   hint: boolean values do not take part in arithmetic.
 ```
 
-### خطأ لم يُعالَج في المستوى الأعلى
+### خطأ لم يُعالَج من main
 
 ```ميم
-n, err = parse("ليس عدداً", i64)
-if err != nil:
-    return err
+func main() error?:
+    n, err = parse("ليس عدداً", i64)
+    if err != nil:
+        return err
 ```
 
 ```خطأ
-رمز الخروج: 3
+رمز الخروج: 2
 --- stdout ---
 --- stderr ---
-[runtime error E0353] line 3:5 - unhandled error: InvalidFormat: «ليس عدداً' is not a number
-  raised in: line 3
-      return err
+
+[semantic error E0577] line 2:5 - the variable 'n' is assigned and never read
+   2 |     n, err = parse("ليس عدداً", i64)
+     |     ^
+  hint: read it, or drop the value with '_ = ...', or remove the line.
 ```
 
 ### وضع بلا_افتراضي
 
 ```ميم
 no_default
-q = [1, 2]
+
+func main():
+    q = [1, 2]
 ```
 
 ```خطأ
@@ -133,31 +144,33 @@ q = [1, 2]
 --- stdout ---
 --- stderr ---
 
-[semantic error E0258] line 2:5 - a literal value that allocates from the default allocator: the unit is in no_default mode (nothing allocates from the default allocator)
-   2 | q = [1, 2]
-     |     ^
+[semantic error E0258] line 4:9 - a literal value that allocates from the default allocator: the unit is in no_default mode (nothing allocates from the default allocator)
+   4 |     q = [1, 2]
+     |         ^
   hint: write it as list_of([...], a) with an explicit allocator, so it is built there directly.
 ```
 
 ### مفتاح غائب (تشغيل)
 
 ```ميم
-q = {"a": 1}
-print(q["b"])
+func main():
+    q = {"a": 1}
+    print(q["b"])
 ```
 
 ```خطأ
 رمز الخروج: 3
 --- stdout ---
 --- stderr ---
-[runtime error E0337] line 2:8 - the key 'b' is not in the map
-  print(q["b"])
+[runtime error E0337] line 3:12 - the key 'b' is not in the map
+      print(q["b"])
 ```
 
 ### وسيط مدمجة يجب أن يكون نصاً
 
 ```ميم
-print(upper(5))
+func main():
+    print(upper(5))
 ```
 
 ```خطأ
@@ -165,16 +178,18 @@ print(upper(5))
 --- stdout ---
 --- stderr ---
 
-[semantic error E0177] line 1:13 - argument number 1 to 'upper' must be a str but the type 'i64' was found
-   1 | print(upper(5))
-     |             ^
+[semantic error E0177] line 2:17 - argument number 1 to 'upper' must be a str but the type 'i64' was found
+   2 |     print(upper(5))
+     |                 ^
 ```
 
 ### اسم خاص بوحدة
 
 ```ميم
 import math
-print(math.root_c(4.0))
+
+func main():
+    print(math.root_c(4.0))
 ```
 
 ```خطأ
@@ -182,9 +197,9 @@ print(math.root_c(4.0))
 --- stdout ---
 --- stderr ---
 
-[semantic error E0168] example.me:2:12 - the module 'math' does not hold 'root_c'
-   2 | print(math.root_c(4.0))
-     |            ^~~~~~
+[semantic error E0168] example.me:4:16 - the module 'math' does not hold 'root_c'
+   4 |     print(math.root_c(4.0))
+     |                ^~~~~~
   hint: what it holds: sqrt, pow, abs, abs_int, floor, ceil, round, trunc, round_to, min, max, min_int, max_int, sin, cos, tan, asin, acos, atan, atan2, to_radians, to_degrees, log, log10, log2, exp, gcd, lcm, is_nan, is_inf, format_float, format_int, pi, e
 ```
 
@@ -194,8 +209,10 @@ print(math.root_c(4.0))
 struct point:
     x
     y i64
-n = point(1, 2)
-print(n.y)
+
+func main():
+    n = point(1, 2)
+    print(n.y)
 ```
 
 ```خطأ
@@ -212,9 +229,10 @@ print(n.y)
 ### تعبير بلا عمل (خطأ)
 
 ```ميم
-x = 1
-x + 1
-print(x)
+func main():
+    x = 1
+    x + 1
+    print(x)
 ```
 
 ```خطأ
@@ -222,9 +240,9 @@ print(x)
 --- stdout ---
 --- stderr ---
 
-[semantic error E0274] line 2:3 - this expression does no work as a statement of its own
-   2 | x + 1
-     |   ^
+[semantic error E0274] line 3:7 - this expression does no work as a statement of its own
+   3 |     x + 1
+     |       ^
   hint: use print(...) to show the value, or assign it to a variable.
 ```
 
@@ -239,10 +257,17 @@ extern "c" func length_c(n list[i64]) i64 as "strlen"
 --- stdout ---
 --- stderr ---
 
+[semantic error E0583] line 1:1 - the program has no  func main()
+   1 | extern "c" func length_c(n list[i64]) i64 as "strlen"
+     | ^
+  hint: the program starts at 'main': write  func main():  and put the statements in it. scripts/migrate_0_20.py converts a program written for 0.19.
+
 [semantic error E0155] line 1:28 - the type 'list[i64]' in the parameter 'n' of the extern function 'length_c': is not passed to C
    1 | extern "c" func length_c(n list[i64]) i64 as "strlen"
      |                            ^~~~~~~~~
   hint: the types of an extern function's signature: bool, char, str, str?, owned_str, raw_pointer, c_str, void, i8, i16, i32, i64, u8, u16, u32, u64, f32, f64, byte, and pointer[a C type] (cstruct, i32...)
+
+could not finish: 2 errors found.
 ```
 
 ### تعريف يحجب اسماً مستورداً (خطأ)
@@ -251,7 +276,9 @@ extern "c" func length_c(n list[i64]) i64 as "strlen"
 import math
 func sqrt(x f64) f64:
     return x
-print(sqrt(4.0))
+
+func main():
+    print(sqrt(4.0))
 ```
 
 ```خطأ
@@ -278,20 +305,29 @@ cstruct window:
 --- stdout ---
 --- stderr ---
 
+[semantic error E0583] line 1:1 - the program has no  func main()
+   1 | cstruct window:
+     | ^
+  hint: the program starts at 'main': write  func main():  and put the statements in it. scripts/migrate_0_20.py converts a program written for 0.19.
+
 [semantic error E0108] line 2:13 - the field 'address' in the cstruct 'window' is of type 'str': it has no layout in C
    2 |     address str
      |             ^~~
   hint: a cstruct's fields are C types: i8..i32, u8..u64, i64 (int64_t), f64 and f32, pointer[...], raw_pointer and c_str, an array of those, and another cstruct. A str, a list, a map and a bool are not put in one.
+
+could not finish: 2 errors found.
 ```
 
 ### كسر خارج مدى العدد (تشغيل)
 
 ```ميم
 import math
-x = 1.0
-for z in range(0, 30):
-    x = x * 10000000000.0
-print(math.trunc(x))
+
+func main():
+    x = 1.0
+    loop z in range(0, 30):
+        x = x * 10000000000.0
+    print(math.trunc(x))
 ```
 
 ```خطأ
@@ -300,39 +336,41 @@ print(math.trunc(x))
 --- stderr ---
 [runtime error E0370] <stdlib>/math.me:88:25 - cannot convert the fraction 9.999999999999998e+299 to an integer: outside the integer range, or not a number
       return _trunc_float(x)
-  the call's place in your program: example.me:5:12
-  print(math.trunc(x))
+  the call's place in your program: example.me:7:16
+      print(math.trunc(x))
 ```
 
 ### نص قيمته لاشيء (تشغيل)
 
 ```ميم
-n = "a" + str(1)
-free(n)
-print(len(n))
+func main():
+    n = "a" + str(1)
+    free(n)
+    print(len(n))
 ```
 
 ```خطأ
 رمز الخروج: 3
 --- stdout ---
 --- stderr ---
-[runtime error E0369] line 3:11 - a str whose value is nil cannot be used here (was it freed with free?)
-  print(len(n))
+[runtime error E0369] line 4:15 - a str whose value is nil cannot be used here (was it freed with free?)
+      print(len(n))
 ```
 
 ### تجاوز حدود 64 بت (تشغيل)
 
 ```ميم
-x = 9223372036854775807
-print(x + 1)
+func main():
+    x = 9223372036854775807
+    print(x + 1)
 ```
 
 ```خطأ
 رمز الخروج: 3
 --- stdout ---
 --- stderr ---
-[runtime error E0341] line 2:9 - the type 'i64' overflowed in the operation '+'
-  print(x + 1)
+[runtime error E0341] line 3:13 - the type 'i64' overflowed in the operation '+'
+      print(x + 1)
 ```
 
 ### قيمة حقل من نوع آخر
@@ -341,7 +379,9 @@ print(x + 1)
 struct person:
     name str
     age i64
-sh = person("Sarah", "thirty")
+
+func main():
+    sh = person("Sarah", "thirty")
 ```
 
 ```خطأ
@@ -349,9 +389,9 @@ sh = person("Sarah", "thirty")
 --- stdout ---
 --- stderr ---
 
-[semantic error E0202] line 4:22 - the value of the field 'age' is of type 'str' but the field in the struct 'person' is of type 'i64'
-   4 | sh = person("Sarah", "thirty")
-     |                      ^
+[semantic error E0202] line 6:26 - the value of the field 'age' is of type 'str' but the field in the struct 'person' is of type 'i64'
+   6 |     sh = person("Sarah", "thirty")
+     |                          ^
 ```
 
 ### حقل غير موجود
@@ -359,8 +399,10 @@ sh = person("Sarah", "thirty")
 ```ميم
 struct point:
     x i64
-n = point(1)
-print(n.z)
+
+func main():
+    n = point(1)
+    print(n.z)
 ```
 
 ```خطأ
@@ -368,9 +410,9 @@ print(n.z)
 --- stdout ---
 --- stderr ---
 
-[semantic error E0162] line 4:9 - the struct 'point' has no field named 'z'
-   4 | print(n.z)
-     |         ^
+[semantic error E0162] line 6:13 - the struct 'point' has no field named 'z'
+   6 |     print(n.z)
+     |             ^
   hint: the available fields: x
 ```
 
@@ -379,7 +421,9 @@ print(n.z)
 ```ميم
 func half(x i64) i64:
     return "half"
-print(half(4))
+
+func main():
+    print(half(4))
 ```
 
 ```خطأ
@@ -396,9 +440,11 @@ print(half(4))
 ### قيمة لا تُطبع
 
 ```ميم
-func log_line() void:
+func log_line():
     x = 1
-print("the result: ", log_line())
+
+func main():
+    print("the result: ", log_line())
 ```
 
 ```خطأ
@@ -406,17 +452,26 @@ print("the result: ", log_line())
 --- stdout ---
 --- stderr ---
 
-[semantic error E0173] line 3:23 - argument number 2 to 'print' cannot be printed: the function 'log_line' is of type 'void' and returns no value
-   3 | print("the result: ", log_line())
-     |                       ^~~~~~~~
+[semantic error E0577] line 2:5 - the variable 'x' is assigned and never read
+   2 |     x = 1
+     |     ^
+  hint: read it, or drop the value with '_ = ...', or remove the line.
+
+[semantic error E0173] line 5:27 - argument number 2 to 'print' cannot be printed: the function 'log_line' is of type 'void' and returns no value
+   5 |     print("the result: ", log_line())
+     |                           ^~~~~~~~
   hint: call it on a line of its own before this line, or change its return type if you want to print its result.
+
+could not finish: 2 errors found.
 ```
 
 ### تعديل ثابت
 
 ```ميم
 const limit = 10
-limit = 20
+
+func main():
+    limit = 20
 ```
 
 ```خطأ
@@ -424,16 +479,17 @@ limit = 20
 --- stdout ---
 --- stderr ---
 
-[semantic error E0225] line 2:1 - the value of the constant 'limit' cannot be changed
-   2 | limit = 20
-     | ^~~~~
+[semantic error E0225] line 4:5 - the value of the constant 'limit' cannot be changed
+   4 |     limit = 20
+     |     ^~~~~
   hint: constants do not change after they are defined; use an ordinary variable if you want to change the value.
 ```
 
 ### مخصص من نوع آخر
 
 ```ميم
-m = new(1, 5)
+func main():
+    m = new(1, 5)
 ```
 
 ```خطأ
@@ -441,32 +497,34 @@ m = new(1, 5)
 --- stdout ---
 --- stderr ---
 
-[semantic error E0256] line 1:12 - the second argument to 'new' is an allocator (of type 'allocator'), not 'i64'
-   1 | m = new(1, 5)
-     |            ^
+[semantic error E0256] line 2:16 - the second argument to 'new' is an allocator (of type 'allocator'), not 'i64'
+   2 |     m = new(1, 5)
+     |                ^
   hint: the allocators: system, default, arena(parent), tracker(parent), fixed_buffer(slice).
 ```
 
 ### فك مؤشر قيمته لاشيء (تشغيل)
 
 ```ميم
-m pointer[i64] = nil
-print(deref(m))
+func main():
+    m pointer[i64] = nil
+    print(deref(m))
 ```
 
 ```خطأ
 رمز الخروج: 3
 --- stdout ---
 --- stderr ---
-[runtime error E0368] line 2:7 - dereferencing a pointer whose value is nil (check it first: pointer != nil)
-  print(deref(m))
+[runtime error E0368] line 3:11 - dereferencing a pointer whose value is nil (check it first: pointer != nil)
+      print(deref(m))
 ```
 
 ### جملة غير بسيطة بعد خاتمه
 
 ```ميم
-closure if true:
-    print(1)
+func main():
+    closure if true:
+        print(1)
 ```
 
 ```خطأ
@@ -474,20 +532,22 @@ closure if true:
 --- stdout ---
 --- stderr ---
 
-[syntax error E0022] line 1:1 - after 'closure' comes one simple statement: a function call or an assignment
-   1 | closure if true:
-     | ^~~~~~~
+[syntax error E0022] line 2:5 - after 'closure' comes one simple statement: a function call or an assignment
+   2 |     closure if true:
+     |     ^~~~~~~
   hint: the form is:  closure free(p)   or   closure x = 0   or, for a cleanup that may fail, closure _ = f()  (its error is dropped on purpose) or  closure cleanup(...)  where 'cleanup' checks the error itself
 ```
 
-### تعديل متغير عام في دالة
+### تعديل معامل للقراءة في دالة
 
 ```ميم
-counter list[i64] = [0]
-x = 0
-func inc() void:
+func inc(x i64):
     x += 1
-inc()
+
+func main():
+    n = 0
+    inc(n)
+    print(n)
 ```
 
 ```خطأ
@@ -495,16 +555,17 @@ inc()
 --- stdout ---
 --- stderr ---
 
-[semantic error E0084] line 4:5 - 'x' is a global variable and cannot be changed inside the function 'inc' without declaring that
-   4 |     x += 1
+[semantic error E0565] line 2:5 - the parameter 'x' is read-only and '+=' changes it
+   2 |     x += 1
      |     ^
-  hint: add the line "global x" at the start of the function to change the global variable, or pick another name if you want a local one.
+  hint: if the change is meant for the caller write it a reference: x &i64 in the signature and &value at the call site. And if it is a working variable take a local copy: m = x.
 ```
 
 ### نوع غير معروف
 
 ```ميم
-x Numeric = 1
+func main():
+    x Numeric = 1
 ```
 
 ```خطأ
@@ -512,16 +573,17 @@ x Numeric = 1
 --- stdout ---
 --- stderr ---
 
-[semantic error E0249] line 1:3 - unknown type 'Numeric'
-   1 | x Numeric = 1
-     |   ^~~~~~~
+[semantic error E0249] line 2:7 - unknown type 'Numeric'
+   2 |     x Numeric = 1
+     |       ^~~~~~~
   hint: the available types: i64, f64 (and the other widths), str, char, bool, map, list, array, or the name of a defined struct.
 ```
 
 ### صيغة نوع غير صحيحة
 
 ```ميم
-q list[i64, str] = []
+func main():
+    q list[i64, str] = []
 ```
 
 ```خطأ
@@ -529,9 +591,9 @@ q list[i64, str] = []
 --- stdout ---
 --- stderr ---
 
-[semantic error E0195] line 1:3 - the form of the type 'list[i64, str]' is not correct
-   1 | q list[i64, str] = []
-     |   ^~~~
+[semantic error E0195] line 2:7 - the form of the type 'list[i64, str]' is not correct
+   2 |     q list[i64, str] = []
+     |       ^~~~
   hint: the form is: list[item_type]
 ```
 
@@ -541,7 +603,9 @@ q list[i64, str] = []
 struct point:
     x i64
     y i64
-n = point(x = 1)
+
+func main():
+    n = point(x = 1)
 ```
 
 ```خطأ
@@ -549,9 +613,9 @@ n = point(x = 1)
 --- stdout ---
 --- stderr ---
 
-[semantic error E0110] line 4:5 - the field 'y' of the struct 'point' has no default value and its value must be passed
-   4 | n = point(x = 1)
-     |     ^~~~~
+[semantic error E0110] line 6:9 - the field 'y' of the struct 'point' has no default value and its value must be passed
+   6 |     n = point(x = 1)
+     |         ^~~~~
   hint: pass its value in order or by name (point(y = ...)), or give it a default value in the definition: y i64 = ...
 ```
 
@@ -560,7 +624,9 @@ n = point(x = 1)
 ```ميم
 func add(a i64, b i64) i64:
     return a + b
-print(add(a = 1, b = 2))
+
+func main():
+    print(add(a = 1, b = 2))
 ```
 
 ```خطأ
@@ -568,17 +634,18 @@ print(add(a = 1, b = 2))
 --- stdout ---
 --- stderr ---
 
-[semantic error E0135] line 3:11 - named values (name = value) are only for building structs, and 'add' is not a struct
-   3 | print(add(a = 1, b = 2))
-     |           ^
+[semantic error E0135] line 5:15 - named values (name = value) are only for building structs, and 'add' is not a struct
+   5 |     print(add(a = 1, b = 2))
+     |               ^
   hint: pass the arguments in order, or use '==' if you meant a comparison.
 ```
 
 ### نتيجة جديد مهملة (خطأ)
 
 ```ميم
-new(5)
-print("done")
+func main():
+    new(5)
+    print("done")
 ```
 
 ```خطأ
@@ -586,16 +653,17 @@ print("done")
 --- stdout ---
 --- stderr ---
 
-[semantic error E0272] line 1:1 - the result of 'new' is dropped: the slot cannot be reached or freed after this line
-   1 | new(5)
-     | ^~~
+[semantic error E0272] line 2:5 - the result of 'new' is dropped: the slot cannot be reached or freed after this line
+   2 |     new(5)
+     |     ^~~
   hint: assign the pointer to a variable: p = new(...)
 ```
 
 ### عملية بتات على غير عدد64
 
 ```ميم
-print(1.5 & 1)
+func main():
+    print(1.5 & 1)
 ```
 
 ```خطأ
@@ -603,9 +671,9 @@ print(1.5 & 1)
 --- stdout ---
 --- stderr ---
 
-[semantic error E0198] line 1:11 - the bitwise operation '&' is only for integers but the type 'f64' was found
-   1 | print(1.5 & 1)
-     |           ^
+[semantic error E0198] line 2:15 - the bitwise operation '&' is only for integers but the type 'f64' was found
+   2 |     print(1.5 & 1)
+     |               ^
   hint: the bitwise operations are on integers (in two's complement).
 ```
 
@@ -613,7 +681,9 @@ print(1.5 & 1)
 
 ```ميم
 no_default
-n = str(5)
+
+func main():
+    n = str(5)
 ```
 
 ```خطأ
@@ -621,16 +691,17 @@ n = str(5)
 --- stdout ---
 --- stderr ---
 
-[semantic error E0258] line 2:5 - 'str' with no allocator allocates from the default one (or frees to it): the unit is in no_default mode (nothing allocates from the default allocator)
-   2 | n = str(5)
-     |     ^~~
+[semantic error E0258] line 4:9 - 'str' with no allocator allocates from the default one (or frees to it): the unit is in no_default mode (nothing allocates from the default allocator)
+   4 |     n = str(5)
+     |         ^~~
   hint: pass the allocator last: str(..., a).
 ```
 
 ### نسخ على غير حاوية
 
 ```ميم
-print(copy(5))
+func main():
+    print(copy(5))
 ```
 
 ```خطأ
@@ -638,9 +709,9 @@ print(copy(5))
 --- stdout ---
 --- stderr ---
 
-[semantic error E0063] line 1:12 - 'copy' works with lists, maps, structs, arrays and strings but the type 'i64' was found
-   1 | print(copy(5))
-     |            ^
+[semantic error E0063] line 2:16 - 'copy' works with lists, maps, structs, arrays and strings but the type 'i64' was found
+   2 |     print(copy(5))
+     |                ^
   hint: single values are copied on assignment on their own.
 ```
 
@@ -648,7 +719,9 @@ print(copy(5))
 
 ```ميم
 import math
-print(math.square_root(4.0))
+
+func main():
+    print(math.square_root(4.0))
 ```
 
 ```خطأ
@@ -656,16 +729,17 @@ print(math.square_root(4.0))
 --- stdout ---
 --- stderr ---
 
-[semantic error E0168] example.me:2:12 - the module 'math' does not hold 'square_root'
-   2 | print(math.square_root(4.0))
-     |            ^~~~~~~~~~~
+[semantic error E0168] example.me:4:16 - the module 'math' does not hold 'square_root'
+   4 |     print(math.square_root(4.0))
+     |                ^~~~~~~~~~~
   hint: what it holds: sqrt, pow, abs, abs_int, floor, ceil, round, trunc, round_to, min, max, min_int, max_int, sin, cos, tan, asin, acos, atan, atan2, to_radians, to_degrees, log, log10, log2, exp, gcd, lcm, is_nan, is_inf, format_float, format_int, pi, e
 ```
 
 ### العامل .. ملغى
 
 ```ميم
-print("a" .. "b")
+func main():
+    print("a" .. "b")
 ```
 
 ```خطأ
@@ -673,16 +747,17 @@ print("a" .. "b")
 --- stdout ---
 --- stderr ---
 
-[lexical error E0005] line 1:11 - the '..' operator was removed from the language: use "+" between two strings, or a comma inside print
-   1 | print("a" .. "b")
-     |           ^~
+[lexical error E0005] line 2:15 - the '..' operator was removed from the language: use "+" between two strings, or a comma inside print
+   2 |     print("a" .. "b")
+     |               ^~
   hint: "the number " + str(5) or print("the number ", 5)
 ```
 
 ### نص غير مغلق
 
 ```ميم
-print("mrhba)
+func main():
+    print("mrhba)
 ```
 
 ```خطأ
@@ -690,17 +765,18 @@ print("mrhba)
 --- stdout ---
 --- stderr ---
 
-[lexical error E0007] line 1:7 - an unclosed double quote
-   1 | print("mrhba)
-     |       ^~~~~~~
+[lexical error E0007] line 2:11 - an unclosed double quote
+   2 |     print("mrhba)
+     |           ^~~~~~~
   hint: add a " at the end of the text.
 ```
 
 ### تعبير غير مكتمل
 
 ```ميم
-x = 1 +
-print(x)
+func main():
+    x = 1 +
+    print(x)
 ```
 
 ```خطأ
@@ -708,9 +784,9 @@ print(x)
 --- stdout ---
 --- stderr ---
 
-[syntax error E0024] line 1:8 - an incomplete expression: expected a value but found the end of the line
-   1 | x = 1 +
-     |        ^
+[syntax error E0024] line 2:12 - an incomplete expression: expected a value but found the end of the line
+   2 |     x = 1 +
+     |            ^
   hint: complete the expression with a value or a variable (after '=' or '+', say).
 ```
 
@@ -718,8 +794,10 @@ print(x)
 
 ```ميم
 import math
-x = math
-print(x)
+
+func main():
+    x = math
+    print(x)
 ```
 
 ```خطأ
@@ -727,16 +805,17 @@ print(x)
 --- stdout ---
 --- stderr ---
 
-[semantic error E0090] example.me:2:5 - 'math' is an imported module, not a value
-   2 | x = math
-     |     ^~~~
+[semantic error E0090] example.me:4:9 - 'math' is an imported module, not a value
+   4 |     x = math
+     |         ^~~~
   hint: write what you want from it after the dot: math.name or math.function(...)
 ```
 
 ### نوع بلا أنواع عناصر يأخذها
 
 ```ميم
-x i64[str] = 1
+func main():
+    x i64[str] = 1
 ```
 
 ```خطأ
@@ -744,19 +823,19 @@ x i64[str] = 1
 --- stdout ---
 --- stderr ---
 
-[semantic error E0156] line 1:3 - the type 'i64' does not take item types in brackets
-   1 | x i64[str] = 1
-     |   ^~~
+[semantic error E0156] line 2:7 - the type 'i64' does not take item types in brackets
+   2 |     x i64[str] = 1
+     |       ^~~
   hint: the brackets are for containers and pointers only: list[i64] map[str, i64] array[i64, 3] pointer[i64]
 ```
 
 ### مقارنة غير مدعومة
 
 ```ميم
-enum color:
-    red
-    green
-print(color.red < color.green)
+func main():
+    a = [1]
+    b = [2]
+    print(a < b)
 ```
 
 ```خطأ
@@ -764,10 +843,10 @@ print(color.red < color.green)
 --- stdout ---
 --- stderr ---
 
-[semantic error E0146] line 4:17 - the comparison '<' is not supported for the type 'color'
-   4 | print(color.red < color.green)
-     |                 ^
-  hint: declare 'impl Comparable' in the type's definition and define  func <(a color, b color) bool
+[semantic error E0146] line 4:13 - the comparison '<' is not supported for the type 'list[i64]'
+   4 |     print(a < b)
+     |             ^
+  hint: lists, arrays, maps and optional values have no order: compare their items one by one.
 ```
 
 ### هيكل معرّف مرتين
@@ -784,16 +863,24 @@ struct point:
 --- stdout ---
 --- stderr ---
 
+[semantic error E0583] line 1:1 - the program has no  func main()
+   1 | struct point:
+     | ^
+  hint: the program starts at 'main': write  func main():  and put the statements in it. scripts/migrate_0_20.py converts a program written for 0.19.
+
 [semantic error E0165] line 3:1 - the struct 'point' is already defined (line 1)
    3 | struct point:
      | ^
   hint: struct names are unique in the whole program even when they are defined inside different functions; pick another name.
+
+could not finish: 2 errors found.
 ```
 
 ### مقارنة نوعين مختلفين
 
 ```ميم
-print(1 == "1")
+func main():
+    print(1 == "1")
 ```
 
 ```خطأ
@@ -801,15 +888,16 @@ print(1 == "1")
 --- stdout ---
 --- stderr ---
 
-[semantic error E0229] line 1:9 - cannot compare the different types 'i64' and 'str'
-   1 | print(1 == "1")
-     |         ^~
+[semantic error E0229] line 2:13 - cannot compare the different types 'i64' and 'str'
+   2 |     print(1 == "1")
+     |             ^~
 ```
 
 ### عناصر من أنواع مختلفة
 
 ```ميم
-q = [1, "two", 3]
+func main():
+    q = [1, "two", 3]
 ```
 
 ```خطأ
@@ -817,15 +905,16 @@ q = [1, "two", 3]
 --- stdout ---
 --- stderr ---
 
-[semantic error E0187] line 1:5 - every item of the list must be of the same type (expected 'i64' and found 'str')
-   1 | q = [1, "two", 3]
-     |     ^
+[semantic error E0187] line 2:9 - every item of the list must be of the same type (expected 'i64' and found 'str')
+   2 |     q = [1, "two", 3]
+     |         ^
 ```
 
 ### مصفوفة بحجم مخالف
 
 ```ميم
-m array[i64, 3] = [1, 2]
+func main():
+    m array[i64, 3] = [1, 2]
 ```
 
 ```خطأ
@@ -833,18 +922,19 @@ m array[i64, 3] = [1, 2]
 --- stdout ---
 --- stderr ---
 
-[semantic error E0143] line 1:19 - the array is declared with size 3 but the value holds 2 items
-   1 | m array[i64, 3] = [1, 2]
-     |                   ^
+[semantic error E0143] line 2:23 - the array is declared with size 3 but the value holds 2 items
+   2 |     m array[i64, 3] = [1, 2]
+     |                       ^
   hint: how many items are in the brackets must equal the size written in the type.
 ```
 
 ### متغير الحلقة بنوع آخر
 
 ```ميم
-z = "text"
-for z in range(0, 3):
-    print(z)
+func main():
+    z = "text"
+    loop z in range(0, 3):
+        print(z)
 ```
 
 ```خطأ
@@ -852,9 +942,9 @@ for z in range(0, 3):
 --- stdout ---
 --- stderr ---
 
-[semantic error E0232] line 2:5 - the loop variable 'z' was defined earlier with the type 'str' and cannot take items of type 'i64'
-   2 | for z in range(0, 3):
-     |     ^
+[semantic error E0232] line 3:10 - the loop variable 'z' was defined earlier with the type 'str' and cannot take items of type 'i64'
+   3 |     loop z in range(0, 3):
+     |          ^
   hint: pick another name for the loop variable.
 ```
 
@@ -871,16 +961,24 @@ struct node:
 --- stdout ---
 --- stderr ---
 
+[semantic error E0583] line 1:1 - the program has no  func main()
+   1 | struct node:
+     | ^
+  hint: the program starts at 'main': write  func main():  and put the statements in it. scripts/migrate_0_20.py converts a program written for 0.19.
+
 [semantic error E0166] line 3:10 - the struct 'node' holds itself by value in the field 'next' (its size would be infinite)
    3 |     next node
      |          ^~~~
   hint: to refer to a struct of the same type use pointer[node], and for several of them list[node].
+
+could not finish: 2 errors found.
 ```
 
 ### دمج على غير قائمة نصوص
 
 ```ميم
-print(join([1, 2], ","))
+func main():
+    print(join([1, 2], ","))
 ```
 
 ```خطأ
@@ -888,17 +986,18 @@ print(join([1, 2], ","))
 --- stdout ---
 --- stderr ---
 
-[semantic error E0171] line 1:12 - argument number 1 to 'join' must be a list of strings but the type 'list[i64]' was found
-   1 | print(join([1, 2], ","))
-     |            ^
+[semantic error E0171] line 2:16 - argument number 1 to 'join' must be a list of strings but the type 'list[i64]' was found
+   2 |     print(join([1, 2], ","))
+     |                ^
   hint: convert the items into strings first with str() and add them to a list of strings.
 ```
 
 ### اضف على غير قائمة
 
 ```ميم
-n = "text"
-append(n, "s")
+func main():
+    n = "text"
+    append(n, "s")
 ```
 
 ```خطأ
@@ -906,16 +1005,17 @@ append(n, "s")
 --- stdout ---
 --- stderr ---
 
-[semantic error E0042] line 2:1 - 'append' only works with lists but 'n' is of type 'str'
-   2 | append(n, "s")
-     | ^
+[semantic error E0042] line 3:5 - 'append' only works with lists but 'n' is of type 'str'
+   3 |     append(n, "s")
+     |     ^
 ```
 
 ### خطوة مدى صفر
 
 ```ميم
-for z in range(0, 10, 0):
-    print(z)
+func main():
+    loop z in range(0, 10, 0):
+        print(z)
 ```
 
 ```خطأ
@@ -923,16 +1023,17 @@ for z in range(0, 10, 0):
 --- stdout ---
 --- stderr ---
 
-[semantic error E0192] line 1:23 - the step of 'range' cannot be zero
-   1 | for z in range(0, 10, 0):
-     |                       ^
+[semantic error E0192] line 2:28 - the step of 'range' cannot be zero
+   2 |     loop z in range(0, 10, 0):
+     |                            ^
   hint: use a positive step to count up, or a negative one to count down.
 ```
 
 ### أمر في موضع قيمة
 
 ```ميم
-x = print("a")
+func main():
+    x = print("a")
 ```
 
 ```خطأ
@@ -940,9 +1041,9 @@ x = print("a")
 --- stdout ---
 --- stderr ---
 
-[semantic error E0068] line 1:5 - 'print' is a command, not a function that returns a value
-   1 | x = print("a")
-     |     ^~~~~
+[semantic error E0068] line 2:9 - 'print' is a command, not a function that returns a value
+   2 |     x = print("a")
+     |         ^~~~~
   hint: use it as a statement of its own only.
 ```
 
@@ -986,7 +1087,7 @@ x = print("a")
 | `E0023` | the blocks nest deeper than the compiler supports (more than … levels) | 2 | `parser.py (parse_block)` | `tests/programs/safety/blocks_deeper_from_limit.me` |
 | `E0024` | an incomplete expression: expected a value but found … | 2 | `parser.py (parse_primary)` | `tests/programs/errors/syntax_multi.me` |
 | `E0025` | an invalid field definition inside the struct | 2 | `parser.py (parse_struct_field)` | — |
-| `E0026` | a token that is not valid in this place: … | 2 | `parser.py (parse_primary)` | — |
+| `E0026` | a token that is not valid in this place: … | 2 | `parser.py (parse_primary)` | `tests/programs/types/structs_self_sign.me` |
 | `E0027` | an unexpected token … after the end of the statement | 2 | `parser.py (parse_statement)` | — |
 | `E0028` | one member per line: name, or name(field type), or name = value | 2 | `parser.py (_parse_statement)` | — |
 | `E0029` | expected 'case' inside a 'match' block but found … | 2 | `parser.py (_parse_statement)` | — |
@@ -1009,12 +1110,6 @@ x = print("a")
 | `E0505` | expected ',' or ']' after the type-parameter name | 2 | `parser.py (parse_type_params)` | `tests/programs/errors/generic_errors.me` |
 | `E0511` | the cstruct '…' cannot be generic | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/struct_c_generic.me` |
 | `E0515` | the extern function '…' cannot be generic | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/extern_generic.me` |
-| `E0525` | the trait '…' takes one type parameter | 2 | `parser.py (_parse_statement)` | — |
-| `E0526` | the trait '…' needs a function signature on a following line | 2 | `parser.py (_parse_statement)` | — |
-| `E0527` | a trait's lines are function signatures with no body | 2 | `parser.py (_parse_statement)` | — |
-| `E0528` | one signature per line, with no ':' and no body | 2 | `parser.py (_parse_statement)` | — |
-| `E0529` | the trait '…' has no signatures | 2 | `parser.py (_parse_statement)` | — |
-| `E0530` | the cstruct '…' does not implement traits | 2 | `parser.py (_parse_statement)` | — |
 | `E0543` | 'try' was removed in 0.19.0 | 2 | `parser.py (parse_unary)` | — |
 | `E0544` | 'iferr' was removed in 0.19.0 | 2 | `parser.py (parse_catch)` | — |
 | `E0545` | 'err_closure' was removed in 0.19.0 | 2 | `parser.py (_parse_statement)` | — |
@@ -1023,6 +1118,12 @@ x = print("a")
 | `E0548` | the field '…' is repeated in the return type | 2 | `parser.py (parse_return_type)` | — |
 | `E0549` | every field of a tuple has a name | 2 | `parser.py (parse_return_type)` | — |
 | `E0550` | with two values or more every one of them has a name | 2 | `parser.py (parse_return_type)` | — |
+| `E0561` | '…' was removed in 0.20.0: the only loop is 'loop' | 2 | `parser.py (_parse_statement)` | — |
+| `E0574` | '&T' is only written in a function parameter | 2 | `parser.py (parse_type)` | `tests/programs/errors/reference_type_outside_parameter.me` |
+| `E0575` | '&' once: a reference is not a reference again | 2 | `parser.py (parse_type)` | `tests/programs/errors/reference_twice.me` |
+| `E0578` | 'trait' was removed in 0.20.0: '==' and '<' are derived for every struct | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/trait_removed.me` |
+| `E0579` | 'impl' was removed in 0.20.0: '==' and '<' are derived for every struct | 2 | `parser.py (reject_impl)` | `tests/programs/errors/impl_removed.me` |
+| `E0586` | 'global' was removed in 0.20.0: there are no variables outside the functions | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/global_removed.me` |
 
 ## semantic
 
@@ -1045,11 +1146,10 @@ x = print("a")
 | `E0054` | 'sort' on a list whose items are '…' is not supported | 2 | `collection_builtins.py (check)` | `tests/programs/errors/functions_main_errors.me` |
 | `E0055` | 'slice' takes a pointer to a block but '…' was found | 2 | `lowlevel.py (check)` | `tests/programs/errors/layer_low_errors.me` |
 | `E0056` | 'raw_slice' takes a raw_pointer but '…' was found | 2 | `lowlevel.py (check)` | — |
-| `E0057` | 'global' is only used inside functions | 2 | `semantic_analyzer.py (visit_GlobalDeclNode)` | `tests/programs/errors/semantic_batch_a.me` |
-| `E0058` | 'list_of' takes a list, not '…' | 2 | `builtin_funcs.py (check)` | `tests/programs/errors/containers_with_allocator_errors.me` |
+| `E0058` | 'list_of' takes a list, not '…' | 2 | `builtin_funcs.py (check)` | — |
 | `E0059` | 'piece' takes a slice but '…' was found | 2 | `lowlevel.py (check)` | `tests/programs/errors/layer_low_errors.me` |
 | `E0060` | 'fixed_buffer' takes a slice[byte], not '…' | 2 | `allocators.py (check)` | `tests/programs/errors/layer_low_errors.me` |
-| `E0061` | 'range' is only used in the head of a 'for' loop | 2 | `builtin_funcs.py (emit)` | `tests/programs/errors/semantic_builtin.me` |
+| `E0061` | 'range' is only used in the head of a 'loop' | 2 | `builtin_funcs.py (emit)` | `tests/programs/errors/semantic_builtin.me` |
 | `E0062` | 'from_c_str' takes a c_str (pointer[u8]) but '…' was found | 2 | `lowlevel.py (check)` | `tests/programs/errors/str_c_errors.me` |
 | `E0063` | 'copy' works with lists, maps, structs, arrays and strings but the type '…' was found | 2 | `builtin_funcs.py (check)` | `tests/programs/errors/containers_with_allocator_errors.me` |
 | `E0064` | 'copy' does not work with the type '…' | 2 | `builtin_funcs.py (emit)` | — |
@@ -1063,16 +1163,13 @@ x = print("a")
 | `E0074` | '…' needs a pointer but the argument is of type '…' | 2 | `builtin_funcs.py (_require_pointer)` | `tests/programs/errors/semantic_extern.me` |
 | `E0075` | '…' converts a number, not '…' | 2 | `lowlevel.py (check)` | `tests/programs/errors/semantic_builtin.me` |
 | `E0076` | '…' works with lists but the type '…' was found | 2 | `collection_builtins.py (_require_list)` | `tests/programs/errors/semantic_sort_b.me` |
-| `E0077` | '…' only works with maps but the type '…' was found | 2 | `builtin_funcs.py (_check_dict_and_key)` | `tests/programs/errors/semantic_builtin.me` |
+| `E0077` | '…' only works with maps but the type '…' was found | 2 | `builtin_funcs.py (_check_dict_and_key)` | — |
 | `E0078` | '…' works with maps but the type '…' was found | 2 | `collection_builtins.py (check)` | `tests/programs/errors/functions_main_errors.me` |
-| `E0079` | '…' is only used in the head of a 'for' loop | 2 | `semantic_analyzer.py (analyze_builtin)` | — |
+| `E0079` | '…' is only used in the head of a 'loop' | 2 | `semantic_analyzer.py (analyze_builtin)` | — |
 | `E0080` | '…' is private to the module '…' (defined there with 'private') | 2 | `modules.py (qualified)` | `tests/programs/multi/11b_private_error.me` |
 | `E0081` | '…' on a list whose items are '…' is not supported | 2 | `collection_builtins.py (_check_container_search)` | `tests/programs/errors/functions_main_errors.me` |
 | `E0082` | '…' is not a module imported in this file | 2 | `semantic_analyzer.py (visit_CallExprNode)` | `tests/programs/errors/semantic_call_expression.me` |
-| `E0083` | '…' is a variable private to the module '…' | 2 | `modules.py (qualified)` | `tests/programs/multi/11b_private_error.me` |
-| `E0084` | '…' is a global variable and cannot be changed inside the function '…' without declaring that | 2 | `semantic_analyzer.py (global_write_error)` | `tests/programs/errors/semantic_batch_a.me` |
 | `E0086` | '…' is a variable, not a function | 2 | `semantic_analyzer.py (visit_FuncCallNode)` | — |
-| `E0087` | '…' is defined locally in the function before it is declared global | 2 | `semantic_analyzer.py (visit_GlobalDeclNode)` | `tests/programs/errors/semantic_batch_a.me` |
 | `E0088` | '…' is of type '…' and is not a function to call | 2 | `semantic_analyzer.py (visit_CallExprNode)` | `tests/programs/errors/semantic_call_expression.me` |
 | `E0089` | '…' of type '…' …, got … | 2 | `semantic_analyzer.py (analyze_indirect_call)` | `tests/programs/errors/pointer_func_errors.me` |
 | `E0090` | '…' is an imported module, not a value | 2 | `semantic_analyzer.py (undefined_name_error)` | `tests/programs/multi/18c_module_as_value.me` |
@@ -1105,7 +1202,7 @@ x = print("a")
 | `E0119` | the function '…' cannot be taken as a value: its parameter or return types are not fully specified | 2 | `semantic_analyzer.py (function_value)` | `tests/programs/errors/function_global_value.me` |
 | `E0120` | the function '…' is declared with the return type '…' but it returns no value | 2 | `semantic_analyzer.py (instantiate)` | `tests/programs/errors/semantic_batch_a.me` |
 | `E0121` | the function '…' is of type 'void' and returns no value that can be used | 2 | `semantic_analyzer.py (analyze_value)` | — |
-| `E0122` | the function '…' is of type 'void' and cannot return a value | 2 | `semantic_analyzer.py (visit_ReturnNode)` | — |
+| `E0122` | the function '…' is of type 'void' and cannot return a value | 2 | `semantic_analyzer.py (visit_ReturnNode)` | `tests/programs/errors/semantic_functions_and_structs.me` |
 | `E0123` | the function '…' must return a value of type '…' | 2 | `semantic_analyzer.py (visit_ReturnNode)` | — |
 | `E0124` | the function '…' …, got … | 2 | `semantic_analyzer.py (analyze_extern_call)` | `tests/programs/errors/allocator_errors_compile.me` |
 | `E0125` | the function or struct '…' is not defined | 2 | `semantic_analyzer.py (visit_FuncCallNode)` | `tests/programs/errors/convert_removed.me` |
@@ -1129,7 +1226,7 @@ x = print("a")
 | `E0143` | the array is declared with size … but the value holds … | 2 | `semantic_analyzer.py (list_literal)` | `tests/programs/errors/semantic_types.me` |
 | `E0144` | the parameter '…' in the extern function '…' is a function C will call: pass the name of a defined function directly | 2 | `semantic_analyzer.py (analyze_extern_call)` | `tests/programs/errors/pointer_func_errors.me` |
 | `E0145` | the logical operator '…' needs boolean values but the type '…' was found | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | — |
-| `E0146` | the comparison '…' is not supported for the type '…' | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/enum_errors.me` |
+| `E0146` | the comparison '…' is not supported for the type '…' | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/pointer_func_errors.me` |
 | `E0147` | comparing lists, arrays, maps and structs directly is not supported | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | — |
 | `E0148` | the imported file '…' is not UTF-8 | 2 | `modules.py (resolve_import)` | — |
 | `E0149` | the imported file does not exist: … | 2 | `modules.py (locate)` | `tests/programs/multi/18_errors_import.me` |
@@ -1154,7 +1251,7 @@ x = print("a")
 | `E0169` | the module '…' holds no struct named '…' | 2 | `modules.py (type_expr)` | `tests/programs/multi/12b_structs_error.me` |
 | `E0170` | the module '…' is refused by the --no-system option | 2 | `semantic_analyzer.py (check_system_imports)` | — |
 | `E0171` | argument number 1 to 'join' must be a list of strings but the type '…' was found | 2 | `builtin_funcs.py (check)` | `tests/programs/errors/semantic_strings_and_copy.me` |
-| `E0172` | argument number … to 'concat' is of type '…' and is not joined into a str | 2 | `builtin_funcs.py (check)` | `tests/programs/errors/strings_with_allocator_errors.me` |
+| `E0172` | argument number … to 'concat' is of type '…' and is not joined into a str | 2 | `builtin_funcs.py (check)` | — |
 | `E0173` | argument number … to '…' cannot be printed: … | 2 | `semantic_analyzer.py (analyze_joined_arg)` | `tests/programs/errors/semantic_print_args.me` |
 | `E0174` | argument number … to '…' is of type '…' and cannot be put in a message | 2 | `builtin_funcs.py (check)` | `tests/programs/errors/semantic_print_args.me` |
 | `E0175` | argument number … to '…' must be '…', not '…' | 2 | `std_intrinsics.py (_expect)` | — |
@@ -1209,7 +1306,6 @@ x = print("a")
 | `E0227` | cannot add '…' and '…' with '+=': the two types differ and there is no automatic conversion | 2 | `semantic_analyzer.py (visit_AugAssignNode)` | — |
 | `E0228` | a pointer cannot be indexed | 2 | `semantic_analyzer.py (_index_container_error)` | — |
 | `E0229` | cannot compare the different types '…' and '…' | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/enum_errors.me` |
-| `E0230` | there is no global variable named '…' | 2 | `semantic_analyzer.py (visit_GlobalDeclNode)` | `tests/programs/errors/semantic_batch_a.me` |
 | `E0231` | no … with an explicit allocator for a slot of type '…': it holds a managed value (a str, a list or a map) | 2 | `semantic_analyzer.py (check_explicit_allocator)` | — |
 | `E0232` | the loop variable '…' was defined earlier with the type '…' and cannot take items of type '…' | 2 | `semantic_analyzer.py (check_loop_variable)` | `tests/programs/precision/loop_and_const.me` |
 | `E0233` | the minus operator '-' only applies to numbers but the type '…' was found | 2 | `semantic_analyzer.py (visit_UnaryOpNode)` | — |
@@ -1319,20 +1415,6 @@ x = print("a")
 | `E0510` | the type parameter '…' in the … '…' is named after a builtin type | 2 | `semantic_analyzer.py (register_generic_template)` | `tests/programs/errors/generic_param_builtin.me` |
 | `E0512` | the field '…' in the generic struct has no type | 2 | `semantic_analyzer.py (generic_field_type)` | — |
 | `E0513` | the type parameters in '…' are types, not numbers | 2 | `semantic_analyzer.py (resolve_generic_type)` | — |
-| `E0516` | the trait '…' is not defined | 2 | `semantic_analyzer.py (visit_TraitDefNode)` | — |
-| `E0517` | '…' is a standard trait in the compiler and is not defined in a program | 2 | `semantic_analyzer.py (visit_TraitDefNode)` | — |
-| `E0518` | the trait '…' is already defined (line …) | 2 | `semantic_analyzer.py (visit_TraitDefNode)` | — |
-| `E0519` | the trait '…' is for the builtin types only and a type of your own does not implement it | 2 | `semantic_analyzer.py (register_impl)` | — |
-| `E0520` | '…' declares '…' and has no '…' function, and one cannot be derived: … | 2 | `semantic_analyzer.py (verify_impls)` | — |
-| `E0521` | '…' does not implement '…', which '…' requires | 2 | `semantic_analyzer.py (check_type_constraints)` | — |
-| `E0522` | the function '…' is repeated in the trait '…' | 2 | `semantic_analyzer.py (visit_TraitDefNode)` | — |
-| `E0523` | the function '…' in the trait '…' takes no parameter of '…' | 2 | `semantic_analyzer.py (visit_TraitDefNode)` | — |
-| `E0524` | '…' is not a type parameter in '…' | 2 | `semantic_analyzer.py (check_constraints_declared)` | — |
-| `E0531` | an impl declaration is only at the top level of the file | 2 | `semantic_analyzer.py (visit_ImplementsNode)` | — |
-| `E0532` | 'trait' is only at the top level of the file | 2 | `semantic_analyzer.py (visit_TraitDefNode)` | — |
-| `E0533` | the name '…' is already defined as a type | 2 | `semantic_analyzer.py (visit_TraitDefNode)` | — |
-| `E0535` | the type '…' is not defined | 2 | `semantic_analyzer.py (named_type_for_impl)` | — |
-| `E0536` | '…' between two values of the tagged union '…' needs 'impl Equatable' | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/union_tagged_equality.me` |
 | `E0537` | '…' between two optional values ('…') is not supported | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/optional_equality.me` |
 | `E0540` | the error in '…' is never checked | 2 | `semantic_analyzer.py (error_pendings_check)` | — |
 | `E0541` | the error in '…' is written over before it was checked | 2 | `semantic_analyzer.py (error_pending)` | — |
@@ -1340,12 +1422,29 @@ x = print("a")
 | `E0551` | the last value of 'return' in a function that may fail is the error, but the type '…' was found | 2 | `semantic_analyzer.py (fallible_return)` | — |
 | `E0552` | the function '…' returns a value and an error: the value is missing | 2 | `semantic_analyzer.py (fallible_return)` | — |
 | `E0553` | the returned value's type '…' does not match '…' in the return type of the function '…' | 2 | `semantic_analyzer.py (fallible_return)` | — |
-| `E0554` | '_ =' is for dropping the error of a call that may fail, and this value cannot fail | 2 | `semantic_analyzer.py (visit_DestructureNode)` | — |
-| `E0555` | 'return' in the top level takes an error, and '…' was found | 2 | `semantic_analyzer.py (visit_ReturnNode)` | `tests/programs/errors/semantic_functions_and_structs.me` |
 | `E0556` | the function '…' returns 'error?' alone, so there is no value before the error | 2 | `semantic_analyzer.py (fallible_return)` | — |
 | `E0557` | the function '…' returns a value and an error | 2 | `semantic_analyzer.py (fallible_return)` | — |
 | `E0558` | the function '…' may fail, so 'return' names the error too | 2 | `semantic_analyzer.py (fallible_return)` | — |
 | `E0560` | the container '…' is read before the error in '…' is checked | 2 | `semantic_analyzer.py (visit_VarNode)` | `tests/programs/errors/errors_container_before_check.me` |
+| `E0562` | 'deref(pointer).field' was removed in 0.20.0: write 'pointer.field' | 2 | `semantic_analyzer.py (_struct_field)` | — |
+| `E0563` | the builtin '…' was removed in 0.20.0: one way for each thing | 2 | `semantic_analyzer.py (visit_FuncCallNode)` | — |
+| `E0564` | '…' needs an allocator since 0.20.0: it is the allocator form of a form the language already has | 2 | `semantic_analyzer.py (analyze_builtin)` | `tests/programs/errors/containers_with_allocator_errors.me` |
+| `E0565` | the parameter '…' is read-only and … | 2 | `semantic_analyzer.py (check_place_writable)` | `tests/programs/errors/references_read_only.me` |
+| `E0566` | the parameter '…' is read-only and is not lent for changing with '&' | 2 | `semantic_analyzer.py (analyze_ref_arg)` | `tests/programs/errors/references_places.me` |
+| `E0567` | the constant '…' is not lent for changing with '&' | 2 | `semantic_analyzer.py (analyze_ref_arg)` | `tests/programs/errors/references_places.me` |
+| `E0568` | the parameter '…' of '…' is written '&…': the argument is written '&' | 2 | `semantic_analyzer.py (check_ref_arguments)` | `tests/programs/errors/references_read_only.me` |
+| `E0569` | the parameter '…' of '…' is read-only, so the argument is not written '&' | 2 | `semantic_analyzer.py (check_ref_arguments)` | `tests/programs/errors/references_read_only.me` |
+| `E0570` | the reference argument for the parameter '…' in the function '…' must be of type '…' exactly but '…' was passed | 2 | `semantic_analyzer.py (analyze_call)` | `tests/programs/errors/references_places.me` |
+| `E0571` | '&' is written before a variable, or before a field of one | 2 | `semantic_analyzer.py (analyze_ref_arg)` | `tests/programs/errors/references_places.me` |
+| `E0572` | '&' is only written for an argument to a parameter declared '&T' | 2 | `semantic_analyzer.py (visit_RefNode)` | `tests/programs/errors/references_read_only.me` |
+| `E0573` | the parameter '…' of the extern function '…' is not written '&' | 2 | `semantic_analyzer.py (visit_ExternFuncNode)` | `tests/programs/errors/reference_extern.me` |
+| `E0577` | the variable '…' is assigned and never read | 2 | `semantic_analyzer.py (unread_error)` | `tests/programs/errors/allocator_errors_compile.me` |
+| `E0580` | '…' cannot be compared with '…': the field '…' of type '…' cannot be | 2 | `semantic_analyzer.py (compare_operator)` | `tests/programs/errors/uncomparable_field.me` |
+| `E0581` | '…' is a tagged union: it is not ordered with '…' | 2 | `semantic_analyzer.py (compare_operator)` | `tests/programs/errors/union_tagged_order.me` |
+| `E0582` | … is outside the functions: a program's statements live in 'main' | 2 | `semantic_analyzer.py (check_top_level_declarations)` | `tests/programs/errors/top_level_code.me` |
+| `E0583` | the program has no func main() | 2 | `semantic_analyzer.py (check_main_exists)` | `tests/programs/errors/main_missing.me` |
+| `E0584` | 'main' takes no parameters | 2 | `semantic_analyzer.py (check_main_exists)` | `tests/programs/errors/main_signature.me` |
+| `E0585` | 'main' returns '…': it returns nothing, or an error with error? | 2 | `semantic_analyzer.py (check_main_exists)` | `tests/programs/errors/main_returns.me` |
 
 ## warning
 
@@ -1364,7 +1463,6 @@ x = print("a")
 | `E0269` | the key … is repeated in the map | 2 | `semantic_analyzer.py (dict_literal)` | — |
 | `E0271` | defining … '…' here shadows '…' imported from '…' | 2 | `modules.py (warn_shadowed_imports)` | `tests/programs/errors/semantic_math.me` |
 | `E0272` | the result of 'new' is dropped: the slot cannot be reached or freed after this line | 2 | `semantic_analyzer.py (analyze_statement)` | `tests/programs/errors/semantic_pointers.me` |
-| `E0273` | this assignment creates a local variable that shadows the global '…' | 0 | `semantic_analyzer.py (warn_shadowed_global)` | — |
 | `E0274` | this expression does no work as a statement of its own | 2 | `semantic_analyzer.py (analyze_statement)` | `tests/programs/check/str_sound.me` |
 | `E0275` | this code will never run | 2 | `semantic_analyzer.py (_analyze_block)` | — |
 | `E0276` | … '…' … the builtin with the same name | 0 | `semantic_analyzer.py (warn_builtin_name)` | — |
@@ -1415,7 +1513,6 @@ x = print("a")
 | `E0309` | the value of the constant '…' cannot be changed | 2 | `codegen.py (_execute_statement)` | — |
 | `E0310` | the type '…' cannot be joined with strings | 2 | `codegen.py (text_pieces)` | — |
 | `E0311` | a value of type 'void' cannot be printed | 2 | `codegen.py (emit_print_plain)` | — |
-| `E0312` | there is no global variable named '…' to declare here | 2 | `codegen.py (_execute_statement)` | — |
 | `E0313` | this call's result is not a place that can be modified | 2 | `codegen.py (eval_slot)` | — |
 | `E0314` | the expression type '…' is not supported in code generation | 2 | `codegen.py (_eval_expr)` | — |
 | `E0315` | the key type '…' is not supported in maps | 2 | `codegen.py (dict_runtime)` | — |
@@ -1424,6 +1521,7 @@ x = print("a")
 | `E0318` | … must be a boolean value but it is of type '…' | 2 | `codegen.py (eval_condition)` | — |
 | `E0416` | the symbol '…' is not in … (the extern declaration of '…') | 2 | `codegen.py (check_extern_symbols)` | `tests/programs/extern/char_missing.me` |
 | `E0417` | the library '…' named in the extern declaration of '…' is missing or could not be loaded (…) | 2 | `codegen.py (check_extern_symbols)` | `tests/programs/extern/stdlib_missing.me` |
+| `E0576` | '&' is written before a variable or a field of one | 2 | `codegen.py (ref_address)` | — |
 
 ## runtime
 
@@ -1447,7 +1545,7 @@ x = print("a")
 | `E0337` | the key '%s' is not in the map | 3 | `codegen.py (emit_missing_key_error)` | `tests/programs/errors/runtime_key_not_AlreadyExists.me` |
 | `E0338` | system and default are not reset: 'reset' is for an arena and a tracker | 3 | `allocators.py (emit)` | `tests/programs/errors/runtime_reset_system.me` |
 | `E0339` | the function '…' ended without returning a value of type '…' (add 'return' on every path) | 3 | `codegen.py (function_instance)` | — |
-| `E0340` | a cyclic structure is not copied (a container holding itself, or nesting deeper than … levels) | 3 | `codegen.py (emit_copy_cycle_error)` | `tests/programs/types/structs_self_sign.me` |
+| `E0340` | a cyclic structure is not copied (a container holding itself, or nesting deeper than … levels) | 3 | `codegen.py (emit_copy_cycle_error)` | — |
 | `E0341` | the type '…' overflowed in the operation '…' | 3 | `codegen.py (int_arith)` | `tests/programs/precision/skip_add.me` |
 | `E0342` | the recursion depth was exceeded: the program's stack filled up (does the function have a stopping case?) | 3 | `target_os.py` | `tests/programs/safety/recursion_no_end.me` |
 | `E0343` | freeing with the default allocator a slot allocated from another one: free it with that one, free(pointer, allocator) | 3 | `codegen.py (emit_free)` | `tests/programs/debug_memory/allocators_owner_last.me` |
@@ -1487,8 +1585,8 @@ x = print("a")
 | `E0379` | out of memory: could not create the allocator | 3 | `allocators.py (create)` | — |
 | `E0380` | out of memory: could not allocate %lld bytes from the allocator | 3 | `allocators.py (allocate)` | — |
 | `E0381` | out of memory: could not allocate a container's memory (or its allocator is an arena that was reset) | 3 | `runtime_lib.py (_out_of_memory)` | — |
-| `E0382` | out of memory: could not allocate a block of %lld items | 3 | `lowlevel.py (_allocate)` | `tests/programs/errors/runtime_buffer_const_full.me` |
-| `E0383` | … from an allocator that was ended with 'reset' | 3 | `allocators.py (require_live)` | `tests/programs/errors/runtime_allocator_after_reset.me` |
+| `E0382` | out of memory: could not allocate a block of %lld items | 3 | `lowlevel.py (_allocate)` | — |
+| `E0383` | … from an allocator that was ended with 'reset' | 3 | `allocators.py (require_live)` | — |
 | `E0401` | using a slice after its block was freed: … | 3 | `codegen.py (check_slice_owner)` | `tests/programs/debug_memory/slice_after_free.me` |
 | `E0402` | using a pointer after it was freed: … | 3 | `codegen.py (require_pointer)` | `tests/programs/debug_memory/allocators_use_after_reset.me` |
 | `E0403` | division by zero | 3 | `codegen.py (numeric_bin_op)` | `tests/programs/errors/runtime_division_by_zero.me` |
@@ -1511,4 +1609,4 @@ x = print("a")
 | `E0534` | a key of type '…' is not in the map | 3 | `codegen.py (emit_missing_key_error)` | — |
 | `E0559` | the container '…' came from a call that failed: check its error first | 3 | `codegen.py (_eval_expr)` | `tests/programs/errors/errors_zero_container.me` |
 
-الرسائل: 534، ولها مثال من البرامج المرجعية: 272.
+الرسائل: 531، ولها مثال من البرامج المرجعية: 283.

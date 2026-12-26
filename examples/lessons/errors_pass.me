@@ -7,9 +7,10 @@ func add_strings(a str, b str) (i64, error?):
         return err
     return x + y, nil
 
-for text in ["5", "five"]:
-    total, err = add_strings("4", text)
-    if err != nil:
-        print("cannot add: ", err)
-        skip
-    print("total: ", total)
+func main():
+    loop text in ["5", "five"]:
+        total, err = add_strings("4", text)
+        if err != nil:
+            print("cannot add: ", err)
+            skip
+        print("total: ", total)

@@ -111,7 +111,7 @@ export function runExamples({ record = false, guard = guardFlags(), language } =
     const work = mkdtempSync(path.join(tmpdir(), 'meem-run-'));
     const data = `${base}.files`;
     if (existsSync(data)) cpSync(data, work, { recursive: true });
-    const r = meem([...args, path.join(cwd, name), ...(argv.length ? ['--', ...argv] : [])], { cwd: work, input: stdin, env });
+    const r = meem(['run', path.join(cwd, name), ...args, ...(argv.length ? ['--', ...argv] : [])], { cwd: work, input: stdin, env });
     rmSync(work, { recursive: true, force: true });
     if (record) {
       writeFileSync(`${base}.out`, r.stdout);

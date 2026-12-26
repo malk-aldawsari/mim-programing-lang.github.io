@@ -1,18 +1,20 @@
 {
  "generated_by": "scripts/gen_handbook.py",
  "release": "0.7.0",
- "development": "0.19.1",
+ "development": "0.20.1",
  "examples": [
   {
    "path": "docs/handbook/errors/catalog.md#1",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0193] line 1:7 - 'len' only works with lists, arrays, maps and strings but the type 'i64' was found\n   1 | print(len(5))\n     |       ^\n",
+   "stderr": "\n[semantic error E0193] line 2:11 - 'len' only works with lists, arrays, maps and strings but the type 'i64' was found\n   2 |     print(len(5))\n     |           ^\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#2",
@@ -23,125 +25,142 @@
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0179] line 3:13 - the argument for the parameter 'x' in the function 'twice' must be of type 'i64' but 'str' was passed\n   3 | print(twice(\"two\"))\n     |             ^\n",
+   "stderr": "\n[semantic error E0179] line 5:17 - the argument for the parameter 'x' in the function 'twice' must be of type 'i64' but 'str' was passed\n   5 |     print(twice(\"two\"))\n     |                 ^\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#3",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0125] line 1:5 - the function or struct 'point' is not defined\n   1 | n = point(1, 2)\n     |     ^~~~~\n  hint: did you mean 'print'?\n",
+   "stderr": "\n[semantic error E0125] line 2:9 - the function or struct 'point' is not defined\n   2 |     n = point(1, 2)\n     |         ^~~~~\n  hint: did you mean 'print'?\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#4",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[syntax error E0035] line 1:9 - expected ')' but found '2'\n   1 | print(1 2)\n     |         ^\n  hint: did you forget to close the call bracket of 'print', or a comma ',' between the arguments?\n",
+   "stderr": "\n[syntax error E0035] line 2:13 - expected ')' but found '2'\n   2 |     print(1 2)\n     |             ^\n  hint: did you forget to close the call bracket of 'print', or a comma ',' between the arguments?\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#5",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0130] line 1:12 - the operation '*' is not supported for the types 'bool' and 'i64'\n   1 | print(true * 2)\n     |            ^\n  hint: boolean values do not take part in arithmetic.\n",
+   "stderr": "\n[semantic error E0130] line 2:16 - the operation '*' is not supported for the types 'bool' and 'i64'\n   2 |     print(true * 2)\n     |                ^\n  hint: boolean values do not take part in arithmetic.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#6",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "[runtime error E0353] line 3:5 - unhandled error: InvalidFormat: «ليس عدداً' is not a number\n  raised in: line 3\n      return err\n",
-   "exit": 3,
-   "version": "0.19.1"
+   "stderr": "\n[semantic error E0577] line 2:5 - the variable 'n' is assigned and never read\n   2 |     n, err = parse(\"ليس عدداً\", i64)\n     |     ^\n  hint: read it, or drop the value with '_ = ...', or remove the line.\n",
+   "exit": 2,
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#7",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
    "tags": [
+    "func",
     "no_default"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0258] line 2:5 - a literal value that allocates from the default allocator: the unit is in no_default mode (nothing allocates from the default allocator)\n   2 | q = [1, 2]\n     |     ^\n  hint: write it as list_of([...], a) with an explicit allocator, so it is built there directly.\n",
+   "stderr": "\n[semantic error E0258] line 4:9 - a literal value that allocates from the default allocator: the unit is in no_default mode (nothing allocates from the default allocator)\n   4 |     q = [1, 2]\n     |         ^\n  hint: write it as list_of([...], a) with an explicit allocator, so it is built there directly.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#8",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "[runtime error E0337] line 2:8 - the key 'b' is not in the map\n  print(q[\"b\"])\n",
+   "stderr": "[runtime error E0337] line 3:12 - the key 'b' is not in the map\n      print(q[\"b\"])\n",
    "exit": 3,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#9",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0177] line 1:13 - argument number 1 to 'upper' must be a str but the type 'i64' was found\n   1 | print(upper(5))\n     |             ^\n",
+   "stderr": "\n[semantic error E0177] line 2:17 - argument number 1 to 'upper' must be a str but the type 'i64' was found\n   2 |     print(upper(5))\n     |                 ^\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#10",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0168] example.me:2:12 - the module 'math' does not hold 'root_c'\n   2 | print(math.root_c(4.0))\n     |            ^~~~~~\n  hint: what it holds: sqrt, pow, abs, abs_int, floor, ceil, round, trunc, round_to, min, max, min_int, max_int, sin, cos, tan, asin, acos, atan, atan2, to_radians, to_degrees, log, log10, log2, exp, gcd, lcm, is_nan, is_inf, format_float, format_int, pi, e\n",
+   "stderr": "\n[semantic error E0168] example.me:4:16 - the module 'math' does not hold 'root_c'\n   4 |     print(math.root_c(4.0))\n     |                ^~~~~~\n  hint: what it holds: sqrt, pow, abs, abs_int, floor, ceil, round, trunc, round_to, min, max, min_int, max_int, sin, cos, tan, asin, acos, atan, atan2, to_radians, to_degrees, log, log10, log2, exp, gcd, lcm, is_nan, is_inf, format_float, format_int, pi, e\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#11",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
    "tags": [
-    "struct"
+    "struct",
+    "func"
    ],
    "flags": [],
    "stdout": "",
    "stderr": "\n[semantic error E0391] line 2:5 - the field 'x' in the struct 'point' has no type\n   2 |     x\n     |     ^\n  hint: write the field's type, like: x i64 (or run --fix and it writes them for you)\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#12",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0274] line 2:3 - this expression does no work as a statement of its own\n   2 | x + 1\n     |   ^\n  hint: use print(...) to show the value, or assign it to a variable.\n",
+   "stderr": "\n[semantic error E0274] line 3:7 - this expression does no work as a statement of its own\n   3 |     x + 1\n     |       ^\n  hint: use print(...) to show the value, or assign it to a variable.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#13",
@@ -153,9 +172,9 @@
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0155] line 1:28 - the type 'list[i64]' in the parameter 'n' of the extern function 'length_c': is not passed to C\n   1 | extern \"c\" func length_c(n list[i64]) i64 as \"strlen\"\n     |                            ^~~~~~~~~\n  hint: the types of an extern function's signature: bool, char, str, str?, owned_str, raw_pointer, c_str, void, i8, i16, i32, i64, u8, u16, u32, u64, f32, f64, byte, and pointer[a C type] (cstruct, i32...)\n",
+   "stderr": "\n[semantic error E0583] line 1:1 - the program has no  func main()\n   1 | extern \"c\" func length_c(n list[i64]) i64 as \"strlen\"\n     | ^\n  hint: the program starts at 'main': write  func main():  and put the statements in it. scripts/migrate_0_20.py converts a program written for 0.19.\n\n[semantic error E0155] line 1:28 - the type 'list[i64]' in the parameter 'n' of the extern function 'length_c': is not passed to C\n   1 | extern \"c\" func length_c(n list[i64]) i64 as \"strlen\"\n     |                            ^~~~~~~~~\n  hint: the types of an extern function's signature: bool, char, str, str?, owned_str, raw_pointer, c_str, void, i8, i16, i32, i64, u8, u16, u32, u64, f32, f64, byte, and pointer[a C type] (cstruct, i32...)\n\ncould not finish: 2 errors found.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#14",
@@ -169,7 +188,7 @@
    "stdout": "4.0\n",
    "stderr": "\n[semantic warning E0271] example.me:2:1 - defining the function 'sqrt' here shadows 'sqrt' imported from 'math'\n   2 | func sqrt(x f64) f64:\n     | ^\n  hint: inside this file 'sqrt' is your definition; the imported one stays available under the qualified name math.sqrt\n",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#15",
@@ -181,73 +200,78 @@
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0108] line 2:13 - the field 'address' in the cstruct 'window' is of type 'str': it has no layout in C\n   2 |     address str\n     |             ^~~\n  hint: a cstruct's fields are C types: i8..i32, u8..u64, i64 (int64_t), f64 and f32, pointer[...], raw_pointer and c_str, an array of those, and another cstruct. A str, a list, a map and a bool are not put in one.\n",
+   "stderr": "\n[semantic error E0583] line 1:1 - the program has no  func main()\n   1 | cstruct window:\n     | ^\n  hint: the program starts at 'main': write  func main():  and put the statements in it. scripts/migrate_0_20.py converts a program written for 0.19.\n\n[semantic error E0108] line 2:13 - the field 'address' in the cstruct 'window' is of type 'str': it has no layout in C\n   2 |     address str\n     |             ^~~\n  hint: a cstruct's fields are C types: i8..i32, u8..u64, i64 (int64_t), f64 and f32, pointer[...], raw_pointer and c_str, an array of those, and another cstruct. A str, a list, a map and a bool are not put in one.\n\ncould not finish: 2 errors found.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#16",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
    "tags": [
-    "import",
-    "for"
+    "func",
+    "import"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "[runtime error E0370] <stdlib>/math.me:88:25 - cannot convert the fraction 9.999999999999998e+299 to an integer: outside the integer range, or not a number\n      return _trunc_float(x)\n  the call's place in your program: example.me:5:12\n  print(math.trunc(x))\n",
+   "stderr": "[runtime error E0370] <stdlib>/math.me:88:25 - cannot convert the fraction 9.999999999999998e+299 to an integer: outside the integer range, or not a number\n      return _trunc_float(x)\n  the call's place in your program: example.me:7:16\n      print(math.trunc(x))\n",
    "exit": 3,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#17",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
    "tags": [
-    "free"
+    "free",
+    "func"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "[runtime error E0369] line 3:11 - a str whose value is nil cannot be used here (was it freed with free?)\n  print(len(n))\n",
+   "stderr": "[runtime error E0369] line 4:15 - a str whose value is nil cannot be used here (was it freed with free?)\n      print(len(n))\n",
    "exit": 3,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#18",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "[runtime error E0341] line 2:9 - the type 'i64' overflowed in the operation '+'\n  print(x + 1)\n",
+   "stderr": "[runtime error E0341] line 3:13 - the type 'i64' overflowed in the operation '+'\n      print(x + 1)\n",
    "exit": 3,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#19",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
    "tags": [
-    "struct"
+    "struct",
+    "func"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0202] line 4:22 - the value of the field 'age' is of type 'str' but the field in the struct 'person' is of type 'i64'\n   4 | sh = person(\"Sarah\", \"thirty\")\n     |                      ^\n",
+   "stderr": "\n[semantic error E0202] line 6:26 - the value of the field 'age' is of type 'str' but the field in the struct 'person' is of type 'i64'\n   6 |     sh = person(\"Sarah\", \"thirty\")\n     |                          ^\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#20",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
    "tags": [
-    "struct"
+    "struct",
+    "func"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0162] line 4:9 - the struct 'point' has no field named 'z'\n   4 | print(n.z)\n     |         ^\n  hint: the available fields: x\n",
+   "stderr": "\n[semantic error E0162] line 6:13 - the struct 'point' has no field named 'z'\n   6 |     print(n.z)\n     |             ^\n  hint: the available fields: x\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#21",
@@ -260,7 +284,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0246] line 2:12 - the returned value's type 'str' does not match the declared return type 'i64' of the function 'half'\n   2 |     return \"half\"\n     |            ^\n  hint: strings are not turned into numbers on their own.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#22",
@@ -271,57 +295,63 @@
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0173] line 3:23 - argument number 2 to 'print' cannot be printed: the function 'log_line' is of type 'void' and returns no value\n   3 | print(\"the result: \", log_line())\n     |                       ^~~~~~~~\n  hint: call it on a line of its own before this line, or change its return type if you want to print its result.\n",
+   "stderr": "\n[semantic error E0577] line 2:5 - the variable 'x' is assigned and never read\n   2 |     x = 1\n     |     ^\n  hint: read it, or drop the value with '_ = ...', or remove the line.\n\n[semantic error E0173] line 5:27 - argument number 2 to 'print' cannot be printed: the function 'log_line' is of type 'void' and returns no value\n   5 |     print(\"the result: \", log_line())\n     |                           ^~~~~~~~\n  hint: call it on a line of its own before this line, or change its return type if you want to print its result.\n\ncould not finish: 2 errors found.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#23",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0225] line 2:1 - the value of the constant 'limit' cannot be changed\n   2 | limit = 20\n     | ^~~~~\n  hint: constants do not change after they are defined; use an ordinary variable if you want to change the value.\n",
+   "stderr": "\n[semantic error E0225] line 4:5 - the value of the constant 'limit' cannot be changed\n   4 |     limit = 20\n     |     ^~~~~\n  hint: constants do not change after they are defined; use an ordinary variable if you want to change the value.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#24",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0256] line 1:12 - the second argument to 'new' is an allocator (of type 'allocator'), not 'i64'\n   1 | m = new(1, 5)\n     |            ^\n  hint: the allocators: system, default, arena(parent), tracker(parent), fixed_buffer(slice).\n",
+   "stderr": "\n[semantic error E0256] line 2:16 - the second argument to 'new' is an allocator (of type 'allocator'), not 'i64'\n   2 |     m = new(1, 5)\n     |                ^\n  hint: the allocators: system, default, arena(parent), tracker(parent), fixed_buffer(slice).\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#25",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
    "tags": [
+    "func",
     "pointer"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "[runtime error E0368] line 2:7 - dereferencing a pointer whose value is nil (check it first: pointer != nil)\n  print(deref(m))\n",
+   "stderr": "[runtime error E0368] line 3:11 - dereferencing a pointer whose value is nil (check it first: pointer != nil)\n      print(deref(m))\n",
    "exit": 3,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#26",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
    "tags": [
-    "closure"
+    "closure",
+    "func"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[syntax error E0022] line 1:1 - after 'closure' comes one simple statement: a function call or an assignment\n   1 | closure if true:\n     | ^~~~~~~\n  hint: the form is:  closure free(p)   or   closure x = 0   or, for a cleanup that may fail, closure _ = f()  (its error is dropped on purpose) or  closure cleanup(...)  where 'cleanup' checks the error itself\n",
+   "stderr": "\n[syntax error E0022] line 2:5 - after 'closure' comes one simple statement: a function call or an assignment\n   2 |     closure if true:\n     |     ^~~~~~~\n  hint: the form is:  closure free(p)   or   closure x = 0   or, for a cleanup that may fail, closure _ = f()  (its error is dropped on purpose) or  closure cleanup(...)  where 'cleanup' checks the error itself\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#27",
@@ -332,44 +362,49 @@
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0084] line 4:5 - 'x' is a global variable and cannot be changed inside the function 'inc' without declaring that\n   4 |     x += 1\n     |     ^\n  hint: add the line \"global x\" at the start of the function to change the global variable, or pick another name if you want a local one.\n",
+   "stderr": "\n[semantic error E0565] line 2:5 - the parameter 'x' is read-only and '+=' changes it\n   2 |     x += 1\n     |     ^\n  hint: if the change is meant for the caller write it a reference: x &i64 in the signature and &value at the call site. And if it is a working variable take a local copy: m = x.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#28",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0249] line 1:3 - unknown type 'Numeric'\n   1 | x Numeric = 1\n     |   ^~~~~~~\n  hint: the available types: i64, f64 (and the other widths), str, char, bool, map, list, array, or the name of a defined struct.\n",
+   "stderr": "\n[semantic error E0249] line 2:7 - unknown type 'Numeric'\n   2 |     x Numeric = 1\n     |       ^~~~~~~\n  hint: the available types: i64, f64 (and the other widths), str, char, bool, map, list, array, or the name of a defined struct.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#29",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0195] line 1:3 - the form of the type 'list[i64, str]' is not correct\n   1 | q list[i64, str] = []\n     |   ^~~~\n  hint: the form is: list[item_type]\n",
+   "stderr": "\n[semantic error E0195] line 2:7 - the form of the type 'list[i64, str]' is not correct\n   2 |     q list[i64, str] = []\n     |       ^~~~\n  hint: the form is: list[item_type]\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#30",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
    "tags": [
-    "struct"
+    "struct",
+    "func"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0110] line 4:5 - the field 'y' of the struct 'point' has no default value and its value must be passed\n   4 | n = point(x = 1)\n     |     ^~~~~\n  hint: pass its value in order or by name (point(y = ...)), or give it a default value in the definition: y i64 = ...\n",
+   "stderr": "\n[semantic error E0110] line 6:9 - the field 'y' of the struct 'point' has no default value and its value must be passed\n   6 |     n = point(x = 1)\n     |         ^~~~~\n  hint: pass its value in order or by name (point(y = ...)), or give it a default value in the definition: y i64 = ...\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#31",
@@ -380,136 +415,155 @@
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0135] line 3:11 - named values (name = value) are only for building structs, and 'add' is not a struct\n   3 | print(add(a = 1, b = 2))\n     |           ^\n  hint: pass the arguments in order, or use '==' if you meant a comparison.\n",
+   "stderr": "\n[semantic error E0135] line 5:15 - named values (name = value) are only for building structs, and 'add' is not a struct\n   5 |     print(add(a = 1, b = 2))\n     |               ^\n  hint: pass the arguments in order, or use '==' if you meant a comparison.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#32",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0272] line 1:1 - the result of 'new' is dropped: the slot cannot be reached or freed after this line\n   1 | new(5)\n     | ^~~\n  hint: assign the pointer to a variable: p = new(...)\n",
+   "stderr": "\n[semantic error E0272] line 2:5 - the result of 'new' is dropped: the slot cannot be reached or freed after this line\n   2 |     new(5)\n     |     ^~~\n  hint: assign the pointer to a variable: p = new(...)\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#33",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0198] line 1:11 - the bitwise operation '&' is only for integers but the type 'f64' was found\n   1 | print(1.5 & 1)\n     |           ^\n  hint: the bitwise operations are on integers (in two's complement).\n",
+   "stderr": "\n[semantic error E0198] line 2:15 - the bitwise operation '&' is only for integers but the type 'f64' was found\n   2 |     print(1.5 & 1)\n     |               ^\n  hint: the bitwise operations are on integers (in two's complement).\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#34",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
    "tags": [
+    "func",
     "no_default"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0258] line 2:5 - 'str' with no allocator allocates from the default one (or frees to it): the unit is in no_default mode (nothing allocates from the default allocator)\n   2 | n = str(5)\n     |     ^~~\n  hint: pass the allocator last: str(..., a).\n",
+   "stderr": "\n[semantic error E0258] line 4:9 - 'str' with no allocator allocates from the default one (or frees to it): the unit is in no_default mode (nothing allocates from the default allocator)\n   4 |     n = str(5)\n     |         ^~~\n  hint: pass the allocator last: str(..., a).\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#35",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0063] line 1:12 - 'copy' works with lists, maps, structs, arrays and strings but the type 'i64' was found\n   1 | print(copy(5))\n     |            ^\n  hint: single values are copied on assignment on their own.\n",
+   "stderr": "\n[semantic error E0063] line 2:16 - 'copy' works with lists, maps, structs, arrays and strings but the type 'i64' was found\n   2 |     print(copy(5))\n     |                ^\n  hint: single values are copied on assignment on their own.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#36",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0168] example.me:2:12 - the module 'math' does not hold 'square_root'\n   2 | print(math.square_root(4.0))\n     |            ^~~~~~~~~~~\n  hint: what it holds: sqrt, pow, abs, abs_int, floor, ceil, round, trunc, round_to, min, max, min_int, max_int, sin, cos, tan, asin, acos, atan, atan2, to_radians, to_degrees, log, log10, log2, exp, gcd, lcm, is_nan, is_inf, format_float, format_int, pi, e\n",
+   "stderr": "\n[semantic error E0168] example.me:4:16 - the module 'math' does not hold 'square_root'\n   4 |     print(math.square_root(4.0))\n     |                ^~~~~~~~~~~\n  hint: what it holds: sqrt, pow, abs, abs_int, floor, ceil, round, trunc, round_to, min, max, min_int, max_int, sin, cos, tan, asin, acos, atan, atan2, to_radians, to_degrees, log, log10, log2, exp, gcd, lcm, is_nan, is_inf, format_float, format_int, pi, e\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#37",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[lexical error E0005] line 1:11 - the '..' operator was removed from the language: use \"+\" between two strings, or a comma inside print\n   1 | print(\"a\" .. \"b\")\n     |           ^~\n  hint: \"the number \" + str(5) or print(\"the number \", 5)\n",
+   "stderr": "\n[lexical error E0005] line 2:15 - the '..' operator was removed from the language: use \"+\" between two strings, or a comma inside print\n   2 |     print(\"a\" .. \"b\")\n     |               ^~\n  hint: \"the number \" + str(5) or print(\"the number \", 5)\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#38",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[lexical error E0007] line 1:7 - an unclosed double quote\n   1 | print(\"mrhba)\n     |       ^~~~~~~\n  hint: add a \" at the end of the text.\n",
+   "stderr": "\n[lexical error E0007] line 2:11 - an unclosed double quote\n   2 |     print(\"mrhba)\n     |           ^~~~~~~\n  hint: add a \" at the end of the text.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#39",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[syntax error E0024] line 1:8 - an incomplete expression: expected a value but found the end of the line\n   1 | x = 1 +\n     |        ^\n  hint: complete the expression with a value or a variable (after '=' or '+', say).\n",
+   "stderr": "\n[syntax error E0024] line 2:12 - an incomplete expression: expected a value but found the end of the line\n   2 |     x = 1 +\n     |            ^\n  hint: complete the expression with a value or a variable (after '=' or '+', say).\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#40",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0090] example.me:2:5 - 'math' is an imported module, not a value\n   2 | x = math\n     |     ^~~~\n  hint: write what you want from it after the dot: math.name or math.function(...)\n",
+   "stderr": "\n[semantic error E0090] example.me:4:9 - 'math' is an imported module, not a value\n   4 |     x = math\n     |         ^~~~\n  hint: write what you want from it after the dot: math.name or math.function(...)\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#41",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0156] line 1:3 - the type 'i64' does not take item types in brackets\n   1 | x i64[str] = 1\n     |   ^~~\n  hint: the brackets are for containers and pointers only: list[i64] map[str, i64] array[i64, 3] pointer[i64]\n",
+   "stderr": "\n[semantic error E0156] line 2:7 - the type 'i64' does not take item types in brackets\n   2 |     x i64[str] = 1\n     |       ^~~\n  hint: the brackets are for containers and pointers only: list[i64] map[str, i64] array[i64, 3] pointer[i64]\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#42",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0146] line 4:17 - the comparison '<' is not supported for the type 'color'\n   4 | print(color.red < color.green)\n     |                 ^\n  hint: declare 'impl Comparable' in the type's definition and define  func <(a color, b color) bool\n",
+   "stderr": "\n[semantic error E0146] line 4:13 - the comparison '<' is not supported for the type 'list[i64]'\n   4 |     print(a < b)\n     |             ^\n  hint: lists, arrays, maps and optional values have no order: compare their items one by one.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#43",
@@ -520,55 +574,61 @@
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0165] line 3:1 - the struct 'point' is already defined (line 1)\n   3 | struct point:\n     | ^\n  hint: struct names are unique in the whole program even when they are defined inside different functions; pick another name.\n",
+   "stderr": "\n[semantic error E0583] line 1:1 - the program has no  func main()\n   1 | struct point:\n     | ^\n  hint: the program starts at 'main': write  func main():  and put the statements in it. scripts/migrate_0_20.py converts a program written for 0.19.\n\n[semantic error E0165] line 3:1 - the struct 'point' is already defined (line 1)\n   3 | struct point:\n     | ^\n  hint: struct names are unique in the whole program even when they are defined inside different functions; pick another name.\n\ncould not finish: 2 errors found.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#44",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0229] line 1:9 - cannot compare the different types 'i64' and 'str'\n   1 | print(1 == \"1\")\n     |         ^~\n",
+   "stderr": "\n[semantic error E0229] line 2:13 - cannot compare the different types 'i64' and 'str'\n   2 |     print(1 == \"1\")\n     |             ^~\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#45",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0187] line 1:5 - every item of the list must be of the same type (expected 'i64' and found 'str')\n   1 | q = [1, \"two\", 3]\n     |     ^\n",
+   "stderr": "\n[semantic error E0187] line 2:9 - every item of the list must be of the same type (expected 'i64' and found 'str')\n   2 |     q = [1, \"two\", 3]\n     |         ^\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#46",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0143] line 1:19 - the array is declared with size 3 but the value holds 2 items\n   1 | m array[i64, 3] = [1, 2]\n     |                   ^\n  hint: how many items are in the brackets must equal the size written in the type.\n",
+   "stderr": "\n[semantic error E0143] line 2:23 - the array is declared with size 3 but the value holds 2 items\n   2 |     m array[i64, 3] = [1, 2]\n     |                       ^\n  hint: how many items are in the brackets must equal the size written in the type.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#47",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
    "tags": [
-    "for"
+    "func"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0232] line 2:5 - the loop variable 'z' was defined earlier with the type 'str' and cannot take items of type 'i64'\n   2 | for z in range(0, 3):\n     |     ^\n  hint: pick another name for the loop variable.\n",
+   "stderr": "\n[semantic error E0232] line 3:10 - the loop variable 'z' was defined earlier with the type 'str' and cannot take items of type 'i64'\n   3 |     loop z in range(0, 3):\n     |          ^\n  hint: pick another name for the loop variable.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#48",
@@ -579,165 +639,191 @@
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0166] line 3:10 - the struct 'node' holds itself by value in the field 'next' (its size would be infinite)\n   3 |     next node\n     |          ^~~~\n  hint: to refer to a struct of the same type use pointer[node], and for several of them list[node].\n",
+   "stderr": "\n[semantic error E0583] line 1:1 - the program has no  func main()\n   1 | struct node:\n     | ^\n  hint: the program starts at 'main': write  func main():  and put the statements in it. scripts/migrate_0_20.py converts a program written for 0.19.\n\n[semantic error E0166] line 3:10 - the struct 'node' holds itself by value in the field 'next' (its size would be infinite)\n   3 |     next node\n     |          ^~~~\n  hint: to refer to a struct of the same type use pointer[node], and for several of them list[node].\n\ncould not finish: 2 errors found.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#49",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0171] line 1:12 - argument number 1 to 'join' must be a list of strings but the type 'list[i64]' was found\n   1 | print(join([1, 2], \",\"))\n     |            ^\n  hint: convert the items into strings first with str() and add them to a list of strings.\n",
+   "stderr": "\n[semantic error E0171] line 2:16 - argument number 1 to 'join' must be a list of strings but the type 'list[i64]' was found\n   2 |     print(join([1, 2], \",\"))\n     |                ^\n  hint: convert the items into strings first with str() and add them to a list of strings.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#50",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0042] line 2:1 - 'append' only works with lists but 'n' is of type 'str'\n   2 | append(n, \"s\")\n     | ^\n",
+   "stderr": "\n[semantic error E0042] line 3:5 - 'append' only works with lists but 'n' is of type 'str'\n   3 |     append(n, \"s\")\n     |     ^\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#51",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
    "tags": [
-    "for"
+    "func"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0192] line 1:23 - the step of 'range' cannot be zero\n   1 | for z in range(0, 10, 0):\n     |                       ^\n  hint: use a positive step to count up, or a negative one to count down.\n",
+   "stderr": "\n[semantic error E0192] line 2:28 - the step of 'range' cannot be zero\n   2 |     loop z in range(0, 10, 0):\n     |                            ^\n  hint: use a positive step to count up, or a negative one to count down.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/catalog.md#52",
    "title": "فهرس رسائل الأخطاء والتحذيرات",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0068] line 1:5 - 'print' is a command, not a function that returns a value\n   1 | x = print(\"a\")\n     |     ^~~~~\n  hint: use it as a statement of its own only.\n",
+   "stderr": "\n[semantic error E0068] line 2:9 - 'print' is a command, not a function that returns a value\n   2 |     x = print(\"a\")\n     |         ^~~~~\n  hint: use it as a statement of its own only.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#1",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0226] line 1:14 - cannot add 'str' and 'i64' with '+': the two types differ and there is no automatic conversion\n   1 | print(\"age \" + 30)\n     |              ^\n  hint: convert the value explicitly so both sides are strings: \"the number \" + str(5)   or separate the values with a comma inside print: print(\"the number \", 5)\n",
+   "stderr": "\n[semantic error E0226] line 2:18 - cannot add 'str' and 'i64' with '+': the two types differ and there is no automatic conversion\n   2 |     print(\"age \" + 30)\n     |                  ^\n  hint: convert the value explicitly so both sides are strings: \"the number \" + str(5)   or separate the values with a comma inside print: print(\"the number \", 5)\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#2",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "age 30\nage 30\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#3",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[syntax error E0019] line 2:9 - the line ended abruptly: expected ':'\n   2 | if x > 2\n     |         ^\n  hint: did you forget the ':' at the end of the condition line?\n",
+   "stderr": "\n[syntax error E0019] line 5:13 - the line ended abruptly: expected ':'\n   5 |     if x > 2\n     |             ^\n  hint: did you forget the ':' at the end of the condition line?\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#4",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#5",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[lexical error E0006] line 3:1 - the indentation (2) does not match any earlier level\n   3 |   print(2)\n     | ^~\n  hint: to come back to an earlier block use exactly the same number of spaces it has (the levels open now: 4 or 0).\n",
+   "stderr": "\n[lexical error E0006] line 4:1 - the indentation (6) does not match any earlier level\n   4 |       print(2)\n     | ^~~~~~\n  hint: to come back to an earlier block use exactly the same number of spaces it has (the levels open now: 8 or 4 or 0).\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#6",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "1\n2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#7",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0138] line 2:7 - the variable 'count_' is not defined in this scope\n   2 | print(count_)\n     |       ^~~~~~\n  hint: did you mean 'counter'?\n",
+   "stderr": "\n[semantic error E0138] line 4:11 - the variable 'count_' is not defined in this scope\n   4 |     print(count_)\n     |           ^~~~~~\n  hint: did you mean 'counter'?\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#8",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#9",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0408] line 2:1 - cannot assign a value of type 'str' to the variable 'x' of type 'i64'\n   2 | x = \"one\"\n     | ^\n  hint: strings are not turned into numbers on their own.\n",
+   "stderr": "\n[semantic error E0408] line 3:5 - cannot assign a value of type 'str' to the variable 'x' of type 'i64'\n   3 |     x = \"one\"\n     |     ^\n  hint: strings are not turned into numbers on their own.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#10",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "1 one\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#11",
@@ -748,9 +834,9 @@
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0125] line 1:7 - the function or struct 'twice' is not defined\n   1 | print(twice(2))\n     |       ^~~~~\n  hint: did you mean 'slice'?\n",
+   "stderr": "\n[semantic error E0125] line 1:14 - the function or struct 'twice' is not defined\n   1 | const four = twice(2)\n     |              ^~~~~\n  hint: did you mean 'slice'?\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#12",
@@ -763,147 +849,167 @@
    "stdout": "4\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#13",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "[runtime error E0321] line 2:8 - the index 3 is out of bounds (the size is 3)\n  print(q[3])\n",
+   "stderr": "[runtime error E0321] line 3:12 - the index 3 is out of bounds (the size is 3)\n      print(q[3])\n",
    "exit": 3,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#14",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#15",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "[runtime error E0337] line 2:8 - the key 'Alice' is not in the map\n  print(z[\"Alice\"])\n",
+   "stderr": "[runtime error E0337] line 3:12 - the key 'Alice' is not in the map\n      print(z[\"Alice\"])\n",
    "exit": 3,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#16",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
    "tags": [
+    "func",
     "for"
    ],
    "flags": [],
    "stdout": "no age for Alice\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#17",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "[runtime error E0403] line 2:10 - division by zero\n  print(10 / b)\n",
+   "stderr": "[runtime error E0403] line 3:14 - division by zero\n      print(10 / b)\n",
    "exit": 3,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#18",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "no division by zero\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#19",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0463] line 1:9 - the fraction literal 2.5 where an integer 'i64' is expected\n   1 | x i64 = 2.5\n     |         ^\n  hint: write an integer, or convert with a rounding: math.round(...)\n",
+   "stderr": "\n[semantic error E0463] line 2:13 - the fraction literal 2.5 where an integer 'i64' is expected\n   2 |     x i64 = 2.5\n     |             ^\n  hint: write an integer, or convert with a rounding: math.round(...)\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#20",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "2 2.5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#21",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0399] line 1:7 - 'parse(...)' returns a value and an error: take them both\n   1 | print(parse(\"three\", i64) + 1)\n     |       ^~~~~\n  hint: write  value, err = parse(...)  and then  if err != nil:  (or  match err), or drop the error on purpose with  value, _ = parse(...)\n",
+   "stderr": "\n[semantic error E0399] line 2:11 - 'parse(...)' returns a value and an error: take them both\n   2 |     print(parse(\"three\", i64) + 1)\n     |           ^~~~~\n  hint: write  value, err = parse(...)  and then  if err != nil:  (or  match err), or drop the error on purpose with  value, _ = parse(...)\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#22",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "1\n3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#23",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0397] example.me:2:4 - the result of 'fs.write_file(...)' may be an error and is dropped\n   2 | fs.write_file(\"out.txt\", \"line\\n\")\n     |    ^~~~~~~~~~~~~\n  hint: write  err = fs.write_file(...)  and then  if err != nil:  (or  match err), or drop the error on purpose with  _ = fs.write_file(...)\n",
+   "stderr": "\n[semantic error E0397] example.me:4:8 - the result of 'fs.write_file(...)' may be an error and is dropped\n   4 |     fs.write_file(\"out.txt\", \"line\\n\")\n     |        ^~~~~~~~~~~~~\n  hint: write  err = fs.write_file(...)  and then  if err != nil:  (or  match err), or drop the error on purpose with  _ = fs.write_file(...)\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#24",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "line\na second line\n\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#25",
@@ -916,7 +1022,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0246] line 4:16 - the returned value's type 'error' does not match the declared return type 'i64' of the function 'aqra_count'\n   4 |         return err\n     |                ^\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#26",
@@ -929,7 +1035,7 @@
    "stdout": "5 -1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#27",
@@ -942,7 +1048,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0266] line 1:1 - the function 'sign_text' may end without returning a value\n   1 | func sign_text(x i64) str:\n     | ^~~~~~~~~\n  hint: add 'return value' at the end of the function and on every path through the conditions.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#28",
@@ -955,106 +1061,114 @@
    "stdout": "not positive\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#29",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0147] line 1:14 - comparing lists, arrays, maps and structs directly is not supported\n   1 | print([1, 2] == [1, 2])\n     |              ^~\n  hint: compare the items one by one (like a[0] == b[0]), or declare 'impl Equatable' in the struct's definition so '==' is derived.\n",
+   "stderr": "\n[semantic error E0147] line 2:18 - comparing lists, arrays, maps and structs directly is not supported\n   2 |     print([1, 2] == [1, 2])\n     |                  ^~\n  hint: compare the items one by one (like a[0] == b[0]). the comparison of a struct is derived, and of a list, an array or a map it is not.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#30",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
    "tags": [
-    "for"
+    "func"
    ],
    "flags": [],
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#31",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
    "tags": [
-    "free"
+    "free",
+    "func"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "[runtime error E0349] line 3:1 - freeing a pointer whose value is nil (was it freed before?)\n  free(m)\n",
+   "stderr": "[runtime error E0349] line 4:5 - freeing a pointer whose value is nil (was it freed before?)\n      free(m)\n",
    "exit": 3,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#32",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
    "tags": [
-    "free"
+    "free",
+    "func"
    ],
    "flags": [],
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#33",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0414] line 1:5 - 'alloc_raw' is only written inside a 'danger' region\n   1 | m = alloc_raw(i64, 2)\n     |     ^~~~~~~~~\n  hint: put it in a  danger:  block, or in a function defined with  danger func ...\n",
+   "stderr": "\n[semantic error E0414] line 2:9 - 'alloc_raw' is only written inside a 'danger' region\n   2 |     m = alloc_raw(i64, 2)\n     |         ^~~~~~~~~\n  hint: put it in a  danger:  block, or in a function defined with  danger func ...\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/errors/common.md#34",
    "title": "الأخطاء الشائعة: السبب والإصلاح",
    "topic": "errors",
    "tags": [
-    "free"
+    "free",
+    "func"
    ],
    "flags": [],
    "stdout": "[0, 5]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/02-types.md#1",
    "title": "الأنواع",
    "topic": "language",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "3.5 [meem, noon] [1, 2] [9, 2]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/02-types.md#2",
    "title": "الأنواع",
    "topic": "language",
    "tags": [
-    "func",
-    "for"
+    "func"
    ],
    "flags": [],
    "stdout": "60\nnil -1 nil\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/02-types.md#3",
@@ -1063,14 +1177,13 @@
    "tags": [
     "free",
     "struct",
-    "func",
-    "for"
+    "func"
    ],
    "flags": [],
    "stdout": "4\nnil\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/02-types.md#4",
@@ -1078,14 +1191,13 @@
    "topic": "language",
    "tags": [
     "free",
-    "func",
-    "for"
+    "func"
    ],
    "flags": [],
    "stdout": "3 2 (outside: 2, rest: 1) 2\n3.0\n4.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/02-types.md#5",
@@ -1099,7 +1211,7 @@
    "stdout": "12.5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/02-types.md#6",
@@ -1111,22 +1223,23 @@
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0179] line 7:13 - the argument for the parameter 'm' in the function 'speed' must be of type 'struct Metre' but 'struct Second' was passed\n   7 | print(speed(Second(8.0), Metre(100.0)))\n     |             ^\n  hint: 'Metre' and 'Second' are two different structs even when their fields match: a struct's type is its name, not the shape of its fields. Build the value with Metre(...).\n",
+   "stderr": "\n[semantic error E0179] line 9:17 - the argument for the parameter 'm' in the function 'speed' must be of type 'struct Metre' but 'struct Second' was passed\n   9 |     print(speed(Second(8.0), Metre(100.0)))\n     |                 ^\n  hint: 'Metre' and 'Second' are two different structs even when their fields match: a struct's type is its name, not the shape of its fields. Build the value with Metre(...).\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/02-types.md#7",
    "title": "الأنواع",
    "topic": "language",
    "tags": [
-    "free"
+    "free",
+    "func"
    ],
    "flags": [],
    "stdout": "Hello | مرحبا بالعالم | 你好世界 | 🌍🚀\n13 25 4 12\nHello / مرحبا بالعالم 21\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/02-types.md#8",
@@ -1134,68 +1247,79 @@
    "topic": "language",
    "tags": [
     "free",
+    "func",
     "slice"
    ],
    "flags": [],
    "stdout": "7 7 109 4 [meem: ]\n7 meem: 3\n255 10 17\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/02-types.md#9",
    "title": "الأنواع",
    "topic": "language",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0408] line 2:1 - cannot assign a value of type 'str' to the variable 'x' of type 'i64'\n   2 | x = \"text\"\n     | ^\n  hint: strings are not turned into numbers on their own.\n",
+   "stderr": "\n[semantic error E0408] line 3:5 - cannot assign a value of type 'str' to the variable 'x' of type 'i64'\n   3 |     x = \"text\"\n     |     ^\n  hint: strings are not turned into numbers on their own.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/03-expressions.md#1",
    "title": "التعابير",
    "topic": "language",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "14 -3 -1 0.5\nab true 2 16\ntrue\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/03-expressions.md#2",
    "title": "التعابير",
    "topic": "language",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "32 riyals\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/03-expressions.md#3",
    "title": "التعابير",
    "topic": "language",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0226] line 1:14 - cannot add 'str' and 'i64' with '+': the two types differ and there is no automatic conversion\n   1 | print(\"age \" + 30)\n     |              ^\n  hint: convert the value explicitly so both sides are strings: \"the number \" + str(5)   or separate the values with a comma inside print: print(\"the number \", 5)\n",
+   "stderr": "\n[semantic error E0226] line 2:18 - cannot add 'str' and 'i64' with '+': the two types differ and there is no automatic conversion\n   2 |     print(\"age \" + 30)\n     |                  ^\n  hint: convert the value explicitly so both sides are strings: \"the number \" + str(5)   or separate the values with a comma inside print: print(\"the number \", 5)\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/03-expressions.md#4",
    "title": "التعابير",
    "topic": "language",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "[runtime error E0321] line 2:8 - the index 5 is out of bounds (the size is 2)\n  print(q[5])\n",
+   "stderr": "[runtime error E0321] line 3:12 - the index 5 is out of bounds (the size is 2)\n      print(q[5])\n",
    "exit": 3,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/04-statements.md#1",
@@ -1203,42 +1327,69 @@
    "topic": "language",
    "tags": [
     "closure",
-    "func",
-    "for"
+    "func"
    ],
    "flags": [],
    "stdout": "sum = 12\nb\na\nfirst\nsecond\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/04-statements.md#2",
    "title": "العبارات",
    "topic": "language",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
+   "flags": [],
+   "stdout": "2\n",
+   "stderr": "",
+   "exit": 0,
+   "version": "0.20.1"
+  },
+  {
+   "path": "docs/handbook/language/04-statements.md#3",
+   "title": "العبارات",
+   "topic": "language",
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[syntax error E0019] line 1:8 - the line ended abruptly: expected ':'\n   1 | if true\n     |        ^\n  hint: did you forget the ':' at the end of the condition line?\n",
+   "stderr": "\n[syntax error E0019] line 4:12 - the line ended abruptly: expected ':'\n   4 |     if true\n     |            ^\n  hint: did you forget the ':' at the end of the condition line?\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/05-functions.md#1",
    "title": "الدوال",
    "topic": "language",
    "tags": [
-    "func",
-    "for"
+    "struct",
+    "func"
+   ],
+   "flags": [],
+   "stdout": "6\n",
+   "stderr": "",
+   "exit": 0,
+   "version": "0.20.1"
+  },
+  {
+   "path": "docs/handbook/language/05-functions.md#2",
+   "title": "الدوال",
+   "topic": "language",
+   "tags": [
+    "func"
    ],
    "flags": [],
    "stdout": "9 42 3628800\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
-   "path": "docs/handbook/language/05-functions.md#2",
+   "path": "docs/handbook/language/05-functions.md#3",
    "title": "الدوال",
    "topic": "language",
    "tags": [
@@ -1249,10 +1400,10 @@
    "stdout": "10 49 81\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
-   "path": "docs/handbook/language/05-functions.md#3",
+   "path": "docs/handbook/language/05-functions.md#4",
    "title": "الدوال",
    "topic": "language",
    "tags": [
@@ -1264,10 +1415,10 @@
    "stdout": "10 -1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
-   "path": "docs/handbook/language/05-functions.md#4",
+   "path": "docs/handbook/language/05-functions.md#5",
    "title": "الدوال",
    "topic": "language",
    "tags": [
@@ -1275,48 +1426,51 @@
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0125] line 1:7 - the function or struct 'twice' is not defined\n   1 | print(twice(2))\n     |       ^~~~~\n  hint: did you mean 'slice'?\n",
+   "stderr": "\n[semantic error E0565] line 2:5 - the parameter 'x' is read-only and '+=' changes it\n   2 |     x += 1\n     |     ^\n  hint: if the change is meant for the caller write it a reference: x &i64 in the signature and &value at the call site. And if it is a working variable take a local copy: m = x.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/06-structs.md#1",
    "title": "الهياكل",
    "topic": "language",
    "tags": [
-    "struct"
+    "struct",
+    "func"
    ],
    "flags": [],
    "stdout": "point { x: 3, y: 4 } 10 point { x: 1, y: 7 } point { x: 5, y: 0 }\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/06-structs.md#2",
    "title": "الهياكل",
    "topic": "language",
    "tags": [
-    "struct"
+    "struct",
+    "func"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0425] line 3:5 - the struct 'point' has only 1 field, got 2 values\n   3 | a = point(1, 2)\n     |     ^~~~~\n  hint: the fields: x\n",
+   "stderr": "\n[semantic error E0425] line 5:9 - the struct 'point' has only 1 field, got 2 values\n   5 |     a = point(1, 2)\n     |         ^~~~~\n  hint: the fields: x\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/07-modules.md#1",
    "title": "الوحدات",
    "topic": "language",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "4.0 6 1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/07-modules.md#2",
@@ -1329,7 +1483,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0167] line 1:1 - the module 'no_such_module' does not exist\n   1 | import no_such_module\n     | ^~~~~~\n  note: it was looked for in: the standard library, no_such_module.me, libraries/no_such_module.me\n  hint: check the file's name and that it sits beside this file.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/08-memory.md#1",
@@ -1339,26 +1493,27 @@
     "closure",
     "arena",
     "free",
-    "for"
+    "func"
    ],
    "flags": [],
    "stdout": "12 hello 1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/08-memory.md#2",
    "title": "الذاكرة: المخصصات و`closure`",
    "topic": "language",
    "tags": [
-    "free"
+    "free",
+    "func"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "[runtime error E0349] line 3:1 - freeing a pointer whose value is nil (was it freed before?)\n  free(m)\n",
+   "stderr": "[runtime error E0349] line 4:5 - freeing a pointer whose value is nil (was it freed before?)\n      free(m)\n",
    "exit": 3,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/09-low-level.md#1",
@@ -1366,35 +1521,40 @@
    "topic": "language",
    "tags": [
     "free",
-    "danger"
+    "danger",
+    "func"
    ],
    "flags": [],
    "stdout": "[200, 0, 0, 0] 4 4\n-5 44\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/09-low-level.md#2",
    "title": "الطبقة المنخفضة: `danger` والشرائح والمؤشرات",
    "topic": "language",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0414] line 1:5 - 'alloc_raw' is only written inside a 'danger' region\n   1 | m = alloc_raw(i64, 2)\n     |     ^~~~~~~~~\n  hint: put it in a  danger:  block, or in a function defined with  danger func ...\n",
+   "stderr": "\n[semantic error E0414] line 2:9 - 'alloc_raw' is only written inside a 'danger' region\n   2 |     m = alloc_raw(i64, 2)\n     |         ^~~~~~~~~\n  hint: put it in a  danger:  block, or in a function defined with  danger func ...\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/09-low-level.md#3",
    "title": "الطبقة المنخفضة: `danger` والشرائح والمؤشرات",
    "topic": "language",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0457] line 2:9 - the literal 256 is outside the range of 'u8' (0 to 255)\n   2 | sh[0] = 256\n     |         ^\n  hint: pick a wider type, or write a value inside the range.\n",
+   "stderr": "\n[semantic error E0457] line 3:13 - the literal 256 is outside the range of 'u8' (0 to 255)\n   3 |     sh[0] = 256\n     |             ^\n  hint: pick a wider type, or write a value inside the range.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/10-ffi.md#1",
@@ -1410,7 +1570,7 @@
    "stdout": "1.4142135623730951 4 8\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/10-ffi.md#2",
@@ -1427,7 +1587,7 @@
    "stdout": "0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/10-ffi.md#3",
@@ -1443,7 +1603,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0477] line 4:37 - the struct 'pair' by value in the return type of the extern function 'section_c': Meem does not pass structs to C by value\n   4 | extern func section_c(a i32, b i32) pair as \"div\"\n     |                                     ^~~~\n  hint: pass a pointer to it: pointer[pair], with a C layout (cstruct). And if a C function takes it or returns it by value, write it a small wrapper in C that takes a pointer and writes into it.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/10-ffi.md#4",
@@ -1457,72 +1617,74 @@
    "stdout": "",
    "stderr": "\n[codegen error E0416] line 1:1 - the symbol 'no_such_function_xyz' is not in the library 'm' and not in the C library (the extern declaration of 'odd')\n   1 | extern \"m\" func odd(x f64) f64 as \"no_such_function_xyz\"\n     | ^~~~~~\n  hint: check the C function's name after 'as', and the library's name after 'extern'.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/11-security.md#1",
    "title": "ما يستطيعه برنامج ميم على جهازك",
    "topic": "language",
    "tags": [
-    "danger"
+    "danger",
+    "func"
    ],
    "flags": [],
    "stdout": "",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/12-enums.md#1",
    "title": "التعداد",
    "topic": "language",
    "tags": [
-    "func",
-    "for"
+    "func"
    ],
    "flags": [],
    "stdout": "0: red (0)\n1: green (2)\n2: yellow (1)\n3: red (0)\nyellow red\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/12-enums.md#2",
    "title": "التعداد",
    "topic": "language",
    "tags": [
-    "for",
+    "func",
     "map"
    ],
    "flags": [],
    "stdout": "{seven: 8, one: 7, two: 6} 7\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/12-enums.md#3",
    "title": "التعداد",
    "topic": "language",
    "tags": [
-    "for"
+    "func"
    ],
    "flags": [],
    "stdout": "NotFound 404 2 server_error\nleft = -1\nmiddle = 0\nright = 1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/12-enums.md#4",
    "title": "التعداد",
    "topic": "language",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
    "stderr": "\n[semantic error E0481] line 2:5 - the value of the member 'red' (300) is outside the range of 'u8' (0 to 255)\n   2 |     red = 300\n     |     ^~~\n  hint: widen the enum (enum Name: i64) or make the value smaller.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/12-enums.md#5",
@@ -1535,7 +1697,7 @@
    "stdout": "3.14159\n12.0\n0.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/12-enums.md#6",
@@ -1548,29 +1710,33 @@
    "stdout": "passed:42\nfailed:404\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/12-enums.md#7",
    "title": "التعداد",
    "topic": "language",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0388] line 5:1 - the 'match' on the enum 'Signal' does not name: green\n   5 | match a:\n     | ^~~~~\n  hint: name every member in a 'case', or add  case _:  for the rest.\n",
+   "stderr": "\n[semantic error E0388] line 7:5 - the 'match' on the enum 'Signal' does not name: green\n   7 |     match a:\n     |     ^~~~~\n  hint: name every member in a 'case', or add  case _:  for the rest.\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/13-errors.md#1",
    "title": "معالجة الأخطاء",
    "topic": "language",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "42\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/13-errors.md#2",
@@ -1583,18 +1749,20 @@
    "stdout": "70\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/13-errors.md#3",
    "title": "معالجة الأخطاء",
    "topic": "language",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "-1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/13-errors.md#4",
@@ -1607,18 +1775,20 @@
    "stdout": "42\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/13-errors.md#5",
    "title": "معالجة الأخطاء",
    "topic": "language",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/13-errors.md#6",
@@ -1629,9 +1799,9 @@
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0540] line 6:1 - the error in 'err' is never checked\n   6 | err = store(5)\n     | ^~~\n  hint: write  if err != nil:  (or match err), or pass it on with  return err, or ignore it on purpose with  _  in place of the name\n",
+   "stderr": "\n[semantic error E0540] line 7:5 - the error in 'err' is never checked\n   7 |     err = store(5)\n     |     ^~~\n  hint: write  if err != nil:  (or match err), or pass it on with  return err, or ignore it on purpose with  _  in place of the name\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/13-errors.md#7",
@@ -1645,21 +1815,20 @@
    "stdout": "[0] 1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/13-errors.md#8",
    "title": "معالجة الأخطاء",
    "topic": "language",
    "tags": [
-    "func",
-    "for"
+    "func"
    ],
    "flags": [],
    "stdout": "12 ← 12\ns <- not a number\n99999999999999999999 <- too big to store\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/13-errors.md#9",
@@ -1673,7 +1842,7 @@
    "stdout": "SettingsUnavailable: could not load ← NotFound: /no/such/settings.txt (system number 2: no file or directory by this name)\nNotFound | system number: 2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/13-errors.md#10",
@@ -1687,7 +1856,7 @@
    "stdout": "cleaned up\nfailed: NotFound\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/14-generics.md#1",
@@ -1700,7 +1869,7 @@
    "stdout": "20\n1.5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/14-generics.md#2",
@@ -1713,33 +1882,35 @@
    "stdout": "text\n3.14\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/14-generics.md#3",
    "title": "المعمّم: الدوال والهياكل والتعدادات",
    "topic": "language",
    "tags": [
-    "struct"
+    "struct",
+    "func"
    ],
    "flags": [],
    "stdout": "Oscar 31\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/14-generics.md#4",
    "title": "المعمّم: الدوال والهياكل والتعدادات",
    "topic": "language",
    "tags": [
-    "struct"
+    "struct",
+    "func"
    ],
    "flags": [],
    "stdout": "1 7\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/14-generics.md#5",
@@ -1752,7 +1923,7 @@
    "stdout": "done: 5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/14-generics.md#6",
@@ -1763,10 +1934,10 @@
     "func"
    ],
    "flags": [],
-   "stdout": "true true\n",
+   "stdout": "true true true true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/14-generics.md#7",
@@ -1779,7 +1950,7 @@
    "stdout": "3 a\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/language/14-generics.md#8",
@@ -1787,95 +1958,105 @@
    "topic": "language",
    "tags": [
     "struct",
+    "func",
     "map"
    ],
    "flags": [],
    "stdout": "1 10\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/learn/README.md#1",
    "title": "منهج مقترح للمبتدئ",
    "topic": "learn",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "hello world\nmy age 12 years\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/learn/README.md#2",
    "title": "منهج مقترح للمبتدئ",
    "topic": "learn",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "14 3 3.5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/learn/README.md#3",
    "title": "منهج مقترح للمبتدئ",
    "topic": "learn",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "what is your name? welcome \n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/learn/README.md#4",
    "title": "منهج مقترح للمبتدئ",
    "topic": "learn",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "passing\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/learn/README.md#5",
    "title": "منهج مقترح للمبتدئ",
    "topic": "learn",
    "tags": [
-    "for",
-    "while"
+    "func"
    ],
    "flags": [],
    "stdout": "55\n128\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/learn/README.md#6",
    "title": "منهج مقترح للمبتدئ",
    "topic": "learn",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "[60, 70, 82, 95] 4 3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/learn/README.md#7",
    "title": "منهج مقترح للمبتدئ",
    "topic": "learn",
    "tags": [
-    "for"
+    "func"
    ],
    "flags": [],
    "stdout": "Sarah: 30\nAlice: 25\nMona: 28\n[Sarah, Alice, Mona]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/learn/README.md#8",
@@ -1888,37 +2069,41 @@
    "stdout": "10.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/learn/README.md#9",
    "title": "منهج مقترح للمبتدئ",
    "topic": "learn",
    "tags": [
-    "struct"
+    "struct",
+    "func"
    ],
    "flags": [],
    "stdout": "Lily 91\ntalb { name: Lily, grade: 91 }\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/learn/README.md#10",
    "title": "منهج مقترح للمبتدئ",
    "topic": "learn",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "[apple, banana, grapes] true true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/learn/README.md#11",
    "title": "منهج مقترح للمبتدئ",
    "topic": "learn",
    "tags": [
+    "func",
     "import",
     "for"
    ],
@@ -1926,21 +2111,21 @@
    "stdout": "9.0 3.14\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/learn/README.md#12",
    "title": "منهج مقترح للمبتدئ",
    "topic": "learn",
    "tags": [
-    "import",
-    "for"
+    "func",
+    "import"
    ],
    "flags": [],
    "stdout": "- bread\n- milk\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/learn/README.md#13",
@@ -1949,26 +2134,27 @@
    "tags": [
     "closure",
     "free",
-    "for"
+    "func"
    ],
    "flags": [],
    "stdout": "line 0\nline 1\nline 2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/migration/0.15-to-0.16.md#1",
    "title": "الترحيل من 0.15 إلى 0.16",
    "topic": "migration",
    "tags": [
-    "struct"
+    "struct",
+    "func"
    ],
    "flags": [],
    "stdout": "Oscar 31\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/migration/0.15-to-0.16.md#2",
@@ -1981,7 +2167,7 @@
    "stdout": "done: 5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/migration/0.16-to-0.17.md#1",
@@ -1995,7 +2181,7 @@
    "stdout": "1 3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/migration/0.16-to-0.17.md#2",
@@ -2003,26 +2189,27 @@
    "topic": "migration",
    "tags": [
     "free",
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "3 9\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/migration/0.6-to-0.7.md#1",
    "title": "الترحيل من 0.6 إلى 0.7",
    "topic": "migration",
    "tags": [
-    "for"
+    "func"
    ],
    "flags": [],
    "stdout": "[name0, name1, name2]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/migration/0.6-to-0.7.md#2",
@@ -2031,26 +2218,27 @@
    "tags": [
     "closure",
     "free",
-    "for"
+    "func"
    ],
    "flags": [],
    "stdout": "8\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/migration/0.7-to-0.8.md#1",
    "title": "الترحيل من 0.7 إلى 0.8",
    "topic": "migration",
    "tags": [
-    "struct"
+    "struct",
+    "func"
    ],
    "flags": [],
    "stdout": "[1] point { x: 2, y: 0 }\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/migration/errors.md#1",
@@ -2058,14 +2246,13 @@
    "topic": "migration",
    "tags": [
     "func",
-    "import",
-    "for"
+    "import"
    ],
    "flags": [],
    "stdout": "9 -1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/README.md#1",
@@ -2075,14 +2262,13 @@
     "closure",
     "free",
     "func",
-    "import",
-    "while"
+    "import"
    ],
    "flags": [],
    "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/README.md#2",
@@ -2090,26 +2276,28 @@
    "topic": "stdlib",
    "tags": [
     "free",
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "3 3\n2 true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#1",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
-    "free"
+    "free",
+    "func"
    ],
    "flags": [],
    "stdout": "[7, 0, 0] 3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#2",
@@ -2117,24 +2305,27 @@
    "topic": "stdlib",
    "tags": [
     "free",
-    "danger"
+    "danger",
+    "func"
    ],
    "flags": [],
    "stdout": "5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#3",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "[1, 2]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#4",
@@ -2142,61 +2333,68 @@
    "topic": "stdlib",
    "tags": [
     "closure",
-    "arena"
+    "arena",
+    "func"
    ],
    "flags": [],
    "stdout": "[a, b, c]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#5",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "98\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#6",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "4 4\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#7",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
+    "func",
     "slice"
    ],
    "flags": [],
    "stdout": "meem: \n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#8",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
-    "free"
+    "free",
+    "func"
    ],
    "flags": [],
    "stdout": "[97, 98]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#9",
@@ -2204,48 +2402,54 @@
    "topic": "stdlib",
    "tags": [
     "free",
-    "danger"
+    "danger",
+    "func"
    ],
    "flags": [],
    "stdout": "meem 109\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#10",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
-    "free"
+    "free",
+    "func"
    ],
    "flags": [],
    "stdout": "[0, 3]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#11",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "x = 3, y = 4.5\n",
-   "stderr": "",
-   "exit": 0,
-   "version": "0.19.1"
+   "stdout": "",
+   "stderr": "\n[semantic error E0564] line 2:9 - 'concat' needs an allocator since 0.20.0: it is the allocator form of a form the language already has\n   2 |     n = concat(\"x = \", 3, \", y = \", 4.5)\n     |         ^~~~~~\n  hint: concat(a, b, m) builds a str from an allocator, and a + b from the default; list_of(q, m) builds a list from an allocator, and [ ... ] from the default.\n",
+   "exit": 2,
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#12",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "false false true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#13",
@@ -2254,94 +2458,106 @@
    "tags": [
     "free",
     "danger",
+    "func",
     "pointer"
    ],
    "flags": [],
    "stdout": "1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#14",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "[[1], [2]] [[1, 9], [2]]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#15",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
-    "free"
+    "free",
+    "func"
    ],
    "flags": [],
    "stdout": "text\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#16",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "true false\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#17",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
-    "while"
+    "func"
    ],
    "flags": [],
-   "stdout": "lines: 0\n",
-   "stderr": "",
-   "exit": 0,
-   "version": "0.19.1"
+   "stdout": "",
+   "stderr": "\n[semantic error E0577] line 6:9 - the variable 'x' is assigned and never read\n   6 |         x = read_line()\n     |         ^\n  hint: read it, or drop the value with '_ = ...', or remove the line.\n",
+   "exit": 2,
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#18",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "0.1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#19",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "nil 2 nil\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#20",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "4 nil\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#21",
@@ -2349,26 +2565,28 @@
    "topic": "stdlib",
    "tags": [
     "free",
-    "danger"
+    "danger",
+    "func"
    ],
    "flags": [],
    "stdout": "7\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#22",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
-    "free"
+    "free",
+    "func"
    ],
    "flags": [],
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#23",
@@ -2376,189 +2594,202 @@
    "topic": "stdlib",
    "tags": [
     "free",
-    "danger"
+    "danger",
+    "func"
    ],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0440] line 3:15 - argument number 1 to 'len' is of type 'str?' and may be nil\n   3 |     print(len(from_c_str(e)))\n     |               ^\n  hint: the value may be nil: check it first with  if x != nil:  (inside the block it has its own type), or give it a value before using it\n",
+   "stderr": "\n[semantic error E0440] line 4:19 - argument number 1 to 'len' is of type 'str?' and may be nil\n   4 |         print(len(from_c_str(e)))\n     |                   ^\n  hint: the value may be nil: check it first with  if x != nil:  (inside the block it has its own type), or give it a value before using it\n",
    "exit": 2,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#24",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "true false\n",
+   "stdout": "-30000\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#25",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "-30000\n",
+   "stdout": "2000000000\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#26",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "2000000000\n",
+   "stdout": "100 255\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#27",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "100 255\n",
+   "stdout": "[1, 2, 3, 4]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#28",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "[1, 2, 3, 4]\n",
+   "stdout": "a - b - c\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#29",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "a - b - c\n",
+   "stdout": "[a, b]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#30",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "[a, b]\n",
+   "stdout": "5 3 1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#31",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "arena",
+    "func"
+   ],
    "flags": [],
-   "stdout": "5 3 1\n",
+   "stdout": "[1, 2, 3]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#32",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
-    "arena"
+    "func"
    ],
    "flags": [],
-   "stdout": "[1, 2, 3]\n",
+   "stdout": "meem meem\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#33",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "free",
+    "func"
+   ],
    "flags": [],
-   "stdout": "meem meem\n",
+   "stdout": "42\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#34",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
-    "free"
+    "func",
+    "for"
    ],
    "flags": [],
-   "stdout": "42\n",
-   "stderr": "",
-   "exit": 0,
-   "version": "0.19.1"
+   "stdout": "before\n",
+   "stderr": "[runtime error] line 3:5 - stopped here\n      panic(\"stopped here\")\n",
+   "exit": 3,
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#35",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
-    "for"
+    "func"
    ],
    "flags": [],
-   "stdout": "before\n",
-   "stderr": "[runtime error] line 2:1 - stopped here\n  panic(\"stopped here\")\n",
-   "exit": 3,
-   "version": "0.19.1"
+   "stdout": "43 -1\n",
+   "stderr": "",
+   "exit": 0,
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#36",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "43 -1\n",
+   "stdout": "x = 3 [1, 2] true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#37",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
-   "flags": [],
-   "stdout": "x = 3 [1, 2] true\n",
-   "stderr": "",
-   "exit": 0,
-   "version": "0.19.1"
-  },
-  {
-   "path": "docs/handbook/stdlib/builtins.md#38",
-   "title": "المدمجات",
-   "topic": "stdlib",
    "tags": [
-    "for"
+    "func"
    ],
    "flags": [],
    "stdout": "0\n1\n2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
-   "path": "docs/handbook/stdlib/builtins.md#39",
+   "path": "docs/handbook/stdlib/builtins.md#38",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
@@ -2573,1081 +2804,1172 @@
    "stdout": "[97, 98, 99]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
+  },
+  {
+   "path": "docs/handbook/stdlib/builtins.md#39",
+   "title": "المدمجات",
+   "topic": "stdlib",
+   "tags": [
+    "func"
+   ],
+   "flags": [],
+   "stdout": "[nil]\n",
+   "stderr": "",
+   "exit": 0,
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#40",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "[nil]\n",
+   "stdout": "{b: 2} [10, 30]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#41",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "{b: 2} [10, 30]\n",
+   "stdout": "a dog and a dog\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#42",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "arena",
+    "func"
+   ],
    "flags": [],
-   "stdout": "a dog and a dog\n",
+   "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#43",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
-    "arena"
+    "func"
    ],
    "flags": [],
-   "stdout": "2\n",
+   "stdout": "[3, 2, 1]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#44",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "[3, 2, 1]\n",
+   "stdout": "8 4 1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#45",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
-   "flags": [],
-   "stdout": "8 4 1\n",
-   "stderr": "",
-   "exit": 0,
-   "version": "0.19.1"
-  },
-  {
-   "path": "docs/handbook/stdlib/builtins.md#46",
-   "title": "المدمجات",
-   "topic": "stdlib",
    "tags": [
     "free",
     "danger",
+    "func",
     "slice"
    ],
    "flags": [],
    "stdout": "[0, 0, 9]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
+  },
+  {
+   "path": "docs/handbook/stdlib/builtins.md#46",
+   "title": "المدمجات",
+   "topic": "stdlib",
+   "tags": [
+    "func"
+   ],
+   "flags": [],
+   "stdout": "[1, 2, 3] [a, b]\n",
+   "stderr": "",
+   "exit": 0,
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#47",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "struct",
+    "func"
+   ],
    "flags": [],
-   "stdout": "[1, 2, 3] [a, b]\n",
+   "stdout": "Mona 25\nAlice 30\nSarah 30\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#48",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
-    "struct",
-    "func",
-    "for"
+    "func"
    ],
    "flags": [],
-   "stdout": "Mona 25\nAlice 30\nSarah 30\n",
+   "stdout": "[a, b, , c]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#49",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "[a, b, , c]\n",
+   "stdout": "true false\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#50",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "true false\n",
+   "stdout": "120.5true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#51",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "free",
+    "func"
+   ],
    "flags": [],
-   "stdout": "120.5true\n",
+   "stdout": "meem\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#52",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
-    "free"
+    "func"
    ],
    "flags": [],
-   "stdout": "meem\n",
+   "stdout": "world|hello\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#53",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "free",
+    "func"
+   ],
    "flags": [],
-   "stdout": "world|hello\n",
+   "stdout": "no leak\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#54",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "hello|llo\n",
+   "stdout": "[text]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#55",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
-    "free"
+    "free",
+    "func"
    ],
    "flags": [],
-   "stdout": "no leak\n",
+   "stdout": "4\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#56",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "[text]\n",
+   "stdout": "65535\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#57",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
-    "free"
+    "func"
    ],
    "flags": [],
-   "stdout": "4\n",
+   "stdout": "4000000000\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#58",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "65535\n",
+   "stdout": "9223372036854775807\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#59",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "danger",
+    "func"
+   ],
    "flags": [],
-   "stdout": "4000000000\n",
+   "stdout": "7\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#60",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "9223372036854775807\n",
+   "stdout": "MEEM MEEM\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#61",
    "title": "المدمجات",
    "topic": "stdlib",
    "tags": [
-    "danger"
+    "func"
    ],
    "flags": [],
-   "stdout": "7\n",
+   "stdout": "[1, 2]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#62",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "MEEM MEEM\n",
+   "stdout": "44 65535\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#63",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "[1, 2]\n",
+   "stdout": "-128 4\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#64",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
-   "stdout": "44 65535\n",
+   "stdout": "0 -9223372036854775808\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#65",
    "title": "المدمجات",
    "topic": "stdlib",
-   "tags": [],
-   "flags": [],
-   "stdout": "-128 4\n",
-   "stderr": "",
-   "exit": 0,
-   "version": "0.19.1"
-  },
-  {
-   "path": "docs/handbook/stdlib/builtins.md#66",
-   "title": "المدمجات",
-   "topic": "stdlib",
-   "tags": [],
-   "flags": [],
-   "stdout": "0 -9223372036854775808\n",
-   "stderr": "",
-   "exit": 0,
-   "version": "0.19.1"
-  },
-  {
-   "path": "docs/handbook/stdlib/builtins.md#67",
-   "title": "المدمجات",
-   "topic": "stdlib",
-   "tags": [],
+   "tags": [
+    "func"
+   ],
    "flags": [],
    "stdout": "255\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/collections.md#1",
    "title": "الوحدة `collections`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/collections.md#2",
    "title": "الوحدة `collections`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/collections.md#3",
    "title": "الوحدة `collections`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/collections.md#4",
    "title": "الوحدة `collections`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/collections.md#5",
    "title": "الوحدة `collections`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/collections.md#6",
    "title": "الوحدة `collections`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/collections.md#7",
    "title": "الوحدة `collections`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/collections.md#8",
    "title": "الوحدة `collections`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#1",
    "title": "الوحدة `fs`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
-   "stdout": "23 characters\ncould not read: NotFound: missing.txt (system number 2: no file or directory by this name)\n",
-   "stderr": "",
-   "exit": 0,
-   "version": "0.19.1"
+   "stdout": "",
+   "stderr": "\n[semantic error E0577] example.me:11:5 - the variable 'ghayb' is assigned and never read\n  11 |     ghayb, e = fs.read_file(\"missing.txt\")\n     |     ^~~~~\n  hint: read it, or drop the value with '_ = ...', or remove the line.\n",
+   "exit": 2,
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#2",
    "title": "الوحدة `fs`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "fallback\ncould not write: NotFound: no_dir/out.txt (system number 2: no file or directory by this name)\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#3",
    "title": "الوحدة `fs`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "first event\nsecond event\n\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#4",
    "title": "الوحدة `fs`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "false\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#5",
    "title": "الوحدة `fs`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "true false false\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#6",
    "title": "الوحدة `fs`",
    "topic": "stdlib",
    "tags": [
-    "import",
-    "for"
+    "func",
+    "import"
    ],
    "flags": [],
    "stdout": "- bread\n- milk\n- dates\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#7",
    "title": "الوحدة `fs`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
-   "stdout": "[a.png, b.png]\nnot a directory: NotADirectory: images/a.png (system number 20: not a directory)\n",
-   "stderr": "",
-   "exit": 0,
-   "version": "0.19.1"
+   "stdout": "",
+   "stderr": "\n[semantic error E0577] example.me:17:5 - the variable 'x' is assigned and never read\n  17 |     x, e = fs.list_dir(\"images/a.png\")\n     |     ^\n  hint: read it, or drop the value with '_ = ...', or remove the line.\n",
+   "exit": 2,
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#8",
    "title": "الوحدة `fs`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "a second time: AlreadyExists: out (system number 17: it already exists)\nwithout the parent: NotFound: no/sub (system number 2: no file or directory by this name)\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#9",
    "title": "الوحدة `fs`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "false\na second time: NotFound: temp.txt (system number 2: no file or directory by this name)\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#1",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "4.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#2",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "1.4142135623730951\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#3",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "1024.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#4",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "3.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#5",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "2.5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#6",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "7\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#7",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#8",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "-3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#9",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#10",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "-2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#11",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#12",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "-3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#13",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#14",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#15",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "-3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#16",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "3.14\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#17",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "3.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#18",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "1.5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#19",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "2.5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#20",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "-4\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#21",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#22",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "0.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#23",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "1.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#24",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "0.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#25",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "1.5707963267948966\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#26",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "0.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#27",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "0.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#28",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "0.7853981633974483\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#29",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "3.141592653589793\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#30",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "180.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#31",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "0.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#32",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "2.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#33",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "3.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#34",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "1.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#35",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "6\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#36",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#37",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "12\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#38",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "false\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#39",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "false\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#40",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#41",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import",
     "for"
    ],
@@ -3655,13 +3977,14 @@
    "stdout": "3.14\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#42",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import",
     "for"
    ],
@@ -3669,13 +3992,14 @@
    "stdout": "2.000\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#43",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import",
     "for"
    ],
@@ -3683,13 +4007,14 @@
    "stdout": "-1234.6\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#44",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import",
     "for"
    ],
@@ -3697,13 +4022,14 @@
    "stdout": "0.12\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#45",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import",
     "for"
    ],
@@ -3711,13 +4037,14 @@
    "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#46",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import",
     "for"
    ],
@@ -3725,13 +4052,14 @@
    "stdout": "00042\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#47",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import",
     "for"
    ],
@@ -3739,13 +4067,14 @@
    "stdout": "-007\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#48",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import",
     "for"
    ],
@@ -3753,13 +4082,14 @@
    "stdout": "123456\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#49",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import",
     "for"
    ],
@@ -3767,13 +4097,14 @@
    "stdout": "[   7] 0007\n[  42] 0042\n[1234] 1234\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#50",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import",
     "for"
    ],
@@ -3781,13 +4112,14 @@
    "stdout": "3.14159 18.85\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/math.md#51",
    "title": "الوحدة `math`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import",
     "for"
    ],
@@ -3795,39 +4127,42 @@
    "stdout": "2.71828 1.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/os.md#1",
    "title": "الوحدة `os`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/os.md#2",
    "title": "الوحدة `os`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/os.md#3",
    "title": "الوحدة `os`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import",
     "for"
    ],
@@ -3835,52 +4170,56 @@
    "stdout": "before exiting\n",
    "stderr": "",
    "exit": 4,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/os.md#4",
    "title": "الوحدة `os`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/os.md#5",
    "title": "الوحدة `os`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/os.md#6",
    "title": "الوحدة `os`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/os.md#7",
    "title": "الوحدة `os`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import",
     "for"
    ],
@@ -3888,228 +4227,245 @@
    "stdout": "2026-03-07T09:05:00\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/os.md#8",
    "title": "الوحدة `os`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/os.md#9",
    "title": "الوحدة `os`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "true true true true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/path.md#1",
    "title": "الوحدة `path`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "data/log.txt\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/path.md#2",
    "title": "الوحدة `path`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "data/log.txt\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/path.md#3",
    "title": "الوحدة `path`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "/tmp/x\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/path.md#4",
    "title": "الوحدة `path`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "log.txt\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/path.md#5",
    "title": "الوحدة `path`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "log.txt\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/path.md#6",
    "title": "الوحدة `path`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/path.md#7",
    "title": "الوحدة `path`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "data/2026\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/path.md#8",
    "title": "الوحدة `path`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "/\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/path.md#9",
    "title": "الوحدة `path`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/path.md#10",
    "title": "الوحدة `path`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": ".png\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/path.md#11",
    "title": "الوحدة `path`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": ".gz\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/path.md#12",
    "title": "الوحدة `path`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/random.md#1",
    "title": "الوحدة `random`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/random.md#2",
    "title": "الوحدة `random`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "docs/handbook/stdlib/random.md#3",
    "title": "الوحدة `random`",
    "topic": "stdlib",
    "tags": [
+    "func",
     "import"
    ],
    "flags": [],
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "examples/memory/1_arena_for_round.me",
@@ -4118,6 +4474,7 @@
    "tags": [
     "closure",
     "arena",
+    "free",
     "func",
     "for",
     "map"
@@ -4129,7 +4486,7 @@
    "stdout": "5000\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "examples/memory/2_append.me",
@@ -4137,16 +4494,16 @@
    "topic": "memory",
    "tags": [
     "free",
-    "for"
+    "func"
    ],
    "flags": [
     "--debug-mem",
     "--strict"
    ],
    "stdout": "20001\n20001 20002\n",
-   "stderr": "[memory] note: blocks not freed from default: 11 (34950 bytes), returned to the system at exit\n  line 5: 10 blocks, 34932 bytes\n  line 3: 1 block, 18 bytes\n  hint: a repeated allocation on one line (a loop, most likely) is returned with  closure free(...)  right after it is made, or with an arena for the stage\n",
+   "stderr": "[memory] note: blocks not freed from default: 11 (34950 bytes), returned to the system at exit\n  line 7: 10 blocks, 34932 bytes\n  line 5: 1 block, 18 bytes\n  hint: a repeated allocation on one line (a loop, most likely) is returned with  closure free(...)  right after it is made, or with an arena for the stage\n",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "examples/memory/3_pointer.me",
@@ -4155,8 +4512,8 @@
    "tags": [
     "free",
     "struct",
+    "func",
     "for",
-    "while",
     "pointer"
    ],
    "flags": [
@@ -4166,16 +4523,17 @@
    "stdout": "6\n",
    "stderr": "[memory] every slot was freed (3 of them).\n",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "examples/memory/3b_leak.me",
    "title": "3b_leak.",
    "topic": "memory",
    "tags": [
+    "free",
     "struct",
+    "func",
     "for",
-    "while",
     "pointer"
    ],
    "flags": [
@@ -4183,41 +4541,44 @@
     "--strict"
    ],
    "stdout": "6\n",
-   "stderr": "[memory] slots not freed: 3 of 3 (48 bytes)\n  line 9: pointer[struct node] × 3\n",
+   "stderr": "[memory] slots not freed: 3 of 3 (48 bytes)\n  line 10: pointer[struct node] × 3\n",
    "exit": 0,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "examples/memory/4_double.me",
    "title": "4_double.",
    "topic": "memory",
    "tags": [
-    "free"
+    "free",
+    "func",
+    "for"
    ],
    "flags": [
     "--debug-mem",
     "--strict"
    ],
    "stdout": "5\n",
-   "stderr": "[runtime error E0405] line 7:1 - a double free: the slot was made on line 3 and freed on line 6\n  free(n)               // خطأ: الخانة محرَّرة من قبل\n",
+   "stderr": "[runtime error E0405] line 8:5 - a double free: the slot was made on line 4 and freed on line 7\n      free(n)               // an error: the cell was already freed\n",
    "exit": 3,
-   "version": "0.19.1"
+   "version": "0.20.1"
   },
   {
    "path": "examples/memory/4b_after_free.me",
    "title": "4b_after_free.",
    "topic": "memory",
    "tags": [
-    "free"
+    "free",
+    "func"
    ],
    "flags": [
     "--debug-mem",
     "--strict"
    ],
    "stdout": "",
-   "stderr": "[runtime error E0402] line 6:7 - using a pointer after it was freed: the slot was made on line 3 and freed on line 5\n  print(deref(n))       // خطأ: «ن» يشير إلى خانة حُرّرت\n",
+   "stderr": "[runtime error E0402] line 7:11 - using a pointer after it was freed: the slot was made on line 4 and freed on line 6\n      print(deref(n))       // an error: 'n' points at a freed cell\n",
    "exit": 3,
-   "version": "0.19.1"
+   "version": "0.20.1"
   }
  ]
 }

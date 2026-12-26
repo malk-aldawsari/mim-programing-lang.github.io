@@ -1,14 +1,15 @@
 import fs
 
-err = fs.write_file("tasks.txt", "buy bread\nreview lesson twelve\ncall grandma\n")
-if err != nil:
-    return err
-lines, err = fs.read_lines("tasks.txt")
-if err != nil:
-    return err
-print("number of tasks: ", len(lines))
-longest = ""
-for line in lines:
-    if len(line) > len(longest):
-        longest = line
-print("the longest: ", longest)
+func main() error?:
+    err = fs.write_file("tasks.txt", "buy bread\nreview lesson twelve\ncall grandma\n")
+    if err != nil:
+        return err
+    lines, err = fs.read_lines("tasks.txt")
+    if err != nil:
+        return err
+    print("number of tasks: ", len(lines))
+    longest = ""
+    loop line in lines:
+        if len(line) > len(longest):
+            longest = line
+    print("the longest: ", longest)

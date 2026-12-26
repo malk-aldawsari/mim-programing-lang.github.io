@@ -15,8 +15,9 @@ const expect = [
   [['allocator', 'allocators'], ['/learn/allocators/', '/docs/understand/memory/', '/docs/memory/', '/docs/stdlib/allocation/']],
   [['enum', 'enums'], ['/learn/enums/', '/docs/language/enums/']],
   [['csv', 'sales'], ['/learn/projects/sales/']],
-  [['generics', 'trait'], ['/learn/generics/', '/docs/language/generics/']],
+  [['generics', 'type parameter'], ['/learn/generics/', '/docs/language/generics/']],
   [['error handling'], ['/docs/understand/errors/', '/learn/errors/', '/docs/language/errors/']],
+  [['migration 0.20', 'func main'], ['/docs/migration/to-0-20/']],
   [['migration 0.18', 'ar2en'], ['/docs/migration/to-0-18/']],
   [['print', 'printing'], ['/learn/print/', '/docs/stdlib/builtins/']],
 ];

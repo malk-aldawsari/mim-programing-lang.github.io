@@ -11,7 +11,9 @@ The square root. A negative number: runtime error.
 
 ```ميم
 import math
-print(math.sqrt(16.0))
+
+func main():
+    print(math.sqrt(16.0))
 ```
 
 ```الناتج
@@ -20,7 +22,9 @@ print(math.sqrt(16.0))
 
 ```ميم
 import math
-print(math.sqrt(2))
+
+func main():
+    print(math.sqrt(2))
 ```
 
 ```الناتج
@@ -35,7 +39,9 @@ The base raised to the power.
 
 ```ميم
 import math
-print(math.pow(2, 10))
+
+func main():
+    print(math.pow(2, 10))
 ```
 
 ```الناتج
@@ -44,7 +50,9 @@ print(math.pow(2, 10))
 
 ```ميم
 import math
-print(math.pow(9, 0.5))
+
+func main():
+    print(math.pow(9, 0.5))
 ```
 
 ```الناتج
@@ -59,7 +67,9 @@ The absolute value of a fraction.
 
 ```ميم
 import math
-print(math.abs(-2.5))
+
+func main():
+    print(math.abs(-2.5))
 ```
 
 ```الناتج
@@ -74,7 +84,9 @@ The absolute value of an integer. The smallest integer: runtime error (it has no
 
 ```ميم
 import math
-print(math.abs_int(-7))
+
+func main():
+    print(math.abs_int(-7))
 ```
 
 ```الناتج
@@ -89,7 +101,9 @@ The largest integer that does not exceed x. Outside the integer range: runtime e
 
 ```ميم
 import math
-print(math.floor(2.7))
+
+func main():
+    print(math.floor(2.7))
 ```
 
 ```الناتج
@@ -98,7 +112,9 @@ print(math.floor(2.7))
 
 ```ميم
 import math
-print(math.floor(-2.1))
+
+func main():
+    print(math.floor(-2.1))
 ```
 
 ```الناتج
@@ -113,7 +129,9 @@ The smallest integer not less than x. Outside the integer range: runtime error.
 
 ```ميم
 import math
-print(math.ceil(2.1))
+
+func main():
+    print(math.ceil(2.1))
 ```
 
 ```الناتج
@@ -122,7 +140,9 @@ print(math.ceil(2.1))
 
 ```ميم
 import math
-print(math.ceil(-2.7))
+
+func main():
+    print(math.ceil(-2.7))
 ```
 
 ```الناتج
@@ -137,7 +157,9 @@ The nearest integer; a half goes away from zero. Outside the integer range: runt
 
 ```ميم
 import math
-print(math.round(2.5))
+
+func main():
+    print(math.round(2.5))
 ```
 
 ```الناتج
@@ -146,7 +168,9 @@ print(math.round(2.5))
 
 ```ميم
 import math
-print(math.round(-2.5))
+
+func main():
+    print(math.round(-2.5))
 ```
 
 ```الناتج
@@ -155,7 +179,9 @@ print(math.round(-2.5))
 
 ```ميم
 import math
-print(math.round(2.4))
+
+func main():
+    print(math.round(2.4))
 ```
 
 ```الناتج
@@ -171,7 +197,9 @@ The integer part of the fraction, dropping what is after the point (towards zero
 
 ```ميم
 import math
-print(math.trunc(3.9))
+
+func main():
+    print(math.trunc(3.9))
 ```
 
 ```الناتج
@@ -180,7 +208,9 @@ print(math.trunc(3.9))
 
 ```ميم
 import math
-print(math.trunc(-3.9))
+
+func main():
+    print(math.trunc(-3.9))
 ```
 
 ```الناتج
@@ -195,7 +225,9 @@ Rounds to a number of decimal places (0 to 15). Anything else: runtime error.
 
 ```ميم
 import math
-print(math.round_to(3.14159, 2))
+
+func main():
+    print(math.round_to(3.14159, 2))
 ```
 
 ```الناتج
@@ -204,7 +236,9 @@ print(math.round_to(3.14159, 2))
 
 ```ميم
 import math
-print(math.round_to(2.5, 0))
+
+func main():
+    print(math.round_to(2.5, 0))
 ```
 
 ```الناتج
@@ -219,7 +253,9 @@ The smaller of two fractions.
 
 ```ميم
 import math
-print(math.min(2.5, 1.5))
+
+func main():
+    print(math.min(2.5, 1.5))
 ```
 
 ```الناتج
@@ -234,7 +270,9 @@ The larger of two fractions.
 
 ```ميم
 import math
-print(math.max(2.5, 1.5))
+
+func main():
+    print(math.max(2.5, 1.5))
 ```
 
 ```الناتج
@@ -249,7 +287,9 @@ The smaller of two integers.
 
 ```ميم
 import math
-print(math.min_int(3, -4))
+
+func main():
+    print(math.min_int(3, -4))
 ```
 
 ```الناتج
@@ -264,7 +304,9 @@ The larger of two integers.
 
 ```ميم
 import math
-print(math.max_int(3, -4))
+
+func main():
+    print(math.max_int(3, -4))
 ```
 
 ```الناتج
@@ -279,7 +321,9 @@ The sine of the angle (in radians).
 
 ```ميم
 import math
-print(math.sin(0))
+
+func main():
+    print(math.sin(0))
 ```
 
 ```الناتج
@@ -294,7 +338,9 @@ The cosine of the angle (in radians).
 
 ```ميم
 import math
-print(math.cos(0))
+
+func main():
+    print(math.cos(0))
 ```
 
 ```الناتج
@@ -309,7 +355,9 @@ The tangent of the angle (in radians).
 
 ```ميم
 import math
-print(math.tan(0))
+
+func main():
+    print(math.tan(0))
 ```
 
 ```الناتج
@@ -324,7 +372,9 @@ The angle whose sine is x (in radians). x outside [-1, 1]: runtime error.
 
 ```ميم
 import math
-print(math.asin(1))
+
+func main():
+    print(math.asin(1))
 ```
 
 ```الناتج
@@ -339,7 +389,9 @@ The angle whose cosine is x (in radians). x outside [-1, 1]: runtime error.
 
 ```ميم
 import math
-print(math.acos(1))
+
+func main():
+    print(math.acos(1))
 ```
 
 ```الناتج
@@ -354,7 +406,9 @@ The angle whose tangent is x (in radians).
 
 ```ميم
 import math
-print(math.atan(0))
+
+func main():
+    print(math.atan(0))
 ```
 
 ```الناتج
@@ -370,7 +424,9 @@ order is y then x.
 
 ```ميم
 import math
-print(math.atan2(1, 1))
+
+func main():
+    print(math.atan2(1, 1))
 ```
 
 ```الناتج
@@ -385,7 +441,9 @@ Turns degrees into radians.
 
 ```ميم
 import math
-print(math.to_radians(180))
+
+func main():
+    print(math.to_radians(180))
 ```
 
 ```الناتج
@@ -400,7 +458,9 @@ Turns radians into degrees.
 
 ```ميم
 import math
-print(math.to_degrees(pi))
+
+func main():
+    print(math.to_degrees(pi))
 ```
 
 ```الناتج
@@ -415,7 +475,9 @@ The natural logarithm. A non-positive number: runtime error.
 
 ```ميم
 import math
-print(math.log(1))
+
+func main():
+    print(math.log(1))
 ```
 
 ```الناتج
@@ -430,7 +492,9 @@ The logarithm to base 10. A non-positive number: runtime error.
 
 ```ميم
 import math
-print(math.log10(100))
+
+func main():
+    print(math.log10(100))
 ```
 
 ```الناتج
@@ -445,7 +509,9 @@ The logarithm to base 2. A non-positive number: runtime error.
 
 ```ميم
 import math
-print(math.log2(8))
+
+func main():
+    print(math.log2(8))
 ```
 
 ```الناتج
@@ -460,7 +526,9 @@ Euler's number raised to x.
 
 ```ميم
 import math
-print(math.exp(0))
+
+func main():
+    print(math.exp(0))
 ```
 
 ```الناتج
@@ -475,7 +543,9 @@ The greatest common divisor of two integers (the sign is dropped; zero with n gi
 
 ```ميم
 import math
-print(math.gcd(-12, 18))
+
+func main():
+    print(math.gcd(-12, 18))
 ```
 
 ```الناتج
@@ -484,7 +554,9 @@ print(math.gcd(-12, 18))
 
 ```ميم
 import math
-print(math.gcd(0, 5))
+
+func main():
+    print(math.gcd(0, 5))
 ```
 
 ```الناتج
@@ -499,7 +571,9 @@ The least common multiple of two integers (zero if either is zero).
 
 ```ميم
 import math
-print(math.lcm(4, 6))
+
+func main():
+    print(math.lcm(4, 6))
 ```
 
 ```الناتج
@@ -514,7 +588,9 @@ Is the value "not a number" (the result of an undefined operation such as 0.0 / 
 
 ```ميم
 import math
-print(math.is_nan(1.5))
+
+func main():
+    print(math.is_nan(1.5))
 ```
 
 ```الناتج
@@ -529,7 +605,9 @@ Is the value infinite (positive or negative)?
 
 ```ميم
 import math
-print(math.is_inf(1.5))
+
+func main():
+    print(math.is_inf(1.5))
 ```
 
 ```الناتج
@@ -538,7 +616,9 @@ false
 
 ```ميم
 import math
-print(math.is_inf(1.0 / 0.0))
+
+func main():
+    print(math.is_inf(1.0 / 0.0))
 ```
 
 ```الناتج
@@ -560,7 +640,9 @@ The text comes from the allocator `a` if passed, otherwise from the default.
 
 ```ميم
 import math
-print(math.format_float(3.14159, 2))
+
+func main():
+    print(math.format_float(3.14159, 2))
 ```
 
 ```الناتج
@@ -569,7 +651,9 @@ print(math.format_float(3.14159, 2))
 
 ```ميم
 import math
-print(math.format_float(2, 3))
+
+func main():
+    print(math.format_float(2, 3))
 ```
 
 ```الناتج
@@ -578,7 +662,9 @@ print(math.format_float(2, 3))
 
 ```ميم
 import math
-print(math.format_float(-1234.5678, 1))
+
+func main():
+    print(math.format_float(-1234.5678, 1))
 ```
 
 ```الناتج
@@ -587,7 +673,9 @@ print(math.format_float(-1234.5678, 1))
 
 ```ميم
 import math
-print(math.format_float(0.125, 2))
+
+func main():
+    print(math.format_float(0.125, 2))
 ```
 
 ```الناتج
@@ -596,7 +684,9 @@ print(math.format_float(0.125, 2))
 
 ```ميم
 import math
-print(math.format_float(2.5, 0))
+
+func main():
+    print(math.format_float(2.5, 0))
 ```
 
 ```الناتج
@@ -616,7 +706,9 @@ The text comes from the allocator `a` if passed, otherwise from the default.
 
 ```ميم
 import math
-print(math.format_int(42, 5, true))
+
+func main():
+    print(math.format_int(42, 5, true))
 ```
 
 ```الناتج
@@ -625,7 +717,9 @@ print(math.format_int(42, 5, true))
 
 ```ميم
 import math
-print(math.format_int(-7, 4, true))
+
+func main():
+    print(math.format_int(-7, 4, true))
 ```
 
 ```الناتج
@@ -634,7 +728,9 @@ print(math.format_int(-7, 4, true))
 
 ```ميم
 import math
-print(math.format_int(123456, 3, true))
+
+func main():
+    print(math.format_int(123456, 3, true))
 ```
 
 ```الناتج
@@ -643,8 +739,10 @@ print(math.format_int(123456, 3, true))
 
 ```ميم
 import math
-for z in [7, 42, 1234]:
-    print("[", math.format_int(z, 4, false), "] ", math.format_int(z, 4, true))
+
+func main():
+    loop z in [7, 42, 1234]:
+        print("[", math.format_int(z, 4, false), "] ", math.format_int(z, 4, true))
 ```
 
 ```الناتج
@@ -659,7 +757,9 @@ for z in [7, 42, 1234]:
 
 ```ميم
 import math
-print(math.format_float(math.pi, 5), " ", math.format_float(2 * math.pi * 3.0, 2))
+
+func main():
+    print(math.format_float(math.pi, 5), " ", math.format_float(2 * math.pi * 3.0, 2))
 ```
 
 ```الناتج
@@ -672,7 +772,9 @@ print(math.format_float(math.pi, 5), " ", math.format_float(2 * math.pi * 3.0, 2
 
 ```ميم
 import math
-print(math.format_float(math.e, 5), " ", math.format_float(math.log(math.e), 1))
+
+func main():
+    print(math.format_float(math.e, 5), " ", math.format_float(math.log(math.e), 1))
 ```
 
 ```الناتج

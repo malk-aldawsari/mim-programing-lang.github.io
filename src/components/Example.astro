@@ -24,7 +24,7 @@ if (!ex) throw new Error(`مثال غير معروف: «${file}». المسار 
 const quote = (a: string) => (/\s/.test(a) ? `"${a}"` : a);
 const command = [
   ...Object.entries((ex as { env?: Record<string, string> }).env ?? {}).map(([k, v]) => `${k}=${v}`),
-  'meem', ...ex.args, ex.file,
+  'meem', 'run', ex.file, ...ex.args,
   ...(((ex as { argv?: string[] }).argv ?? []).length ? ['--', ...(ex as { argv: string[] }).argv.map(quote)] : []),
 ].join(' ');
 const lines = (s: string) => s.replace(/\n$/, '').split('\n');

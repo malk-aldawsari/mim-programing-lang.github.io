@@ -20,15 +20,16 @@ The sized numbers (`i8` to `u64`, `byte`, `f32`, `f64`) are full value types sin
 (`i32(x)`) and checks the range (runtime error `E0328`), except inside `unchecked`, where it truncates. A literal outside the type's range is a compile error (`E0457`).
 
 ```meem
-sh = alloc(byte, 4)
-sh[0] = 200
-print(sh, " ", len(sh), " ", size_of(i32))
-danger:
-    m = alloc_raw(i32, 2)
-    m[1] = -5
-    print(m[0] + m[1], " ", unchecked u8(300))
-    free(m)
-free(sh)
+func main():
+    sh = alloc(byte, 4)
+    sh[0] = 200
+    print(sh, " ", len(sh), " ", size_of(i32))
+    danger:
+        m = alloc_raw(i32, 2)
+        m[1] = -5
+        print(m[0] + m[1], " ", unchecked u8(300))
+        free(m)
+    free(sh)
 ```
 
 ```output
@@ -43,7 +44,8 @@ a normal run. The detector does not check the bounds of memory from C.
 **Possible errors.**
 
 ```meem
-m = alloc_raw(i64, 2)
+func main():
+    m = alloc_raw(i64, 2)
 ```
 
 ```error
@@ -51,16 +53,17 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0414] line 1:5 - 'alloc_raw' is only written inside a 'danger' region
-   1 | m = alloc_raw(i64, 2)
-     |     ^~~~~~~~~
+[semantic error E0414] line 2:9 - 'alloc_raw' is only written inside a 'danger' region
+   2 |     m = alloc_raw(i64, 2)
+     |         ^~~~~~~~~
   hint: put it in a  danger:  block, or in a function defined with  danger func ...
 ```
 
 
 ```meem
-sh = alloc(byte, 2)
-sh[0] = 256
+func main():
+    sh = alloc(byte, 2)
+    sh[0] = 256
 ```
 
 ```error
@@ -68,9 +71,9 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0457] line 2:9 - the literal 256 is outside the range of 'u8' (0 to 255)
-   2 | sh[0] = 256
-     |         ^
+[semantic error E0457] line 3:13 - the literal 256 is outside the range of 'u8' (0 to 255)
+   3 |     sh[0] = 256
+     |             ^
   hint: pick a wider type, or write a value inside the range.
 ```
 

@@ -18,10 +18,10 @@ import HBSource from '../../../../components/HBSource.astro';
 - `/` between two integers truncates toward zero, and `%` takes the sign of the dividend. Division by zero is a runtime error.
 - `+` between two strings joins them; a string with anything else is a compile error: `"x = " + str(3)`, or `concat("x = ", 3)`, or `print("x = ", 3)`.
 - `==` and `!=` work on integers, floats, strings, characters, booleans and pointers; `<` on strings by code point order. **Comparing
-  lists, arrays and maps directly is a compile error** (`E0147`): compare their elements. For a struct and a tagged union, `==` is derived
-  by declaring `impl Equatable` in the type's definition (since 0.17.0, [Generics: functions, structs and enums](/docs/language/generics/)), and `<` with `Comparable`.
+  lists, arrays and maps directly is a compile error** (`E0147`): compare their elements. **For a struct, `==` and `<` are derived automatically**,
+  field by field, with no declaration (since 0.20.0, [Generics: functions, structs and enums](/docs/language/generics/)), and for a tagged union `==` alone.
 - Bit operations work on integers only (`i64` and its siblings, and `u8`..`u64`), and always wrap.
-- Indexing `q[f]` starts at 0; outside the bounds is a runtime error. `map[key]` for a missing key is a runtime error (check with `contains` or `has`).
+- Indexing `q[f]` starts at 0; outside the bounds is a runtime error. `map[key]` for a missing key is a runtime error (check with `contains`).
 
 <HBExample id="language/03-expressions.md#1" />
 
@@ -33,7 +33,7 @@ closed by the end of the file is an error at its position (`E0434`).
 <HBExample id="language/03-expressions.md#2" />
 
 **Known limits.** No power operator (`math.pow`). No ternary conditional. The comparison `1 < x < 3` is a compile error. And no direct comparison
-of containers, nor of a struct or a tagged union without declaring the trait.
+of containers, nor of a struct with a field that cannot be compared.
 **Strings are ordered by code point** (`<` and `sort`), not by any language's dictionary order: letters follow the order of the Unicode table, so
 accented and other non-ASCII letters are not in their dictionary places, and capital Latin letters come before small ones. A known, deliberate limit before
 1.0; for another order use `sort_by` with your comparison.

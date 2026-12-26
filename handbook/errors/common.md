@@ -9,7 +9,8 @@
 **يسببه:**
 
 ```ميم
-print("age " + 30)
+func main():
+    print("age " + 30)
 ```
 
 ```خطأ
@@ -17,9 +18,9 @@ print("age " + 30)
 --- stdout ---
 --- stderr ---
 
-[semantic error E0226] line 1:14 - cannot add 'str' and 'i64' with '+': the two types differ and there is no automatic conversion
-   1 | print("age " + 30)
-     |              ^
+[semantic error E0226] line 2:18 - cannot add 'str' and 'i64' with '+': the two types differ and there is no automatic conversion
+   2 |     print("age " + 30)
+     |                  ^
   hint: convert the value explicitly so both sides are strings: "the number " + str(5)   or separate the values with a comma inside print: print("the number ", 5)
 ```
 
@@ -27,8 +28,9 @@ print("age " + 30)
 **يصلحه:**
 
 ```ميم
-print("age " + str(30))
-print("age ", 30)
+func main():
+    print("age " + str(30))
+    print("age ", 30)
 ```
 
 ```الناتج
@@ -42,9 +44,11 @@ age 30
 **يسببه:**
 
 ```ميم
-x = 3
-if x > 2
     print(x)
+
+func main():
+    x = 3
+    if x > 2
 ```
 
 ```خطأ
@@ -52,9 +56,9 @@ if x > 2
 --- stdout ---
 --- stderr ---
 
-[syntax error E0019] line 2:9 - the line ended abruptly: expected ':'
-   2 | if x > 2
-     |         ^
+[syntax error E0019] line 5:13 - the line ended abruptly: expected ':'
+   5 |     if x > 2
+     |             ^
   hint: did you forget the ':' at the end of the condition line?
 ```
 
@@ -62,9 +66,10 @@ if x > 2
 **يصلحه:**
 
 ```ميم
-x = 3
-if x > 2:
-    print(x)
+func main():
+    x = 3
+    if x > 2:
+        print(x)
 ```
 
 ```الناتج
@@ -77,9 +82,10 @@ if x > 2:
 **يسببه:**
 
 ```ميم
-if true:
-    print(1)
-  print(2)
+func main():
+    if true:
+        print(1)
+      print(2)
 ```
 
 ```خطأ
@@ -87,19 +93,20 @@ if true:
 --- stdout ---
 --- stderr ---
 
-[lexical error E0006] line 3:1 - the indentation (2) does not match any earlier level
-   3 |   print(2)
-     | ^~
-  hint: to come back to an earlier block use exactly the same number of spaces it has (the levels open now: 4 or 0).
+[lexical error E0006] line 4:1 - the indentation (6) does not match any earlier level
+   4 |       print(2)
+     | ^~~~~~
+  hint: to come back to an earlier block use exactly the same number of spaces it has (the levels open now: 8 or 4 or 0).
 ```
 
 
 **يصلحه:**
 
 ```ميم
-if true:
-    print(1)
-    print(2)
+func main():
+    if true:
+        print(1)
+        print(2)
 ```
 
 ```الناتج
@@ -113,8 +120,10 @@ if true:
 **يسببه:**
 
 ```ميم
-counter = 1
-print(count_)
+func main():
+    counter = 1
+    print(counter)
+    print(count_)
 ```
 
 ```خطأ
@@ -122,9 +131,9 @@ print(count_)
 --- stdout ---
 --- stderr ---
 
-[semantic error E0138] line 2:7 - the variable 'count_' is not defined in this scope
-   2 | print(count_)
-     |       ^~~~~~
+[semantic error E0138] line 4:11 - the variable 'count_' is not defined in this scope
+   4 |     print(count_)
+     |           ^~~~~~
   hint: did you mean 'counter'?
 ```
 
@@ -132,8 +141,9 @@ print(count_)
 **يصلحه:**
 
 ```ميم
-counter = 1
-print(counter)
+func main():
+    counter = 1
+    print(counter)
 ```
 
 ```الناتج
@@ -146,8 +156,10 @@ print(counter)
 **يسببه:**
 
 ```ميم
-x = 1
-x = "one"
+func main():
+    x = 1
+    x = "one"
+    print(x)
 ```
 
 ```خطأ
@@ -155,9 +167,9 @@ x = "one"
 --- stdout ---
 --- stderr ---
 
-[semantic error E0408] line 2:1 - cannot assign a value of type 'str' to the variable 'x' of type 'i64'
-   2 | x = "one"
-     | ^
+[semantic error E0408] line 3:5 - cannot assign a value of type 'str' to the variable 'x' of type 'i64'
+   3 |     x = "one"
+     |     ^
   hint: strings are not turned into numbers on their own.
 ```
 
@@ -165,9 +177,10 @@ x = "one"
 **يصلحه:**
 
 ```ميم
-x = 1
-describe = "one"
-print(x, " ", describe)
+func main():
+    x = 1
+    describe = "one"
+    print(x, " ", describe)
 ```
 
 ```الناتج
@@ -175,14 +188,21 @@ print(x, " ", describe)
 ```
 
 
-## استدعاء دالة قبل تعريفها
+## ثابت يستدعي دالةً قبل تعريفها
+
+منذ 0.20.0 تُحلَّل جمل `main` بعد التعريفات كلها، فتنادي أي دالة في الملف. أما الثابت في المستوى الأعلى فيُحسب
+في موضعه، فلا يرى دالةً تُعرَّف بعده.
 
 **يسببه:**
 
 ```ميم
-print(twice(2))
+const four = twice(2)
+
 func twice(x i64) i64:
     return x * 2
+
+func main():
+    print(four)
 ```
 
 ```خطأ
@@ -190,11 +210,12 @@ func twice(x i64) i64:
 --- stdout ---
 --- stderr ---
 
-[semantic error E0125] line 1:7 - the function or struct 'twice' is not defined
-   1 | print(twice(2))
-     |       ^~~~~
+[semantic error E0125] line 1:14 - the function or struct 'twice' is not defined
+   1 | const four = twice(2)
+     |              ^~~~~
   hint: did you mean 'slice'?
 ```
+
 
 
 **يصلحه:**
@@ -202,7 +223,11 @@ func twice(x i64) i64:
 ```ميم
 func twice(x i64) i64:
     return x * 2
-print(twice(2))
+
+const four = twice(2)
+
+func main():
+    print(four)
 ```
 
 ```الناتج
@@ -215,24 +240,26 @@ print(twice(2))
 **يسببه:**
 
 ```ميم
-q = [1, 2, 3]
-print(q[3])
+func main():
+    q = [1, 2, 3]
+    print(q[3])
 ```
 
 ```خطأ
 رمز الخروج: 3
 --- stdout ---
 --- stderr ---
-[runtime error E0321] line 2:8 - the index 3 is out of bounds (the size is 3)
-  print(q[3])
+[runtime error E0321] line 3:12 - the index 3 is out of bounds (the size is 3)
+      print(q[3])
 ```
 
 
 **يصلحه:**
 
 ```ميم
-q = [1, 2, 3]
-print(q[len(q) - 1])
+func main():
+    q = [1, 2, 3]
+    print(q[len(q) - 1])
 ```
 
 ```الناتج
@@ -245,27 +272,29 @@ print(q[len(q) - 1])
 **يسببه:**
 
 ```ميم
-z = {"Sarah": 30}
-print(z["Alice"])
+func main():
+    z = {"Sarah": 30}
+    print(z["Alice"])
 ```
 
 ```خطأ
 رمز الخروج: 3
 --- stdout ---
 --- stderr ---
-[runtime error E0337] line 2:8 - the key 'Alice' is not in the map
-  print(z["Alice"])
+[runtime error E0337] line 3:12 - the key 'Alice' is not in the map
+      print(z["Alice"])
 ```
 
 
 **يصلحه:**
 
 ```ميم
-z = {"Sarah": 30}
-if contains(z, "Alice"):
-    print(z["Alice"])
-else:
-    print("no age for Alice")
+func main():
+    z = {"Sarah": 30}
+    if contains(z, "Alice"):
+        print(z["Alice"])
+    else:
+        print("no age for Alice")
 ```
 
 ```الناتج
@@ -278,27 +307,29 @@ no age for Alice
 **يسببه:**
 
 ```ميم
-b = 0
-print(10 / b)
+func main():
+    b = 0
+    print(10 / b)
 ```
 
 ```خطأ
 رمز الخروج: 3
 --- stdout ---
 --- stderr ---
-[runtime error E0403] line 2:10 - division by zero
-  print(10 / b)
+[runtime error E0403] line 3:14 - division by zero
+      print(10 / b)
 ```
 
 
 **يصلحه:**
 
 ```ميم
-b = 0
-if b != 0:
-    print(10 / b)
-else:
-    print("no division by zero")
+func main():
+    b = 0
+    if b != 0:
+        print(10 / b)
+    else:
+        print("no division by zero")
 ```
 
 ```الناتج
@@ -311,7 +342,8 @@ no division by zero
 **يسببه:**
 
 ```ميم
-x i64 = 2.5
+func main():
+    x i64 = 2.5
 ```
 
 ```خطأ
@@ -319,9 +351,9 @@ x i64 = 2.5
 --- stdout ---
 --- stderr ---
 
-[semantic error E0463] line 1:9 - the fraction literal 2.5 where an integer 'i64' is expected
-   1 | x i64 = 2.5
-     |         ^
+[semantic error E0463] line 2:13 - the fraction literal 2.5 where an integer 'i64' is expected
+   2 |     x i64 = 2.5
+     |             ^
   hint: write an integer, or convert with a rounding: math.round(...)
 ```
 
@@ -330,9 +362,11 @@ x i64 = 2.5
 
 ```ميم
 import math
-x i64 = math.trunc(2.5)
-k f64 = 2.5
-print(x, " ", k)
+
+func main():
+    x i64 = math.trunc(2.5)
+    k f64 = 2.5
+    print(x, " ", k)
 ```
 
 ```الناتج
@@ -347,7 +381,8 @@ print(x, " ", k)
 **يسببه:**
 
 ```ميم
-print(parse("three", i64) + 1)
+func main():
+    print(parse("three", i64) + 1)
 ```
 
 ```خطأ
@@ -355,9 +390,9 @@ print(parse("three", i64) + 1)
 --- stdout ---
 --- stderr ---
 
-[semantic error E0399] line 1:7 - 'parse(...)' returns a value and an error: take them both
-   1 | print(parse("three", i64) + 1)
-     |       ^~~~~
+[semantic error E0399] line 2:11 - 'parse(...)' returns a value and an error: take them both
+   2 |     print(parse("three", i64) + 1)
+     |           ^~~~~
   hint: write  value, err = parse(...)  and then  if err != nil:  (or  match err), or drop the error on purpose with  value, _ = parse(...)
 ```
 
@@ -365,15 +400,16 @@ print(parse("three", i64) + 1)
 **يصلحه:**
 
 ```ميم
-value, err = parse("three", i64)
-if err != nil:
-    value = 0
-print(value + 1)
-n, e = parse("3", i64)
-if e != nil:
-    print("not a number: ", e)
-    n = 0
-print(n)
+func main():
+    value, err = parse("three", i64)
+    if err != nil:
+        value = 0
+    print(value + 1)
+    n, e = parse("3", i64)
+    if e != nil:
+        print("not a number: ", e)
+        n = 0
+    print(n)
 ```
 
 ```الناتج
@@ -388,7 +424,9 @@ print(n)
 
 ```ميم
 import fs
-fs.write_file("out.txt", "line\n")
+
+func main():
+    fs.write_file("out.txt", "line\n")
 ```
 
 ```خطأ
@@ -396,9 +434,9 @@ fs.write_file("out.txt", "line\n")
 --- stdout ---
 --- stderr ---
 
-[semantic error E0397] example.me:2:4 - the result of 'fs.write_file(...)' may be an error and is dropped
-   2 | fs.write_file("out.txt", "line\n")
-     |    ^~~~~~~~~~~~~
+[semantic error E0397] example.me:4:8 - the result of 'fs.write_file(...)' may be an error and is dropped
+   4 |     fs.write_file("out.txt", "line\n")
+     |        ^~~~~~~~~~~~~
   hint: write  err = fs.write_file(...)  and then  if err != nil:  (or  match err), or drop the error on purpose with  _ = fs.write_file(...)
 ```
 
@@ -407,16 +445,18 @@ fs.write_file("out.txt", "line\n")
 
 ```ميم
 import fs
-e = fs.write_file("out.txt", "line\n")
-if e != nil:
-    print("could not write: ", e)
-err = fs.append_file("out.txt", "a second line\n")
-if err != nil:
-    return err
-value, err = fs.read_file("out.txt")
-if err != nil:
-    panic("unhandled error: " + error_name(err))
-print(value)
+
+func main() error?:
+    e = fs.write_file("out.txt", "line\n")
+    if e != nil:
+        print("could not write: ", e)
+    err = fs.append_file("out.txt", "a second line\n")
+    if err != nil:
+        return err
+    value, err = fs.read_file("out.txt")
+    if err != nil:
+        panic("unhandled error: " + error_name(err))
+    print(value)
 ```
 
 ```الناتج
@@ -436,7 +476,9 @@ func aqra_count(n str) i64:
     if err != nil:
         return err
     return value, nil
-print(aqra_count("5"))
+
+func main():
+    print(aqra_count("5"))
 ```
 
 ```خطأ
@@ -458,13 +500,15 @@ func aqra_count(n str) (i64, error?):
     if err != nil:
         return err
     return value, nil
-value, err = aqra_count("5")
-if err != nil:
-    value = -1
-value2, err = aqra_count("s")
-if err != nil:
-    value2 = -1
-print(value, " ", value2)
+
+func main():
+    value, err = aqra_count("5")
+    if err != nil:
+        value = -1
+    value2, err = aqra_count("s")
+    if err != nil:
+        value2 = -1
+    print(value, " ", value2)
 ```
 
 ```الناتج
@@ -480,7 +524,9 @@ print(value, " ", value2)
 func sign_text(x i64) str:
     if x > 0:
         return "positive"
-print(sign_text(-1))
+
+func main():
+    print(sign_text(-1))
 ```
 
 ```خطأ
@@ -502,7 +548,9 @@ func sign_text(x i64) str:
     if x > 0:
         return "positive"
     return "not positive"
-print(sign_text(-1))
+
+func main():
+    print(sign_text(-1))
 ```
 
 ```الناتج
@@ -515,7 +563,8 @@ not positive
 **يسببه:**
 
 ```ميم
-print([1, 2] == [1, 2])
+func main():
+    print([1, 2] == [1, 2])
 ```
 
 ```خطأ
@@ -523,23 +572,24 @@ print([1, 2] == [1, 2])
 --- stdout ---
 --- stderr ---
 
-[semantic error E0147] line 1:14 - comparing lists, arrays, maps and structs directly is not supported
-   1 | print([1, 2] == [1, 2])
-     |              ^~
-  hint: compare the items one by one (like a[0] == b[0]), or declare 'impl Equatable' in the struct's definition so '==' is derived.
+[semantic error E0147] line 2:18 - comparing lists, arrays, maps and structs directly is not supported
+   2 |     print([1, 2] == [1, 2])
+     |                  ^~
+  hint: compare the items one by one (like a[0] == b[0]). the comparison of a struct is derived, and of a list, an array or a map it is not.
 ```
 
 
 **يصلحه:**
 
 ```ميم
-a = [1, 2]
-b = [1, 2]
-mtsawytan = len(a) == len(b)
-for f in range(0, len(a)):
-    if a[f] != b[f]:
-        mtsawytan = false
-print(mtsawytan)
+func main():
+    a = [1, 2]
+    b = [1, 2]
+    mtsawytan = len(a) == len(b)
+    loop f in range(0, len(a)):
+        if a[f] != b[f]:
+            mtsawytan = false
+    print(mtsawytan)
 ```
 
 ```الناتج
@@ -552,26 +602,28 @@ true
 **يسببه:**
 
 ```ميم
-m = new(1)
-free(m)
-free(m)
+func main():
+    m = new(1)
+    free(m)
+    free(m)
 ```
 
 ```خطأ
 رمز الخروج: 3
 --- stdout ---
 --- stderr ---
-[runtime error E0349] line 3:1 - freeing a pointer whose value is nil (was it freed before?)
-  free(m)
+[runtime error E0349] line 4:5 - freeing a pointer whose value is nil (was it freed before?)
+      free(m)
 ```
 
 
 **يصلحه:**
 
 ```ميم
-m = new(1)
-free(m)
-print(m == nil)
+func main():
+    m = new(1)
+    free(m)
+    print(m == nil)
 ```
 
 ```الناتج
@@ -584,7 +636,8 @@ true
 **يسببه:**
 
 ```ميم
-m = alloc_raw(i64, 2)
+func main():
+    m = alloc_raw(i64, 2)
 ```
 
 ```خطأ
@@ -592,9 +645,9 @@ m = alloc_raw(i64, 2)
 --- stdout ---
 --- stderr ---
 
-[semantic error E0414] line 1:5 - 'alloc_raw' is only written inside a 'danger' region
-   1 | m = alloc_raw(i64, 2)
-     |     ^~~~~~~~~
+[semantic error E0414] line 2:9 - 'alloc_raw' is only written inside a 'danger' region
+   2 |     m = alloc_raw(i64, 2)
+     |         ^~~~~~~~~
   hint: put it in a  danger:  block, or in a function defined with  danger func ...
 ```
 
@@ -602,10 +655,11 @@ m = alloc_raw(i64, 2)
 **يصلحه:**
 
 ```ميم
-sh = alloc(i64, 2)
-sh[1] = 5
-print(sh)
-free(sh)
+func main():
+    sh = alloc(i64, 2)
+    sh[1] = 5
+    print(sh)
+    free(sh)
 ```
 
 ```الناتج

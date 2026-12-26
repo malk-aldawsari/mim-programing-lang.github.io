@@ -18,13 +18,14 @@ func name[T](param T, ...) T:
 ## Example: a function with one type parameter
 
 ```meem
-func max[T](a T, b T) T:
+func max[n](a n, b n) n:
     if a > b:
         return a
     return b
 
-print(max(10, 20))
-print(max(1.5, 0.5))
+func main():
+    print(max(10, 20))
+    print(max(1.5, 0.5))
 ```
 
 ```output
@@ -40,8 +41,9 @@ The call `max(10, 20)` creates a copy for integers internally, and the call `max
 func swap[n, m](a n, b m) m:
     return b
 
-print(swap(100, "text"))
-print(swap("text", 3.14))
+func main():
+    print(swap(100, "text"))
+    print(swap("text", 3.14))
 ```
 
 ```output
@@ -64,8 +66,9 @@ struct pair[a, b]:
     first a
     second b
 
-zz = pair("Oscar", 31)
-print(zz.first, " ", zz.second)
+func main():
+    zz = pair("Oscar", 31)
+    print(zz.first, " ", zz.second)
 ```
 
 ```output
@@ -80,12 +83,13 @@ and `Pair[f64, bool]` are **two different types**, each with its own copy and it
 When the values do not settle the parameters (an empty list, for example), they are written in square brackets before the parentheses:
 
 ```meem
-struct Box[T]:
-    items list[T]
+struct box[n]:
+    items list[n]
 
-y = Box[i64]([])
-append(y.items, 7)
-print(len(y.items), " ", y.items[0])
+func main():
+    y = box[i64]([])
+    append(y.items, 7)
+    print(len(y.items), " ", y.items[0])
 ```
 
 ```output
@@ -127,15 +131,17 @@ enum result[n]:
     done(value n)
     fail(line i64)
 
-func show(r result[i64]) void:
+func show(r result[i64]):
     match r:
         case result.done(q):
             print("done: ", q)
         case result.fail(x):
             print("failed on line ", x)
 
-show(result[i64].done(5))
-r = result.done(2.5)          // n = f64, from the payload
+const r = result.done(2.5)          // n = f64, from the payload
+
+func main():
+    show(result[i64].done(5))
 ```
 
 ```output
@@ -160,99 +166,99 @@ There is no `Option[T]` and no `Result[T, E]` in the library: the language alrea
 
 ---
 
-# Traits: constraints on type parameters (0.17.0)
+# Derived comparison: `==` and `<` for every struct (0.20.0)
 
-A generic function with no constraint is checked **when it is copied**: if it is called with a type that does not support the operation, the error appears there. A constraint
-makes the requirement explicit in the signature, so the error appears **at the call**, with a message that says what the type lacks.
+Comparison is derived from the structure of a type, with no declaration, and a generic function takes its type parameter
+**with no constraint** and is checked **when it is copied**: if it is called with a type that does not support an operation, the error appears
+on the line inside the function that performs it.
 
-## Defining a trait
-
-```
-trait Addable[T]:
-    func +(a T, b T) T
-```
-
-A trait is **a list of signatures with no body**, and its type parameter (`[T]`) stands for «the type itself», so there is no `Self` keyword. Operator
-names are written as they are (`func <`, `func ==`).
-
-## Declaring an implementation, and automatic derivation
+## Derivation
 
 ```meem
-struct Point impl Comparable and Hashable:
+struct point:
     x i64
     y i64
 
-func <(a Point, b Point) bool:
-    return a.x < b.x or (a.x == b.x and a.y < b.y)
-
-print(Point(1, 2) < Point(1, 3), " ", Point(1, 2) == Point(1, 2))
+func main():
+    a = point(1, 2)
+    print(a == point(1, 2), " ", a < point(1, 3), " ", a != point(3, 4), " ", a >= point(1, 2))
 ```
 
 ```output
-true true
+true true true true
 ```
 
-- `impl` goes after the type's name in its definition, and several traits are separated by **`and`**.
-- The functions are **ordinary functions** in the module, not inside an implementation block.
-- **What you do not write is derived**: here only `<` was written, and `==` and `hash` were derived field by field. Derivation is refused if
-  a field does not implement the trait (`E0520`).
-- `>`, `<=` and `>=` are derived from `<`, and `!=` from `==`: writing one function makes the four operators work.
+- `==` is **automatic for every struct**: all the fields are equal.
+- `<` is **automatic too, lexicographic in the order the fields are defined**: the first field that differs decides.
+- `>`, `<=` and `>=` are built from `<`, and `!=` from `==`.
+- **A field that is a struct is compared by the same derivation** (nested, field by field).
+- **A function you write comes first**: `func ==(a T, b T) bool` or `func <(a T, b T) bool` in the module takes the place of the
+  derived one, for the struct itself and for a field whose type is that struct.
 
-For a type defined somewhere else, the statement is written on its own at the top level: `str impl Printable`.
+## A field that cannot be compared: a compile error
 
-## The standard traits
+A struct with a field that cannot be compared (a list, an array, a map, a pointer, a slice or an optional value) gets no derived
+comparison, and the first comparison of it is a **compile error that names the field** (`E0580`):
 
-| Trait | Requires | Implemented by the builtin types |
-|---|---|---|
-| `Equatable` | `func ==` | numbers, strings, characters and booleans |
-| `Comparable` | `func <` (and includes `Equatable`) | numbers, strings, characters and booleans |
-| `Hashable` | `func hash` (and includes `Equatable`) | integers, strings, characters and booleans |
-| `Printable` | `func str` | all of them |
-| `Numeric` | — | the ten number types only, **and no programmer type implements it** (`E0519`) |
+```
+[semantic error E0580] 7:9 - 'struct holder' cannot be compared with '==': the field 'items' of type 'list[i64]' cannot be
+  hint: the comparison of a struct is derived field by field, and 'holder.items' has no comparison. ...
+```
 
-**A trait that requires a trait:** `trait Hashable[T] impl Equatable:`, and whoever implements the first implements the second with it.
+The fix: compare the comparable fields one by one, or write `func ==` for the type.
 
-## A constraint on a type parameter
+## Enums
+
+- An enum **with no payload** is an integer: it is compared, ordered and hashed as one.
+- **A tagged union** (a member with a payload): `==` and `!=` are derived, the tag first and then the payload, **with no order** between its members
+  (`<` is compile error `E0581`, and the fix is `match` or a function you write).
+
+## A generic function with no constraint
 
 ```meem
-func min[n impl Comparable](a n, b n) n:
+func min[n](a n, b n) n:
     if a < b:
         return a
     return b
 
-print(min(7, 3), " ", min("b", "a"))
+func main():
+    print(min(7, 3), " ", min("b", "a"))
 ```
 
 ```output
 3 a
 ```
 
-Calling it with a type that does not implement the trait is an error **at the call**: `'Raw' does not implement 'Comparable', which 'min' requires`
-(`E0521`), and its hint is to declare the implementation in the type's definition.
+If it is called with a type that has no order, the error appears on `a < b` inside `min`, not on its signature.
 
 ## A map key of the programmer's type
 
-Every type that implements `Hashable` can be a key: its fields are hashed and compared, and a string field **by its bytes, not by its pointer**.
+Every struct **whose fields can all be hashed** (an integer, a string, a character, a boolean, an enum, or a struct like it) can be a key with no
+declaration: its fields are hashed and compared, and a string field **by its bytes, not by its pointer**.
 
 ```meem
-struct key impl Hashable:
+struct key:
     number i64
     name str
 
-d map[key, i64] = {}
-d[key(1, "A")] = 10
-print(len(d), " ", d[key(1, "A")])
+func main():
+    d map[key, i64] = {}
+    d[key(1, "A")] = 10
+    print(len(d), " ", d[key(1, "A")])
 ```
 
 ```output
 1 10
 ```
 
-`==` works on **the tagged union** too: the tag first, then the payload.
+A float field (`f32`/`f64`) is not hashed, so a struct that has one is not a key (`E0248`), although it can be compared.
 
-# Limits (0.17.0)
+---
 
-- **No dynamic polymorphism**: a trait is a constraint on a type parameter, not the type of a value; for values of different types, use an enum with a payload.
+# Limits
+
+- **No dynamic polymorphism**: a generic is a template copied for each combination of types; for values of different types, use an enum with a payload.
+- **No constraints on type parameters** since 0.20.0: the check is made when the function is copied, so the error message names the line that performs the operation.
 - **No generics in `cstruct` or `extern`** (`E0511` and `E0515`): a C layout and a C function's signature are one fixed type.
 - A pointer to a generic function (taking it as a value without calling it) is not supported.
 - **Explicit type arguments on a qualified name** (`module.fn[i64](...)`) are not supported; inference is enough, and the

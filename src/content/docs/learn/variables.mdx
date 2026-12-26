@@ -40,6 +40,7 @@ Changing a variable's type after its first assignment:
 
 Other mistakes:
 
+- Giving a variable a value and never reading it: compile error [E0577](/docs/errors/catalog/#E0577), which catches misspelled names. To drop a value on purpose, write `_ = value`.
 - Dividing an integer variable by a float without a conversion: `length / 2.0` is error [E0458](/docs/errors/catalog/#E0458) «no type holds them both»; write `f64(length) / 2`.
 - Naming a variable after a builtin function, because that name is reserved: `len = 7` is syntax error [E0474](/docs/errors/catalog/#E0474) «'len' is a builtin's name and cannot be the name of a variable or a parameter».
 

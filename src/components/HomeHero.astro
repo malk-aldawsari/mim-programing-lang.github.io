@@ -33,7 +33,7 @@ const folder = compiler.fileName.replace(/\.tar\.xz$/, '');
 const features = [
   {
     title: 'Simple syntax',
-    text: 'Indentation instead of braces, 35 keywords, and types written after the name. Compiler errors name the line and column, often with a hint that says what to write instead.',
+    text: 'Indentation instead of braces, 31 keywords, and types written after the name. Compiler errors name the line and column, often with a hint that says what to write instead.',
     href: '/learn/',
     icon: 'M4 7h16M4 12h10M4 17h13',
   },
@@ -81,7 +81,7 @@ const features = [
     <div class="hero-code">
       <Code code={ex.code} lang="meem" title={ex.file} />
       <div class="hero-output" aria-label="Output">
-        <div class="hero-output-head"><span>$ meem {ex.file}</span></div>
+        <div class="hero-output-head"><span>$ meem run {ex.file}</span></div>
         <pre>{ex.stdout}</pre>
       </div>
     </div>
@@ -118,7 +118,7 @@ const features = [
     <div class="install-text">
       <h2 id="install-title">Install in two lines</h2>
       <p>
-        Download the compiler and unpack it. Nothing else to install: run <code>{folder}/meem program.me</code>, or build
+        Download the compiler and unpack it. Nothing else to install: run <code>{folder}/meem run program.me</code>, or build
         with <code>meem build program.me</code>. Linux x86_64 with glibc 2.35 or newer.
       </p>
       <div class="hero-actions">

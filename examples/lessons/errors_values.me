@@ -6,13 +6,13 @@ func div(a i64, b i64) (i64, error?):
         return error.DivisionByZero
     return a / b, nil
 
-n, err = div(10, 2)
-if err != nil:
-    print("failed: ", err)
-print(n)
-
-n, err = div(10, 0)
-if err != nil:
-    print("failed: ", err)
-    n = -1
-print(n)
+func main():
+    n, err = div(10, 2)
+    if err != nil:
+        print("failed: ", err)
+    print(n)
+    n, err = div(10, 0)
+    if err != nil:
+        print("failed: ", err)
+        n = -1
+    print(n)

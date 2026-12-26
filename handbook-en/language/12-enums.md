@@ -10,7 +10,7 @@ from 0. The decision and its details are in `enums.md` in the compiler repositor
 | `i64(l)` | The member's number |
 | `Color(n)` | The member by its number: `!Color`, and outside the members `error.OutOfRange` |
 | `match l:` | Without `case _` every member must be named (a compile error names the missing one); a function whose complete `match` branches all `return` gets no complaint |
-| `for l in Color:` | The members in their order of definition (since 0.8.0) |
+| `loop l in Color:` | The members in their order of definition (since 0.8.0) |
 | A map key | `map[Color, i64]` and `{Color.red: 1}` (since 0.8.0) |
 | In an imported module | `Color` alone if it is not in two modules, and `module.Color.red` always; a `private enum` is not exported (since 0.8.0) |
 
@@ -29,17 +29,18 @@ func next(a Signal) Signal:
         case Signal.yellow:
             return Signal.red
 
-a = Signal.red
-for step in range(0, 4):
-    print(step, ": ", a, " (", i64(a), ")")
-    a = next(a)
-value, err = Signal(1)
-if err != nil:
-    value = Signal.red
-value2, err = Signal(9)
-if err != nil:
-    value2 = Signal.red
-print(value, " ", value2)
+func main():
+    a = Signal.red
+    loop step in range(0, 4):
+        print(step, ": ", a, " (", i64(a), ")")
+        a = next(a)
+    value, err = Signal(1)
+    if err != nil:
+        value = Signal.red
+    value2, err = Signal(9)
+    if err != nil:
+        value2 = Signal.red
+    print(value, " ", value2)
 ```
 
 ```output
@@ -50,7 +51,7 @@ print(value, " ", value2)
 yellow red
 ```
 
-`for` over an enum, and a map key of it (since 0.8.0):
+`loop` over an enum, and a map key of it (since 0.8.0):
 
 ```meem
 enum day:
@@ -58,10 +59,11 @@ enum day:
     one
     two
 
-hours map[day, i64] = {}
-for i in day:
-    hours[i] = 8 - i64(i)
-print(hours, " ", hours[day.one])
+func main():
+    hours map[day, i64] = {}
+    loop i in day:
+        hours[i] = 8 - i64(i)
+    print(hours, " ", hours[day.one])
 ```
 
 ```output
@@ -70,7 +72,7 @@ print(hours, " ", hours[day.one])
 
 
 
-**Member values and the enum's width** (since 0.14.0). `enum Name: u8` sets its width (a sized integer type; with no width, `i32`), and `member = 5` its value (an integer literal, negative or hexadecimal); a member with no value takes its position, or the previous value + 1 after a member with a value (like C). An enum is stored as its member's value: `i64(l)` is the value, `Color(n)` goes by the value, and `for` goes in definition order; an enum can be a field in a `cstruct` (binary files and C).
+**Member values and the enum's width** (since 0.14.0). `enum Name: u8` sets its width (a sized integer type; with no width, `i32`), and `member = 5` its value (an integer literal, negative or hexadecimal); a member with no value takes its position, or the previous value + 1 after a member with a value (like C). An enum is stored as its member's value: `i64(l)` is the value, `Color(n)` goes by the value, and `loop` goes in definition order; an enum can be a field in a `cstruct` (binary files and C).
 
 ```meem
 enum state: u16
@@ -81,13 +83,15 @@ enum dir: i8
     left = -1
     middle
     right
-hh = state.NotFound
-value, err = state(500)
-if err != nil:
-    value = state.done
-print(hh, " ", i64(hh), " ", size_of(state), " ", value)
-for a in dir:
-    print(a, " = ", i64(a))
+
+func main():
+    hh = state.NotFound
+    value, err = state(500)
+    if err != nil:
+        value = state.done
+    print(hh, " ", i64(hh), " ", size_of(state), " ", value)
+    loop a in dir:
+        print(a, " = ", i64(a))
 ```
 
 ```output
@@ -101,6 +105,9 @@ right = 1
 ```meem
 enum color: u8
     red = 300
+
+func main():
+    print("not reached")
 ```
 
 ```error
@@ -133,9 +140,10 @@ func area(sh shape) f64:
             return 0.0
     return 0.0
 
-print(area(shape.circle(1.0)))
-print(area(shape.rect(3.0, 4.0)))
-print(area(shape.point_only))
+func main():
+    print(area(shape.circle(1.0)))
+    print(area(shape.rect(3.0, 4.0)))
+    print(area(shape.point_only))
 ```
 
 ```output
@@ -151,15 +159,16 @@ enum result:
     passed(value i64)
     fail(cause str, code i64)
 
-func show(n result) void:
+func show(n result):
     match n:
         case result.passed(q):
             print("passed:", q)
         case result.fail(_, code):
             print("failed:", code)
 
-show(result.passed(42))
-show(result.fail("error", 404))
+func main():
+    show(result.passed(42))
+    show(result.fail("error", 404))
 ```
 
 ```output
@@ -167,10 +176,10 @@ passed:42
 failed:404
 ```
 
-**Known limits.** No ordering (`<`) between members without `impl Comparable`. `==` between two tagged values needs
-`impl Equatable` in the enum's definition (since 0.17.0, [14-generics.md](14-generics.md)); **without it, it is a compile error**
-(`E0536` since 0.17.3) that names the trait; it used to be accepted and always return `false` until 0.17.2. Errors
-are not an enum: their set is open and global ([13-errors.md](13-errors.md)).
+**Known limits.** Since 0.20.0, `==` and `!=` between two values of a **tagged union** are derived automatically,
+the tag first and then the payload, **with no order** (`<`) between its members: that is a compile error (`E0581`), and the fix is `match` or
+a `func <` you write ([14-generics.md](14-generics.md)). An enum with no payload is an integer and is ordered as one.
+Errors are not an enum: their set is open and global ([13-errors.md](13-errors.md)).
 
 **Possible errors.**
 
@@ -178,10 +187,12 @@ are not an enum: their set is open and global ([13-errors.md](13-errors.md)).
 enum Signal:
     red
     green
-a = Signal.red
-match a:
-    case Signal.red:
-        print("stop")
+
+func main():
+    a = Signal.red
+    match a:
+        case Signal.red:
+            print("stop")
 ```
 
 ```error
@@ -189,9 +200,9 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0388] line 5:1 - the 'match' on the enum 'Signal' does not name: green
-   5 | match a:
-     | ^~~~~
+[semantic error E0388] line 7:5 - the 'match' on the enum 'Signal' does not name: green
+   7 |     match a:
+     |     ^~~~~
   hint: name every member in a 'case', or add  case _:  for the rest.
 ```
 

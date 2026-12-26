@@ -11,7 +11,9 @@ The square root. A negative number: runtime error.
 
 ```meem
 import math
-print(math.sqrt(16.0))
+
+func main():
+    print(math.sqrt(16.0))
 ```
 
 ```output
@@ -20,7 +22,9 @@ print(math.sqrt(16.0))
 
 ```meem
 import math
-print(math.sqrt(2))
+
+func main():
+    print(math.sqrt(2))
 ```
 
 ```output
@@ -35,7 +39,9 @@ The base raised to the power.
 
 ```meem
 import math
-print(math.pow(2, 10))
+
+func main():
+    print(math.pow(2, 10))
 ```
 
 ```output
@@ -44,7 +50,9 @@ print(math.pow(2, 10))
 
 ```meem
 import math
-print(math.pow(9, 0.5))
+
+func main():
+    print(math.pow(9, 0.5))
 ```
 
 ```output
@@ -59,7 +67,9 @@ The absolute value of a fraction.
 
 ```meem
 import math
-print(math.abs(-2.5))
+
+func main():
+    print(math.abs(-2.5))
 ```
 
 ```output
@@ -74,7 +84,9 @@ The absolute value of an integer. The smallest integer: runtime error (it has no
 
 ```meem
 import math
-print(math.abs_int(-7))
+
+func main():
+    print(math.abs_int(-7))
 ```
 
 ```output
@@ -89,7 +101,9 @@ The largest integer that does not exceed x. Outside the integer range: runtime e
 
 ```meem
 import math
-print(math.floor(2.7))
+
+func main():
+    print(math.floor(2.7))
 ```
 
 ```output
@@ -98,7 +112,9 @@ print(math.floor(2.7))
 
 ```meem
 import math
-print(math.floor(-2.1))
+
+func main():
+    print(math.floor(-2.1))
 ```
 
 ```output
@@ -113,7 +129,9 @@ The smallest integer not less than x. Outside the integer range: runtime error.
 
 ```meem
 import math
-print(math.ceil(2.1))
+
+func main():
+    print(math.ceil(2.1))
 ```
 
 ```output
@@ -122,7 +140,9 @@ print(math.ceil(2.1))
 
 ```meem
 import math
-print(math.ceil(-2.7))
+
+func main():
+    print(math.ceil(-2.7))
 ```
 
 ```output
@@ -137,7 +157,9 @@ The nearest integer; a half goes away from zero. Outside the integer range: runt
 
 ```meem
 import math
-print(math.round(2.5))
+
+func main():
+    print(math.round(2.5))
 ```
 
 ```output
@@ -146,7 +168,9 @@ print(math.round(2.5))
 
 ```meem
 import math
-print(math.round(-2.5))
+
+func main():
+    print(math.round(-2.5))
 ```
 
 ```output
@@ -155,7 +179,9 @@ print(math.round(-2.5))
 
 ```meem
 import math
-print(math.round(2.4))
+
+func main():
+    print(math.round(2.4))
 ```
 
 ```output
@@ -171,7 +197,9 @@ The integer part of the fraction, dropping what is after the point (towards zero
 
 ```meem
 import math
-print(math.trunc(3.9))
+
+func main():
+    print(math.trunc(3.9))
 ```
 
 ```output
@@ -180,7 +208,9 @@ print(math.trunc(3.9))
 
 ```meem
 import math
-print(math.trunc(-3.9))
+
+func main():
+    print(math.trunc(-3.9))
 ```
 
 ```output
@@ -195,7 +225,9 @@ Rounds to a number of decimal places (0 to 15). Anything else: runtime error.
 
 ```meem
 import math
-print(math.round_to(3.14159, 2))
+
+func main():
+    print(math.round_to(3.14159, 2))
 ```
 
 ```output
@@ -204,7 +236,9 @@ print(math.round_to(3.14159, 2))
 
 ```meem
 import math
-print(math.round_to(2.5, 0))
+
+func main():
+    print(math.round_to(2.5, 0))
 ```
 
 ```output
@@ -219,7 +253,9 @@ The smaller of two fractions.
 
 ```meem
 import math
-print(math.min(2.5, 1.5))
+
+func main():
+    print(math.min(2.5, 1.5))
 ```
 
 ```output
@@ -234,7 +270,9 @@ The larger of two fractions.
 
 ```meem
 import math
-print(math.max(2.5, 1.5))
+
+func main():
+    print(math.max(2.5, 1.5))
 ```
 
 ```output
@@ -249,7 +287,9 @@ The smaller of two integers.
 
 ```meem
 import math
-print(math.min_int(3, -4))
+
+func main():
+    print(math.min_int(3, -4))
 ```
 
 ```output
@@ -264,7 +304,9 @@ The larger of two integers.
 
 ```meem
 import math
-print(math.max_int(3, -4))
+
+func main():
+    print(math.max_int(3, -4))
 ```
 
 ```output
@@ -279,7 +321,9 @@ The sine of the angle (in radians).
 
 ```meem
 import math
-print(math.sin(0))
+
+func main():
+    print(math.sin(0))
 ```
 
 ```output
@@ -294,7 +338,9 @@ The cosine of the angle (in radians).
 
 ```meem
 import math
-print(math.cos(0))
+
+func main():
+    print(math.cos(0))
 ```
 
 ```output
@@ -309,7 +355,9 @@ The tangent of the angle (in radians).
 
 ```meem
 import math
-print(math.tan(0))
+
+func main():
+    print(math.tan(0))
 ```
 
 ```output
@@ -324,7 +372,9 @@ The angle whose sine is x (in radians). x outside [-1, 1]: runtime error.
 
 ```meem
 import math
-print(math.asin(1))
+
+func main():
+    print(math.asin(1))
 ```
 
 ```output
@@ -339,7 +389,9 @@ The angle whose cosine is x (in radians). x outside [-1, 1]: runtime error.
 
 ```meem
 import math
-print(math.acos(1))
+
+func main():
+    print(math.acos(1))
 ```
 
 ```output
@@ -354,7 +406,9 @@ The angle whose tangent is x (in radians).
 
 ```meem
 import math
-print(math.atan(0))
+
+func main():
+    print(math.atan(0))
 ```
 
 ```output
@@ -370,7 +424,9 @@ order is y then x.
 
 ```meem
 import math
-print(math.atan2(1, 1))
+
+func main():
+    print(math.atan2(1, 1))
 ```
 
 ```output
@@ -385,7 +441,9 @@ Turns degrees into radians.
 
 ```meem
 import math
-print(math.to_radians(180))
+
+func main():
+    print(math.to_radians(180))
 ```
 
 ```output
@@ -400,7 +458,9 @@ Turns radians into degrees.
 
 ```meem
 import math
-print(math.to_degrees(pi))
+
+func main():
+    print(math.to_degrees(pi))
 ```
 
 ```output
@@ -415,7 +475,9 @@ The natural logarithm. A non-positive number: runtime error.
 
 ```meem
 import math
-print(math.log(1))
+
+func main():
+    print(math.log(1))
 ```
 
 ```output
@@ -430,7 +492,9 @@ The logarithm to base 10. A non-positive number: runtime error.
 
 ```meem
 import math
-print(math.log10(100))
+
+func main():
+    print(math.log10(100))
 ```
 
 ```output
@@ -445,7 +509,9 @@ The logarithm to base 2. A non-positive number: runtime error.
 
 ```meem
 import math
-print(math.log2(8))
+
+func main():
+    print(math.log2(8))
 ```
 
 ```output
@@ -460,7 +526,9 @@ Euler's number raised to x.
 
 ```meem
 import math
-print(math.exp(0))
+
+func main():
+    print(math.exp(0))
 ```
 
 ```output
@@ -475,7 +543,9 @@ The greatest common divisor of two integers (the sign is dropped; zero with n gi
 
 ```meem
 import math
-print(math.gcd(-12, 18))
+
+func main():
+    print(math.gcd(-12, 18))
 ```
 
 ```output
@@ -484,7 +554,9 @@ print(math.gcd(-12, 18))
 
 ```meem
 import math
-print(math.gcd(0, 5))
+
+func main():
+    print(math.gcd(0, 5))
 ```
 
 ```output
@@ -499,7 +571,9 @@ The least common multiple of two integers (zero if either is zero).
 
 ```meem
 import math
-print(math.lcm(4, 6))
+
+func main():
+    print(math.lcm(4, 6))
 ```
 
 ```output
@@ -514,7 +588,9 @@ Is the value "not a number" (the result of an undefined operation such as 0.0 / 
 
 ```meem
 import math
-print(math.is_nan(1.5))
+
+func main():
+    print(math.is_nan(1.5))
 ```
 
 ```output
@@ -529,7 +605,9 @@ Is the value infinite (positive or negative)?
 
 ```meem
 import math
-print(math.is_inf(1.5))
+
+func main():
+    print(math.is_inf(1.5))
 ```
 
 ```output
@@ -538,7 +616,9 @@ false
 
 ```meem
 import math
-print(math.is_inf(1.0 / 0.0))
+
+func main():
+    print(math.is_inf(1.0 / 0.0))
 ```
 
 ```output
@@ -560,7 +640,9 @@ The last allocator argument is optional: when it is left out, the default one is
 
 ```meem
 import math
-print(math.format_float(3.14159, 2))
+
+func main():
+    print(math.format_float(3.14159, 2))
 ```
 
 ```output
@@ -569,7 +651,9 @@ print(math.format_float(3.14159, 2))
 
 ```meem
 import math
-print(math.format_float(2, 3))
+
+func main():
+    print(math.format_float(2, 3))
 ```
 
 ```output
@@ -578,7 +662,9 @@ print(math.format_float(2, 3))
 
 ```meem
 import math
-print(math.format_float(-1234.5678, 1))
+
+func main():
+    print(math.format_float(-1234.5678, 1))
 ```
 
 ```output
@@ -587,7 +673,9 @@ print(math.format_float(-1234.5678, 1))
 
 ```meem
 import math
-print(math.format_float(0.125, 2))
+
+func main():
+    print(math.format_float(0.125, 2))
 ```
 
 ```output
@@ -596,7 +684,9 @@ print(math.format_float(0.125, 2))
 
 ```meem
 import math
-print(math.format_float(2.5, 0))
+
+func main():
+    print(math.format_float(2.5, 0))
 ```
 
 ```output
@@ -616,7 +706,9 @@ The last allocator argument is optional: when it is left out, the default one is
 
 ```meem
 import math
-print(math.format_int(42, 5, true))
+
+func main():
+    print(math.format_int(42, 5, true))
 ```
 
 ```output
@@ -625,7 +717,9 @@ print(math.format_int(42, 5, true))
 
 ```meem
 import math
-print(math.format_int(-7, 4, true))
+
+func main():
+    print(math.format_int(-7, 4, true))
 ```
 
 ```output
@@ -634,7 +728,9 @@ print(math.format_int(-7, 4, true))
 
 ```meem
 import math
-print(math.format_int(123456, 3, true))
+
+func main():
+    print(math.format_int(123456, 3, true))
 ```
 
 ```output
@@ -643,8 +739,10 @@ print(math.format_int(123456, 3, true))
 
 ```meem
 import math
-for z in [7, 42, 1234]:
-    print("[", math.format_int(z, 4, false), "] ", math.format_int(z, 4, true))
+
+func main():
+    loop z in [7, 42, 1234]:
+        print("[", math.format_int(z, 4, false), "] ", math.format_int(z, 4, true))
 ```
 
 ```output
@@ -659,7 +757,9 @@ Type: `f64`. The ratio of a circle's circumference to its diameter. example: pi 
 
 ```meem
 import math
-print(math.format_float(math.pi, 5), " ", math.format_float(2 * math.pi * 3.0, 2))
+
+func main():
+    print(math.format_float(math.pi, 5), " ", math.format_float(2 * math.pi * 3.0, 2))
 ```
 
 ```output
@@ -672,7 +772,9 @@ Type: `f64`. The base of the natural logarithm (Euler's number). example: e  ←
 
 ```meem
 import math
-print(math.format_float(math.e, 5), " ", math.format_float(math.log(math.e), 1))
+
+func main():
+    print(math.format_float(math.e, 5), " ", math.format_float(math.log(math.e), 1))
 ```
 
 ```output

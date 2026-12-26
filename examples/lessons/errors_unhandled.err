@@ -1,5 +1,5 @@
 
-[semantic error E0399] line 7:7 - 'half(...)' returns a value and an error: take them both
-   7 | print(half("8"))
-     |       ^~~~
+[semantic error E0399] line 8:11 - 'half(...)' returns a value and an error: take them both
+   8 |     print(half("8"))
+     |           ^~~~
   hint: write  value, err = half(...)  and then  if err != nil:  (or  match err), or drop the error on purpose with  value, _ = half(...)

@@ -15,7 +15,9 @@ returns the second. The text comes from the allocator `a` if passed, otherwise f
 
 ```ميم
 import path
-print(path.join("data", "log.txt"))
+
+func main():
+    print(path.join("data", "log.txt"))
 ```
 
 ```الناتج
@@ -24,7 +26,9 @@ data/log.txt
 
 ```ميم
 import path
-print(path.join("data/", "log.txt"))
+
+func main():
+    print(path.join("data/", "log.txt"))
 ```
 
 ```الناتج
@@ -33,7 +37,9 @@ data/log.txt
 
 ```ميم
 import path
-print(path.join("data", "/tmp/x"))
+
+func main():
+    print(path.join("data", "/tmp/x"))
 ```
 
 ```الناتج
@@ -49,7 +55,9 @@ when it ends in one (since 0.12.0; it used to be the empty string).
 
 ```ميم
 import path
-print(path.file_name("data/2026/log.txt"))
+
+func main():
+    print(path.file_name("data/2026/log.txt"))
 ```
 
 ```الناتج
@@ -58,7 +66,9 @@ log.txt
 
 ```ميم
 import path
-print(path.file_name("log.txt"))
+
+func main():
+    print(path.file_name("log.txt"))
 ```
 
 ```الناتج
@@ -67,7 +77,9 @@ log.txt
 
 ```ميم
 import path
-print(path.file_name("data/") == nil)
+
+func main():
+    print(path.file_name("data/") == nil)
 ```
 
 ```الناتج
@@ -83,7 +95,9 @@ The directory: what comes before the last "/", nil when the path holds no separa
 
 ```ميم
 import path
-print(path.dir_name("data/2026/log.txt"))
+
+func main():
+    print(path.dir_name("data/2026/log.txt"))
 ```
 
 ```الناتج
@@ -92,7 +106,9 @@ data/2026
 
 ```ميم
 import path
-print(path.dir_name("/log.txt"))
+
+func main():
+    print(path.dir_name("/log.txt"))
 ```
 
 ```الناتج
@@ -101,7 +117,9 @@ print(path.dir_name("/log.txt"))
 
 ```ميم
 import path
-print(path.dir_name("log.txt") == nil)
+
+func main():
+    print(path.dir_name("log.txt") == nil)
 ```
 
 ```الناتج
@@ -118,7 +136,9 @@ in a separator (since 0.12.0; it used to be the empty string).
 
 ```ميم
 import path
-print(path.extension("images/trip.png"))
+
+func main():
+    print(path.extension("images/trip.png"))
 ```
 
 ```الناتج
@@ -127,7 +147,9 @@ print(path.extension("images/trip.png"))
 
 ```ميم
 import path
-print(path.extension("backup.tar.gz"))
+
+func main():
+    print(path.extension("backup.tar.gz"))
 ```
 
 ```الناتج
@@ -136,7 +158,9 @@ print(path.extension("backup.tar.gz"))
 
 ```ميم
 import path
-print(path.extension(".bashrc") == nil)
+
+func main():
+    print(path.extension(".bashrc") == nil)
 ```
 
 ```الناتج

@@ -16,7 +16,7 @@ mean in Meem. The keywords and types are listed by name in [Lexicon](/docs/langu
 
 | Term | Meaning in Meem |
 |---|---|
-| compiler | `meem`: translates the program and runs it (`meem b.me`), or builds it into an executable (`meem build`) |
+| compiler | `meem`: translates the program and runs it (`meem run b.me`), or builds it into an executable (`meem build`) |
 | direct run | Translating in memory and running at once |
 | build | A standalone executable |
 | compile error | Found before running; exit code 2 |
@@ -52,9 +52,7 @@ mean in Meem. The keywords and types are listed by name in [Lexicon](/docs/langu
 | generic type | A type with type parameters: `struct Pair[A, B]`, `enum Result[T]` (since 0.16.0) |
 | type parameter | The name between `[` and `]` in a definition, standing for a type given when it is used |
 | monomorphized instance | The type or function generated for one particular combination of types (`Pair[str,i64]`) |
-| trait | A set of signatures a type implements by declaring `impl` (since 0.17.0) |
-| constraint | `[T impl Trait]`: what a type parameter requires of the type it is given |
-| derivation | `==` and `<` written by the compiler field by field when their functions are not written |
+| derivation | `==` and `<` written by the compiler field by field for every struct, when their functions are not written (since 0.20.0) |
 | tagged union | An enum whose members carry a payload (`Circle(radius f64)`, since 0.15.0) |
 | LLVM | The compilation library the compiler generates machine code with (`--emit-ir` saves what it gives it) |
 | IEEE-754 | The standard for representing floating-point numbers; `f64` in Meem is double precision on it (64 bits), and `f32` single precision |

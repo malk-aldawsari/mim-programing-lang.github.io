@@ -65,6 +65,9 @@ you pass `--strict-memory` yourself.
 type parameter, `==` for the tagged union, and map keys of the programmer's type. The details and examples are in
 [Generics: functions, structs and enums](/docs/language/generics/).
 
+> Since 0.20.0 `trait` and `impl` are gone, and `==` and `<` are derived for every struct with no declaration
+> ([Migrating from 0.19 to 0.20 — one way for each thing](/docs/migration/to-0-20/)). The example below is written in the 0.20 form, so it stays tested.
+
 <HBExample id="migration/0.16-to-0.17.md#1" />
 
 **The `collections` library**, written in Meem: a stack, a queue and a set.

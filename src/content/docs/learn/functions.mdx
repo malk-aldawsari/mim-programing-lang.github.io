@@ -1,6 +1,6 @@
 ---
 title: "8. Functions"
-description: "Write a function with parameters and a return type, and call it after defining it."
+description: "Write a function with parameters and a return type, and let it change a value with `&`."
 keywords: ["function", "functions", "parameter", "parameters", "return", "func"]
 ---
 
@@ -16,14 +16,15 @@ import NextLesson from '../../../components/NextLesson.astro';
 
 ## Goal
 
-To write a function with parameters and a return type, and to call it after defining it.
+To write a function with parameters and a return type, to call it, and to let it change a value you pass.
 
 ## Explanation
 
-- A **function** is a named group of instructions. It starts with a line such as `func area(t f64, z f64) f64:`, followed by its body indented underneath.
-- Between the parentheses are the **parameters**: the name and type of each value the function takes. After the parentheses comes the **return type**: the type of what it returns. A function that returns no value has the return type `void`.
+- A **function** is a named group of instructions. It starts with a line such as `func area(width f64, height f64) f64:`, followed by its body indented underneath.
+- Between the parentheses are the **parameters**: the name and type of each value the function takes. After the parentheses comes the **return type**: the type of what it returns. A function that returns no value has no return type: `func greet(name str):`.
 - `return` ends the function and returns the value written after it.
-- A function is called **after** its definition in the file.
+- `main` can call any function in the file, wherever it is written.
+- A parameter is **read-only**. A function that changes what it is given says so twice: `&` before the type in its signature, `func add_one(x &i64):`, and `&` before the value at the call, `add_one(&n)`.
 
 ## Example
 
@@ -31,11 +32,11 @@ To write a function with parameters and a return type, and to call it after defi
 
 ## Common mistakes
 
-Calling a function before defining it:
+Changing a parameter that has no `&` ([E0565](/docs/errors/catalog/#E0565)):
 
-<HBExample id="errors/common.md#11" label="Causes the error" section="Calling a function before its definition" />
+<HBExample id="language/05-functions.md#5" label="Causes the error" section="Functions" />
 
-<HBExample id="errors/common.md#12" label="Fixes it" section="Calling a function before its definition" />
+The fix, as the hint says: write `&` in both places if the caller should see the change, or work on a local copy.
 
 And a function with a path that ends without `return`:
 

@@ -15,5 +15,6 @@ func describe(s Season) str:
         case Season.autumn:
             return "changeable"
 
-for s in Season:
-    print(s, " (", i64(s), "): ", describe(s))
+func main():
+    loop s in Season:
+        print(s, " (", i64(s), "): ", describe(s))

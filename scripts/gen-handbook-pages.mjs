@@ -20,8 +20,8 @@ export const PAGES = {
   'language/01-lexicon.md': { slug: 'docs/language/lexicon', description: 'The words of Meem: keywords, constants, types and operators, generated from the compiler itself.' },
   'language/02-types.md': { slug: 'docs/language/types', description: 'Sized integers and floats, strings, optionals, lists, maps, arrays, tuples and byte strings in Meem.', keywords: ['type', 'types', 'i64', 'f64', 'optional', 'tuple', 'list', 'map'] },
   'language/03-expressions.md': { slug: 'docs/language/expressions', description: 'Operator precedence, integer and float division, comparisons, bit operations, indexing and expressions over several lines.' },
-  'language/04-statements.md': { slug: 'docs/language/statements', description: 'Assignment, constants, if, while, for, match, closure and global in Meem.' },
-  'language/05-functions.md': { slug: 'docs/language/functions', description: 'Functions, parameters passed by value, recursion, implicit generics and function pointers in Meem.', keywords: ['function', 'functions', 'parameter', 'function pointer'] },
+  'language/04-statements.md': { slug: 'docs/language/statements', description: 'Assignment, constants, if, loop, match, closure and main in Meem.' },
+  'language/05-functions.md': { slug: 'docs/language/functions', description: 'Functions, read-only parameters, changing a value with &, recursion, implicit generics and function pointers in Meem.', keywords: ['function', 'functions', 'parameter', 'function pointer'] },
   'language/06-structs.md': { slug: 'docs/language/structs', description: 'Structs by value: fields, default values, construction by position or by name.', keywords: ['struct', 'structs', 'field', 'fields'] },
   'language/07-modules.md': { slug: 'docs/language/modules', description: 'Importing standard modules and files, qualified names, as, and private definitions.', keywords: ['module', 'modules', 'import'] },
   'language/08-memory.md': { slug: 'docs/memory/reference', description: 'Allocators, free, closure, arenas, the detector and the compile-time memory checks (E0471, E0472, E0473) in Meem.', keywords: ['memory', 'allocator', 'allocators', 'closure', 'free', 'arena'] },
@@ -30,7 +30,7 @@ export const PAGES = {
   'language/11-security.md': { slug: 'docs/language/security', description: 'What a Meem program can do on your machine, the options that forbid it, and the playground limits.' },
   'language/12-enums.md': { slug: 'docs/language/enums', description: 'Enums, member values and widths, and tagged unions unpacked with match.', keywords: ['enum', 'enums', 'member', 'tagged union'] },
   'language/13-errors.md': { slug: 'docs/language/errors', description: 'Errors as values: returning (T, error?), checking with if err != nil, passing on, match, error context and unhandled errors.', keywords: ['error', 'errors', 'error handling', 'error?', 'nil'] },
-  'language/14-generics.md': { slug: 'docs/language/generics', description: 'Generic functions, structs and enums with type parameters, and traits and constraints with trait and impl.', keywords: ['generic', 'generics', 'trait', 'traits', 'impl', 'constraint'] },
+  'language/14-generics.md': { slug: 'docs/language/generics', description: 'Generic functions, structs and enums with type parameters, and the == and < derived for every struct.', keywords: ['generic', 'generics', 'type parameter', 'template'] },
   'stdlib/README.md': { slug: 'docs/stdlib', description: 'The standard library: the builtins and the modules math, os, fs, random, path and collections.' },
   'stdlib/builtins.md': { slug: 'docs/stdlib/builtins', notes: true, description: 'Every builtin function of Meem, with its form, its errors and an example.', keywords: ['print', 'builtin', 'builtins', 'function', 'functions'] },
   'stdlib/math.md': { slug: 'docs/stdlib/math', description: 'The math module: roots, powers, rounding, trigonometry, logarithms and number formatting.' },
@@ -42,6 +42,7 @@ export const PAGES = {
   'errors/common.md': { slug: 'docs/errors/common', description: 'The most common Meem errors, each with an example that causes it and one that fixes it.', keywords: ['error', 'errors', 'fix'] },
   'tools/options.md': { slug: 'docs/tools/options', description: 'Every command-line option of the meem compiler, generated from the compiler.' },
   'tools/check-json.md': { slug: 'docs/tools/check-json', schema: true, description: 'The JSON output of meem --check --json and its schema, for editors and tools.' },
+  'migration/0.19-to-0.20.md': { slug: 'docs/migration/to-0-20', description: 'What changed between Meem 0.19 and 0.20: func main, meem run, one loop, read-only parameters and &, variables that are never read, and the migrate_0_20.py migration tool.', keywords: ['migration', 'upgrade', '0.20', 'loop', 'main', 'migrate_0_20'] },
   'migration/0.18-to-0.19.md': { slug: 'docs/migration/to-0-19', description: 'What changed between Meem 0.18 and 0.19: explicit error handling with (T, error?) and if err != nil, and the err2go.py migration tool.', keywords: ['migration', 'upgrade', '0.19', 'error handling', 'err2go'] },
   'migration/0.17-to-0.18.md': { slug: 'docs/migration/to-0-18', description: 'What changed between Meem 0.17 and 0.18: the English syntax, the .me extension, // comments, and the ar2en.py migration tool.', keywords: ['migration', 'upgrade', '0.18', 'English', 'ar2en'] },
   'migration/0.16-to-0.17.md': { slug: 'docs/migration/to-0-17', description: 'What changed between Meem 0.16 and 0.17: trait and impl reserved, warnings that became errors, --warn-unproven, traits and the collections library.', keywords: ['migration', 'upgrade', '0.17'] },
@@ -132,7 +133,7 @@ function convert(file, meta) {
       if (lang === 'meem') lang = 'meem nocheck';
       else if (!lang || lang === 'output' || lang === 'error') {
         const first = body.find((l) => l.trim()) ?? '';
-        const code = body.some((l) => /^\s*(func|struct|cstruct|enum|trait|import|errors:|for |while |if |match |print\(|return |const |danger|extern |[a-z_][a-z0-9_]* (=|[a-z]))/.test(l));
+        const code = body.some((l) => /^\s*(func|struct|cstruct|enum|import|errors:|for |while |loop|if |match |print\(|return |const |danger|extern |[a-z_][a-z0-9_]* (=|[a-z]))/.test(l));
         lang = code && !/^\s*\[/.test(first) ? 'meem nocheck' : 'text';
       }
       out.push(`${fence[1]}\`\`\`${lang}`, ...body, `${fence[1]}\`\`\``);

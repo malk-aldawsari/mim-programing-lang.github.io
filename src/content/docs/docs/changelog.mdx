@@ -1,10 +1,27 @@
 ---
 title: "Changelog"
-description: "What changed in the Meem compiler from 0.10.0 to 0.19.2, release by release: what breaks, what is added and what is fixed."
-keywords: ["changelog", "new", "changes", "release", "0.19.2", "0.19", "upgrade"]
+description: "What changed in the Meem compiler from 0.10.0 to 0.20.1, release by release: what breaks, what is added and what is fixed."
+keywords: ["changelog", "new", "changes", "release", "0.20.1", "0.20", "upgrade"]
 ---
 
-Source: `CHANGELOG.md` in the compiler repository (tag `v0.19.2`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+Source: `CHANGELOG.md` in the compiler repository (tag `v0.20.1`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+
+## 0.20.1 (2026-12-26)
+
+- **Added:** the return type is optional. A function that returns nothing is written `func f():`, and so is an `extern` declaration. Writing `void` still means the same, and it is required only in a function type, `func(str) void`.
+- **Fixed:** the quotes in the error message of `parse`: `'five' is not a number`.
+
+## 0.20.0 (2026-12-25)
+
+One way to write each thing. Programs written for 0.19 need migrating, and `scripts/migrate_0_20.py` in the compiler repository does most of it. ([migration](/docs/migration/to-0-20/))
+
+- **Breaking:** `func main():` is required, or `func main() error?:` for a program that may end with an error. Outside the functions there are declarations only.
+- **Breaking:** programs run with `meem run file.me`.
+- **Breaking:** one loop, `loop`: over items, with a condition, or without end.
+- **Breaking:** parameters are read-only. A function that changes one takes `&T`, and the call passes `&x`.
+- **Breaking:** a variable that is assigned and never read is compile error [E0577](/docs/errors/catalog/#E0577), and `_ =` drops any value.
+- **Breaking:** a field is read through a pointer directly, `p.x`; builtins that did the same job as another are gone; and there are no variables outside the functions.
+- **Changed:** `==` and `<` are derived for every struct, with nothing to declare.
 
 ## 0.19.2 (2026-12-12)
 
@@ -34,7 +51,7 @@ Source: `CHANGELOG.md` in the compiler repository (tag `v0.19.2`) and the Meem e
 
 Fixes before the unified release. A correct 0.17.2 program compiles as it is.
 
-- **Breaking:** `==` and `!=` between two values of an enum with a payload that does not declare `impl Equatable` is compile error [E0536](/docs/errors/catalog/#E0536); it used to be accepted and always return `false`. `==` between two optional values is semantic error [E0537](/docs/errors/catalog/#E0537), with a hint.
+- **Breaking:** `==` and `!=` between two values of an enum with a payload that has no comparison is a compile error; it used to be accepted and always return `false`. (Since 0.20.0 the comparison is derived.) `==` between two optional values is semantic error [E0537](/docs/errors/catalog/#E0537), with a hint.
 - **Added:** a generic type from a module can be written as a type: `collections.Stack[i64]` in a declaration, a parameter, a return type and a field.
 - **Fixed:** messages that named removed types (`E0217`, `E0238`, `E0181` and `E0447`), and a cascading error after a type parameter could not be inferred.
 
@@ -51,8 +68,8 @@ No change to the language: `type_args` for each builtin and `number-exponent` in
 
 ## 0.17.0 (2026-11-14)
 
-- **Breaking:** `trait` and `impl` are reserved words. Thirteen warnings became compile errors, and eleven appear only with `--warn-unproven` ([migration](/docs/migration/to-0-17/)).
-- **Added:** traits, constraints and derivation ([generics](/docs/language/generics/)), the [`collections`](/docs/stdlib/collections/) (collections) library with a stack, a queue and a set, and `--strict-memory`.
+- **Breaking:** two new reserved words (gone again in 0.20.0). Thirteen warnings became compile errors, and eleven appear only with `--warn-unproven` ([migration](/docs/migration/to-0-17/)).
+- **Added:** constraints on type parameters (removed in 0.20.0), derived comparison ([generics](/docs/language/generics/)), the [`collections`](/docs/stdlib/collections/) library with a stack, a queue and a set, and `--strict-memory`.
 
 ## 0.16.0 (2026-11-09)
 

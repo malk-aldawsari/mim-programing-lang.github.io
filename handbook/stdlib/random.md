@@ -13,11 +13,13 @@ usage: seed(42)
 
 ```ميم
 import random
-random.seed(42)
-a = random.randint(1, 100)
-random.seed(42)
-b = random.randint(1, 100)
-print(a == b)
+
+func main():
+    random.seed(42)
+    a = random.randint(1, 100)
+    random.seed(42)
+    b = random.randint(1, 100)
+    print(a == b)
 ```
 
 ```الناتج
@@ -35,7 +37,9 @@ randint(0, len(items) - 1).)
 
 ```ميم
 import random
-print(random.randint(5, 5))
+
+func main():
+    print(random.randint(5, 5))
 ```
 
 ```الناتج
@@ -51,7 +55,9 @@ fraction (53 bits).
 
 ```ميم
 import random
-print(random.float() < 1.0)
+
+func main():
+    print(random.float() < 1.0)
 ```
 
 ```الناتج

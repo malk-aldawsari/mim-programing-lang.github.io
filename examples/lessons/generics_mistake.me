@@ -1,8 +1,13 @@
-struct Point:
-    x i64
-    y i64
+struct Team:
+    name str
+    members list[str]
 
-func largest[T impl Comparable](items list[T]) T:
-    return items[0]
+func largest[T](items list[T]) T:
+    best = items[0]
+    loop x in items:
+        if x > best:
+            best = x
+    return best
 
-print(largest([Point(1, 2)]))
+func main():
+    print(largest([Team("red", ["Salma"]), Team("blue", ["Omar"])]))

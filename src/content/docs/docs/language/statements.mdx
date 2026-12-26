@@ -1,6 +1,6 @@
 ---
 title: "Statements"
-description: "Assignment, constants, if, while, for, match, closure and global in Meem."
+description: "Assignment, constants, if, loop, match, closure and main in Meem."
 ---
 
 import HBExample from '../../../../components/HBExample.astro';
@@ -11,26 +11,34 @@ import HBSource from '../../../../components/HBSource.astro';
 
 <HBSource file="language/04-statements.md" />
 
-**The rule.** One statement per line. A block starts after `:` with indentation. **Scope is function scope**: `if`, `while` and `for` do not create
+**The rule.** One statement per line. A block starts after `:` with indentation. **Scope is function scope**: `if` and `loop` do not create
 a scope (`semantics.md` in the compiler repository).
 
 | Statement | Form |
 |---|---|
 | Assignment | `x = value`, with a type `x i64 = value`, and compound `+=` `-=` `*=` `/=` `%=` |
+| Dropping a value | `_ = value` (since 0.20.0: any value, not only errors) |
 | Constant | `const limit = 10` (never assigned again) |
 | Condition | `if ...:` then `elif ...:` then `else:` |
-| Conditional loop | `while ...:` |
-| Loop over items | `for i in range(from, to)`, or a list, an array, a string (its characters), a map (its keys) or a slice |
+| Loop | `loop ...:` with a condition, and `loop:` with no end |
+| Loop over items | `loop i in range(from, to)`, or a list, an array, a string (its characters), a map (its keys) or a slice |
 | Leaving and skipping | `stop`, `skip` |
 | Matching | `match value:` then `case a:` or `case a or b:` or `case _:` |
 | Deferring | `closure statement`: runs on leaving the block, in reverse order |
-| A global variable inside a function | `global x` before assigning to it |
+| Where the program starts | `func main():`; outside the functions there are declarations only (since 0.20.0) |
 
 <HBExample id="language/04-statements.md#1" />
 
+**A variable is read** (since 0.20.0). A variable that is assigned and never read is a **compile error** (`E0577`), which suggests
+the nearest name (`total` for `totl`). To drop a value, write `_ = value`: the value is computed (so the call runs) and gets no
+name. The rule does not apply to function parameters, the loop variable, struct fields, constants, the name `_`, or a variable that
+another module reads. `:=` is not part of the language: assignment is `=` alone.
+
+<HBExample id="language/04-statements.md#2" />
+
 **Known limits.** `range(end)`, `range(start, end)` and `range(start, end, step)` do not include the end, and they are
-for `for` only. No `for` with an index and an element together.
+for the head of a `loop` only. No loop with an index and an element together.
 
 **Possible errors.**
 
-<HBExample id="language/04-statements.md#2" />
+<HBExample id="language/04-statements.md#3" />

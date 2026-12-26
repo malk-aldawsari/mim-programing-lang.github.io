@@ -1,7 +1,7 @@
 ---
 title: "Download"
-description: "Download the Meem compiler 0.19.2 (Apache-2.0) and Meem Editor 0.6.0 for Linux x86_64, with a SHA-256 fingerprint for each file and the installation steps."
-keywords: ["download", "install", "editor", "deb", "AppImage", "sha256sum"]
+description: "Download the Meem compiler 0.20.1 (Apache-2.0) for Linux x86_64, the VS Code extension and Meem Editor 0.6.0, with a SHA-256 fingerprint for each file and the installation steps."
+keywords: ["download", "install", "editor", "VS Code", "VSCodium", "vsix", "extension", "deb", "AppImage", "sha256sum"]
 template: splash
 ---
 
@@ -10,8 +10,12 @@ import { betaLabelEn } from '../../../site.config.mjs';
 
 <Downloads />
 
-:::note[0.19.2 is a beta release]
-Meem 0.19.2 is the beta before 1.0, under the [Apache License 2.0](/license/). Coming from 0.18: error handling changed, so read [the migration guide](/docs/migration/to-0-19/). Meem Editor 0.6.0 still has the 0.18.1 compiler built in, so programs that use the new error handling run with the compiler above, not inside the editor. What to test, and how to report a bug: [{betaLabelEn}](/beta/).
+:::note[0.20.1 is a beta release]
+Meem 0.20.1 is the beta before 1.0, under the [Apache License 2.0](/license/). Coming from 0.19: the syntax changed, so read [the migration guide](/docs/migration/to-0-20/). What to test, and how to report a bug: [{betaLabelEn}](/beta/).
+:::
+
+:::caution[Meem Editor 0.6.0 does not support 0.20 yet]
+The editor has the 0.18.1 compiler built in, so programs written for 0.20 do not run in it. To write Meem 0.20, use the compiler above with the [VS Code extension](#vs-code--vscodium) or any text editor.
 :::
 
 ## Requirements
@@ -27,17 +31,33 @@ Meem 0.19.2 is the beta before 1.0, under the [Apache License 2.0](/license/). C
 
 ### The compiler
 
-The archive and its `.sha256` file are in the [0.19.2 release on GitHub](https://github.com/Malk-Aldawsari/meem-compiler/releases/tag/v0.19.2). Unpack it in any folder, then run `meem` from inside it. It needs no installation and no administrator rights:
+The archive and its `.sha256` file are in the [0.20.1 release on GitHub](https://github.com/Malk-Aldawsari/meem-compiler/releases/tag/v0.20.1). Unpack it in any folder, then run `meem` from inside it. It needs no installation and no administrator rights:
 
 ```sh
-tar -xJf meem-0.19.2-linux-x86_64.tar.xz
-meem-0.19.2-linux-x86_64/meem --self-test
-meem-0.19.2-linux-x86_64/meem program.me
+tar -xJf meem-0.20.1-linux-x86_64.tar.xz
+meem-0.20.1-linux-x86_64/meem --self-test
+meem-0.20.1-linux-x86_64/meem run program.me
 ```
 
 The folder can be moved as it is, and nothing is written into it when it runs. It holds the Apache License 2.0 (`LICENSE`), `NOTICE`, the trademark policy (`TRADEMARKS.md`), and the licences of the bundled components (`THIRD_PARTY.md` and the `licenses/` folder). Next step: [getting started](/start/).
 
+### VS Code / VSCodium
+
+The extension [meem-vscode](https://github.com/Malk-Aldawsari/meem-vscode) (Apache-2.0) adds syntax highlighting for `.me` files, a button that runs the current file, and a build command. Version 0.2.0 follows Meem 0.20.1. When it finds no compiler, it downloads the latest release from GitHub and checks its SHA-256 (Linux x86_64 only).
+
+Download `meem-0.2.0.vsix` from the [0.2.0 release](https://github.com/Malk-Aldawsari/meem-vscode/releases/tag/v0.2.0), which also has its `.sha256` file, then install it from the menu of the Extensions view (**Install from VSIX**), or with one of these commands:
+
+```sh
+code --install-extension meem-0.2.0.vsix      # Visual Studio Code
+codium --install-extension meem-0.2.0.vsix    # VSCodium
+```
+
+The extension was tested in VS Code. VSCodium installs the same file, but has not been tested.
+
 ### Meem Editor (deb)
+
+This editor runs Meem 0.18.1 programs, not 0.20.
+
 
 For Ubuntu and Debian:
 
@@ -60,9 +80,10 @@ If the message «Cannot mount AppImage» appears, install `libfuse2`, or run it 
 
 ## Known issues
 
+- **Meem Editor 0.6.0 has Meem 0.18.1 built in** and does not support 0.20 yet.
 - **The AppImage does not register the `.me` file type with the system:** no icon for these files, and no association with the editor. That comes with the deb package only.
 - **The detector makes a direct run slower** and heavier on memory. For measurements, run with `--release`, or build the program with `meem build`.
 
 ## Open source (Apache-2.0)
 
-Meem is open source under the [Apache License 2.0](/license/). The source code: [meem-compiler](https://github.com/Malk-Aldawsari/meem-compiler) and [meem-editor](https://github.com/Malk-Aldawsari/meem-editor).
+Meem is open source under the [Apache License 2.0](/license/). The source code: [meem-compiler](https://github.com/Malk-Aldawsari/meem-compiler), [meem-vscode](https://github.com/Malk-Aldawsari/meem-vscode) and [meem-editor](https://github.com/Malk-Aldawsari/meem-editor).

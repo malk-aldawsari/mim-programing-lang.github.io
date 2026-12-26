@@ -7,16 +7,17 @@
 - `/` بين عددين صحيحين تقطع نحو الصفر، و`%` بإشارة المقسوم. القسمة على صفر خطأ تشغيل.
 - `+` بين نصين دمج؛ نص مع غيره خطأ ترجمة: `"س = " + str(3)`، أو `concat("س = ", 3)`، أو `print("س = ", 3)`.
 - `==` و`!=` على الأعداد والكسور والنصوص والرموز والمنطقي والمؤشرات؛ و`<` على النصوص بترتيب نقاط الترميز. **مقارنة
-  القوائم والمصفوفات والقواميس مباشرةً خطأ ترجمة** (`E0147`): قارن عناصرها. وللهيكل والاتحاد الموسوم تُشتق `==`
-  بإعلان `impl Equatable` في تعريف النوع (منذ 0.17.0، [14-generics.md](14-generics.md))، و`<` بـ`Comparable`.
+  القوائم والمصفوفات والقواميس مباشرةً خطأ ترجمة** (`E0147`): قارن عناصرها. و**للهيكل تُشتق `==` و`<` تلقائياً**
+  حقلاً حقلاً بلا إعلان (منذ 0.20.0، [14-generics.md](14-generics.md))، وللاتحاد الموسوم `==` وحدها.
 - عمليات البتات على الأعداد الصحيحة (`i64` وأخواتها، و`u8`..`u64`) وحدها، وتلتف دائماً.
 - الفهرسة `q[f]` من 0؛ خارج الحدود خطأ تشغيل. `map[key]` لمفتاح غائب خطأ تشغيل (افحص بـ`contains` أو `has`).
 
 ```ميم
-print(2 + 3 * 4, " ", -7 / 2, " ", -7 % 2, " ", 1 / 2.0)
-print("a" + "b", " ", "b" > "a", " ", 6 & 3, " ", 1 << 4)
-q = {"a": 1}
-print(contains(q, "b") or q["a"] == 1)
+func main():
+    print(2 + 3 * 4, " ", -7 / 2, " ", -7 % 2, " ", 1 / 2.0)
+    print("a" + "b", " ", "b" > "a", " ", 6 & 3, " ", 1 << 4)
+    q = {"a": 1}
+    print(contains(q, "b") or q["a"] == 1)
 ```
 
 ```الناتج
@@ -33,12 +34,13 @@ true
 يُغلق حتى آخر الملف خطأ بموضعه (`E0434`).
 
 ```ميم
-prices = {
-    "bread": 2,      // بالريال
-    "dates": 30,
-}
-print(prices["bread"] + prices["dates"],
-     " riyals")
+func main():
+    prices = {
+        "bread": 2,      // بالريال
+        "dates": 30,
+    }
+    print(prices["bread"] + prices["dates"],
+         " riyals")
 ```
 
 ```الناتج
@@ -54,7 +56,8 @@ print(prices["bread"] + prices["dates"],
 **أخطاء محتملة.**
 
 ```ميم
-print("age " + 30)
+func main():
+    print("age " + 30)
 ```
 
 ```خطأ
@@ -62,23 +65,24 @@ print("age " + 30)
 --- stdout ---
 --- stderr ---
 
-[semantic error E0226] line 1:14 - cannot add 'str' and 'i64' with '+': the two types differ and there is no automatic conversion
-   1 | print("age " + 30)
-     |              ^
+[semantic error E0226] line 2:18 - cannot add 'str' and 'i64' with '+': the two types differ and there is no automatic conversion
+   2 |     print("age " + 30)
+     |                  ^
   hint: convert the value explicitly so both sides are strings: "the number " + str(5)   or separate the values with a comma inside print: print("the number ", 5)
 ```
 
 
 ```ميم
-q = [1, 2]
-print(q[5])
+func main():
+    q = [1, 2]
+    print(q[5])
 ```
 
 ```خطأ
 رمز الخروج: 3
 --- stdout ---
 --- stderr ---
-[runtime error E0321] line 2:8 - the index 5 is out of bounds (the size is 2)
-  print(q[5])
+[runtime error E0321] line 3:12 - the index 5 is out of bounds (the size is 2)
+      print(q[5])
 ```
 

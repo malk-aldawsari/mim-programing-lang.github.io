@@ -9,11 +9,12 @@ struct point:
     x i64
     y i64 = 0
 
-a = point(3, 4)
-b = a
-b.x = 10
-c = point(y = 7, x = 1)
-print(a, " ", b.x, " ", c, " ", point(5))
+func main():
+    a = point(3, 4)
+    b = a
+    b.x = 10
+    c = point(y = 7, x = 1)
+    print(a, " ", b.x, " ", c, " ", point(5))
 ```
 
 ```output
@@ -21,10 +22,10 @@ point { x: 3, y: 4 } 10 point { x: 1, y: 7 } point { x: 5, y: 0 }
 ```
 
 
-**Generic structs** (`struct Pair[A, B]:`) and **the `impl` declaration** (traits, and derived `==` and `<`) are in
-[14-generics.md](14-generics.md) (since 0.16.0 and 0.17.0).
+**Generic structs** (`struct Pair[A, B]:`) and **derived `==` and `<`** for every struct (since 0.20.0, with no declaration) are in
+[14-generics.md](14-generics.md).
 
-**Known limits.** No functions inside a struct (write functions that take it as a parameter; a trait's functions are ordinary functions). A struct that contains itself by value is an error; through `pointer[...]` or
+**Known limits.** No functions inside a struct (write functions that take it as a parameter). A struct that contains itself by value is an error; through `pointer[...]` or
 `list[...]` it is fine. A field with no type is a compile error (since 0.8.0; `--fix` writes its type).
 
 **Possible errors.**
@@ -32,7 +33,9 @@ point { x: 3, y: 4 } 10 point { x: 1, y: 7 } point { x: 5, y: 0 }
 ```meem
 struct point:
     x i64
-a = point(1, 2)
+
+func main():
+    a = point(1, 2)
 ```
 
 ```error
@@ -40,9 +43,9 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0425] line 3:5 - the struct 'point' has only 1 field, got 2 values
-   3 | a = point(1, 2)
-     |     ^~~~~
+[semantic error E0425] line 5:9 - the struct 'point' has only 1 field, got 2 values
+   5 |     a = point(1, 2)
+     |         ^~~~~
   hint: the fields: x
 ```
 

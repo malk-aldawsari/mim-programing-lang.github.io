@@ -18,8 +18,8 @@ template: splash
 Download the compiler archive from the [download](/download/) page, check its fingerprint there, then unpack it:
 
 ```sh
-tar -xJf meem-0.19.2-linux-x86_64.tar.xz
-export PATH="$PWD/meem-0.19.2-linux-x86_64:$PATH"
+tar -xJf meem-0.20.1-linux-x86_64.tar.xz
+export PATH="$PWD/meem-0.20.1-linux-x86_64:$PATH"
 ```
 
 The folder holds the compiler and everything it needs, so it needs neither Python nor installation. The second line makes the `meem` command available in this terminal. To make it available in every terminal, add the line to your shell's settings file (such as `~/.bashrc`) with the folder's full path.
@@ -38,13 +38,14 @@ The second command prints a single line saying that the self-test passed, or nam
 Write this in a file named `hello.me` (Meem source files end in `.me`):
 
 ```meem
-print("hello, world")
+func main():
+    print("hello, world")
 ```
 
-It prints «hello, world». Then:
+Every program starts at `func main():`, and its statements are indented under it. Then run it, and it prints «hello, world»:
 
 ```sh
-meem hello.me
+meem run hello.me
 ```
 
 ## 4. Build a file that runs on its own
@@ -55,6 +56,10 @@ meem build hello.me -o hello
 ```
 
 The result is a standalone executable that needs neither Meem nor Python. Details on the [building](/docs/build/) page.
+
+## Your editor
+
+For Visual Studio Code, the [Meem extension](https://github.com/Malk-Aldawsari/meem-vscode) adds highlighting, a run button and a build command: see [download](/download/#vs-code--vscodium).
 
 ## Next
 

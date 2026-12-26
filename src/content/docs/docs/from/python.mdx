@@ -7,15 +7,16 @@ keywords: ["python", "from python", "indentation", "types", "division", "excepti
 import Example from '../../../../components/Example.astro';
 import HBExample from '../../../../components/HBExample.astro';
 
-You will find familiar things in Meem: blocks by indentation after `:`, `for ... in` (for ... in), and lists and dictionaries in insertion order. The big differences: types are static and checked before the program runs, the program is compiled to an executable, errors are values rather than exceptions, and memory is manual.
+You will find familiar things in Meem: blocks by indentation after `:`, loops over items, and lists and dictionaries in insertion order. The big differences: types are static and checked before the program runs, the program is compiled to an executable, errors are values rather than exceptions, and memory is manual.
 
 ## What corresponds to what
 
 | In Python | In Meem |
 |---|---|
 | `if` / `elif` / `else` | `if` / `elif` / `else` |
-| `for x in range(1, 11):` | `for x in range(1, 11):` |
-| `while`, `break` and `continue` | `while`, `stop` and `skip` |
+| `if __name__ == "__main__":` | `func main():`, which every program has |
+| `for x in range(1, 11):` | `loop x in range(1, 11):` |
+| `while x < 5:`, `break` and `continue` | `loop x < 5:`, `stop` and `skip` |
 | `def f(x: int) -> int:` | `func f(x i64) i64:` (types are mandatory, and numbers have sizes) |
 | `list` and `dict` | `list[kind]` (one type) and `map[key, value]` |
 | a `class` with fields | a `struct` with fields, and functions take it as a parameter (no methods) |
@@ -34,6 +35,8 @@ You will find familiar things in Meem: blocks by indentation after `:`, `for ...
 **`/` between two integers is integer division**, truncating toward zero (close to Python's `//`, but different for negative numbers), and with a float it is fractional division. Meem does not mix an integer variable and a float without a conversion (`f64(n) / 2`):
 
 <Example file="lessons/variables_solution.me" title="Division" />
+
+**A parameter is read-only:** a function that changes a list it is given says so with `&`, in its signature and at the call: `func add(q &list[i64], x i64):` and `add(&q, 5)`.
 
 **No exceptions:** a function that can fail says so in its type, and handling it is mandatory at compile time:
 

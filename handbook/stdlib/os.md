@@ -11,14 +11,16 @@ The command-line arguments given to the program, without the program's name. An 
 nothing was given.
 The strings are views over the arguments themselves (not copied, not freed); the list comes from
 the allocator `a` if passed, otherwise from the default.
-In a direct run they are what follows "--":  meem program.meem -- a b   and in a built file:
+In a direct run they are what follows "--":  meem run program.me -- a b   and in a built file:
 ./program a b
 
 المخصص الأخير اختياري: إن تُرك فالافتراضي.
 
 ```ميم
 import os
-print(len(args()))
+
+func main():
+    print(len(args()))
 ```
 
 ```الناتج
@@ -35,7 +37,9 @@ The string is a view over the process's own environment (not copied, not freed).
 
 ```ميم
 import os
-print(os.env("NO_SUCH_VARIABLE_AT_ALL") == nil)
+
+func main():
+    print(os.env("NO_SUCH_VARIABLE_AT_ALL") == nil)
 ```
 
 ```الناتج
@@ -53,9 +57,11 @@ usage: exit(2)
 
 ```ميم
 import os
-print("before exiting")
-os.exit(4)
-print("not printed")
+
+func main():
+    print("before exiting")
+    os.exit(4)
+    print("not printed")
 ```
 
 ```خطأ
@@ -74,7 +80,9 @@ be adjusted and jump, so to measure a duration use monotonic.
 
 ```ميم
 import os
-print(os.time() > 1700000000.0)
+
+func main():
+    print(os.time() > 1700000000.0)
 ```
 
 ```الناتج
@@ -91,7 +99,9 @@ between two readings:  start = monotonic()  then  monotonic() - start
 
 ```ميم
 import os
-print(os.monotonic() >= 0.0)
+
+func main():
+    print(os.monotonic() >= 0.0)
 ```
 
 ```الناتج
@@ -107,7 +117,9 @@ from the system setting). The Gregorian calendar.
 
 ```ميم
 import os
-print(os.now().year >= 2026)
+
+func main():
+    print(os.now().year >= 2026)
 ```
 
 ```الناتج
@@ -126,7 +138,9 @@ the allocator `a` if passed, otherwise from the default.
 
 ```ميم
 import os
-print(os.format_date(DateTime(2026, 3, 7, 9, 5, 0)))
+
+func main():
+    print(os.format_date(DateTime(2026, 3, 7, 9, 5, 0)))
 ```
 
 ```الناتج
@@ -144,9 +158,11 @@ usage: sleep(250)
 
 ```ميم
 import os
-start = os.monotonic()
-os.sleep(50)
-print(os.monotonic() - start >= 0.05)
+
+func main():
+    start = os.monotonic()
+    os.sleep(50)
+    print(os.monotonic() - start >= 0.05)
 ```
 
 ```الناتج
@@ -173,9 +189,11 @@ hour (0 to 23), the minute (0 to 59), and the second (0 to 60, sixty for a leap 
 
 ```ميم
 import os
-tt = os.now()
-print(tt.month >= 1 and tt.month <= 12, " ", tt.day >= 1 and tt.day <= 31, " ",
-     tt.hour < 24, " ", tt.minute < 60)
+
+func main():
+    tt = os.now()
+    print(tt.month >= 1 and tt.month <= 12, " ", tt.day >= 1 and tt.day <= 31, " ",
+         tt.hour < 24, " ", tt.minute < 60)
 ```
 
 ```الناتج

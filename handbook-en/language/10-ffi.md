@@ -19,7 +19,9 @@ extern func length_c(n str) u64 as "strlen"
 cstruct head:
     kind u8
     len i32
-print(sqrt(2.0), " ", length_c("meem"), " ", size_of(head))
+
+func main():
+    print(sqrt(2.0), " ", length_c("meem"), " ", size_of(head))
 ```
 
 ```output
@@ -33,9 +35,11 @@ print(sqrt(2.0), " ", length_c("meem"), " ", size_of(head))
 cstruct file_c
 extern func open(path str, mode str) pointer[file_c] as "fopen"
 extern func close(m pointer[file_c]) i32 as "fclose"
-m = open("/etc/hostname", "r")
-if m != nil:
-    print(close(m))
+
+func main():
+    m = open("/etc/hostname", "r")
+    if m != nil:
+        print(close(m))
 ```
 
 ```output
@@ -49,7 +53,10 @@ if m != nil:
 cstruct pair:
     a i32
     b i32
-extern func divide_c(a i32, b i32) pair as "div"
+extern func section_c(a i32, b i32) pair as "div"
+
+func main():
+    print("not reached")
 ```
 
 ```error
@@ -57,9 +64,9 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0477] line 4:36 - the struct 'pair' by value in the return type of the extern function 'divide_c': Meem does not pass structs to C by value
-   4 | extern func divide_c(a i32, b i32) pair as "div"
-     |                                    ^~~~
+[semantic error E0477] line 4:37 - the struct 'pair' by value in the return type of the extern function 'section_c': Meem does not pass structs to C by value
+   4 | extern func section_c(a i32, b i32) pair as "div"
+     |                                     ^~~~
   hint: pass a pointer to it: pointer[pair], with a C layout (cstruct). And if a C function takes it or returns it by value, write it a small wrapper in C that takes a pointer and writes into it.
 ```
 
@@ -71,7 +78,9 @@ C by its name, not through a variable. C code that keeps a string pointer after 
 
 ```meem
 extern "m" func odd(x f64) f64 as "no_such_function_xyz"
-print(odd(1.0))
+
+func main():
+    print(odd(1.0))
 ```
 
 ```error

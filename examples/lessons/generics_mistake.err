@@ -1,5 +1,5 @@
 
-[semantic error E0521] line 8:7 - 'Point' does not implement 'Comparable', which 'largest' requires
-   8 | print(largest([Point(1, 2)]))
-     |       ^~~~~~~
-  hint: declare the implementation in the type's definition:  struct Point impl Comparable:  then define the trait's functions, or leave them to be derived in field order.
+[semantic error E0580] line 8:14 - 'struct Team' cannot be compared with '<': the field 'members' of type 'list[str]' cannot be
+   8 |         if x > best:
+     |              ^
+  hint: the comparison of a struct is derived field by field, and 'Team.members' has no comparison. compare the fields that do, one by one, or write  func <(a Team, b Team) bool

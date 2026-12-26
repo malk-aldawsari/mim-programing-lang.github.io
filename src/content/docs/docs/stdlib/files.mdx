@@ -70,7 +70,7 @@ no line ending counts as a line; an empty file gives an empty list. A \r\n endin
 removed whole: no \r is left at the end of a line (since 0.8.0).
 Its errors are those of read_file. The list and its strings come from the allocator `a` if
 passed, otherwise from the default.
-usage: items, err = read_lines("data.txt")   then   for line in items:
+usage: items, err = read_lines("data.txt")   then   loop line in items:
 
 The last allocator argument is optional: when it is left out, the default one is used.
 
@@ -83,7 +83,7 @@ The last allocator argument is optional: when it is left out, the default one is
 The names of what is in the directory (files and directories) sorted by code point, without "."
 and "..". It fails with: NotFound, PermissionDenied, NotADirectory, SystemFailure. The list and
 its strings come from the allocator `a` if passed, otherwise from the default.
-usage: items, err = list_dir(".")   then   for name in items:
+usage: items, err = list_dir(".")   then   loop name in items:
 
 The last allocator argument is optional: when it is left out, the default one is used.
 

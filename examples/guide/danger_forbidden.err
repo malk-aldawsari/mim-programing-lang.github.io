@@ -1,5 +1,5 @@
 
-[semantic error E0415] line 1:1 - a 'danger' region is refused by the --no-unsafe option
-   1 | danger:
-     | ^~~
+[semantic error E0415] line 2:5 - a 'danger' region is refused by the --no-unsafe option
+   2 |     danger:
+     |     ^~~
   hint: this run does not allow manual memory; use lists, maps and the standard modules.

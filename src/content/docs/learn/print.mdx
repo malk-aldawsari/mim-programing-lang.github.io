@@ -16,11 +16,13 @@ import NextLesson from '../../../components/NextLesson.astro';
 
 ## Goal
 
-To print text and numbers, and to know that `print` accepts more than one value.
+To write a program that prints text and numbers, and to know that `print` accepts more than one value.
 
 ## Explanation
 
 - A **program** is a text file with the extension `.me` that holds instructions. The **compiler** `meem` reads it and runs it ([glossary](/docs/glossary/)).
+- A program starts at `func main():`. Its statements go under that line, each indented by four spaces. Outside the functions there are declarations only.
+- You run the file with `meem run hello.me`.
 - `print(...)` writes what is between the parentheses to the screen, then moves to a new line.
 - A **string** is text between double quotes: `"hello"`.
 - `print` accepts several values separated by commas, and prints them next to each other with no space. If you want a space between the values, write it yourself inside the string.

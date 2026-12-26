@@ -18,22 +18,30 @@ The last allocator argument is optional: when it is left out, the default one is
 
 ```meem
 import fs
-err = fs.write_file("note.txt", "first line\nsecond line\n")
-if err != nil:
-    return err
-n, err = fs.read_file("note.txt")
-if err != nil:
-    return err
-print(len(n), " characters")
-ghayb, e = fs.read_file("missing.txt")
-if e != nil:
-    print("could not read: ", e)
-    ghayb = ""
+
+func main() error?:
+    err = fs.write_file("note.txt", "first line\nsecond line\n")
+    if err != nil:
+        return err
+    n, err = fs.read_file("note.txt")
+    if err != nil:
+        return err
+    print(len(n), " characters")
+    ghayb, e = fs.read_file("missing.txt")
+    if e != nil:
+        print("could not read: ", e)
+        ghayb = ""
 ```
 
-```output
-23 characters
-could not read: NotFound: missing.txt (system number 2: no file or directory by this name)
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0577] example.me:11:5 - the variable 'ghayb' is assigned and never read
+  11 |     ghayb, e = fs.read_file("missing.txt")
+     |     ^~~~~
+  hint: read it, or drop the value with '_ = ...', or remove the line.
 ```
 
 ## `write_file`
@@ -47,19 +55,21 @@ usage: err = write_file("out.txt", "the first line\n")
 
 ```meem
 import fs
-err = fs.write_file("out.txt", "hello\n")
-if err != nil:
-    return err
-err = fs.write_file("out.txt", "fallback")
-if err != nil:
-    return err
-value, err = fs.read_file("out.txt")
-if err != nil:
-    return err
-print(value)
-e = fs.write_file("no_dir/out.txt", "s")
-if e != nil:
-    print("could not write: ", e)
+
+func main() error?:
+    err = fs.write_file("out.txt", "hello\n")
+    if err != nil:
+        return err
+    err = fs.write_file("out.txt", "fallback")
+    if err != nil:
+        return err
+    value, err = fs.read_file("out.txt")
+    if err != nil:
+        return err
+    print(value)
+    e = fs.write_file("no_dir/out.txt", "s")
+    if e != nil:
+        print("could not write: ", e)
 ```
 
 ```output
@@ -77,16 +87,18 @@ usage: err = append_file("log.txt", "a new event\n")
 
 ```meem
 import fs
-err = fs.append_file("log.txt", "first event\n")
-if err != nil:
-    return err
-err = fs.append_file("log.txt", "second event\n")
-if err != nil:
-    return err
-value, err = fs.read_file("log.txt")
-if err != nil:
-    return err
-print(value)
+
+func main() error?:
+    err = fs.append_file("log.txt", "first event\n")
+    if err != nil:
+        return err
+    err = fs.append_file("log.txt", "second event\n")
+    if err != nil:
+        return err
+    value, err = fs.read_file("log.txt")
+    if err != nil:
+        return err
+    print(value)
 ```
 
 ```output
@@ -104,7 +116,9 @@ directory, and when there is no permission to read it. It does not fail.
 
 ```meem
 import fs
-print(fs.file_exists("/no/such/path/at/all"))
+
+func main():
+    print(fs.file_exists("/no/such/path/at/all"))
 ```
 
 ```output
@@ -113,10 +127,12 @@ false
 
 ```meem
 import fs
-err = fs.write_file("here.txt", "")
-if err != nil:
-    return err
-print(fs.file_exists("here.txt"), " ", fs.file_exists("missing.txt"), " ", fs.file_exists("."))
+
+func main() error?:
+    err = fs.write_file("here.txt", "")
+    if err != nil:
+        return err
+    print(fs.file_exists("here.txt"), " ", fs.file_exists("missing.txt"), " ", fs.file_exists("."))
 ```
 
 ```output
@@ -132,20 +148,22 @@ no line ending counts as a line; an empty file gives an empty list. A \r\n endin
 removed whole: no \r is left at the end of a line (since 0.8.0).
 Its errors are those of read_file. The list and its strings come from the allocator `a` if
 passed, otherwise from the default.
-usage: items, err = read_lines("data.txt")   then   for line in items:
+usage: items, err = read_lines("data.txt")   then   loop line in items:
 
 The last allocator argument is optional: when it is left out, the default one is used.
 
 ```meem
 import fs
-err = fs.write_file("list.txt", "bread\nmilk\ndates")
-if err != nil:
-    return err
-value, err = fs.read_lines("list.txt")
-if err != nil:
-    return err
-for line in value:
-    print("- ", line)
+
+func main() error?:
+    err = fs.write_file("list.txt", "bread\nmilk\ndates")
+    if err != nil:
+        return err
+    value, err = fs.read_lines("list.txt")
+    if err != nil:
+        return err
+    loop line in value:
+        print("- ", line)
 ```
 
 ```output
@@ -161,34 +179,42 @@ for line in value:
 The names of what is in the directory (files and directories) sorted by code point, without "."
 and "..". It fails with: NotFound, PermissionDenied, NotADirectory, SystemFailure. The list and
 its strings come from the allocator `a` if passed, otherwise from the default.
-usage: items, err = list_dir(".")   then   for name in items:
+usage: items, err = list_dir(".")   then   loop name in items:
 
 The last allocator argument is optional: when it is left out, the default one is used.
 
 ```meem
 import fs
-err = fs.create_dir("images")
-if err != nil:
-    return err
-err = fs.write_file("images/b.png", "")
-if err != nil:
-    return err
-err = fs.write_file("images/a.png", "")
-if err != nil:
-    return err
-value, err = fs.list_dir("images")
-if err != nil:
-    return err
-print(value)
-x, e = fs.list_dir("images/a.png")
-if e != nil:
-    print("not a directory: ", e)
-    x = [""]
+
+func main() error?:
+    err = fs.create_dir("images")
+    if err != nil:
+        return err
+    err = fs.write_file("images/b.png", "")
+    if err != nil:
+        return err
+    err = fs.write_file("images/a.png", "")
+    if err != nil:
+        return err
+    value, err = fs.list_dir("images")
+    if err != nil:
+        return err
+    print(value)
+    x, e = fs.list_dir("images/a.png")
+    if e != nil:
+        print("not a directory: ", e)
+        x = [""]
 ```
 
-```output
-[a.png, b.png]
-not a directory: NotADirectory: images/a.png (system number 20: not a directory)
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0577] example.me:17:5 - the variable 'x' is assigned and never read
+  17 |     x, e = fs.list_dir("images/a.png")
+     |     ^
+  hint: read it, or drop the value with '_ = ...', or remove the line.
 ```
 
 ## `create_dir`
@@ -201,15 +227,17 @@ usage: err = create_dir("out")
 
 ```meem
 import fs
-err = fs.create_dir("out")
-if err != nil:
-    return err
-e = fs.create_dir("out")
-if e != nil:
-    print("a second time: ", e)
-e = fs.create_dir("no/sub")
-if e != nil:
-    print("without the parent: ", e)
+
+func main() error?:
+    err = fs.create_dir("out")
+    if err != nil:
+        return err
+    e = fs.create_dir("out")
+    if e != nil:
+        print("a second time: ", e)
+    e = fs.create_dir("no/sub")
+    if e != nil:
+        print("without the parent: ", e)
 ```
 
 ```output
@@ -227,16 +255,18 @@ usage: err = remove_file("temp.txt")
 
 ```meem
 import fs
-err = fs.write_file("temp.txt", "s")
-if err != nil:
-    return err
-err = fs.remove_file("temp.txt")
-if err != nil:
-    return err
-print(fs.file_exists("temp.txt"))
-e = fs.remove_file("temp.txt")
-if e != nil:
-    print("a second time: ", e)
+
+func main() error?:
+    err = fs.write_file("temp.txt", "s")
+    if err != nil:
+        return err
+    err = fs.remove_file("temp.txt")
+    if err != nil:
+        return err
+    print(fs.file_exists("temp.txt"))
+    e = fs.remove_file("temp.txt")
+    if e != nil:
+        print("a second time: ", e)
 ```
 
 ```output

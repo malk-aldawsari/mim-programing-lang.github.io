@@ -1,2 +1,2 @@
-[runtime error E0429] line 5:8 - using the list or the map after it was freed (it was made on line 1 and freed on line 3)
-  print(b[0], " ", len(b))
+[runtime error E0429] line 6:12 - using the list or the map after it was freed (it was made on line 2 and freed on line 4)
+      print(b[0], " ", len(b))

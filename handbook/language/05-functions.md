@@ -1,13 +1,42 @@
 # الدوال
 
-**القاعدة.** `func name(param type, ...) kind_alirjaa:` ثم الجسم. نوع الإرجاع `void` لدالة لا ترجع قيمة. الدالة في
+**القاعدة.** `func name(param type, ...) kind_alirjaa:` ثم الجسم. ودالة لا ترجع قيمة تُكتب بلا نوع إرجاع: `func log(m str):`
+(منذ 0.20.1؛ و`void` صراحةً مقبولة بالمعنى نفسه، وتلزم في نوع الدالة وحده: `func(str) void`). الدالة في
 المستوى الأعلى وحده (لا دوال متداخلة)، وتُستدعى **بعد** تعريفها في الملف. كل مسار في دالة لها نوع إرجاع ينتهي بـ`return`،
 وإلا **خطأ ترجمة** (`E0266`؛ كان تحذيراً حتى 0.17.0).
 
 - **الدالة العامة الضمنية** (القاعدة رسمية منذ 0.11.0): معامل نوعه صنف حاوية بلا عناصر (`q list`، `d map`) يجعل
   الدالة تُنسخ لكل نوع وسيط تُستدعى به، ونوع ما ترجعه يُستنتج لكل نسخة. وهي اختصار للأنواع المعمَّمة التي صارت في اللغة منذ 0.15.0 (`داله
   ف[ن](ق قائمة[ن])`، [14-generics.md](14-generics.md))، لا طريقة ثانية. ولا تُؤخذ قيمة (مؤشر الدالة بأنواع ثابتة).
-- المعاملات بالقيمة كما الإسناد: القائمة والقاموس مرجعيان، والهيكل والمصفوفة يُنسخان.
+- **المعامل للقراءة، والتعديل بـ`&`** (منذ 0.20.0، البند 5): الدالة لا تسند إلى معاملها ولا تعدّل حقلاً ولا عنصراً
+  فيه ولا تعدّله بمدمجة (`append` و`insert` و`sort` و`reverse` و`remove` و`free`)، وإلا **خطأ ترجمة** (`E0565`).
+  ومن أراد أن يظهر تعديله عند المستدعي كتب `&النوع` في التوقيع و`&` عند النداء:
+
+```ميم
+struct point:
+    x i64
+    y i64
+
+func move(p &point, dx i64):
+    p.x = p.x + dx
+
+func main():
+    pt = point(1, 2)
+    move(&pt, 5)
+    print(pt.x)
+```
+
+```الناتج
+6
+```
+
+- و`&` في الموضعين معاً: التوقيع يقول إن الدالة تغيّر، والنداء يقول إن هذه القيمة بالذات تُغيَّر. وتركها في
+  أحدهما خطأ ترجمة (`E0568` و`E0569`). والمعامل متغيرُ عملٍ يُكتب نسخةً محلية: `m = n` (والحاوية `m = copy(q)`).
+- المعامل العادي يُمرَّر كالإسناد: القائمة والقاموس مقبضان يشاركان عناصرهما، والهيكل والمصفوفة يُنسخان؛ و`&`
+  تجعل خانة المستدعي نفسها هي خانة المعامل، فيظهر فيها كل تغيير (حتى نموّ القائمة).
+- المرجع استعارة لا تُخزَّن: `&` تُكتب وسيطاً وحدها، لا في نوع متغير ولا حقل ولا إرجاع (`E0572`)، ومكانها متغير
+  أو حقل فيه (`E0571`)، ونوعها نوع المعامل نفسه بلا توسيع (`E0570`). والذاكرة اليدوية تبقى بـ`pointer[T]`
+  ([08-memory.md](08-memory.md)).
 - آخر معامل من النوع `allocator` يجوز تركه: يُمرَّر الافتراضي ([08-memory.md](08-memory.md)).
 - العودية مسموحة؛ امتلاء المكدس خطأ تشغيل لا انهيار.
 - **مؤشر الدالة** (منذ 0.7.0): النوع `func(i64) i64`، والقيمة اسم دالة معرَّفة بلا أقواس، ويُستدعى باسم متغير أو معامل، أو بتعبير (منذ 0.8.0): `q[0](x)`، `z.f(x)`، `pick(1)(9)`.
@@ -16,7 +45,7 @@
 ```ميم
 func akbr_item(q list) i64:
     max = q[0]
-    for z in q:
+    loop z in q:
         if z > max:
             max = z
     return max
@@ -32,7 +61,8 @@ func factorial(n i64) i64:
         return 1
     return n * factorial(n - 1)
 
-print(akbr_item([3, 9, 2]), " ", apply(double, 21), " ", factorial(10))
+func main():
+    print(akbr_item([3, 9, 2]), " ", apply(double, 21), " ", factorial(10))
 ```
 
 ```الناتج
@@ -57,9 +87,10 @@ func pick(i i64) func(i64) i64:
         return twice
     return square
 
-q list[func(i64) i64] = [twice, square]
-z = op("square", square)
-print(q[0](5), " ", z.f(7), " ", pick(1)(9))
+func main():
+    q list[func(i64) i64] = [twice, square]
+    z = op("square", square)
+    print(q[0](5), " ", z.f(7), " ", pick(1)(9))
 ```
 
 ```الناتج
@@ -77,16 +108,18 @@ func double_positive(x i64) (i64, error?):
     if x < 0:
         return error.negative with x
     return x * 2, nil
-handlers map[str, func(i64) (i64, error?)] = {"double": double_positive}
-f = handlers["double"]
-value, err = f(5)
-if err != nil:
-    value = -1
-value2, err = f(-3)
-if err != nil:
-    value2 = -1
-print(value, " ", value2)
-free(handlers)
+
+func main():
+    handlers map[str, func(i64) (i64, error?)] = {"double": double_positive}
+    f = handlers["double"]
+    value, err = f(5)
+    if err != nil:
+        value = -1
+    value2, err = f(-3)
+    if err != nil:
+        value2 = -1
+    print(value, " ", value2)
+    free(handlers)
 ```
 
 ```الناتج
@@ -99,10 +132,16 @@ free(handlers)
 
 **أخطاء محتملة.**
 
+المعامل للقراءة (منذ 0.20.0): الدالة التي تغيّره تأخذه بـ`&`، والمنادي يمرّره `&n`.
+
 ```ميم
-print(twice(2))
-func twice(x i64) i64:
-    return x * 2
+func bump(x i64):
+    x += 1
+
+func main():
+    n = 1
+    bump(n)
+    print(n)
 ```
 
 ```خطأ
@@ -110,9 +149,10 @@ func twice(x i64) i64:
 --- stdout ---
 --- stderr ---
 
-[semantic error E0125] line 1:7 - the function or struct 'twice' is not defined
-   1 | print(twice(2))
-     |       ^~~~~
-  hint: did you mean 'slice'?
+[semantic error E0565] line 2:5 - the parameter 'x' is read-only and '+=' changes it
+   2 |     x += 1
+     |     ^
+  hint: if the change is meant for the caller write it a reference: x &i64 in the signature and &value at the call site. And if it is a working variable take a local copy: m = x.
 ```
+
 

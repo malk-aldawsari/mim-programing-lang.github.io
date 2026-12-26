@@ -17,28 +17,29 @@ func average(s Student) (f64, error?):
     if len(s.grades) == 0:
         return error.Empty
     total = 0
-    for g in s.grades:
+    loop g in s.grades:
         total += g
     return f64(total) / f64(len(s.grades)), nil
 
-students = [Student("Layla", [90, 85, 100], Level.advanced), Student("Omar", [], Level.beginner)]
-closure free(students)
-per_level map[Level, i64] = {}
-closure free(per_level)
-for s in students:
-    m, err = average(s)
-    if err != nil:
-        print(s.name, ": no grades (", err, ")")
-        skip
-    print(s.name, ": ", math.format_float(m, 1))
-    match s.level:
-        case Level.beginner:
-            print("  beginner")
-        case Level.advanced:
-            print("  advanced")
-for s in students:
-    if has(per_level, s.level):
-        per_level[s.level] += 1
-    else:
-        per_level[s.level] = 1
-print("levels: ", len(per_level))
+func main():
+    students = [Student("Layla", [90, 85, 100], Level.advanced), Student("Omar", [], Level.beginner)]
+    closure free(students)
+    per_level map[Level, i64] = {}
+    closure free(per_level)
+    loop s in students:
+        m, err = average(s)
+        if err != nil:
+            print(s.name, ": no grades (", err, ")")
+            skip
+        print(s.name, ": ", math.format_float(m, 1))
+        match s.level:
+            case Level.beginner:
+                print("  beginner")
+            case Level.advanced:
+                print("  advanced")
+    loop s in students:
+        if contains(per_level, s.level):
+            per_level[s.level] += 1
+        else:
+            per_level[s.level] = 1
+    print("levels: ", len(per_level))

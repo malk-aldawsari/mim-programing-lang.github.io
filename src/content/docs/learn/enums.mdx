@@ -1,6 +1,6 @@
 ---
 title: "15. Enums"
-description: "Define an enum of fixed names, go through it with `for`, and handle all its members in `match`."
+description: "Define an enum of fixed names, go through it with `loop`, and handle all its members in `match`."
 keywords: ["enum", "enums", "match", "case", "member"]
 ---
 
@@ -21,9 +21,9 @@ To define an enum for a known set of fixed values (seasons, directions, the stat
 
 ## Explanation
 
-- `enum name:` at the top level, then one member per line. The name is a new type, and a member is written `Name.member`.
+- `enum Name:` outside the functions, then one member per line. The name is a new type, and a member is written `Name.member`.
 - A member's number is its position from 0, and `i64(member)` gives it.
-- `for f in season:` goes through the members in order.
+- `loop s in Season:` goes through the members in order.
 - `match` on an enum must name every member, or add `case _:` for the rest. Forgetting a member is a compile error, so no case slips past you.
 
 <Example file="lessons/enums_seasons.me" title="The four seasons" />

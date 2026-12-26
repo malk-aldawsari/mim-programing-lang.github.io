@@ -12,7 +12,8 @@ func next(l Light) Light:
         case Light.yellow:
             return Light.red
 
-l = Light.red
-for step in range(0, 5):
-    print(step, ": ", l)
-    l = next(l)
+func main():
+    l = Light.red
+    loop step in range(0, 5):
+        print(step, ": ", l)
+        l = next(l)

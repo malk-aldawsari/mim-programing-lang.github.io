@@ -1,0 +1,18 @@
+// One function for every type that has an order; a struct is ordered field by field
+struct Version:
+    major i64
+    minor i64
+
+func largest[T](items list[T]) T:
+    best = items[0]
+    loop x in items:
+        if x > best:
+            best = x
+    return best
+
+func main():
+    print(largest([3, 11, 7]))
+    print(largest(["apple", "pear", "banana"]))
+    versions list[Version] = [Version(1, 2), Version(0, 17), Version(1, 0)]
+    print(largest(versions))
+    free(versions)

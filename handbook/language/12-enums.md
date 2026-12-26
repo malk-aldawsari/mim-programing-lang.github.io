@@ -10,7 +10,7 @@
 | `i64(l)` | رقم العضو |
 | `color(n)` | العضو برقمه: `!color`، وخارج الأعضاء `error.OutOfRange` |
 | `match l:` | بلا `case _` يجب أن يُذكر كل عضو (خطأ ترجمة يسمّي الناقص)؛ ودالة كل فروع `match` المكتملة فيها `return` لا تُحذَّر |
-| `for l in color:` | الأعضاء بترتيب تعريفها (منذ 0.8.0) |
+| `loop l in color:` | الأعضاء بترتيب تعريفها (منذ 0.8.0) |
 | مفتاح قاموس | `map[color, i64]` و`{color.red: 1}` (منذ 0.8.0) |
 | في وحدة مستوردة | `color` وحده إن لم يتكرر في وحدتين، و`module.color.red` دائماً؛ و`private enum` لا يُصدَّر (منذ 0.8.0) |
 
@@ -29,17 +29,18 @@ func next(a Signal) Signal:
         case Signal.yellow:
             return Signal.red
 
-a = Signal.red
-for step in range(0, 4):
-    print(step, ": ", a, " (", i64(a), ")")
-    a = next(a)
-value, err = Signal(1)
-if err != nil:
-    value = Signal.red
-value2, err = Signal(9)
-if err != nil:
-    value2 = Signal.red
-print(value, " ", value2)
+func main():
+    a = Signal.red
+    loop step in range(0, 4):
+        print(step, ": ", a, " (", i64(a), ")")
+        a = next(a)
+    value, err = Signal(1)
+    if err != nil:
+        value = Signal.red
+    value2, err = Signal(9)
+    if err != nil:
+        value2 = Signal.red
+    print(value, " ", value2)
 ```
 
 ```الناتج
@@ -50,7 +51,7 @@ print(value, " ", value2)
 yellow red
 ```
 
-`for` على التعداد ومفتاح القاموس منه (منذ 0.8.0):
+`loop` على التعداد ومفتاح القاموس منه (منذ 0.8.0):
 
 ```ميم
 enum day:
@@ -58,10 +59,11 @@ enum day:
     one
     two
 
-hours map[day, i64] = {}
-for i in day:
-    hours[i] = 8 - i64(i)
-print(hours, " ", hours[day.one])
+func main():
+    hours map[day, i64] = {}
+    loop i in day:
+        hours[i] = 8 - i64(i)
+    print(hours, " ", hours[day.one])
 ```
 
 ```الناتج
@@ -70,7 +72,7 @@ print(hours, " ", hours[day.one])
 
 
 
-**قيم الأعضاء وعرض التعداد** (منذ 0.14.0). `enum name: u8` يحدد عرضه (نوع صحيح بحجمه؛ بلا عرض `i32`)، و`aladw = 5` قيمته (عدد صحيح حرفي، سالب أو سداسي)؛ والعضو بلا قيمة موضعه، أو السابق + 1 بعد عضو بقيمة (كـ C). التعداد يُخزَّن بقيمة عضوه: `i64(l)` القيمة، و`color(n)` بالقيمة، و`for` بترتيب التعريف، وهو حقل في `cstruct` (الملفات الثنائية وC).
+**قيم الأعضاء وعرض التعداد** (منذ 0.14.0). `enum name: u8` يحدد عرضه (نوع صحيح بحجمه؛ بلا عرض `i32`)، و`aladw = 5` قيمته (عدد صحيح حرفي، سالب أو سداسي)؛ والعضو بلا قيمة موضعه، أو السابق + 1 بعد عضو بقيمة (كـ C). التعداد يُخزَّن بقيمة عضوه: `i64(l)` القيمة، و`color(n)` بالقيمة، و`loop` بترتيب التعريف، وهو حقل في `cstruct` (الملفات الثنائية وC).
 
 ```ميم
 enum state: u16
@@ -81,13 +83,15 @@ enum dir: i8
     left = -1
     middle
     right
-hh = state.NotFound
-value, err = state(500)
-if err != nil:
-    value = state.done
-print(hh, " ", i64(hh), " ", size_of(state), " ", value)
-for a in dir:
-    print(a, " = ", i64(a))
+
+func main():
+    hh = state.NotFound
+    value, err = state(500)
+    if err != nil:
+        value = state.done
+    print(hh, " ", i64(hh), " ", size_of(state), " ", value)
+    loop a in dir:
+        print(a, " = ", i64(a))
 ```
 
 ```الناتج
@@ -101,6 +105,9 @@ right = 1
 ```ميم
 enum color: u8
     red = 300
+
+func main():
+    print("not reached")
 ```
 
 ```خطأ
@@ -133,9 +140,10 @@ func area(sh shape) f64:
             return 0.0
     return 0.0
 
-print(area(shape.circle(1.0)))
-print(area(shape.rect(3.0, 4.0)))
-print(area(shape.point_only))
+func main():
+    print(area(shape.circle(1.0)))
+    print(area(shape.rect(3.0, 4.0)))
+    print(area(shape.point_only))
 ```
 
 ```الناتج
@@ -151,15 +159,16 @@ enum result:
     passed(value i64)
     fail(cause str, code i64)
 
-func show(n result) void:
+func show(n result):
     match n:
         case result.passed(q):
             print("passed:", q)
         case result.fail(_, code):
             print("failed:", code)
 
-show(result.passed(42))
-show(result.fail("error", 404))
+func main():
+    show(result.passed(42))
+    show(result.fail("error", 404))
 ```
 
 ```الناتج
@@ -167,10 +176,10 @@ passed:42
 failed:404
 ```
 
-**القيود المعروفة.** لا ترتيب (`<`) بين الأعضاء بلا `impl Comparable`. و`==` بين قيمتين موسومتين تلزمها
-`impl Equatable` في تعريف التعداد (منذ 0.17.0، [14-generics.md](14-generics.md))؛ **وبلا إعلانها خطأ ترجمة**
-(`E0536` منذ 0.17.3) يذكر السمة — وكان يُقبل ويرجع `false` دائماً حتى 0.17.2. الأخطاء
-ليست تعداداً: مجموعتها مفتوحة عامة ([13-errors.md](13-errors.md)).
+**القيود المعروفة.** منذ 0.20.0 (البند 4) `==` و`!=` بين قيمتين من **اتحاد موسوم** مشتقتان تلقائياً
+بالوسم ثم الحمولة بلا أي إعلان، **ولا ترتيب** (`<`) بين أعضائه: خطأ ترجمة (`E0581`) وعلاجه `match` أو
+دالة `func <` مكتوبة ([14-generics.md](14-generics.md)). والتعداد بلا حمولة عدد صحيح يُرتَّب كما هو.
+الأخطاء ليست تعداداً: مجموعتها مفتوحة عامة ([13-errors.md](13-errors.md)).
 
 **أخطاء محتملة.**
 
@@ -178,10 +187,12 @@ failed:404
 enum Signal:
     red
     green
-a = Signal.red
-match a:
-    case Signal.red:
-        print("stop")
+
+func main():
+    a = Signal.red
+    match a:
+        case Signal.red:
+            print("stop")
 ```
 
 ```خطأ
@@ -189,9 +200,9 @@ match a:
 --- stdout ---
 --- stderr ---
 
-[semantic error E0388] line 5:1 - the 'match' on the enum 'Signal' does not name: green
-   5 | match a:
-     | ^~~~~
+[semantic error E0388] line 7:5 - the 'match' on the enum 'Signal' does not name: green
+   7 |     match a:
+     |     ^~~~~
   hint: name every member in a 'case', or add  case _:  for the rest.
 ```
 

@@ -155,9 +155,9 @@ a part of a slice: from the index `from` up to but not including `to`, over the 
 
 ## `concat`
 
-**Form:** `concat(part, part, ...[, allocator])`
+**Form:** `concat(part, part, ..., allocator)`
 
-builds a new string from single values (strings, integers, fractions, booleans and characters) as '+' joins them, from the allocator if passed and otherwise from the default (0.7.0)
+builds a new string from single values (strings, integers, fractions, booleans and characters) as '+' joins them, from the allocator (since 0.20.0 the allocator is required: '+' is the default-allocator form)
 
 The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
 
@@ -173,7 +173,7 @@ The last allocator argument is optional (it is recognised by its type): what the
 
 **Form:** `contains(text, part)   or   contains(list, value)   or   contains(map, key)`
 
-does the part appear in the text, or the value in the list, or the key in the map (as has)?
+does the part appear in the text, or the value in the list, or the key in the map?
 
 <HBExample id="stdlib/builtins.md#12" />
 
@@ -345,23 +345,13 @@ a str viewing the bytes of a c_str with no copy, its length up to the first zero
 
 <BuiltinNotes name="from_c_str" />
 
-## `has`
-
-**Form:** `has(map, key)`
-
-is the key in the map?
-
-<HBExample id="stdlib/builtins.md#24" />
-
-<BuiltinNotes name="has" />
-
 ## `i16`
 
 **Form:** `i16(value)`
 
 the value in the type 'i16': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-<HBExample id="stdlib/builtins.md#25" />
+<HBExample id="stdlib/builtins.md#24" />
 
 <BuiltinNotes name="i16" />
 
@@ -371,7 +361,7 @@ the value in the type 'i16': widening never fails, narrowing outside the range i
 
 the value in the type 'i32': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-<HBExample id="stdlib/builtins.md#26" />
+<HBExample id="stdlib/builtins.md#25" />
 
 <BuiltinNotes name="i32" />
 
@@ -391,7 +381,7 @@ the value in the type 'i64': widening never fails, narrowing outside the range i
 
 the value in the type 'i8': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-<HBExample id="stdlib/builtins.md#27" />
+<HBExample id="stdlib/builtins.md#26" />
 
 <BuiltinNotes name="i8" />
 
@@ -405,7 +395,7 @@ inserts the value before the item at that index (0 to the list's length; the len
 
 - the insert position %lld is outside the list (0 to %lld)
 
-<HBExample id="stdlib/builtins.md#28" />
+<HBExample id="stdlib/builtins.md#27" />
 
 <BuiltinNotes name="insert" />
 
@@ -421,7 +411,7 @@ The last allocator argument is optional (it is recognised by its type): what the
 
 - argument number 1 to 'join' must be a list of strings but the type '…' was found
 
-<HBExample id="stdlib/builtins.md#29" />
+<HBExample id="stdlib/builtins.md#28" />
 
 <BuiltinNotes name="join" />
 
@@ -433,7 +423,7 @@ a new list of the map's keys in insertion order, from the allocator (if left out
 
 The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
 
-<HBExample id="stdlib/builtins.md#30" />
+<HBExample id="stdlib/builtins.md#29" />
 
 <BuiltinNotes name="keys" />
 
@@ -448,7 +438,7 @@ how many items a list, an array or a map holds, or how many characters a str hol
 - 'len' does not work with the type '…'
 - 'len' only works with lists, arrays, maps and strings but the type '…' was found
 
-<HBExample id="stdlib/builtins.md#31" />
+<HBExample id="stdlib/builtins.md#30" />
 
 <BuiltinNotes name="len" />
 
@@ -464,7 +454,7 @@ The last allocator argument is optional (it is recognised by its type): what the
 
 - 'list_of' takes a list, not '…'
 
-<HBExample id="stdlib/builtins.md#32" />
+<HBExample id="stdlib/builtins.md#31" />
 
 <BuiltinNotes name="list_of" />
 
@@ -476,7 +466,7 @@ turns Latin letters into lower case
 
 The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
 
-<HBExample id="stdlib/builtins.md#33" />
+<HBExample id="stdlib/builtins.md#32" />
 
 <BuiltinNotes name="lower" />
 
@@ -498,7 +488,7 @@ The last allocator argument is optional (it is recognised by its type): what the
 
 allocates a new slot on the heap holding the value and returns a pointer to it (from the allocator if passed, otherwise from the default)
 
-<HBExample id="stdlib/builtins.md#34" />
+<HBExample id="stdlib/builtins.md#33" />
 
 <BuiltinNotes name="new" />
 
@@ -508,7 +498,7 @@ allocates a new slot on the heap holding the value and returns a pointer to it (
 
 ends the program with a runtime error (exit code 3) and its message: for a programmer's mistake that cannot be carried on from
 
-<HBExample id="stdlib/builtins.md#35" />
+<HBExample id="stdlib/builtins.md#34" />
 
 <BuiltinNotes name="panic" />
 
@@ -523,7 +513,7 @@ reads the text as a number of the written type (i64, u8, f64...) and returns (ty
 - 'parse' reads a number of the numeric types, not '…'
 - 'parse' reads text, not '…'
 
-<HBExample id="stdlib/builtins.md#36" />
+<HBExample id="stdlib/builtins.md#35" />
 
 <BuiltinNotes name="parse" />
 
@@ -533,23 +523,23 @@ reads the text as a number of the written type (i64, u8, f64...) and returns (ty
 
 prints the values one after another with no separator, then a newline
 
-<HBExample id="stdlib/builtins.md#37" />
+<HBExample id="stdlib/builtins.md#36" />
 
 <BuiltinNotes name="print" />
 
 ## `range`
 
-**Form:** `for i in range(end):   or   range(start, end)   or   range(start, end, step)`
+**Form:** `loop i in range(end):   or   range(start, end)   or   range(start, end, step)`
 
 consecutive numbers for a for loop, from start up to but not including end
 
 **Its errors:**
 
-- 'range' is only used in the head of a 'for' loop
+- 'range' is only used in the head of a 'loop'
 - the bounds of 'range' must be integers but the type '…' was found
 - the step of 'range' cannot be zero
 
-<HBExample id="stdlib/builtins.md#38" />
+<HBExample id="stdlib/builtins.md#37" />
 
 <BuiltinNotes name="range" />
 
@@ -564,7 +554,7 @@ a slice over memory that came from a C library (inside danger; the length is the
 - 'raw_slice' takes a raw_pointer but '…' was found
 - raw_slice: a negative length, or a nil pointer with the length %lld
 
-<HBExample id="stdlib/builtins.md#39" />
+<HBExample id="stdlib/builtins.md#38" />
 
 <BuiltinNotes name="raw_slice" />
 
@@ -582,7 +572,7 @@ The last allocator argument is optional (it is recognised by its type): what the
 
 - argument number … to '…' is of type '…' and cannot be put in a message
 
-<HBExample id="stdlib/builtins.md#40" />
+<HBExample id="stdlib/builtins.md#39" />
 
 <BuiltinNotes name="read_line" />
 
@@ -592,7 +582,7 @@ The last allocator argument is optional (it is recognised by its type): what the
 
 removes a key from the map and returns its value (since 0.13.0; a runtime error when it is not there, and the value is yours: free it if it is a string or a container you do not need), or the item at that index from the list (outside it is a runtime error)
 
-<HBExample id="stdlib/builtins.md#41" />
+<HBExample id="stdlib/builtins.md#40" />
 
 <BuiltinNotes name="remove" />
 
@@ -608,7 +598,7 @@ The last allocator argument is optional (it is recognised by its type): what the
 
 - the text to replace in 'replace' cannot be empty
 
-<HBExample id="stdlib/builtins.md#42" />
+<HBExample id="stdlib/builtins.md#41" />
 
 <BuiltinNotes name="replace" />
 
@@ -623,7 +613,7 @@ ends an arena (returning all of its blocks to its parent) or a tracker (reportin
 - system and default are not reset: 'reset' is for an arena and a tracker
 - the allocator was already ended with 'reset'
 
-<HBExample id="stdlib/builtins.md#43" />
+<HBExample id="stdlib/builtins.md#42" />
 
 <BuiltinNotes name="reset" />
 
@@ -633,7 +623,7 @@ ends an arena (returning all of its blocks to its parent) or a tracker (reportin
 
 reverses the order of the list's items in place
 
-<HBExample id="stdlib/builtins.md#44" />
+<HBExample id="stdlib/builtins.md#43" />
 
 <BuiltinNotes name="reverse" />
 
@@ -643,7 +633,7 @@ reverses the order of the list's items in place
 
 how many bytes one item of this type takes in a block or a slice
 
-<HBExample id="stdlib/builtins.md#45" />
+<HBExample id="stdlib/builtins.md#44" />
 
 <BuiltinNotes name="size_of" />
 
@@ -660,7 +650,7 @@ a slice over a block: a pointer and a length that do not own the block; indexing
 - the slice is longer than its block: its length is %lld items and the block is %lld bytes
 - the slice's length %lld is negative
 
-<HBExample id="stdlib/builtins.md#46" />
+<HBExample id="stdlib/builtins.md#45" />
 
 <BuiltinNotes name="slice" />
 
@@ -674,7 +664,7 @@ sorts a list of integers, fractions or strings in place, ascending. A not-a-numb
 
 - 'sort' on a list whose items are '…' is not supported
 
-<HBExample id="stdlib/builtins.md#47" />
+<HBExample id="stdlib/builtins.md#46" />
 
 <BuiltinNotes name="sort" />
 
@@ -688,7 +678,7 @@ sorts the list in place with a comparator: before(a, b) is true when a comes bef
 
 - the comparator of 'sort_by' is of type '…' but '…' was found
 
-<HBExample id="stdlib/builtins.md#48" />
+<HBExample id="stdlib/builtins.md#47" />
 
 <BuiltinNotes name="sort_by" />
 
@@ -704,7 +694,7 @@ The last allocator argument is optional (it is recognised by its type): what the
 
 - the separator of 'split' cannot be an empty string
 
-<HBExample id="stdlib/builtins.md#49" />
+<HBExample id="stdlib/builtins.md#48" />
 
 <BuiltinNotes name="split" />
 
@@ -714,7 +704,7 @@ The last allocator argument is optional (it is recognised by its type): what the
 
 does the text start with the prefix? (an empty prefix: true)
 
-<HBExample id="stdlib/builtins.md#50" />
+<HBExample id="stdlib/builtins.md#49" />
 
 <BuiltinNotes name="starts_with" />
 
@@ -730,7 +720,7 @@ The last allocator argument is optional (it is recognised by its type): what the
 
 - cannot convert … into a str
 
-<HBExample id="stdlib/builtins.md#51" />
+<HBExample id="stdlib/builtins.md#50" />
 
 <BuiltinNotes name="str" />
 
@@ -746,7 +736,7 @@ The last allocator argument is optional (it is recognised by its type): what the
 
 - 'str_from_bytes' takes a slice[byte], not '…'
 
-<HBExample id="stdlib/builtins.md#52" />
+<HBExample id="stdlib/builtins.md#51" />
 
 <BuiltinNotes name="str_from_bytes" />
 
@@ -756,21 +746,9 @@ The last allocator argument is optional (it is recognised by its type): what the
 
 a part of the text (counted in characters) as a view over its own bytes, with no allocation and no copy (0.7.0); it lives as long as the original text does, and is never freed
 
-<HBExample id="stdlib/builtins.md#53" />
+<HBExample id="stdlib/builtins.md#52" />
 
 <BuiltinNotes name="sub" />
-
-## `substr`
-
-**Form:** `substr(text, start, end[, allocator])   or   substr(text, start)`
-
-a part of the text from start up to but not including end (counted in characters)
-
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
-
-<HBExample id="stdlib/builtins.md#54" />
-
-<BuiltinNotes name="substr" />
 
 ## `tracker`
 
@@ -778,7 +756,7 @@ The last allocator argument is optional (it is recognised by its type): what the
 
 an allocator that wraps its parent and records every block: it catches a double free and a free with another allocator, and reports whatever was not freed at reset or at the end of the program
 
-<HBExample id="stdlib/builtins.md#55" />
+<HBExample id="stdlib/builtins.md#53" />
 
 <BuiltinNotes name="tracker" />
 
@@ -788,7 +766,7 @@ an allocator that wraps its parent and records every block: it catches a double 
 
 the text without the spaces at its start and end (space, \t, \n, \r, \v, \f), as a view over its own bytes with no allocation (like sub)
 
-<HBExample id="stdlib/builtins.md#56" />
+<HBExample id="stdlib/builtins.md#54" />
 
 <BuiltinNotes name="trim" />
 
@@ -798,7 +776,7 @@ the text without the spaces at its start and end (space, \t, \n, \r, \v, \f), as
 
 like alloc, but it returns (slice, error?): error.OutOfMemory when the allocation fails, instead of the runtime error
 
-<HBExample id="stdlib/builtins.md#57" />
+<HBExample id="stdlib/builtins.md#55" />
 
 <BuiltinNotes name="try_alloc" />
 
@@ -808,7 +786,7 @@ like alloc, but it returns (slice, error?): error.OutOfMemory when the allocatio
 
 the value in the type 'u16': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-<HBExample id="stdlib/builtins.md#58" />
+<HBExample id="stdlib/builtins.md#56" />
 
 <BuiltinNotes name="u16" />
 
@@ -818,7 +796,7 @@ the value in the type 'u16': widening never fails, narrowing outside the range i
 
 the value in the type 'u32': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-<HBExample id="stdlib/builtins.md#59" />
+<HBExample id="stdlib/builtins.md#57" />
 
 <BuiltinNotes name="u32" />
 
@@ -828,7 +806,7 @@ the value in the type 'u32': widening never fails, narrowing outside the range i
 
 the value in the type 'u64': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-<HBExample id="stdlib/builtins.md#60" />
+<HBExample id="stdlib/builtins.md#58" />
 
 <BuiltinNotes name="u64" />
 
@@ -840,7 +818,7 @@ Other spellings of the name: `byte`
 
 the value in the type 'u8': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
-<HBExample id="stdlib/builtins.md#61" />
+<HBExample id="stdlib/builtins.md#59" />
 
 <BuiltinNotes name="u8" />
 
@@ -852,7 +830,7 @@ turns Latin letters into upper case
 
 The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
 
-<HBExample id="stdlib/builtins.md#62" />
+<HBExample id="stdlib/builtins.md#60" />
 
 <BuiltinNotes name="upper" />
 
@@ -864,7 +842,7 @@ a new list of the map's values in insertion order, from the allocator (if left o
 
 The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
 
-<HBExample id="stdlib/builtins.md#63" />
+<HBExample id="stdlib/builtins.md#61" />
 
 <BuiltinNotes name="values" />
 
@@ -878,7 +856,7 @@ the value in the written integer type by cutting its bits (defined wrapping): wr
 
 - 'wrapping' converts an integer into an integer type
 
-<HBExample id="stdlib/builtins.md#64" />
+<HBExample id="stdlib/builtins.md#62" />
 
 <BuiltinNotes name="wrapping" />
 
@@ -888,7 +866,7 @@ the value in the written integer type by cutting its bits (defined wrapping): wr
 
 adds two integers with defined wrapping on overflow (two's complement at their type's width), with no runtime error
 
-<HBExample id="stdlib/builtins.md#65" />
+<HBExample id="stdlib/builtins.md#63" />
 
 <BuiltinNotes name="wrapping_add" />
 
@@ -898,7 +876,7 @@ adds two integers with defined wrapping on overflow (two's complement at their t
 
 multiplies two integers with defined wrapping on overflow (two's complement at their type's width), with no runtime error
 
-<HBExample id="stdlib/builtins.md#66" />
+<HBExample id="stdlib/builtins.md#64" />
 
 <BuiltinNotes name="wrapping_mul" />
 
@@ -908,7 +886,7 @@ multiplies two integers with defined wrapping on overflow (two's complement at t
 
 subtracts two integers with defined wrapping on overflow (two's complement at their type's width), with no runtime error
 
-<HBExample id="stdlib/builtins.md#67" />
+<HBExample id="stdlib/builtins.md#65" />
 
 
 <BuiltinNotes name="wrapping_sub" />

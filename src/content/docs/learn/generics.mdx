@@ -1,7 +1,7 @@
 ---
-title: "18. Generics and traits"
-description: "Write one function or struct for every type with a type parameter, and constrain it with a trait such as `Comparable`."
-keywords: ["generic", "generics", "trait", "traits", "constraint", "impl", "Comparable"]
+title: "18. Generics"
+description: "Write one function or struct for every type with a type parameter, and compare structs with the `==` and `<` the compiler derives."
+keywords: ["generic", "generics", "type parameter", "template"]
 ---
 
 import Example from '../../../components/Example.astro';
@@ -17,7 +17,7 @@ import NextLesson from '../../../components/NextLesson.astro';
 
 ## Goal
 
-To write a function or a struct once so that it works with many types, and to require what you need from the type with a trait.
+To write a function or a struct once so that it works with many types, and to know what a type needs so that it can be compared.
 
 ## Explanation
 
@@ -30,28 +30,28 @@ To write a function or a struct once so that it works with many types, and to re
 
 <Example file="lessons/generics_pair.me" title="A pair of any two types" />
 
-- A **trait** (since 0.17.0) is an ability a type implements, such as `Equatable` (equatable, `==`), `Comparable` (comparable, `<` and `>`) and `Hashable` (hashable, a dictionary key). Numbers and strings implement them.
-- The **constraint** `[n impl Comparable]` says that the function accepts only types that implement the trait.
-- Your struct implements it by declaring it in its definition: `struct copy impl Comparable:`. If you do not write its functions, the compiler derives them field by field, in field order.
+- **A generic function has no constraints to declare.** The compiler checks each copy: if the type does not support an operation the function performs, that is a compile error on the line that performs it.
+- **Every struct is compared automatically** (since 0.20.0): `==` when all its fields are equal, and `<` by the first field that differs, in the order the fields are written.
+- A function of your own comes first: write `func ==(a Version, b Version) bool:` or `func <(a Version, b Version) bool:`, and it is used instead of the derived one.
 
-<Example file="lessons/generics_trait.me" title="The constraint and a derived trait" />
+<Example file="lessons/generics_compare.me" title="A generic function that compares, and a struct that is ordered" />
 
 ## Exercise
 
-Write a generic function `count_of` that counts how many times a value appears in a list, for any type that implements `Equatable`, and try it on numbers, strings and booleans.
+Write a generic function `count_of` that counts how many times a value appears in a list, for any type that is compared with `==`, and try it on numbers, strings and booleans.
 
 <Solution file="lessons/generics_solution.me" title="Solution" />
 
 ## Common mistakes
 
-Passing a type that does not implement the trait the constraint asks for ([E0521](/docs/errors/catalog/#E0521)):
+Passing a struct with a field that has no comparison, such as a list ([E0580](/docs/errors/catalog/#E0580)):
 
 <Example file="lessons/generics_mistake.me" title="Causes the error" />
 
-The fix, as the hint says: `struct point impl Comparable:`.
+The error names the field and the line inside the function that compares. The fix: compare the fields that can be compared, or write the function yourself: `func <(a Team, b Team) bool:`.
 
 ## See also
 
-[Generics in the reference](/docs/language/generics/) · [Migrating from 0.16 to 0.17](/docs/migration/to-0-17/) · [The collections library](/learn/collections/)
+[Generics in the reference](/docs/language/generics/) · [The collections library](/learn/collections/)
 
 <NextLesson />

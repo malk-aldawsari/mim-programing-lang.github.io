@@ -11,10 +11,11 @@ Every example is run in `tests/test_docs.py`. The errors listed for each builtin
 allocates a block of adjacent zeroed items and returns a slice over it (indexing it is bounds-checked); from the allocator if passed and otherwise from the default, and it is freed with free(slice[, allocator])
 
 ```meem
-sh = alloc(i32, 3)
-sh[0] = 7
-print(sh, " ", len(sh))
-free(sh)
+func main():
+    sh = alloc(i32, 3)
+    sh[0] = 7
+    print(sh, " ", len(sh))
+    free(sh)
 ```
 
 ```output
@@ -28,11 +29,12 @@ free(sh)
 allocates a block and returns a pointer to its start, whose indexing is not bounds-checked (inside danger); it is freed with free(pointer[, allocator])
 
 ```meem
-danger:
-    m = alloc_raw(i64, 2)
-    m[1] = 5
-    print(m[0] + m[1])
-    free(m)
+func main():
+    danger:
+        m = alloc_raw(i64, 2)
+        m[1] = 5
+        print(m[0] + m[1])
+        free(m)
 ```
 
 ```output
@@ -53,9 +55,10 @@ appends a value to the end of the list
 - an item cannot be appended to the array … because its size is fixed
 
 ```meem
-q = [1]
-append(q, 2)
-print(q)
+func main():
+    q = [1]
+    append(q, 2)
+    print(q)
 ```
 
 ```output
@@ -69,10 +72,11 @@ print(q)
 an allocator that takes blocks from its parent and allocates from them in sequence; reset(a) returns them all at once (free alone returns nothing)
 
 ```meem
-arena = arena(default)
-closure reset(arena)
-q = split("a b c", " ", arena)
-print(q)
+func main():
+    arena = arena(default)
+    closure reset(arena)
+    q = split("a b c", " ", arena)
+    print(q)
 ```
 
 ```output
@@ -90,7 +94,8 @@ the byte at that index (from 0) in the text, as a number from 0 to 255; outside 
 - the index %lld is out of bounds (the size is %lld)
 
 ```meem
-print(byte_at("abc", 1))
+func main():
+    print(byte_at("abc", 1))
 ```
 
 ```output
@@ -104,7 +109,8 @@ print(byte_at("abc", 1))
 how many bytes the text holds in UTF-8 (not how many characters, as len gives), at no cost
 
 ```meem
-print(len("meem"), " ", byte_len("meem"))
+func main():
+    print(len("meem"), " ", byte_len("meem"))
 ```
 
 ```output
@@ -118,7 +124,8 @@ print(len("meem"), " ", byte_len("meem"))
 a part of the text by byte positions, a view with no allocation like sub; both ends must fall on a UTF-8 character boundary or it is a runtime error, so the text stays valid. What falls outside the text is clipped to its ends
 
 ```meem
-print(byte_slice("meem: 3", 0, 6))
+func main():
+    print(byte_slice("meem: 3", 0, 6))
 ```
 
 ```output
@@ -134,9 +141,10 @@ a copy of the text's bytes as a slice[byte] (for binary writing, the network and
 The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
 
 ```meem
-sh = bytes("ab")
-print(sh)
-free(sh)
+func main():
+    sh = bytes("ab")
+    print(sh)
+    free(sh)
 ```
 
 ```output
@@ -157,10 +165,11 @@ The last allocator argument is optional (it is recognised by its type): what the
 - 'c_str' takes a str but '…' was found
 
 ```meem
-e = c_str("meem")
-danger:
-    print(from_c_str(e), " ", e[0])
-free(e)
+func main():
+    e = c_str("meem")
+    danger:
+        print(from_c_str(e), " ", e[0])
+    free(e)
 ```
 
 ```output
@@ -188,10 +197,11 @@ a part of a slice: from the index `from` up to but not including `to`, over the 
 - the piece from %lld to %lld is outside the slice (its length is %lld)
 
 ```meem
-sh = alloc(i64, 5)
-sh[3] = 3
-print(chunk(sh, 2, 4))
-free(sh)
+func main():
+    sh = alloc(i64, 5)
+    sh[3] = 3
+    print(chunk(sh, 2, 4))
+    free(sh)
 ```
 
 ```output
@@ -200,9 +210,9 @@ free(sh)
 
 ## `concat`
 
-**Form:** `concat(part, part, ...[, allocator])`
+**Form:** `concat(part, part, ..., allocator)`
 
-builds a new string from single values (strings, integers, fractions, booleans and characters) as '+' joins them, from the allocator if passed and otherwise from the default (0.7.0)
+builds a new string from single values (strings, integers, fractions, booleans and characters) as '+' joins them, from the allocator (since 0.20.0 the allocator is required: '+' is the default-allocator form)
 
 The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
 
@@ -211,22 +221,31 @@ The last allocator argument is optional (it is recognised by its type): what the
 - argument number … to 'concat' is of type '…' and is not joined into a str
 
 ```meem
-n = concat("x = ", 3, ", y = ", 4.5)
-print(n)
+func main():
+    n = concat("x = ", 3, ", y = ", 4.5)
+    print(n)
 ```
 
-```output
-x = 3, y = 4.5
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0564] line 2:9 - 'concat' needs an allocator since 0.20.0: it is the allocator form of a form the language already has
+   2 |     n = concat("x = ", 3, ", y = ", 4.5)
+     |         ^~~~~~
+  hint: concat(a, b, m) builds a str from an allocator, and a + b from the default; list_of(q, m) builds a list from an allocator, and [ ... ] from the default.
 ```
 
 ## `contains`
 
 **Form:** `contains(text, part)   or   contains(list, value)   or   contains(map, key)`
 
-does the part appear in the text, or the value in the list, or the key in the map (as has)?
+does the part appear in the text, or the value in the list, or the key in the map?
 
 ```meem
-print(contains("meem", "y"), " ", contains([1, 2], 3), " ", contains({"a": 1}, "a"))
+func main():
+    print(contains("meem", "y"), " ", contains([1, 2], 3), " ", contains({"a": 1}, "a"))
 ```
 
 ```output
@@ -247,12 +266,13 @@ reinterprets a pointer or a slice as another type: pointer[A] to pointer[B] or r
 - no cast from '…' to '…'
 
 ```meem
-danger:
-    m = alloc_raw(u8, 8)
-    m[0] = 1
-    z = convert(m, pointer[i64])
-    print(z[0])
-    free(m)
+func main():
+    danger:
+        m = alloc_raw(u8, 8)
+        m[0] = 1
+        z = convert(m, pointer[i64])
+        print(z[0])
+        free(m)
 ```
 
 ```output
@@ -273,10 +293,11 @@ The last allocator argument is optional (it is recognised by its type): what the
 - 'copy' works with lists, maps, structs, arrays and strings but the type '…' was found
 
 ```meem
-a = [[1], [2]]
-b = copy(a)
-append(b[0], 9)
-print(a, " ", b)
+func main():
+    a = [[1], [2]]
+    b = copy(a)
+    append(b[0], 9)
+    print(a, " ", b)
 ```
 
 ```output
@@ -290,9 +311,10 @@ print(a, " ", b)
 the slot the pointer points at: it is read and assigned to (deref(p) = value)
 
 ```meem
-m = new("text")
-print(deref(m))
-free(m)
+func main():
+    m = new("text")
+    print(deref(m))
+    free(m)
 ```
 
 ```output
@@ -306,7 +328,8 @@ text
 does the text end with the suffix? (an empty suffix: true)
 
 ```meem
-print(ends_with("file.txt", ".txt"), " ", ends_with("file.txt", ".me"))
+func main():
+    print(ends_with("file.txt", ".txt"), " ", ends_with("file.txt", ".me"))
 ```
 
 ```output
@@ -320,17 +343,25 @@ true false
 has standard input ended (so read_line has no further line to read)?
 
 ```meem
-lines = 0
-while true:
-    if eof():
-        stop
-    x = read_line()
-    lines += 1
-print("lines: ", lines)
+func main():
+    lines = 0
+    loop:
+        if eof():
+            stop
+        x = read_line()
+        lines += 1
+    print("lines: ", lines)
 ```
 
-```output
-lines: 0
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0577] line 6:9 - the variable 'x' is assigned and never read
+   6 |         x = read_line()
+     |         ^
+  hint: read it, or drop the value with '_ = ...', or remove the line.
 ```
 
 ## `errno`
@@ -356,7 +387,8 @@ the error's name alone as text (without its message and cause), with no allocati
 the value in the type 'f32': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
 ```meem
-print(f32(0.1))
+func main():
+    print(f32(0.1))
 ```
 
 ```output
@@ -378,7 +410,8 @@ the value in the type 'f64': widening never fails, narrowing outside the range i
 the index of the part's first occurrence in the text (counted in characters, from 0), or the index of the first item equal to the value in the list; nil when it is not there (i64? since 0.11.0, it used to be -1)
 
 ```meem
-print(find("hello world", "wel"), " ", find([5, 7, 9], 9), " ", find([1], 4))
+func main():
+    print(find("hello world", "wel"), " ", find([5, 7, 9], 9), " ", find([1], 4))
 ```
 
 ```output
@@ -392,7 +425,8 @@ nil 2 nil
 the index of the part's first occurrence in the text in bytes (from the index `from` if passed), or nil when it is not there
 
 ```meem
-print(find_byte("meem: 3", ":"), " ", find_byte("meem", "x"))
+func main():
+    print(find_byte("meem: 3", ":"), " ", find_byte("meem", "x"))
 ```
 
 ```output
@@ -410,13 +444,14 @@ an allocator that allocates in sequence from the bytes of a given slice, with no
 - 'fixed_buffer' takes a slice[byte], not '…'
 
 ```meem
-danger:
-    raw = alloc(byte, 256)
-    m = fixed_buffer(raw)
-    e = new(7, m)
-    print(deref(e))
-    reset(m)
-    free(raw)
+func main():
+    danger:
+        raw = alloc(byte, 256)
+        m = fixed_buffer(raw)
+        e = new(7, m)
+        print(deref(e))
+        reset(m)
+        free(raw)
 ```
 
 ```output
@@ -434,9 +469,10 @@ frees the slot the pointer points at and makes the pointer nil (with the allocat
 - the constant '…' cannot be freed: 'free' makes the pointer nil, which changes the constant
 
 ```meem
-m = new(1)
-free(m)
-print(m == nil)
+func main():
+    m = new(1)
+    free(m)
+    print(m == nil)
 ```
 
 ```output
@@ -454,10 +490,11 @@ a str viewing the bytes of a c_str with no copy, its length up to the first zero
 - 'from_c_str' takes a c_str (pointer[u8]) but '…' was found
 
 ```meem
-e = c_str("C")
-danger:
-    print(len(from_c_str(e)))
-free(e)
+func main():
+    e = c_str("C")
+    danger:
+        print(len(from_c_str(e)))
+    free(e)
 ```
 
 ```error
@@ -465,25 +502,10 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0440] line 3:15 - argument number 1 to 'len' is of type 'str?' and may be nil
-   3 |     print(len(from_c_str(e)))
-     |               ^
+[semantic error E0440] line 4:19 - argument number 1 to 'len' is of type 'str?' and may be nil
+   4 |         print(len(from_c_str(e)))
+     |                   ^
   hint: the value may be nil: check it first with  if x != nil:  (inside the block it has its own type), or give it a value before using it
-```
-
-## `has`
-
-**Form:** `has(map, key)`
-
-is the key in the map?
-
-```meem
-q = {"a": 1}
-print(has(q, "a"), " ", has(q, "b"))
-```
-
-```output
-true false
 ```
 
 ## `i16`
@@ -493,7 +515,8 @@ true false
 the value in the type 'i16': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
 ```meem
-print(i16(-30000))
+func main():
+    print(i16(-30000))
 ```
 
 ```output
@@ -507,7 +530,8 @@ print(i16(-30000))
 the value in the type 'i32': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
 ```meem
-print(i32(2000000000))
+func main():
+    print(i32(2000000000))
 ```
 
 ```output
@@ -529,7 +553,8 @@ the value in the type 'i64': widening never fails, narrowing outside the range i
 the value in the type 'i8': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
 ```meem
-print(i8(100), " ", u8(255))
+func main():
+    print(i8(100), " ", u8(255))
 ```
 
 ```output
@@ -547,10 +572,11 @@ inserts the value before the item at that index (0 to the list's length; the len
 - the insert position %lld is outside the list (0 to %lld)
 
 ```meem
-q = [1, 3]
-insert(q, 1, 2)
-insert(q, 3, 4)
-print(q)
+func main():
+    q = [1, 3]
+    insert(q, 1, 2)
+    insert(q, 3, 4)
+    print(q)
 ```
 
 ```output
@@ -570,7 +596,8 @@ The last allocator argument is optional (it is recognised by its type): what the
 - argument number 1 to 'join' must be a list of strings but the type '…' was found
 
 ```meem
-print(join(["a", "b", "c"], " - "))
+func main():
+    print(join(["a", "b", "c"], " - "))
 ```
 
 ```output
@@ -586,8 +613,9 @@ a new list of the map's keys in insertion order, from the allocator (if left out
 The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
 
 ```meem
-q = {"a": 1, "b": 2}
-print(keys(q))
+func main():
+    q = {"a": 1, "b": 2}
+    print(keys(q))
 ```
 
 ```output
@@ -606,7 +634,8 @@ how many items a list, an array or a map holds, or how many characters a str hol
 - 'len' only works with lists, arrays, maps and strings but the type '…' was found
 
 ```meem
-print(len("hello"), " ", len([1, 2, 3]), " ", len({"a": 1}))
+func main():
+    print(len("hello"), " ", len([1, 2, 3]), " ", len({"a": 1}))
 ```
 
 ```output
@@ -626,10 +655,11 @@ The last allocator argument is optional (it is recognised by its type): what the
 - 'list_of' takes a list, not '…'
 
 ```meem
-arena = arena(default)
-q = list_of([1, 2, 3], arena)
-print(q)
-reset(arena)
+func main():
+    arena = arena(default)
+    q = list_of([1, 2, 3], arena)
+    print(q)
+    reset(arena)
 ```
 
 ```output
@@ -645,7 +675,8 @@ turns Latin letters into lower case
 The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
 
 ```meem
-print(lower("MEEM meem"))
+func main():
+    print(lower("MEEM meem"))
 ```
 
 ```output
@@ -669,9 +700,10 @@ The last allocator argument is optional (it is recognised by its type): what the
 allocates a new slot on the heap holding the value and returns a pointer to it (from the allocator if passed, otherwise from the default)
 
 ```meem
-m = new(41)
-print(deref(m) + 1)
-free(m)
+func main():
+    m = new(41)
+    print(deref(m) + 1)
+    free(m)
 ```
 
 ```output
@@ -685,8 +717,9 @@ free(m)
 ends the program with a runtime error (exit code 3) and its message: for a programmer's mistake that cannot be carried on from
 
 ```meem
-print("before")
-panic("stopped here")
+func main():
+    print("before")
+    panic("stopped here")
 ```
 
 ```error
@@ -694,8 +727,8 @@ exit code: 3
 --- stdout ---
 before
 --- stderr ---
-[runtime error] line 2:1 - stopped here
-  panic("stopped here")
+[runtime error] line 3:5 - stopped here
+      panic("stopped here")
 ```
 
 ## `parse`
@@ -710,13 +743,14 @@ reads the text as a number of the written type (i64, u8, f64...) and returns (ty
 - 'parse' reads text, not '…'
 
 ```meem
-n, err = parse("42", i64)
-if err != nil:
-    n = 0
-bad, err = parse("s", i64)
-if err != nil:
-    bad = -1
-print(n + 1, " ", bad)
+func main():
+    n, err = parse("42", i64)
+    if err != nil:
+        n = 0
+    bad, err = parse("s", i64)
+    if err != nil:
+        bad = -1
+    print(n + 1, " ", bad)
 ```
 
 ```output
@@ -730,7 +764,8 @@ print(n + 1, " ", bad)
 prints the values one after another with no separator, then a newline
 
 ```meem
-print("x = ", 3, " ", [1, 2], " ", true)
+func main():
+    print("x = ", 3, " ", [1, 2], " ", true)
 ```
 
 ```output
@@ -739,19 +774,20 @@ x = 3 [1, 2] true
 
 ## `range`
 
-**Form:** `for i in range(end):   or   range(start, end)   or   range(start, end, step)`
+**Form:** `loop i in range(end):   or   range(start, end)   or   range(start, end, step)`
 
 consecutive numbers for a for loop, from start up to but not including end
 
 **Its errors:**
 
-- 'range' is only used in the head of a 'for' loop
+- 'range' is only used in the head of a 'loop'
 - the bounds of 'range' must be integers but the type '…' was found
 - the step of 'range' cannot be zero
 
 ```meem
-for z in range(0, 3):
-    print(z)
+func main():
+    loop z in range(0, 3):
+        print(z)
 ```
 
 ```output
@@ -773,12 +809,14 @@ a slice over memory that came from a C library (inside danger; the length is the
 
 ```meem
 extern func copy(n str) raw_pointer as "strdup"
-extern func free_c(m raw_pointer) void as "free"
-raw = copy("abc")
-danger:
-    sh = raw_slice(raw, byte, 3)
-    print(sh)
-free_c(raw)
+extern func ahrr_c(m raw_pointer) as "free"
+
+func main():
+    raw = copy("abc")
+    danger:
+        sh = raw_slice(raw, byte, 3)
+        print(sh)
+    ahrr_c(raw)
 ```
 
 ```output
@@ -800,8 +838,9 @@ The last allocator argument is optional (it is recognised by its type): what the
 - argument number … to '…' is of type '…' and cannot be put in a message
 
 ```meem
-x = read_line()
-print("[", x, "]")
+func main():
+    x = read_line()
+    print("[", x, "]")
 ```
 
 ```output
@@ -815,11 +854,12 @@ print("[", x, "]")
 removes a key from the map and returns its value (since 0.13.0; a runtime error when it is not there, and the value is yours: free it if it is a string or a container you do not need), or the item at that index from the list (outside it is a runtime error)
 
 ```meem
-q = {"a": 1, "b": 2}
-remove(q, "a")
-l = [10, 20, 30]
-remove(l, 1)
-print(q, " ", l)
+func main():
+    q = {"a": 1, "b": 2}
+    remove(q, "a")
+    l = [10, 20, 30]
+    remove(l, 1)
+    print(q, " ", l)
 ```
 
 ```output
@@ -839,7 +879,8 @@ The last allocator argument is optional (it is recognised by its type): what the
 - the text to replace in 'replace' cannot be empty
 
 ```meem
-print(replace("a cat and a cat", "cat", "dog"))
+func main():
+    print(replace("a cat and a cat", "cat", "dog"))
 ```
 
 ```output
@@ -858,10 +899,11 @@ ends an arena (returning all of its blocks to its parent) or a tracker (reportin
 - the allocator was already ended with 'reset'
 
 ```meem
-arena = arena(default)
-q = list_of([1, 2], arena)
-print(len(q))
-reset(arena)
+func main():
+    arena = arena(default)
+    q = list_of([1, 2], arena)
+    print(len(q))
+    reset(arena)
 ```
 
 ```output
@@ -875,9 +917,10 @@ reset(arena)
 reverses the order of the list's items in place
 
 ```meem
-q = [1, 2, 3]
-reverse(q)
-print(q)
+func main():
+    q = [1, 2, 3]
+    reverse(q)
+    print(q)
 ```
 
 ```output
@@ -891,7 +934,8 @@ print(q)
 how many bytes one item of this type takes in a block or a slice
 
 ```meem
-print(size_of(i64), " ", size_of(i32), " ", size_of(byte))
+func main():
+    print(size_of(i64), " ", size_of(i32), " ", size_of(byte))
 ```
 
 ```output
@@ -912,12 +956,13 @@ a slice over a block: a pointer and a length that do not own the block; indexing
 - the slice's length %lld is negative
 
 ```meem
-danger:
-    m = alloc_raw(i64, 3)
-    sh = slice(m, 3)
-    sh[2] = 9
-    print(sh)
-    free(m)
+func main():
+    danger:
+        m = alloc_raw(i64, 3)
+        sh = slice(m, 3)
+        sh[2] = 9
+        print(sh)
+        free(m)
 ```
 
 ```output
@@ -935,11 +980,12 @@ sorts a list of integers, fractions or strings in place, ascending. A not-a-numb
 - 'sort' on a list whose items are '…' is not supported
 
 ```meem
-q = [3, 1, 2]
-sort(q)
-n = ["b", "a"]
-sort(n)
-print(q, " ", n)
+func main():
+    q = [3, 1, 2]
+    sort(q)
+    n = ["b", "a"]
+    sort(n)
+    print(q, " ", n)
 ```
 
 ```output
@@ -962,10 +1008,12 @@ struct person:
     age i64
 func min(a person, b person) bool:
     return a.age < b.age
-n = [person("Alice", 30), person("Mona", 25), person("Sarah", 30)]
-sort_by(n, min)
-for sh in n:
-    print(sh.name, " ", sh.age)
+
+func main():
+    n = [person("Alice", 30), person("Mona", 25), person("Sarah", 30)]
+    sort_by(n, min)
+    loop sh in n:
+        print(sh.name, " ", sh.age)
 ```
 
 ```output
@@ -987,7 +1035,8 @@ The last allocator argument is optional (it is recognised by its type): what the
 - the separator of 'split' cannot be an empty string
 
 ```meem
-print(split("a,b,,c", ","))
+func main():
+    print(split("a,b,,c", ","))
 ```
 
 ```output
@@ -1001,7 +1050,8 @@ print(split("a,b,,c", ","))
 does the text start with the prefix? (an empty prefix: true)
 
 ```meem
-print(starts_with("hello", "hel"), " ", starts_with("hello", "lo"))
+func main():
+    print(starts_with("hello", "hel"), " ", starts_with("hello", "lo"))
 ```
 
 ```output
@@ -1021,7 +1071,8 @@ The last allocator argument is optional (it is recognised by its type): what the
 - cannot convert … into a str
 
 ```meem
-print(str(12) + str(0.5) + str(true))
+func main():
+    print(str(12) + str(0.5) + str(true))
 ```
 
 ```output
@@ -1041,12 +1092,13 @@ The last allocator argument is optional (it is recognised by its type): what the
 - 'str_from_bytes' takes a slice[byte], not '…'
 
 ```meem
-sh = bytes("meem")
-value, err = str_from_bytes(sh)
-if err != nil:
-    value = "?"
-print(value)
-free(sh)
+func main():
+    sh = bytes("meem")
+    value, err = str_from_bytes(sh)
+    if err != nil:
+        value = "?"
+    print(value)
+    free(sh)
 ```
 
 ```output
@@ -1060,28 +1112,13 @@ meem
 a part of the text (counted in characters) as a view over its own bytes, with no allocation and no copy (0.7.0); it lives as long as the original text does, and is never freed
 
 ```meem
-n = "hello world"
-print(sub(n, 6), "|", sub(n, 0, 5))
+func main():
+    n = "hello world"
+    print(sub(n, 6), "|", sub(n, 0, 5))
 ```
 
 ```output
 world|hello
-```
-
-## `substr`
-
-**Form:** `substr(text, start, end[, allocator])   or   substr(text, start)`
-
-a part of the text from start up to but not including end (counted in characters)
-
-The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
-
-```meem
-print(substr("hello world", 0, 5), "|", substr("hello", 2))
-```
-
-```output
-hello|llo
 ```
 
 ## `tracker`
@@ -1091,11 +1128,12 @@ hello|llo
 an allocator that wraps its parent and records every block: it catches a double free and a free with another allocator, and reports whatever was not freed at reset or at the end of the program
 
 ```meem
-k = tracker(default)
-m = new(1, k)
-free(m, k)
-reset(k)
-print("no leak")
+func main():
+    k = tracker(default)
+    m = new(1, k)
+    free(m, k)
+    reset(k)
+    print("no leak")
 ```
 
 ```output
@@ -1109,7 +1147,8 @@ no leak
 the text without the spaces at its start and end (space, \t, \n, \r, \v, \f), as a view over its own bytes with no allocation (like sub)
 
 ```meem
-print("[", trim("  text  \n"), "]")
+func main():
+    print("[", trim("  text  \n"), "]")
 ```
 
 ```output
@@ -1123,11 +1162,12 @@ print("[", trim("  text  \n"), "]")
 like alloc, but it returns (slice, error?): error.OutOfMemory when the allocation fails, instead of the runtime error
 
 ```meem
-sh, e = try_alloc(i64, 4)
-if e != nil:
-    panic("out of memory")
-print(len(sh))
-free(sh)
+func main():
+    sh, e = try_alloc(i64, 4)
+    if e != nil:
+        panic("out of memory")
+    print(len(sh))
+    free(sh)
 ```
 
 ```output
@@ -1141,7 +1181,8 @@ free(sh)
 the value in the type 'u16': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
 ```meem
-print(u16(65535))
+func main():
+    print(u16(65535))
 ```
 
 ```output
@@ -1155,7 +1196,8 @@ print(u16(65535))
 the value in the type 'u32': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
 ```meem
-print(u32(4000000000))
+func main():
+    print(u32(4000000000))
 ```
 
 ```output
@@ -1169,7 +1211,8 @@ print(u32(4000000000))
 the value in the type 'u64': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
 ```meem
-print(u64(9223372036854775807))
+func main():
+    print(u64(9223372036854775807))
 ```
 
 ```output
@@ -1185,8 +1228,9 @@ Other spellings of the name: `byte`
 the value in the type 'u8': widening never fails, narrowing outside the range is a runtime error, and inside unchecked it wraps; and a fraction to an integer needs a named rounding (math.trunc ...)
 
 ```meem
-danger:
-    print(unchecked u8(256 + 7))
+func main():
+    danger:
+        print(unchecked u8(256 + 7))
 ```
 
 ```output
@@ -1202,7 +1246,8 @@ turns Latin letters into upper case
 The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
 
 ```meem
-print(upper("Meem meem"))
+func main():
+    print(upper("Meem meem"))
 ```
 
 ```output
@@ -1218,8 +1263,9 @@ a new list of the map's values in insertion order, from the allocator (if left o
 The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
 
 ```meem
-q = {"a": 1, "b": 2}
-print(values(q))
+func main():
+    q = {"a": 1, "b": 2}
+    print(values(q))
 ```
 
 ```output
@@ -1237,7 +1283,8 @@ the value in the written integer type by cutting its bits (defined wrapping): wr
 - 'wrapping' converts an integer into an integer type
 
 ```meem
-print(wrapping(300, byte), " ", wrapping(-1, u16))
+func main():
+    print(wrapping(300, byte), " ", wrapping(-1, u16))
 ```
 
 ```output
@@ -1251,7 +1298,8 @@ print(wrapping(300, byte), " ", wrapping(-1, u16))
 adds two integers with defined wrapping on overflow (two's complement at their type's width), with no runtime error
 
 ```meem
-print(wrapping_add(i8(127), i8(1)), " ", wrapping_add(u8(250), 10))
+func main():
+    print(wrapping_add(i8(127), i8(1)), " ", wrapping_add(u8(250), 10))
 ```
 
 ```output
@@ -1265,7 +1313,8 @@ print(wrapping_add(i8(127), i8(1)), " ", wrapping_add(u8(250), 10))
 multiplies two integers with defined wrapping on overflow (two's complement at their type's width), with no runtime error
 
 ```meem
-print(wrapping_mul(u8(16), 16), " ", wrapping_mul(i64(4611686018427387904), 2))
+func main():
+    print(wrapping_mul(u8(16), 16), " ", wrapping_mul(i64(4611686018427387904), 2))
 ```
 
 ```output
@@ -1279,7 +1328,8 @@ print(wrapping_mul(u8(16), 16), " ", wrapping_mul(i64(4611686018427387904), 2))
 subtracts two integers with defined wrapping on overflow (two's complement at their type's width), with no runtime error
 
 ```meem
-print(wrapping_sub(u8(0), 1))
+func main():
+    print(wrapping_sub(u8(0), 1))
 ```
 
 ```output

@@ -24,7 +24,7 @@ function run(code, flags = []) {
     writeFileSync(file, code.endsWith('\n') ? code : code + '\n');
     const env = { ...process.env };
     delete env.MEEM_PATH;
-    const r = meem([file, ...flags], { cwd: tmp, input: '', env });
+    const r = meem(['run', file, ...flags], { cwd: tmp, input: '', env });
     return { stdout: r.stdout, stderr: r.stderr, exit: r.status };
   } finally {
     rmSync(tmp, { recursive: true, force: true });

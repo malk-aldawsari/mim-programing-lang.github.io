@@ -7,11 +7,12 @@
 A function that may fail returns two things: the result and the error. Where you call it, you take them both:
 
 ```meem
-value, err = parse("42", i64)
-if err != nil:
-    print("not a number")
-    value = 0
-print(value)
+func main():
+    value, err = parse("42", i64)
+    if err != nil:
+        print("not a number")
+        value = 0
+    print(value)
 ```
 
 ```output
@@ -41,11 +42,12 @@ func withdraw(balance i64, amount i64) (i64, error?):
         return error.InsufficientBalance
     return balance - amount, nil
 
-rest, err = withdraw(100, 30)
-if err != nil:
-    print("did not succeed")
-    rest = -1
-print(rest)
+func main():
+    rest, err = withdraw(100, 30)
+    if err != nil:
+        print("did not succeed")
+        rest = -1
+    print(rest)
 ```
 
 ```output
@@ -61,10 +63,11 @@ print(rest)
 **1. Check it here:**
 
 ```meem
-value, err = parse("s", i64)
-if err != nil:
-    value = -1
-print(value)
+func main():
+    value, err = parse("s", i64)
+    if err != nil:
+        value = -1
+    print(value)
 ```
 
 ```output
@@ -80,10 +83,11 @@ func double_it(text str) (i64, error?):
         return err
     return value * 2, nil
 
-n, err = double_it("21")
-if err != nil:
-    n = 0
-print(n)
+func main():
+    n, err = double_it("21")
+    if err != nil:
+        n = 0
+    print(n)
 ```
 
 ```output
@@ -93,8 +97,9 @@ print(n)
 **3. Drop it on purpose with `_`:**
 
 ```meem
-value, _ = parse("s", i64)
-print(value)
+func main():
+    value, _ = parse("s", i64)
+    print(value)
 ```
 
 ```output
@@ -111,8 +116,9 @@ func store(n i64) error?:
         return error.OutOfRange
     return nil
 
-err = store(5)
-print("done")
+func main():
+    err = store(5)
+    print("done")
 ```
 
 ```error
@@ -120,9 +126,9 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0540] line 6:1 - the error in 'err' is never checked
-   6 | err = store(5)
-     | ^~~
+[semantic error E0540] line 7:5 - the error in 'err' is never checked
+   7 |     err = store(5)
+     |     ^~~
   hint: write  if err != nil:  (or match err), or pass it on with  return err, or ignore it on purpose with  _  in place of the name
 ```
 
@@ -150,11 +156,12 @@ func numbers(n i64) (list[i64], error?):
     append(q, n)
     return q, nil
 
-q, err = numbers(-1)
-if err != nil:
-    q = [0]                 // an explicit fallback before it is used
-print(q, " ", len(q))
-free(q)
+func main():
+    q, err = numbers(-1)
+    if err != nil:
+        q = [0]                 // an explicit fallback before it is used
+    print(q, " ", len(q))
+    free(q)
 ```
 
 ```output
@@ -170,21 +177,22 @@ func to_number(text str) (i64, error?):
         return err
     return value, nil
 
-for text in ["12", "s", "99999999999999999999"]:
-    number, err = to_number(text)
-    match err:
-        case nil:
-            print(text, " -> ", number)
-        case error.InvalidFormat:
-            print(text, " <- not a number")
-        case error.OutOfRange:
-            print(text, " <- too big to store")
-        case _:
-            print(text, " <- another error")
+func main():
+    loop text in ["12", "s", "99999999999999999999"]:
+        number, err = to_number(text)
+        match err:
+            case nil:
+                print(text, " ← ", number)
+            case error.InvalidFormat:
+                print(text, " <- not a number")
+            case error.OutOfRange:
+                print(text, " <- too big to store")
+            case _:
+                print(text, " <- another error")
 ```
 
 ```output
-12 -> 12
+12 ← 12
 s <- not a number
 99999999999999999999 <- too big to store
 ```
@@ -214,12 +222,13 @@ func load_settings() (str, error?):
         return error.SettingsUnavailable from err with "could not load"
     return text, nil
 
-text, err = load_settings()
-if err != nil:
-    print(err)
-    reason = cause(err)
-    if reason != nil:
-        print(error_name(reason), " | system number: ", errno(reason))
+func main():
+    _, err = load_settings()
+    if err != nil:
+        print(err)
+        reason = cause(err)
+        if reason != nil:
+            print(error_name(reason), " | system number: ", errno(reason))
 ```
 
 ```output
@@ -243,9 +252,10 @@ func work(fail_now bool) error?:
     print("worked")
     return nil
 
-err = work(true)
-if err != nil:
-    print("failed: ", error_name(err))
+func main():
+    err = work(true)
+    if err != nil:
+        print("failed: ", error_name(err))
 ```
 
 ```output
@@ -256,17 +266,18 @@ failed: NotFound
 Clean-up that may fail is a call like any other: either `closure _ = close(k)`, which drops its error on purpose, or move it into
 a function that checks the error and write `closure cleanup(k)`.
 
-## An unhandled error at the top level
+## An unhandled error from `main`
 
-An error returned from the top level is printed whole, with exit code 3, the place it was raised and the places that passed it on:
+Since 0.20.0, a program that may end with an unhandled error is written `func main() error?:`. An error that `main` returns is printed whole,
+with exit code 3, the place it was raised and the places that passed it on:
 
 ```
-[runtime error E0353] line 26:5 - unhandled error: BadNumbers: the text is empty
+[runtime error E0353] line 24:1 - unhandled error: BadNumbers: the text is empty
   raised in: line 6 (third)
   then:      line 15 (second)
   then:      line 21 (first)
-  then:      line 26
-      return err
+  then:      line 27 (main)
+  func main() error?:
 ```
 
 ## Runtime errors are something else

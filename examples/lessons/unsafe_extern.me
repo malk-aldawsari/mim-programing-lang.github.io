@@ -1,4 +1,6 @@
 extern "m" func sqrt_c(x f64) f64 as "sqrt"
 extern func strlen_c(n str) u64 as "strlen"
-print(sqrt_c(2.0))
-print("μεμ in bytes: ", strlen_c("μεμ"), ", in characters: ", len("μεμ"))
+
+func main():
+    print(sqrt_c(2.0))
+    print("μεμ in bytes: ", strlen_c("μεμ"), ", in characters: ", len("μεμ"))

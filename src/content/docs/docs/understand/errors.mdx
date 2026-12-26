@@ -28,10 +28,11 @@ Your own error names go in an `errors:` block:
 Take the value and the error together, then decide:
 
 ```meem
-n, err = parse("42", i64)
-if err != nil:
-    n = 0          // a fallback, a message, or an early exit: your choice
-print(n)
+func main():
+    n, err = parse("42", i64)
+    if err != nil:
+        n = 0          // a fallback, a message, or an early exit: your choice
+    print(n)
 ```
 
 ## Pass it on
@@ -40,7 +41,7 @@ print(n)
 
 <Example file="lessons/errors_pass.me" title="Passing an error to the caller" />
 
-At the top level of a program, `return err` ends it with exit code 3 and prints the error, where it was raised, and every place that passed it on.
+`main` may return an error too, when it is written `func main() error?:`. Then `return err` ends the program with exit code 3 and prints the error, where it was raised, and every place that passed it on.
 
 ## Drop it on purpose
 

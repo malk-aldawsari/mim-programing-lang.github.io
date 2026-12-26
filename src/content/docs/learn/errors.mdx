@@ -33,7 +33,7 @@ To write a function that can fail, and to handle its failure: with a fallback va
 
 <Example file="lessons/errors_pass.me" title="Passing an error on" />
 
-**An error has context** (since 0.11.0): the library's errors carry what happened, so `print(err)` prints for example `InvalidFormat: «thirty' is not a number`, or the path and the system error number for a file error; `return error.name with values` attaches a message to your error, and `from err` the error that came before it. `match err` tells errors apart. Details in [error handling](/docs/language/errors/). Runtime errors, such as division by zero or an index outside the list, are not of this kind: they cannot be handled, and they end the program with code 3. Details in [the error handling guide](/docs/understand/errors/).
+**An error has context** (since 0.11.0): the library's errors carry what happened, so `print(err)` prints for example `InvalidFormat: 'thirty' is not a number`, or the path and the system error number for a file error; `return error.name with values` attaches a message to your error, and `from err` the error that came before it. `match err` tells errors apart. Details in [error handling](/docs/language/errors/). Runtime errors, such as division by zero or an index outside the list, are not of this kind: they cannot be handled, and they end the program with code 3. Details in [the error handling guide](/docs/understand/errors/).
 
 ## Exercise
 

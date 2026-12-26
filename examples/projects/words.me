@@ -16,7 +16,7 @@ const marks = ".,!?;:\"()"
 func clean(word str) str:
     // Strips punctuation from the end of the word. sub returns a view with no copying
     n = word
-    while len(n) > 0 and contains(marks, sub(n, len(n) - 1, len(n))):
+    loop len(n) > 0 and contains(marks, sub(n, len(n) - 1, len(n))):
         n = sub(n, 0, len(n) - 1)
     return n
 
@@ -31,20 +31,20 @@ func read_args() (list[str], error?):
         return error.WrongUsage
     return args, nil
 
-func count_words(path str, counts map[str, i64]) (i64, error?):
+func count_words(path str, counts &map[str, i64]) (i64, error?):
     lines, err = fs.read_lines(path)
     if err != nil:
         return err
     closure free(lines)
     total = 0
-    for line in lines:
+    loop line in lines:
         parts = split(trim(line), " ")
-        for part in parts:
+        loop part in parts:
             w = clean(part)
             if len(w) == 0:
                 skip
             total += 1
-            if has(counts, w):
+            if contains(counts, w):
                 counts[w] = counts[w] + 1
             else:
                 counts[w] = 1
@@ -64,21 +64,17 @@ func main() error?:
             return err
     counts map[str, i64] = {}
     closure free(counts)
-    total, err = count_words(args[0], counts)
+    total, err = count_words(args[0], &counts)
     if err != nil:
         print("could not read ", args[0], ": ", err)
         return err
     entries list[Entry] = []
     closure free(entries)
-    for w in keys(counts):
+    loop w in keys(counts):
         append(entries, Entry(w, counts[w]))
     sort_by(entries, before)
     print("words: ", total, ", different: ", len(counts))
-    for i in range(0, math.min_int(how_many, len(entries))):
+    loop i in range(0, math.min_int(how_many, len(entries))):
         entry = entries[i]
         print(math.format_int(i + 1, 3, false), "  ", math.format_int(entry.times, 8, false), "  ", entry.word)
     return nil
-
-err = main()
-if err != nil:
-    os.exit(1)

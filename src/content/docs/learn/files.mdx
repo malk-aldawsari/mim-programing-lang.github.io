@@ -32,7 +32,7 @@ To write a file and read its lines.
 
 ## Common mistakes
 
-Forgetting to check the error of a function that can fail: this is a compile error, and its message tells you what to write. And note: `return err` at the top level of the file ends the program with exit code 3.
+Forgetting to check the error of a function that can fail: this is a compile error, and its message tells you what to write. And note: a `main` written `func main() error?:` may `return err`, and that ends the program with exit code 3.
 
 <HBExample id="errors/common.md#23" label="Causes the error" section="Ignoring the result of a function that can fail" />
 

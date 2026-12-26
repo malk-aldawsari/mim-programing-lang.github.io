@@ -4,7 +4,8 @@ func half(text str) (i64, error?):
         return err
     return n / 2, nil
 
-n, err = half("84")
-if err != nil:
-    print("failed: ", err)
-print(n)
+func main():
+    n, err = half("84")
+    if err != nil:
+        print("failed: ", err)
+    print(n)

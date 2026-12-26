@@ -19,7 +19,9 @@ extern func length_c(n str) u64 as "strlen"
 cstruct head:
     kind u8
     len i32
-print(sqrt(2.0), " ", length_c("meem"), " ", size_of(head))
+
+func main():
+    print(sqrt(2.0), " ", length_c("meem"), " ", size_of(head))
 ```
 
 ```الناتج
@@ -33,9 +35,11 @@ print(sqrt(2.0), " ", length_c("meem"), " ", size_of(head))
 cstruct file_c
 extern func open(path str, mode str) pointer[file_c] as "fopen"
 extern func close(m pointer[file_c]) i32 as "fclose"
-m = open("/etc/hostname", "r")
-if m != nil:
-    print(close(m))
+
+func main():
+    m = open("/etc/hostname", "r")
+    if m != nil:
+        print(close(m))
 ```
 
 ```الناتج
@@ -50,6 +54,9 @@ cstruct pair:
     a i32
     b i32
 extern func section_c(a i32, b i32) pair as "div"
+
+func main():
+    print("not reached")
 ```
 
 ```خطأ
@@ -71,7 +78,9 @@ C تُمرَّر باسمها لا بمتغير. C التي تحتفظ بمؤش�
 
 ```ميم
 extern "m" func odd(x f64) f64 as "no_such_function_xyz"
-print(odd(1.0))
+
+func main():
+    print(odd(1.0))
 ```
 
 ```خطأ

@@ -20,10 +20,10 @@ To build a single executable from your program that you can give to someone else
 
 ## Explanation
 
-- `meem program.me` compiles the program and runs it straight away, for trying things out.
+- `meem run program.me` compiles the program and runs it straight away, for trying things out.
 - `meem build program.me -o program` writes an executable: `./program` runs on its own.
 - The file is **static** by default: it contains the whole C library (musl), so it needs nothing from the machine. `--dynamic` builds it dynamically against the system's C library (smaller, and sometimes faster in allocation-heavy programs, but it needs glibc on the machine).
-- The program's arguments come after `--` in a direct run (`meem program.me -- Salma`), and after the file name for a built file (`./program Salma`).
+- The program's arguments come after `--` in a direct run (`meem run program.me -- Salma`), and after the file name for a built file (`./program Salma`).
 
 ```sh
 meem build counter.me -o counter

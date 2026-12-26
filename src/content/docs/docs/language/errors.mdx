@@ -111,17 +111,18 @@ A `closure` runs when the function is left, whether it succeeded or failed, in r
 Clean-up that may fail is a call like any other: either `closure _ = close(k)`, which drops its error on purpose, or move it into
 a function that checks the error and write `closure cleanup(k)`.
 
-## An unhandled error at the top level
+## An unhandled error from `main`
 
-An error returned from the top level is printed whole, with exit code 3, the place it was raised and the places that passed it on:
+Since 0.20.0, a program that may end with an unhandled error is written `func main() error?:`. An error that `main` returns is printed whole,
+with exit code 3, the place it was raised and the places that passed it on:
 
 ```text
-[runtime error E0353] line 26:5 - unhandled error: BadNumbers: the text is empty
+[runtime error E0353] line 24:1 - unhandled error: BadNumbers: the text is empty
   raised in: line 6 (third)
   then:      line 15 (second)
   then:      line 21 (first)
-  then:      line 26
-      return err
+  then:      line 27 (main)
+  func main() error?:
 ```
 
 ## Runtime errors are something else

@@ -15,7 +15,7 @@
 ```sh
 SITE_URL=https://meemlang.org \
 PUBLIC_PAYPAL_DONATE_URL=https://www.paypal.com/ncp/payment/SBZ3RJL5FWHME \
-MEEM_BIN=/مسار/إلى/meem-0.19.2-linux-x86_64/meem \
+MEEM_BIN=/مسار/إلى/meem-0.20.1-linux-x86_64/meem \
   nice -n 10 npm run build
 scripts/publish-pages.sh
 ```
@@ -45,8 +45,10 @@ MEEM_BIN=… node scripts/record-handbook.mjs && node scripts/gen-handbook-pages
 MEEM_BIN=… npm run examples:record                                           # راجع الفرق
 ```
 
-ثم `downloads.json` (قسم التنزيلات) و`betaVersion`. وصيغ الأخطاء المحذوفة في 0.19 لا تُذكر في الموقع إلا في دليل الترحيل
-`/docs/migration/to-0-19/` وفي رسائل المجمّع نفسه في فهرس الأخطاء.
+الأمثلة تُشغَّل بـ`meem run` منذ 0.20. وإضافة VS Code (إصدارها ورابط `.vsix`) مكتوبة يدوياً في `download.mdx`: تحقق منها مع كل إصدار.
+
+ثم `downloads.json` (قسم التنزيلات) و`betaVersion`. والصيغ المحذوفة في 0.19 و0.20 (`for` و`while` و`trait` و`impl` و`global`) لا تُذكر في الموقع إلا في أدلة الترحيل
+`/docs/migration/to-0-19/` و`/docs/migration/to-0-20/` وفي رسائل المجمّع نفسه في فهرس الأخطاء.
 
 ## الموقع بالإنجليزية وحدها (منذ 2026-12-05)
 
@@ -101,7 +103,7 @@ MEEM_BIN=… npm run examples:record                                           #
    (`https://github.com/Malk-Aldawsari/mim-programing-lang.github.io/releases/download/<الوسم>/<الملف>`).
 4. ابنِ وانشر.
 
-## صفحة «Try 0.19.2 with us» ورابط البلاغات
+## صفحة «Try 0.20.1 with us» ورابط البلاغات
 
 `/beta/` (بالإنجليزية منذ 2026-12-05، وفيها قسم «Known issues») مكتوبة أصلاً من `docs/beta-0.9.md` في مستودع المجمّع، وقسم «ما تغيّر منذ 0.10.0» ومشكلاتها المعروفة من `CHANGELOG.md` وملاحظات الإصدارات 0.11.0 إلى 0.17.3 هناك ومن سجل تغييرات المحرر 0.5.0. ورقم الإصدار في الزر `betaVersion` في `site.config.mjs`، وفي شريط الإصدار وجدول المواصفات من `downloads.json` (`src/lib/release.ts`): ما يُطلب اختباره، وقالب البلاغ، وما هو معروف، ومعيار 1.0. رابط
 البلاغات من `links.issues` في `site.config.mjs` (`src/components/IssuesLink.astro`): المستودع العام

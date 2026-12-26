@@ -10,7 +10,7 @@ uses only what came before it. The examples run with no input, so `read_line` re
 | 2. Variables and arithmetic | To store a value under a name and calculate with it, and to tell integer division from fractional division |
 | 3. Input | To read a line from the user and turn it into a number |
 | 4. Conditions | To choose between two paths with `if` and `else` |
-| 5. Loops | To repeat with `for`, `range` and `while`, and to stop repeating with `stop` |
+| 5. Loops | To repeat with `loop` and `range`, and to stop repeating with `stop` |
 | 6. Lists | To add to a list, sort it and search it |
 | 7. Maps | To link a key to a value, and to go over the keys in insertion order |
 | 8. Functions | To write a function with parameters and a return type, and to call it after its definition |
@@ -24,9 +24,14 @@ uses only what came before it. The examples run with no input, so `read_line` re
 
 **Goal:** To print text and numbers, and to know that `print` takes many values.
 
+**Before anything else:** since 0.20.0 a program starts at `func main():`, and its statements are indented under it by four spaces.
+Outside the functions there are declarations only (`import`, `const`, `struct`, `enum`, `errors`, `extern` and `func`).
+The file is run with `meem run file.me`.
+
 ```meem
-print("hello world")
-print("my age ", 12, " years")
+func main():
+    print("hello world")
+    print("my age ", 12, " years")
 ```
 
 ```output
@@ -44,9 +49,10 @@ my age 12 years
 **Goal:** To store a value under a name and calculate with it, and to tell integer division from fractional division.
 
 ```meem
-length = 7
-width = 2
-print(length * width, " ", length / width, " ", f64(length) / 2)
+func main():
+    length = 7
+    width = 2
+    print(length * width, " ", length / width, " ", f64(length) / 2)
 ```
 
 ```output
@@ -66,10 +72,11 @@ the names yet: Meem knows them from the value. **Division between two integers i
 **Goal:** To read a line from the user and turn it into a number.
 
 ```meem
-name = read_line("what is your name? ")
-if name == nil:
-    name = ""
-print("welcome ", name)
+func main():
+    name = read_line("what is your name? ")
+    if name == nil:
+        name = ""
+    print("welcome ", name)
 ```
 
 ```output
@@ -87,13 +94,14 @@ and `parse(...)` returns a value and an error: `value, err = parse(text, i64)` a
 **Goal:** To choose between two paths with `if` and `else`.
 
 ```meem
-grade = 75
-if grade >= 90:
-    print("excellent")
-elif grade >= 60:
-    print("passing")
-else:
-    print("failing")
+func main():
+    grade = 75
+    if grade >= 90:
+        print("excellent")
+    elif grade >= 60:
+        print("passing")
+    else:
+        print("failing")
 ```
 
 ```output
@@ -107,17 +115,18 @@ passing
 
 ## 5. Loops
 
-**Goal:** To repeat with `for`, `range` and `while`, and to stop repeating with `stop`.
+**Goal:** To repeat with `loop` and `range`, and to stop repeating with `stop`.
 
 ```meem
-total = 0
-for z in range(1, 11):
-    total += z
-print(total)
-n = 1
-while n < 100:
-    n *= 2
-print(n)
+func main():
+    total = 0
+    loop z in range(1, 11):
+        total += z
+    print(total)
+    n = 1
+    loop n < 100:
+        n *= 2
+    print(n)
 ```
 
 ```output
@@ -135,10 +144,11 @@ print(n)
 **Goal:** To add to a list, sort it and search it.
 
 ```meem
-grades = [70, 95, 82]
-append(grades, 60)
-sort(grades)
-print(grades, " ", len(grades), " ", find(grades, 95))
+func main():
+    grades = [70, 95, 82]
+    append(grades, 60)
+    sort(grades)
+    print(grades, " ", len(grades), " ", find(grades, 95))
 ```
 
 ```output
@@ -155,11 +165,12 @@ print(grades, " ", len(grades), " ", find(grades, 95))
 **Goal:** To link a key to a value, and to go over the keys in insertion order.
 
 ```meem
-ages = {"Sarah": 30, "Alice": 25}
-ages["Mona"] = 28
-for name in ages:
-    print(name, ": ", ages[name])
-print(keys(ages))
+func main():
+    ages = {"Sarah": 30, "Alice": 25}
+    ages["Mona"] = 28
+    loop name in ages:
+        print(name, ": ", ages[name])
+    print(keys(ages))
 ```
 
 ```output
@@ -179,9 +190,11 @@ Mona: 28
 **Goal:** To write a function with parameters and a return type, and to call it after its definition.
 
 ```meem
-func area(w f64, h f64) f64:
-    return w * h
-print(area(2.5, 4.0))
+func area(t f64, z f64) f64:
+    return t * z
+
+func main():
+    print(area(2.5, 4.0))
 ```
 
 ```output
@@ -201,9 +214,11 @@ print(area(2.5, 4.0))
 struct talb:
     name str
     grade i64
-t = talb("Lily", 91)
-print(t.name, " ", t.grade)
-print(t)
+
+func main():
+    t = talb("Lily", 91)
+    print(t.name, " ", t.grade)
+    print(t)
 ```
 
 ```output
@@ -221,9 +236,10 @@ talb { name: Lily, grade: 91 }
 **Goal:** To split a string, search it and trim its spaces.
 
 ```meem
-line = "  apple, banana, grapes  "
-qta = split(trim(line), ", ")
-print(qta, " ", contains(line, "banana"), " ", starts_with(qta[0], "ap"))
+func main():
+    line = "  apple, banana, grapes  "
+    qta = split(trim(line), ", ")
+    print(qta, " ", contains(line, "banana"), " ", starts_with(qta[0], "ap"))
 ```
 
 ```output
@@ -241,7 +257,9 @@ print(qta, " ", contains(line, "banana"), " ", starts_with(qta[0], "ap"))
 
 ```meem
 import math
-print(math.sqrt(81.0), " ", math.format_float(math.pi, 2))
+
+func main():
+    print(math.sqrt(81.0), " ", math.format_float(math.pi, 2))
 ```
 
 ```output
@@ -259,14 +277,16 @@ print(math.sqrt(81.0), " ", math.format_float(math.pi, 2))
 
 ```meem
 import fs
-err = fs.write_file("list.txt", "bread\nmilk\n")
-if err != nil:
-    return err
-value, err = fs.read_lines("list.txt")
-if err != nil:
-    panic("unhandled error: " + error_name(err))
-for purpose in value:
-    print("- ", purpose)
+
+func main() error?:
+    err = fs.write_file("list.txt", "bread\nmilk\n")
+    if err != nil:
+        return err
+    value, err = fs.read_lines("list.txt")
+    if err != nil:
+        panic("unhandled error: " + error_name(err))
+    loop purpose in value:
+        print("- ", purpose)
 ```
 
 ```output
@@ -276,7 +296,7 @@ for purpose in value:
 
 
 
-**Common mistakes:** forgetting to check the error (the compile error `E0540` says what to write); and `return err` at the top level ends the program with code 3.
+**Common mistakes:** forgetting to check the error (the compile error `E0540` says what to write); and `return err` from `func main() error?:` ends the program with code 3.
 
 **Reference:** [fs.md](../stdlib/fs.md)
 
@@ -285,10 +305,11 @@ for purpose in value:
 **Goal:** To know that what is allocated returns at exit, and when to write `closure free` in long loops.
 
 ```meem
-for z in range(0, 3):
-    n = "line " + str(z)
-    closure free(n)
-    print(n)
+func main():
+    loop z in range(0, 3):
+        n = "line " + str(z)
+        closure free(n)
+        print(n)
 ```
 
 ```output
@@ -311,11 +332,11 @@ program builds a thousand strings in a loop with no `free`:
 
 ```
 a = "x"
-for i in range(0, 1000):
+loop z in range(0, 1000):
     n = "line " + str(z)
 ```
 
-And what `meem program.me --debug-mem` prints at its end:
+And what `meem run program.me --debug-mem` prints at its end:
 
 ```
 [memory] note: blocks not freed from default: 1000 (26890 bytes), returned to the system at exit
