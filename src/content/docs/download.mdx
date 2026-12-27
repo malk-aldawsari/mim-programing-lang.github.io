@@ -6,7 +6,10 @@ template: splash
 ---
 
 import Downloads from '../../components/Downloads.astro';
+import VsCodeButton from '../../components/VsCodeButton.astro';
 import { betaLabelEn } from '../../../site.config.mjs';
+
+<VsCodeButton page />
 
 <Downloads />
 
@@ -15,7 +18,7 @@ Meem 0.20.3 is the beta before 1.0, under the [Apache License 2.0](/license/). C
 :::
 
 :::caution[Meem Editor 0.6.0 does not support 0.20 yet]
-The editor has the 0.18.1 compiler built in, so programs written for 0.20 do not run in it. To write Meem 0.20, use the compiler above with the [VS Code extension](#vs-code--vscodium) or any text editor.
+The editor has the 0.18.1 compiler built in, so programs written for 0.20 do not run in it. To write Meem 0.20, use the compiler above with the [VS Code extension](/vscode/) or any text editor.
 :::
 
 ## Requirements
@@ -43,16 +46,11 @@ The folder can be moved as it is, and nothing is written into it when it runs. I
 
 ### VS Code / VSCodium
 
-The extension [meem-vscode](https://github.com/Malk-Aldawsari/meem-vscode) (Apache-2.0) adds syntax highlighting for `.me` files, a button that runs the current file, and a build command. When it finds no compiler, it downloads the latest release from GitHub and checks its SHA-256 (Linux x86_64 only).
+The extension shows the compiler's errors in the editor, completes names, shows signatures, and runs the current file with a button. When it finds no compiler, it downloads the latest release and verifies its SHA-256 (Linux x86_64 only).
 
-Download the `.vsix` file from the [latest release](https://github.com/Malk-Aldawsari/meem-vscode/releases/latest), which also has its `.sha256` file, then install it from the menu of the Extensions view (**Install from VSIX**), or with one of these commands:
+<VsCodeButton page />
 
-```sh
-code --install-extension meem-*.vsix      # Visual Studio Code
-codium --install-extension meem-*.vsix    # VSCodium
-```
-
-The extension was tested in VS Code. VSCodium installs the same file, but has not been tested.
+[Meem for VS Code](/vscode/) has the download, the steps with pictures, and the commands for `code` and `codium`.
 
 ### Meem Editor (deb)
 

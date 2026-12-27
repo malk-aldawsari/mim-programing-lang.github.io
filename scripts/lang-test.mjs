@@ -38,11 +38,18 @@ walk(dist, '');
   const ctx = await ctxFor({ locale: 'en-US' });
   const page = await ctx.newPage();
   const bad = [];
-  for (const [from, to] of redirects) {
-    await page.goto(base + from, { waitUntil: 'load' });
-    await page.waitForURL((u) => pathOf(u.toString()) === to, { timeout: 3000 }).catch(() => {});
-    if (pathOf(page.url()) !== to) bad.push(`${from} → ${pathOf(page.url())} (expected ${to})`);
-  }
+  // Three tabs share the list. The address is what is tested, so the wait ends when the new page is committed, not when
+  // it has finished loading (the error catalogue is large).
+  const queue = [...redirects];
+  const follow = async (tab) => {
+    for (let next; (next = queue.shift()); ) {
+      const [from, to] = next;
+      await tab.goto(base + from, { waitUntil: 'commit' });
+      await tab.waitForURL((u) => pathOf(u.toString()) === to, { timeout: 10000, waitUntil: 'commit' }).catch(() => {});
+      if (pathOf(tab.url()) !== to) bad.push(`${from} → ${pathOf(tab.url())} (expected ${to})`);
+    }
+  };
+  await Promise.all([page, await ctx.newPage(), await ctx.newPage()].map(follow));
   check(`Redirects: ${redirects.length} old addresses land on their pages`, bad.length === 0 && redirects.length > 0, bad.slice(0, 5).join(' | '));
   const must = [['/en/', '/'], ['/en/learn/print/', '/learn/print/'], ['/en/docs/stdlib/collections/', '/docs/stdlib/collections/'], ['/en/support/', '/support/'],
     ['/docs/performance/', '/docs/understand/compare/'], ['/en/docs/whats-new/', '/docs/changelog/'], ['/docs/memory/refcount/', '/docs/memory/'], ['/license/en/', '/license/'], ['/license/arabic/', '/license/'], ['/docs/migration/errors/', '/docs/migration/to-0-19/'], ['/docs/migration/to-0-11/', '/docs/migration/to-0-19/']];
@@ -137,6 +144,36 @@ await ctx.close();
   }));
   check('Download: compiler 0.20.3 and editor 0.6.0 (deb, AppImage) linked, none disabled', r.compiler >= 1 && r.editorLinks >= 2 && r.editorShown === 0, JSON.stringify(r));
   await c.close();
+}
+
+// 5b) The VS Code page: reachable from the header, the home page and the download page; the download button; every
+// picture loads, has a text alternative, and on a phone its own crop at a readable scale.
+{
+  const vsix = 'https://github.com/Malk-Aldawsari/meem-vscode/releases/latest/download/meem.vsix';
+  for (const viewport of [{ width: 360, height: 740 }, { width: 1280, height: 800 }]) {
+    const c = await ctxFor({ locale: 'en-US', viewport });
+    const pg = await c.newPage();
+    const from = [];
+    for (const p of ['/', '/download/']) {
+      await pg.goto(base + p, { waitUntil: 'load' });
+      from.push(await pg.evaluate(() => !!document.querySelector('main a[href="/vscode/"]') && !!document.querySelector('.top-nav a[href="/vscode/"]') && !!document.querySelector('.site-footer a[href$="/meem-feedback/issues"]')));
+    }
+    await pg.goto(base + '/vscode/', { waitUntil: 'load' });
+    const r = await pg.evaluate(async (vsix) => {
+      const imgs = [...document.querySelectorAll('main .shot img, main .vsix-icon')];
+      for (const i of imgs) { i.loading = 'eager'; await i.decode().catch(() => {}); }
+      return {
+        button: document.querySelector('.vscode-button')?.getAttribute('href') === vsix,
+        steps: [...document.querySelectorAll('main ol.sl-steps > li')].map((li) => li.querySelectorAll('img').length),
+        imgs: imgs.map((i) => ({ src: i.currentSrc.split('/').pop(), ok: i.naturalWidth > 0 && (i.alt ?? '').length > 10, scale: +(i.getBoundingClientRect().width / i.naturalWidth).toFixed(2) })),
+        version: /\b0\.\d+\.\d+\b/.test(document.querySelector('main').innerText),
+      };
+    }, vsix);
+    const phone = viewport.width < 640;
+    const good = r.imgs.length === 7 && r.imgs.every((i) => i.ok && i.scale >= 0.55 && (i.src === 'icon.webp' || i.src.endsWith(phone ? '-phone.webp' : '-wide.webp')));
+    check(`VS Code page at ${viewport.width} px: linked, button, four steps with a picture each, readable pictures, no version number`, from.every(Boolean) && r.button && r.steps.length === 4 && r.steps.every((n) => n === 1) && good && !r.version, JSON.stringify({ from, ...r }));
+    await c.close();
+  }
 }
 
 // 7) Search finds English pages.

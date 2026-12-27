@@ -1,0 +1,82 @@
+---
+title: "Meem for VS Code"
+description: "Install the Meem extension in VS Code or VSCodium: download one file, install it from the Extensions view, open a .me file and press Run. The compiler is downloaded for you."
+keywords: ["VS Code", "VSCodium", "vscode", "extension", "vsix", "editor", "completion", "install"]
+template: splash
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Shot from '../../components/Shot.astro';
+import VsCodeButton from '../../components/VsCodeButton.astro';
+
+Write and run Meem in your editor. The extension works in **VS Code** and **VSCodium**, and downloads the compiler for you.
+
+<VsCodeButton />
+
+The button always gives the latest release. The Meem compiler runs on Linux x86_64 only for now.
+
+## Install it
+
+<Steps>
+
+1. **Download the file.** Press [Download for VS Code](https://github.com/Malk-Aldawsari/meem-vscode/releases/latest/download/meem.vsix) and save `meem.vsix`.
+
+   <img class="vsix-icon" src="/images/vscode/icon.webp" alt="The icon of the Meem extension" width="96" height="96" />
+
+2. **Install it.** Open the **Extensions** view, then its **…** menu, choose **Install from VSIX…**, and pick the file.
+
+   <Shot name="install" alt="The … menu of the Extensions view, open, with Install from VSIX at the bottom of the list" />
+
+3. **Open a `.me` file.** The first time, the extension downloads the compiler if it finds none, and verifies its SHA-256.
+
+   <Shot name="open" alt="The file hello.me open in the editor, with Meem syntax highlighting" />
+
+4. **Press Run** <svg class="run-icon" viewBox="0 0 16 16" role="img" aria-label="(the triangle)"><path d="M4 2.5v11l9-5.5z" /></svg> at the top right of the editor. The program runs in the terminal below.
+
+   <Shot name="run" alt="The Run button at the top right of the editor, and the output of hello.me in the terminal: Hello, Meem! and Welcome, Meem! twice" />
+
+</Steps>
+
+## Or from the command line
+
+```sh
+curl -LO https://github.com/Malk-Aldawsari/meem-vscode/releases/latest/download/meem.vsix
+code --install-extension meem.vsix
+```
+
+For VSCodium, the second line is:
+
+```sh
+codium --install-extension meem.vsix
+```
+
+## What it does
+
+### Errors in the editor
+
+When you open or save a file, the compiler checks it. Each error is underlined at its place, with its message, its number and often a hint.
+
+<Shot name="errors" alt="A misspelled variable underlined in red, with the message: the variable 'gaol' is not defined in this scope, hint: did you mean 'goal'?, E0138" />
+
+### Completion
+
+Keywords, types, the names in your own files, and the standard library after a dot, with each function's documentation.
+
+<Shot name="completion" alt="The list of completions after fs. (append_file, close, create_dir and others) with the signature of append_file beside it" />
+
+### Signatures
+
+Write `(` to see a function's parameters, and which one you are at.
+
+<Shot name="signature" alt="The signature distance(a Point, b Point) f64 above a call, with the second parameter highlighted and the function's documentation under it" />
+
+## Updates
+
+The extension tells you when a new version is out, and installs it only when you press **Update**.
+
+The source code is in [meem-vscode](https://github.com/Malk-Aldawsari/meem-vscode) (Apache-2.0). New to the language? Go to [getting started](/start/).
+
+<style>{`
+  .vsix-icon { display: block; margin-block: 1rem 1.5rem; border-radius: 0.75rem; }
+  .run-icon { display: inline; width: 1em; height: 1em; vertical-align: -0.12em; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+`}</style>

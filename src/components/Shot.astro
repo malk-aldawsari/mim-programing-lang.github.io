@@ -1,0 +1,43 @@
+---
+// A screenshot of the VS Code extension: a wide crop, and a tighter one for phones so its text stays readable.
+// The files are made by scripts/vscode-images.mjs; the sizes are read here so the page does not move while loading.
+import path from 'node:path';
+import sharp from 'sharp';
+
+interface Props {
+  name: string;
+  alt: string;
+  eager?: boolean;
+}
+const { name, alt, eager } = Astro.props;
+const size = async (kind: string) => {
+  const { width, height } = await sharp(path.resolve(`public/images/vscode/${name}-${kind}.webp`)).metadata();
+  return { src: `/images/vscode/${name}-${kind}.webp`, width, height };
+};
+const wide = await size('wide');
+const phone = await size('phone');
+---
+
+<picture class="shot">
+  <source media="(max-width: 40rem)" srcset={phone.src} width={phone.width} height={phone.height} />
+  <img src={wide.src} width={wide.width} height={wide.height} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+</picture>
+
+<style>
+  .shot {
+    display: block;
+    margin-block: 1rem 1.5rem;
+  }
+  .shot img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+  }
+  @media (max-width: 40rem) {
+    .shot img {
+      width: 100%;
+    }
+  }
+</style>

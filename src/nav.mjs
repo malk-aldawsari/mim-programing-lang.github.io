@@ -71,15 +71,17 @@ export const topNav = [
   { label: 'Learn', href: '/learn/' },
   { label: 'Docs', href: '/docs/' },
   { label: 'Download', href: '/download/' },
+  { label: 'VS Code', href: '/vscode/' },
   { label: 'Support', href: '/support/' },
-  { label: 'Feedback', href: links.issues, external: true },
 ];
 
 // The footer links.
 export const footerNav = [
   { label: 'About', href: '/about/' },
   { label: 'Examples', href: '/try/' },
+  { label: 'VS Code', href: '/vscode/' },
   { label: 'Beta testing', href: '/beta/' },
+  { label: 'Feedback', href: links.issues, external: true },
   { label: 'License', href: '/license/' },
 ];
 

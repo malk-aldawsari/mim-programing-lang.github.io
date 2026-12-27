@@ -30,6 +30,8 @@ export const contactEmail = 'meemlang@outlook.sa';
 
 export const links = {
   compilerRepo: 'https://github.com/Malk-Aldawsari/meem-compiler',
+  // The VS Code extension: this address always gives the latest release.
+  vsix: 'https://github.com/Malk-Aldawsari/meem-vscode/releases/latest/download/meem.vsix',
   editorRepo: 'https://github.com/Malk-Aldawsari/meem-editor',
   siteRepo: '',
   issues: 'https://github.com/Malk-Aldawsari/meem-feedback/issues',

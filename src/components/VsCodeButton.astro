@@ -1,0 +1,68 @@
+---
+// The buttons of the VS Code extension. By default the download itself, always the latest release (no version number
+// here); with "page", a link to /vscode/.
+import { links } from '../../site.config.mjs';
+interface Props {
+  page?: boolean;
+}
+const { page } = Astro.props;
+---
+
+<p class="vscode-cta not-content">
+  <a class:list={['vscode-button', { page }]} href={page ? '/vscode/' : links.vsix}>
+    <img src="/images/vscode/icon.webp" alt="" width="32" height="32" />
+    {page ? 'Get the VS Code extension' : 'Download for VS Code'}
+  </a>
+</p>
+
+<style>
+  .vscode-cta {
+    margin-block: 1.5rem;
+  }
+  .vscode-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    min-height: 3.75rem;
+    padding: 0.6rem 1.8rem;
+    border-radius: 0.6rem;
+    border: 1px solid var(--meem-red);
+    background: var(--meem-red);
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .vscode-button:hover {
+    background: #b81f15;
+    border-color: #b81f15;
+  }
+  .vscode-button.page {
+    min-height: 2.75rem;
+    border-color: var(--meem-border);
+    background: var(--meem-surface);
+    color: var(--sl-color-white);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .vscode-button.page:hover {
+    border-color: var(--sl-color-gray-3);
+  }
+  .vscode-button img {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.3rem;
+  }
+  .vscode-button.page img {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+  @media (max-width: 30rem) {
+    .vscode-button {
+      width: 100%;
+    }
+  }
+</style>
