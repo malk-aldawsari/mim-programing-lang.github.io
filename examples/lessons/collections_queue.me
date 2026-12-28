@@ -3,7 +3,6 @@ import collections
 
 func main():
     line = collections.queue_of(["Layla", "Omar"])
-    closure collections.free_queue(&line)
     collections.push_back(&line, "Hind")
     print("in the queue: ", collections.queue_len(line))
     loop collections.queue_len(line) > 0:

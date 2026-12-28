@@ -1,0 +1,5 @@
+
+[semantic error E0594] line 4:9 - 'names' changes while a loop goes over it
+   4 |         append(names, upper(name))
+     |         ^~~~~
+  hint: go over a copy:  loop item in copy(names):   or collect the changes and make them after the loop.

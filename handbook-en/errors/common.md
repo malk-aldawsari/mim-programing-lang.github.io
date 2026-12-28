@@ -603,17 +603,18 @@ true
 
 ```meem
 func main():
-    m = new(1)
-    free(m)
-    free(m)
+    danger:
+        m = new(1)
+        free(m)
+        free(m)
 ```
 
 ```error
 exit code: 3
 --- stdout ---
 --- stderr ---
-[runtime error E0349] line 4:5 - freeing a pointer whose value is nil (was it freed before?)
-      free(m)
+[runtime error E0349] line 5:9 - freeing a pointer whose value is nil (was it freed before?)
+          free(m)
 ```
 
 
@@ -621,9 +622,10 @@ exit code: 3
 
 ```meem
 func main():
-    m = new(1)
-    free(m)
-    print(m == nil)
+    danger:
+        m = new(1)
+        free(m)
+        print(m == nil)
 ```
 
 ```output
@@ -631,13 +633,15 @@ true
 ```
 
 
-## A dangerous operation outside `danger`
+## A pointer or an allocator outside `danger`
 
-**The cause:**
+**The cause:** since 0.21.0 ordinary memory is freed by its owner, and pointers, slices, allocators and C calls that take a text are
+written inside `danger:`.
 
 ```meem
 func main():
-    m = alloc_raw(i64, 2)
+    p = new(5)
+    print(deref(p))
 ```
 
 ```error
@@ -645,10 +649,10 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0414] line 2:9 - 'alloc_raw' is only written inside a 'danger' region
-   2 |     m = alloc_raw(i64, 2)
-     |         ^~~~~~~~~
-  hint: put it in a  danger:  block, or in a function defined with  danger func ...
+[semantic error E0604] line 2:9 - 'new' works with pointers, and is only inside 'danger'
+   2 |     p = new(5)
+     |         ^~~
+  hint: there are 2 more places like it in this function. the compiler cannot prove when such memory ends. put the lines in a  danger:  block, or use a list with indexes in place of pointers. scripts/migrate_0_21.py wraps a function for you.
 ```
 
 
@@ -656,10 +660,11 @@ exit code: 2
 
 ```meem
 func main():
-    sh = alloc(i64, 2)
-    sh[1] = 5
-    print(sh)
-    free(sh)
+    danger:
+        sh = alloc(i64, 2)
+        sh[1] = 5
+        print(sh)
+        free(sh)
 ```
 
 ```output

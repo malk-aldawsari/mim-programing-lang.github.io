@@ -35,10 +35,10 @@ func main():
 - `&` is written in both places: the signature says the function changes it, and the call says this very value is changed.
   Leaving it out of either is a compile error (`E0568` and `E0569`). For a working variable take a local copy: `m = n` (and
   for a container `m = copy(q)`).
-- An ordinary parameter is passed as an assignment is: a list and a map are handles that share their items, a struct and an
-  array are copied. `&` makes the caller's own slot the parameter's slot, so every change shows in it (even a list growing).
+- An ordinary parameter is read, and stays the caller's: returning it or storing it takes `copy(q)` ([08-memory.md](08-memory.md)).
+  `&` makes the caller's own slot the parameter's slot, so every change shows in it (even a list growing).
 - A reference is a loan that is not stored: `&` is written on an argument only, not in the type of a variable, a field or a
-  return value (`E0572`). What it takes is a variable or a field of one (`E0571`), and its type is exactly the parameter's
+  return value (`E0572`). What it takes is a variable, a field or an item: `&q`, `&p.marks`, `&grid[0]`, `&index[key]` (`E0571`), and its type is exactly the parameter's
   with no widening (`E0570`). Manual memory stays with `pointer[T]`
   ([08-memory.md](08-memory.md)).
 - A last parameter of type `allocator` may be left out: the default is passed ([08-memory.md](08-memory.md)).

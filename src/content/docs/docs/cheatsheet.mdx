@@ -1,6 +1,6 @@
 ---
 title: "Cheat sheet"
-description: "Meem 0.20 on one printable page: types, control flow, functions, structs, enums, errors, memory, modules and commands."
+description: "Meem 0.21 on one printable page: types, control flow, functions, structs, enums, errors, memory, modules and commands."
 keywords: ["cheat sheet", "summary", "quick reference", "cheatsheet", "print", "syntax"]
 tableOfContents: false
 ---
@@ -86,12 +86,15 @@ A summary of the syntax without explanations; the explanations are in [Learn Mee
 
 | Purpose | Syntax |
 |---|---|
-| Free | `free(x)` |
-| On leaving the block | `closure free(x)` (in reverse order, on every exit) |
-| Arena | `a = arena(default)` · `closure reset(a)` · `split(n, " ", a)` |
-| Pointer | `p = new(Point(1, 2))` · `p.x` · the whole value: `deref(p)` · `free(p)` |
+| Lists, maps, strings | freed by themselves when their owner ends |
+| Two lists | `b = copy(a)` (`b = a` gives the list away, or is a name for reading) |
+| Change an item | `append(grid[0], 5)` · `people[i].name = "x"` |
+| Lend | `fill(&q)` · `fill(&grid[0])` |
+| Loop and change | `loop x in copy(q):` |
+| On leaving the block | `closure fs.close(r)` (in reverse order, on every exit) |
+| Arena, in `danger:` | `a = arena(default)` · `closure reset(a)` · `split(n, " ", a)` |
+| Pointer, in `danger:` | `p = new(Point(1, 2))` · `p.x` · the whole value: `deref(p)` · `free(p)` |
 | Find what was not freed | `meem run program.me --debug-mem` |
-| A forgotten local allocation in a function | compile error `E0472`: `closure free(n)` or `return n` |
 
 ## Modules and C
 
@@ -100,7 +103,7 @@ A summary of the syntax without explanations; the explanations are in [Learn Mee
 | Standard module | `import math` then `math.sqrt(2.0)` |
 | Collections library | `import collections` · `s = collections.stack_of([3, 1])` · `collections.push(&s, 5)` |
 | A file next to yours | `import helpers` (loads `helpers.me`) |
-| A function from C | `extern func length_c(n str) u64 as "strlen"` |
+| A function from C | `extern func length_c(n str) u64 as "strlen"` · called inside `danger:` when it takes a text or a pointer |
 | Raw memory | `danger:` then `alloc_raw(i32, 4)` |
 
 ## Commands
@@ -110,9 +113,9 @@ A summary of the syntax without explanations; the explanations are in [Learn Mee
 | Run | `meem run program.me` · with arguments: `meem run program.me -- a b` |
 | Build a standalone file | `meem build program.me -o program` · dynamically: `--dynamic` |
 | Check without running | `meem --check program.me` · for tools: `--check --json` |
-| Strict | `--strict` (warnings become errors) · `--strict-memory` (whatever is not proven freed is an error) |
+| Strict | `--strict` (warnings become errors) |
 | What the compiler cannot prove | `--warn-unproven` (out of the default mode since 0.17) |
-| Memory detector | on by default in `meem run program.me` · without it: `--release` · in a built file: `build --debug` · with the leak report: `--debug-mem` |
+| Memory detector (for `danger`) | on by default in `meem run program.me` · without it: `--release` · in a built file: `build --debug` · with a report of what was not freed: `--debug-mem` |
 | Forbid the unsafe | `--no-unsafe` · `--no-ffi` · `--no-system` |
 | Version and self-test | `meem --version` · `meem --self-test` |
 

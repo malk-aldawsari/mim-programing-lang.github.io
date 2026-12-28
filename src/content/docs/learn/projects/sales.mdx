@@ -29,7 +29,7 @@ The file has two deliberately bad lines: a line with missing fields (9), and a l
 ## What was hard
 
 - **Changing an element of a list:** the report's author wrote `q = table[m]` then `table[m] = q`, thinking that changing a field of a list element was not possible. Then they found that `table[m].quantity += x.quantity` works directly. What was missing was in the documentation, not in the language.
-- **The parts of `split`:** `closure free(fields)` gives back the list alone, and the strings of its parts stay. The compiler does not mention this by default; with `--warn-unproven` it warns with [E0473](/docs/errors/catalog/#E0473) on the two `split` lines, and its hint is to build them in an arena and give it back after the line.
+- **The parts of `split`:** before 0.21, freeing the list left its strings behind. Now the list and its strings go back together when `parse_line` ends, and nothing is written for it.
 - **Memory and time:** on 200 thousand lines: 0.64 s built statically (0.48 dynamically) and 76.1 MB, against 0.54 s and 10.9 MB for Python.
 
 ## What we learned

@@ -1,6 +1,6 @@
 ---
 title: "Project: Dijkstra and a search tree"
-description: "Shortest path with Dijkstra's algorithm and a binary heap on a 400×400 grid, and a binary search tree with pointers and manual deep freeing, with performance close to C."
+description: "Shortest path with Dijkstra's algorithm and a binary heap on a 400×400 grid, and a binary search tree with pointers inside danger, with performance close to C."
 keywords: ["dijkstra", "heap", "search tree", "pointer", "algorithms", "project"]
 ---
 
@@ -16,17 +16,16 @@ import Example from '../../../../components/Example.astro';
 
 1. **A min-heap on top of a list:** `heap_push` adds at the end then raises the element until it settles, and `heap_pop` takes the smallest and moves the last one down in its place. Both change the heap, so they take it as `h &list[HeapItem]`, and the calls write `&heap`. The elements are `HeapItem` structs, by value.
 2. **Dijkstra:** a list `dist` of distances, a heap of candidates, and the four neighbours in a fixed `array[i64, 4]` (-1 for a missing one).
-3. **The tree:** a node holds `pointer[TreeNode]` pointers to the left and right. `new(...)` allocates a node, `root.left` reads a field through the pointer, and `nil` stands for an empty one.
-4. **Deep freeing:** `free` does not follow pointers, so `free_tree` walks the tree and frees each node by hand.
+3. **The tree:** a node holds `pointer[TreeNode]` pointers to the left and right. `new(...)` allocates a node, `root.left` reads a field through the pointer, and `nil` stands for an empty one. Pointers are written inside `danger`, so these are `danger func` functions, and `main` calls them in a `danger:` block.
+4. **Freeing the tree:** memory behind a pointer is yours to give back, so `free_tree` walks the tree and frees each node. The lists `dist` and `heap` are freed by themselves.
 5. **Time:** it prints `true`, not the seconds, so that the output stays the same.
 
 ## What was hard
 
 - **No generic types (in 0.9.1):** the heap works for `HeapItem` only; for another type the code was copied. Generic functions and structs have existed since 0.15.0 and 0.16.0, and the program here keeps the logic it had in the report.
-- **Deep freeing is manual:** nothing frees the tree except `free_tree`.
-- **The `--debug-mem` report** attributed a list's growth to a line in the standard library (`random.me`), not to a line of the program.
+- **Freeing the tree is manual:** nothing frees it except `free_tree`. A tree that needs no pointers, where each node holds a list of its children, is in [the memory reference](/docs/memory/reference/).
 
 ## What we learned
 
 - **Performance on a par with C:** in the report, 0.27–0.31 s for the built file, against 0.29 s for a C version built with `gcc -O2`, and a peak of 8.6 MB.
-- Pointers in Meem are simple and need no `danger`: `new`, a field with a dot, `free`, and a check for `nil` before access.
+- Pointers need four things: `new`, a field with a dot, `free`, and a check for `nil` before access. Since 0.21 they are written inside `danger`.

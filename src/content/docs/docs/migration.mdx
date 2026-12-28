@@ -11,6 +11,10 @@ import HBSource from '../../../components/HBSource.astro';
 
 <HBSource file="migration/0.6-to-0.7.md" />
 
+:::note[An older guide]
+This guide describes the memory of its time. Since 0.21, lists, maps and strings are freed by themselves, and `free` is not needed for them: see [0.20 to 0.21](/docs/migration/to-0-21/).
+:::
+
 Sources: the compiler repository's `CHANGELOG.md` (section 0.7.0) and `migration-log.md`. **A correct 0.6
 program stays correct, with the same output,** in 0.7.0, except for what is under «What may change» below; the tests run every old reference program
 and compare its output.
@@ -36,7 +40,7 @@ In 0.6 a temporary string was given back on every turn. In 0.7 it stays until ex
 
 <HBExample id="migration/0.6-to-0.7.md#2" />
 
-Or an arena for the whole turn (everything built in it returns with `reset`): [Memory: allocators and closure](/docs/memory/reference/).
+Or an arena for the whole turn (everything built in it returns with `reset`): [Memory: one owner, and automatic freeing](/docs/memory/reference/).
 
 ## What was added (it touches no existing program)
 

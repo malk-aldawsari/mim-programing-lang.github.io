@@ -23,7 +23,7 @@ To add to a list, sort it, and search it.
 - A **list** holds elements of one type between square brackets, and grows as you add to it: `[70, 95, 82]`.
 - `append(q, value)` appends the value at the end. `sort(q)` sorts it ascending in place. `len(q)` is the number of its elements.
 - `find(q, value)` returns the **index** of the first element equal to the value, or `nil` if it is not found (its type is `i64?`), so check it with `if at != nil:` before using it. The index is the element's position number, starting from 0.
-- A list is a **reference**: after `b = q`, `b` and `q` are two names for the same list, and nothing is copied.
+- A list belongs to **one name**. `b = q` does not make a second list; `b = copy(q)` does ([lesson 10](/learn/memory-basics/)).
 
 ## Example
 
@@ -37,7 +37,7 @@ An index outside the list:
 
 <HBExample id="errors/common.md#14" label="Fixes it" section="An index outside the list" />
 
-Another mistake is thinking that `b = q` copies the list: it does not, because a list is a reference.
+Another mistake is thinking that `b = q` copies the list. It does not, and if you then change one of them while using the other, the compiler refuses the program and asks for `copy` ([E0588](/docs/errors/catalog/#E0588)).
 
 ## Exercise
 

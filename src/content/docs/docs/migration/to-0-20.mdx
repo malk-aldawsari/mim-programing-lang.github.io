@@ -12,6 +12,10 @@ import HBSource from '../../../../components/HBSource.astro';
 
 <HBSource file="migration/0.19-to-0.20.md" />
 
+:::note[An older guide]
+This guide describes the memory of its time. Since 0.21, lists, maps and strings are freed by themselves, and `free` is not needed for them: see [0.20 to 0.21](/docs/migration/to-0-21/).
+:::
+
 0.20.0 is a **syntax release**: it removes the second way of saying things the language already
 said once, and it makes the shape of a program explicit. Nothing changes in how memory, errors,
 allocators, modules or the runtime work, and message ids keep their numbers.

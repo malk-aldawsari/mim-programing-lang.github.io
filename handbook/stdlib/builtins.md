@@ -15,10 +15,11 @@ allocates a block of adjacent zeroed items and returns a slice over it (indexing
 
 ```meem
 func main():
-    sh = alloc(i32, 3)
-    sh[0] = 7
-    print(sh, " ", len(sh))
-    free(sh)
+    danger:
+        sh = alloc(i32, 3)
+        sh[0] = 7
+        print(sh, " ", len(sh))
+        free(sh)
 ```
 
 ```output
@@ -76,10 +77,11 @@ an allocator that takes blocks from its parent and allocates from them in sequen
 
 ```meem
 func main():
-    arena = arena(default)
-    closure reset(arena)
-    q = split("a b c", " ", arena)
-    print(q)
+    danger:
+        arena = arena(default)
+        closure reset(arena)
+        q = split("a b c", " ", arena)
+        print(q)
 ```
 
 ```output
@@ -150,8 +152,15 @@ func main():
     free(sh)
 ```
 
-```output
-[97, 98]
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0604] line 2:10 - 'bytes' works with pointers, and is only inside 'danger'
+   2 |     sh = bytes("ab")
+     |          ^~~~~
+  hint: there are 1 more places like it in this function. the compiler cannot prove when such memory ends. put the lines in a  danger:  block, or use a list with indexes in place of pointers. scripts/migrate_0_21.py wraps a function for you.
 ```
 
 ## `c_str`
@@ -175,8 +184,15 @@ func main():
     free(e)
 ```
 
-```output
-meem 109
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0604] line 2:9 - 'c_str' works with pointers, and is only inside 'danger'
+   2 |     e = c_str("meem")
+     |         ^~~~~
+  hint: the compiler cannot prove when such memory ends. put the lines in a  danger:  block, or use a list with indexes in place of pointers. scripts/migrate_0_21.py wraps a function for you.
 ```
 
 ## `cause`
@@ -218,10 +234,11 @@ a part of a slice: from the index `from` up to but not including `to`, over the 
 
 ```meem
 func main():
-    sh = alloc(i64, 5)
-    sh[3] = 3
-    print(chunk(sh, 2, 4))
-    free(sh)
+    danger:
+        sh = alloc(i64, 5)
+        sh[3] = 3
+        print(chunk(sh, 2, 4))
+        free(sh)
 ```
 
 ```output
@@ -240,9 +257,10 @@ builds a new string from single values (strings, integers, fractions, booleans a
 
 ```meem
 func main():
-    n = concat("x = ", 3, ", y = ", 4.5, system)
-    print(n)
-    free(n, system)
+    danger:
+        n = concat("x = ", 3, ", y = ", 4.5, system)
+        print(n)
+        free(n, system)
 ```
 
 ```output
@@ -295,13 +313,12 @@ func main():
 
 - `copy(value T[, a allocator]) T`
 
-an independent deep copy of a list, a map, a struct or an array (with every container inside it), or a copy of a str (since 0.13.0), from the allocator if passed and otherwise from the default; strings inside containers are shared, not copied
+an independent deep copy of a list, a map, a struct or an array (with every container inside it), or a copy of a str (since 0.13.0), from the allocator if passed and otherwise from the default; strings inside containers are shared, not copied. Inside a generic function it takes any value (since 0.21.0)
 
 The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
 **Its errors:**
 
-- 'copy' does not work with the type '…'
 - 'copy' works with lists, maps, structs, arrays and strings but the type '…' was found
 
 ```meem
@@ -324,9 +341,10 @@ the slot the pointer points at: it is read and assigned to (deref(p) = value)
 
 ```meem
 func main():
-    m = new("text")
-    print(deref(m))
-    free(m)
+    danger:
+        m = new("text")
+        print(deref(m))
+        free(m)
 ```
 
 ```output
@@ -500,7 +518,7 @@ func main():
 - `free(items slice[T][, a allocator])`
 - `free(text c_str[, a allocator])`
 
-frees the slot the pointer points at and makes the pointer nil (with the allocator that allocated it; if left out, the default)
+gives memory back now: a list, a map, a str or a struct holding them, whole and with what is in it (optional since 0.21.0: it happens by itself when the owner ends), or inside danger a slot from 'new' or a block from 'alloc' (with the allocator that allocated it; if left out, the default)
 
 **Its errors:**
 
@@ -508,9 +526,10 @@ frees the slot the pointer points at and makes the pointer nil (with the allocat
 
 ```meem
 func main():
-    m = new(1)
-    free(m)
-    print(m == nil)
+    danger:
+        m = new(1)
+        free(m)
+        print(m == nil)
 ```
 
 ```output
@@ -537,8 +556,15 @@ func main():
     free(e)
 ```
 
-```output
-C 1
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0604] line 2:9 - 'c_str' works with pointers, and is only inside 'danger'
+   2 |     e = c_str("C")
+     |         ^~~~~
+  hint: the compiler cannot prove when such memory ends. put the lines in a  danger:  block, or use a list with indexes in place of pointers. scripts/migrate_0_21.py wraps a function for you.
 ```
 
 ## `i16`
@@ -690,7 +716,7 @@ func main():
 
 - `list_of(items list[T], a allocator) list[T]`
 
-a new list from the allocator with the same items as the list (a one-level copy: the containers and strings in it are shared); it grows from its allocator and is freed with free (0.7.0)
+a new list from the allocator with the same items as the list ; it grows from its allocator, and is freed with free(q, allocator) or with a reset of its arena
 
 **Its errors:**
 
@@ -698,10 +724,11 @@ a new list from the allocator with the same items as the list (a one-level copy:
 
 ```meem
 func main():
-    arena = arena(default)
-    q = list_of([1, 2, 3], arena)
-    print(q)
-    reset(arena)
+    danger:
+        arena = arena(default)
+        q = list_of([1, 2, 3], arena)
+        print(q)
+        reset(arena)
 ```
 
 ```output
@@ -752,9 +779,10 @@ allocates a new slot on the heap holding the value and returns a pointer to it (
 
 ```meem
 func main():
-    m = new(41)
-    print(deref(m) + 1)
-    free(m)
+    danger:
+        m = new(41)
+        print(deref(m) + 1)
+        free(m)
 ```
 
 ```output
@@ -864,11 +892,12 @@ extern func copy(n str) raw_pointer as "strdup"
 extern func ahrr_c(m raw_pointer) as "free"
 
 func main():
-    raw = copy("abc")
     danger:
-        sh = raw_slice(raw, byte, 3)
-        print(sh)
-    ahrr_c(raw)
+        raw = copy("abc")
+        danger:
+            sh = raw_slice(raw, byte, 3)
+            print(sh)
+        ahrr_c(raw)
 ```
 
 ```output
@@ -902,7 +931,7 @@ func main():
 - `remove(table map[K, V], key K) V`
 - `remove(items list[T], index i64)`
 
-removes a key from the map and returns its value (since 0.13.0; a runtime error when it is not there, and the value is yours: free it if it is a string or a container you do not need), or the item at that index from the list (outside it is a runtime error)
+removes a key from the map and returns its value (since 0.13.0; a runtime error when it is not there, and the value is yours), or the item at that index from the list (outside it is a runtime error)
 
 ```meem
 func main():
@@ -951,10 +980,11 @@ ends an arena (returning all of its blocks to its parent) or a tracker (reportin
 
 ```meem
 func main():
-    arena = arena(default)
-    q = list_of([1, 2], arena)
-    print(len(q))
-    reset(arena)
+    danger:
+        arena = arena(default)
+        q = list_of([1, 2], arena)
+        print(len(q))
+        reset(arena)
 ```
 
 ```output
@@ -1134,7 +1164,7 @@ func main():
 
 - `str_from_bytes(data slice[byte][, a allocator]) (str, error?)`
 
-an independent str from the bytes of a slice[byte] after a UTF-8 check; NotText when they are not UTF-8 or hold a zero byte. The caller owns it and frees it with free
+an independent str from the bytes of a slice[byte] after a UTF-8 check; NotText when they are not UTF-8 or hold a zero byte. The caller owns it
 
 The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
@@ -1152,8 +1182,15 @@ func main():
     free(sh)
 ```
 
-```output
-meem
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0604] line 2:10 - 'bytes' works with pointers, and is only inside 'danger'
+   2 |     sh = bytes("meem")
+     |          ^~~~~
+  hint: there are 1 more places like it in this function. the compiler cannot prove when such memory ends. put the lines in a  danger:  block, or use a list with indexes in place of pointers. scripts/migrate_0_21.py wraps a function for you.
 ```
 
 ## `sub`
@@ -1180,11 +1217,12 @@ an allocator that wraps its parent and records every block: it catches a double 
 
 ```meem
 func main():
-    k = tracker(default)
-    m = new(1, k)
-    free(m, k)
-    reset(k)
-    print("no leak")
+    danger:
+        k = tracker(default)
+        m = new(1, k)
+        free(m, k)
+        reset(k)
+        print("no leak")
 ```
 
 ```output
@@ -1221,8 +1259,15 @@ func main():
     free(sh)
 ```
 
-```output
-4
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0604] line 2:13 - 'try_alloc' works with pointers, and is only inside 'danger'
+   2 |     sh, e = try_alloc(i64, 4)
+     |             ^~~~~~~~~
+  hint: there are 3 more places like it in this function. the compiler cannot prove when such memory ends. put the lines in a  danger:  block, or use a list with indexes in place of pointers. scripts/migrate_0_21.py wraps a function for you.
 ```
 
 ## `u16`
@@ -1307,7 +1352,7 @@ MEEM MEEM
 
 - `values(table map[K, V][, a allocator]) list[V]`
 
-a new list of the map's values in insertion order, from the allocator (if left out, the default); the values themselves are not copied (a list in the map is that same list)
+a new list of the map's values in insertion order, from the allocator (if left out, the default); each value is a copy (since 0.21.0)
 
 The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 

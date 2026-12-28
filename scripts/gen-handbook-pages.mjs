@@ -24,13 +24,14 @@ export const PAGES = {
   'language/05-functions.md': { slug: 'docs/language/functions', description: 'Functions, read-only parameters, changing a value with &, recursion, implicit generics and function pointers in Meem.', keywords: ['function', 'functions', 'parameter', 'function pointer'] },
   'language/06-structs.md': { slug: 'docs/language/structs', description: 'Structs by value: fields, default values, construction by position or by name.', keywords: ['struct', 'structs', 'field', 'fields'] },
   'language/07-modules.md': { slug: 'docs/language/modules', description: 'Importing standard modules and files, qualified names, as, and private definitions.', keywords: ['module', 'modules', 'import'] },
-  'language/08-memory.md': { slug: 'docs/memory/reference', description: 'Allocators, free, closure, arenas, the detector and the compile-time memory checks (E0471, E0472, E0473) in Meem.', keywords: ['memory', 'allocator', 'allocators', 'closure', 'free', 'arena'] },
+  'language/08-memory.md': { slug: 'docs/memory/reference', description: 'One owner for every list and map, automatic freeing, the errors E0588 to E0604 with their fixes, and allocators inside danger.', keywords: ['memory', 'owner', 'ownership', 'copy', 'free', 'allocator', 'allocators', 'closure', 'arena'] },
   'language/09-low-level.md': { slug: 'docs/language/low-level', description: 'The danger region: raw blocks, slices, pointers, convert and unchecked.', keywords: ['pointer', 'pointers', 'slice', 'danger'] },
   'language/10-ffi.md': { slug: 'docs/language/ffi', description: 'Calling C with extern: C types, strings, cstruct, opaque handles and callbacks.' },
   'language/11-security.md': { slug: 'docs/language/security', description: 'What a Meem program can do on your machine, the options that forbid it, and the playground limits.' },
   'language/12-enums.md': { slug: 'docs/language/enums', description: 'Enums, member values and widths, and tagged unions unpacked with match.', keywords: ['enum', 'enums', 'member', 'tagged union'] },
   'language/13-errors.md': { slug: 'docs/language/errors', description: 'Errors as values: returning (T, error?), checking with if err != nil, passing on, match, error context and unhandled errors.', keywords: ['error', 'errors', 'error handling', 'error?', 'nil'] },
   'language/14-generics.md': { slug: 'docs/language/generics', description: 'Generic functions, structs and enums with type parameters, and the == and < derived for every struct.', keywords: ['generic', 'generics', 'type parameter', 'template'] },
+  'language/15-safety.md': { slug: 'docs/memory/guarantees', description: 'What Meem guarantees about memory outside danger blocks, what it does not, inside danger and through C, and how it is tested.', keywords: ['memory safety', 'safe', 'safety', 'guarantee', 'danger', 'unsafe'] },
   'stdlib/README.md': { slug: 'docs/stdlib', description: 'The standard library: the builtins and the modules math, os, fs, random, path and collections.' },
   'stdlib/builtins.md': { slug: 'docs/stdlib/builtins', notes: true, description: 'Every builtin function of Meem, with its form, its errors and an example.', keywords: ['print', 'builtin', 'builtins', 'function', 'functions'] },
   'stdlib/math.md': { slug: 'docs/stdlib/math', description: 'The math module: roots, powers, rounding, trigonometry, logarithms and number formatting.' },
@@ -43,6 +44,7 @@ export const PAGES = {
   'tools/options.md': { slug: 'docs/tools/options', description: 'Every command-line option of the meem compiler, generated from the compiler.' },
   'tools/check-json.md': { slug: 'docs/tools/check-json', schema: true, description: 'The JSON output of meem --check --json and its schema, for editors and tools.' },
   'tools/contract-4.md': { slug: 'docs/tools/contract-4', description: 'What editors and other tools can rely on in the output of meem: checking, symbols, modules, builtin signatures and exit codes.', keywords: ['tools contract', 'symbols', 'editor', 'json', 'check --library', 'contract 4'] },
+  'migration/0.20-to-0.21.md': { slug: 'docs/migration/to-0-21', description: 'What changed between Meem 0.20 and 0.21: one owner for every list and map, automatic freeing, pointers and allocators inside danger, and the migrate_0_21.py tool.', keywords: ['migration', 'upgrade', '0.21', 'owner', 'copy', 'free', 'migrate_0_21'] },
   'migration/0.19-to-0.20.md': { slug: 'docs/migration/to-0-20', description: 'What changed between Meem 0.19 and 0.20: func main, meem run, one loop, read-only parameters and &, variables that are never read, and the migrate_0_20.py migration tool.', keywords: ['migration', 'upgrade', '0.20', 'loop', 'main', 'migrate_0_20'] },
   'migration/0.18-to-0.19.md': { slug: 'docs/migration/to-0-19', description: 'What changed between Meem 0.18 and 0.19: explicit error handling with (T, error?) and if err != nil, and the err2go.py migration tool.', keywords: ['migration', 'upgrade', '0.19', 'error handling', 'err2go'] },
   'migration/0.17-to-0.18.md': { slug: 'docs/migration/to-0-18', description: 'What changed between Meem 0.17 and 0.18: the English syntax, the .me extension, // comments, and the ar2en.py migration tool.', keywords: ['migration', 'upgrade', '0.18', 'English', 'ar2en'] },
@@ -196,6 +198,11 @@ for (const [file, meta] of Object.entries(PAGES)) {
     if (current) out.push('', `<BuiltinNotes name="${current}" />`);
     text = out.join('\n') + '\n';
   }
+  // The older guides are kept as they were written, and speak of freeing by hand. That ended with 0.21.
+  const guide = /^migration\/(\d+)\.(\d+)-to-/.exec(file);
+  const old = guide && Number(guide[2]) < 20
+    ? '\n:::note[An older guide]\nThis guide describes the memory of its time. Since 0.21, lists, maps and strings are freed by themselves, and `free` is not needed for them: see [0.20 to 0.21](/docs/migration/to-0-21/).\n:::\n'
+    : '';
   const page = `---
 title: ${JSON.stringify(title)}
 description: ${JSON.stringify(meta.description ?? (description(body) || title))}${meta.keywords ? `\nkeywords: ${JSON.stringify(meta.keywords)}` : ''}
@@ -208,7 +215,7 @@ import HBSource from '${up}components/HBSource.astro';${meta.notes ? `\nimport B
 <VersionBanner />
 
 <HBSource file="${file}" />
-
+${old}
 ${text}${schema}`;
   const dest = path.join(root, 'src/content/docs', `${meta.slug}.mdx`);
   mkdirSync(path.dirname(dest), { recursive: true });

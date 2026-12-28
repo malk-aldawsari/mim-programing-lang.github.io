@@ -13,7 +13,7 @@
 | `--strict` | — | run | — | every warning is an error that stops the run (except advisory warnings) |
 | `--warn-unproven` | — | run | 0.17.0 | show what the compiler cannot prove (no evidence of a free, may be used before assignment, how many generic instances): outside the default mode (my_compiler/warning_policy.py) |
 | `--library` | — | check | 0.20.3 | with --check: the file is a library, so it needs no 'func main', and every function in it is checked as if another file called it |
-| `--strict-memory` | — | run | 0.17.0 | memory level two: every allocation needs a proven free in the same unit. The default for the standard library only, and optional for a user program |
+| `--strict-memory` | — | run | 0.17.0 | accepted and does nothing since 0.21.0: memory is freed by its owner, so nothing is left to prove |
 | `--debug-mem` | fail | run | — | the tracker and a report of what was never freed at the end (the tracker alone is the default in a direct run since 0.10.0); and --debug-mem=fail (since 0.13.0): whatever is left at exit fails the run with code 4 |
 | `--release` | — | run | 0.10.0 | no memory tracker: faster and lighter, and use after free is undefined behaviour (the default with build) |
 | `--fast` | — | run | 0.12.0 | a fast build: no tracker, overflow wraps (defined), and no bounds checks when indexing lists and arrays (indexing outside them is undefined behaviour) |

@@ -7,7 +7,7 @@ keywords: ["python", "from python", "indentation", "types", "division", "excepti
 import Example from '../../../../components/Example.astro';
 import HBExample from '../../../../components/HBExample.astro';
 
-You will find familiar things in Meem: blocks by indentation after `:`, loops over items, and lists and dictionaries in insertion order. The big differences: types are static and checked before the program runs, the program is compiled to an executable, errors are values rather than exceptions, and memory is manual.
+You will find familiar things in Meem: blocks by indentation after `:`, loops over items, and lists and dictionaries in insertion order. The big differences: types are static and checked before the program runs, the program is compiled to an executable, errors are values rather than exceptions, and a list belongs to one name.
 
 ## What corresponds to what
 
@@ -42,7 +42,7 @@ You will find familiar things in Meem: blocks by indentation after `:`, loops ov
 
 <Example file="lessons/errors_values.me" title="An error is a value" />
 
-**Memory is manual:** there is no garbage collector. In a short program that does you no harm, because everything returns on exit. In a long loop, you free what you build with `closure free(...)`. Start with [memory for beginners: three rules](/learn/memory-basics/).
+**A list belongs to one name.** In Python, `b = a` gives two names for one list, and a change through one shows in the other. In Meem that is a compile error; write `b = copy(a)` for a second list. Memory goes back by itself, as in Python, but with no garbage collector. Start with [memory for beginners: three rules](/learn/memory-basics/).
 
 ## Performance compared with Python (measurements on 0.9.1)
 

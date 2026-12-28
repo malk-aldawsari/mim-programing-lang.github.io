@@ -14,7 +14,7 @@ struct Entry:
 const marks = ".,!?;:\"()"
 
 func clean(word str) str:
-    // Strips punctuation from the end of the word. sub returns a view with no copying
+    // Strips punctuation from the end of the word
     n = word
     loop len(n) > 0 and contains(marks, sub(n, len(n) - 1, len(n))):
         n = sub(n, 0, len(n) - 1)
@@ -35,7 +35,6 @@ func count_words(path str, counts &map[str, i64]) (i64, error?):
     lines, err = fs.read_lines(path)
     if err != nil:
         return err
-    closure free(lines)
     total = 0
     loop line in lines:
         parts = split(trim(line), " ")
@@ -48,7 +47,6 @@ func count_words(path str, counts &map[str, i64]) (i64, error?):
                 counts[w] = counts[w] + 1
             else:
                 counts[w] = 1
-        free(parts)
     return total, nil
 
 func main() error?:
@@ -63,13 +61,11 @@ func main() error?:
             print("how_many is not a number: ", args[1])
             return err
     counts map[str, i64] = {}
-    closure free(counts)
     total, err = count_words(args[0], &counts)
     if err != nil:
         print("could not read ", args[0], ": ", err)
         return err
     entries list[Entry] = []
-    closure free(entries)
     loop w in keys(counts):
         append(entries, Entry(w, counts[w]))
     sort_by(entries, before)

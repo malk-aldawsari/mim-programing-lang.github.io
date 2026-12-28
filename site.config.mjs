@@ -8,12 +8,12 @@ export const site = {
   name: 'Meem',
   command: 'meem',
   // The line on the home page and in the site description, and the slogan under it.
-  tagline: 'A simple, statically typed systems language with manual memory, compiled to small native executables',
+  tagline: 'A simple, statically typed systems language with automatic memory and no garbage collector, compiled to small native executables',
   status: 'beta',
 };
 
 // الإصدار التجريبي الذي تدعو إليه صفحة /beta/: مصدر نص الزر «جرّب … معنا» في التذييل وصفحة الدعم.
-export const betaVersion = '0.20.3';
+export const betaVersion = '0.21.0';
 export const betaLabel = `Try ${betaVersion} with us`;
 export const betaLabelEn = betaLabel;
 

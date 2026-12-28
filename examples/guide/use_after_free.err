@@ -1,2 +1,2 @@
-[runtime error E0429] line 6:12 - using the list or the map after it was freed (it was made on line 2 and freed on line 4)
-      print(b[0], " ", len(b))
+[runtime error E0402] line 6:15 - using a pointer after it was freed: the slot was made on line 3 and freed on line 5
+          print(deref(m))

@@ -18,7 +18,7 @@ struct Totals:
 func record(table &list[Stats], index &map[str, i64], ext str, lines i64, chars i64):
     if !contains(index, ext):
         index[ext] = len(table)
-        append(table, Stats(copy(sub(ext, 0)), 0, 0, 0))   // a copy: ext is a view on a path that will be freed
+        append(table, Stats(ext, 0, 0, 0))
     at = index[ext]
     s = table[at]
     s.files += 1
@@ -39,14 +39,12 @@ func walk(dir str, table &list[Stats], index &map[str, i64], t &Totals, depth i6
             case _:
                 print("could not read: ", dir, " (", err, ")")
         return
-    closure free(names)
     t.folders += 1
     loop name in names:
         if starts_with(name, "."):
             skip
         full = path.join(dir, name)
         walk(full, &table, &index, &t, depth + 1)
-        free(full)
 
 func count_file(file str, table &list[Stats], index &map[str, i64], t &Totals):
     content, err = fs.read_file(file)
@@ -68,7 +66,6 @@ func count_file(file str, table &list[Stats], index &map[str, i64], t &Totals):
     if ext == nil:
         ext = "(none)"
     record(&table, &index, ext, lines, chars)
-    free(content)
 
 func before(a Stats, b Stats) bool:
     return a.lines > b.lines

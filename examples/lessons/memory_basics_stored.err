@@ -1,0 +1,5 @@
+
+[semantic error E0593] line 7:30 - 'grades' is used after it is stored in a field
+   7 |     layla = Student("Layla", grades)
+     |                              ^~~~~~
+  hint: a list or a map has one owner. give a copy:  copy(grades)

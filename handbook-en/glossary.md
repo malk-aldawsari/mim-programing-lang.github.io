@@ -24,14 +24,15 @@ The terms this book and the compiler's messages use, and what they mean in Meem.
 | arena | an allocator that returns everything taken from it at once, with `reset` |
 | tracker | an allocator that reports leaks and misuse |
 | leak | memory that was not freed before the program ended |
-| free | returning memory to its allocator |
+| owner | the one variable, field or item that a list or a map belongs to; when it ends, the value is freed (since 0.21.0) |
+| free | returning memory to its allocator; for lists, maps and texts it happens by itself |
 | closure | a statement put off until the block is left (`closure`); other languages call it defer |
 | danger block | `danger:`, where raw memory operations are allowed |
 | slice | a pointer and a length, passed by value; it does not own its items |
 | pointer | the address of a slot or a block |
 | raw pointer | `void *` from C |
 | sized type | `i32`, `byte` and the rest: a number with a fixed width, a full value type since 0.12.0 |
-| view | a text over the bytes of another text, with no copy (`sub`, `trim`) |
+| view | a text over the bytes of another text, with no copy (`sub`, `trim`), inside one statement; given a name, it is a copy (since 0.21.0) |
 | code point | the unit texts are counted in |
 | FFI | calling a C function through `extern` |
 | callback | a Meem function that C calls |

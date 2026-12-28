@@ -161,7 +161,6 @@ func main():
     if err != nil:
         q = [0]                 // a clear replacement before it is used
     print(q, " ", len(q))
-    free(q)
 ```
 
 ```output

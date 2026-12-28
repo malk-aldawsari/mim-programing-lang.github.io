@@ -1,6 +1,6 @@
 ---
 title: "Meem"
-description: "Meem is a general-purpose, statically typed language with simple syntax, manual memory, pointers and C interop, compiled to small, standalone native executables."
+description: "Meem is a general-purpose, statically typed language with simple syntax and memory that is freed automatically, with no garbage collector, compiled to small, standalone native executables."
 template: splash
 head:
   - tag: title
@@ -11,4 +11,4 @@ head:
 
 import HomeHero from '../../components/HomeHero.astro';
 
-<HomeHero example="home/route.me" errorsExample="home/errors.me" />
+<HomeHero example="home/route.me" errorsExample="home/errors.me" growExample="memory/growing.me" refusedExample="memory/two_names.me" />

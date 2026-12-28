@@ -18,8 +18,8 @@ fits is checked when the program is compiled
 | `bool` | `true` or `false` | |
 | `nil` | the absence of a value | assigned only to an optional type `T?` and to `pointer[...]`, `raw_pointer` and `c_str` |
 | `T?` | a `T` or `nil` (since 0.11.0) | `i64?`, `str?`, `list[str]?`... checked before it is used as a `T`: below |
-| `list[T]` | items of one type; it grows | **by reference**: `b = q` makes two names for the same list |
-| `map[K, V]` | keys that are `str`, a sized integer, `char`, `bool`, or a struct or enum whose hash is derived | by reference; iteration follows insertion order |
+| `list[T]` | items of one type; it grows | **one owner**: `b = q` gives the list away, or is a name for reading; `copy(q)` makes another ([08-memory.md](08-memory.md)) |
+| `map[K, V]` | keys that are `str`, a sized integer, `char`, `bool`, or a struct or enum whose hash is derived | one owner, as a list; iteration follows insertion order |
 | `array[T, length]` | a fixed size | **by value**: copied on assignment |
 | a struct | named fields ([06-structs.md](06-structs.md)) | by value |
 | `pointer[T]`, `raw_pointer` and `slice[T]` | the low-level layer ([09-low-level.md](09-low-level.md)) | |
@@ -36,7 +36,7 @@ func main():
     k = f64(x) / 2       // an integer and a fraction do not mix without a conversion (since 0.12.0)
     names list[str] = []
     append(names, "meem")
-    b = names
+    b = copy(names)
     append(b, "noon")
     m array[i64, 2] = [1, 2]
     n = m
@@ -45,7 +45,7 @@ func main():
 ```
 
 ```output
-3.5 [meem, noon] [1, 2] [9, 2]
+3.5 [meem] [1, 2] [9, 2]
 ```
 
 
@@ -200,15 +200,16 @@ Hello / مرحبا بالعالم 21
 
 ```meem
 func main():
-    n = "meem: 3"
-    print(len(n), " ", byte_len(n), " ", byte_at(n, 0), " ", find_byte(n, ":"), " [", byte_slice(n, 0, 6), "]")
-    sh = bytes(n)
-    value, err = str_from_bytes(sh)
-    if err != nil:
-        value = "?"
-    print(len(sh), " ", value)
-    free(sh)
-    print(0xFF, " ", 0b1010, " ", 0x10 | 0b1)
+    danger:
+        n = "meem: 3"
+        print(len(n), " ", byte_len(n), " ", byte_at(n, 0), " ", find_byte(n, ":"), " [", byte_slice(n, 0, 6), "]")
+        sh = bytes(n)
+        value, err = str_from_bytes(sh)
+        if err != nil:
+            value = "?"
+        print(len(sh), " ", value)
+        free(sh)
+        print(0xFF, " ", 0b1010, " ", 0x10 | 0b1)
 ```
 
 ```output

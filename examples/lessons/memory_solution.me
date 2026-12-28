@@ -1,7 +1,10 @@
+func add_bonus(grades &list[i64], bonus i64):
+    loop i in range(0, len(grades)):
+        grades[i] += bonus
+
 func main():
-    total = 0
-    loop i in range(0, 1000):
-        n = "line " + str(i)
-        closure free(n)
-        total += len(n)
-    print("total characters: ", total)
+    classes = {"morning": [70, 80], "evening": [65]}
+    loop name in keys(classes):
+        add_bonus(&classes[name], 5)
+    append(classes["evening"], 90)
+    print(classes["morning"], " ", classes["evening"])

@@ -10,8 +10,7 @@
 The whole content of the file as text. It fails with: NotFound, PermissionDenied, NotAFile (a
 directory), TooLarge (bigger than 1 GB), NotText (bytes that are not UTF-8, or a zero byte),
 OutOfMemory, SystemFailure. Line endings stay as they are in the file.
-The text comes from the allocator `a` if passed, otherwise from the default; the caller owns it
-and frees it with free(text[, a]).
+The text comes from the allocator `a` if passed, otherwise from the default.
 usage: text, err = read_file("data.txt")   then   if err != nil:  (or  text, _ = read_file(...))
 
 The last allocator is optional: if it is left out, the default one is used.

@@ -111,11 +111,11 @@ const printedIds = [...new Set([...`${ex.stderr}${ex.stdout}`.matchAll(/\[[^\]\n
     line-height: 1.9;
     overflow-x: auto;
   }
-  /* كل سطر من المخرج فقرة مستقلة: اتجاهه من أول حرف فيه (سطر أرقام يبقى يسارياً، فيُعرض «-3» لا «3-»)، والمحاذاة يميناً. */
+  /* Each line of output is its own paragraph, drawn from the left as a terminal does. */
   .meem-output pre .line {
     display: block;
     unicode-bidi: plaintext;
-    text-align: right;
+    text-align: left;
     white-space: pre;
   }
   .meem-output .meem-stderr {
@@ -128,6 +128,7 @@ const printedIds = [...new Set([...`${ex.stderr}${ex.stdout}`.matchAll(/\[[^\]\n
   }
   .meem-label,
   .meem-empty,
+  .meem-ids,
   .meem-exit {
     display: block;
     margin: 0;
@@ -136,6 +137,7 @@ const printedIds = [...new Set([...`${ex.stderr}${ex.stdout}`.matchAll(/\[[^\]\n
     color: var(--sl-color-gray-2);
   }
   .meem-empty,
+  .meem-ids,
   .meem-exit {
     padding-block-end: 0.4rem;
   }

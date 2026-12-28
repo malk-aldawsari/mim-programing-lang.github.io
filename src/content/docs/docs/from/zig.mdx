@@ -1,21 +1,21 @@
 ---
 title: "Coming from Zig"
-description: "For Zig programmers: what corresponds to allocators, defer, errdefer, error unions and optionals in Meem 0.20, and where Meem departs from Zig's model."
+description: "For Zig programmers: what corresponds to allocators, defer, errdefer, error unions and optionals in Meem 0.21, and where Meem departs from Zig's model."
 keywords: ["zig", "from zig", "defer", "errdefer", "allocator", "arena", "comptime"]
 ---
 
 import Example from '../../../../components/Example.astro';
 
-Meem is closer to Zig than to any teaching language: an allocator is a value that is passed around, `closure` corresponds to `defer`, and errors are values that the compiler makes you handle. Zig was not installed on the analysis machine, so what is said here about Zig comes from its documentation and is **not tried**.
+Meem shares several ideas with Zig: `closure` corresponds to `defer`, errors are values that the compiler makes you handle, and inside `danger` an allocator is a value that is passed around. Outside `danger`, lists, maps and strings are freed by their owner, and you name no allocator. Zig was not installed on the analysis machine, so what is said here about Zig comes from its documentation and is **not tried**.
 
 ## What corresponds to what
 
 | In Zig | In Meem |
 |---|---|
-| passing a `std.mem.Allocator` | the allocator as the last argument, which may be left out, and then `default` is passed |
+| passing a `std.mem.Allocator` | the allocator as the last argument, inside `danger`; ordinary code leaves it out |
 | `ArenaAllocator` | `arena(parent)` and `reset` |
 | `FixedBufferAllocator` | `fixed_buffer` |
-| `GeneralPurposeAllocator` in debugging | the detector, on by default in `meem run program.me` and with `--debug` in `meem build`; `--debug-mem` adds the leak report |
+| `GeneralPurposeAllocator` in debugging | the detector, on by default in `meem run program.me` and with `--debug` in `meem build`; `--debug-mem` adds a report of what was not freed |
 | `defer` | `closure` |
 | `errdefer` | the clean-up is written in the failure path, before `return err` |
 | an error union as the return type | `(T, error?)`: `n, err = f()`, then `if err != nil:`; `return err` passes it on |
@@ -30,11 +30,11 @@ Meem is closer to Zig than to any teaching language: an allocator is a value tha
 
 ## Where Meem departs from Zig's model
 
-- **«No hidden allocation» is the rule since 0.10.0, with one exception:** growing with `s += tail` leaves the old buffer behind (a bounded leak of about twice the final length). In 0.9.1, operations on a «view» allocated copies that were never given back.
-- **Slices and strings:** a string is `{pointer, length, owner}`, and a view is a string on the bytes of another string, living as long as it does.
+- **Freeing is automatic** (since 0.21): a list or a map has one owner and is freed with everything inside it, so there is no `deinit` to write. A list is never copied unless you write `copy`.
+- **Strings:** a string never changes, and names share it through a hidden count. A part (`sub`, `trim`) is a view inside its own statement, and a copy when it is given a name.
 - **No `comptime`:** generics use type parameters copied for each combination, and each copy is checked on its own, not code run at compile time.
 - **No user-written allocators**, and no `resize` or alignment.
-- **The detector works at run time, not compile time,** it does not see C memory, and `free` does not follow what is inside a container (no deep `deinit`).
+- **The detector is for `danger`:** it works at run time, not compile time, and it does not see C memory.
 - **No full error trace:** «raised in» with the line of the first `return` that returned it, and a «then» line for each place that passed it on in a direct run (since 0.11.0); Zig has a full error return trace in debug builds.
 
 ## See also

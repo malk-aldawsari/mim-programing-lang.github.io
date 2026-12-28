@@ -1,10 +1,23 @@
 ---
 title: "Changelog"
-description: "What changed in the Meem compiler from 0.10.0 to 0.20.3, release by release: what breaks, what is added and what is fixed."
-keywords: ["changelog", "new", "changes", "release", "0.20.3", "0.20.2", "0.20.1", "0.20", "upgrade"]
+description: "What changed in the Meem compiler from 0.10.0 to 0.21.0, release by release: what breaks, what is added and what is fixed."
+keywords: ["changelog", "new", "changes", "release", "0.21.0", "0.21", "0.20.3", "0.20.2", "0.20.1", "0.20", "upgrade"]
 ---
 
-Source: `CHANGELOG.md` in the compiler repository (tag `v0.20.3`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+Source: `CHANGELOG.md` in the compiler repository (tag `v0.21.0`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+
+## 0.21.0 (2026-12-27)
+
+Memory is freed by itself, with no garbage collector, and a program that would use a value after it is gone does not compile. This release breaks programs: the steps and the tool `migrate_0_21.py` are in [migrating from 0.20 to 0.21](/docs/migration/to-0-21/).
+
+- **Breaking:** every list and map has one owner. `b = a` gives the list to `b`, or makes `b` a name for reading; when one of them changes while the other is in use, that is compile error [E0588](/docs/errors/catalog/#E0588). The other rules are [E0589](/docs/errors/catalog/#E0589) to [E0603](/docs/errors/catalog/#E0603).
+- **Breaking:** pointers, slices, allocators, and `extern` calls that take a text or a pointer are written inside `danger` ([E0604](/docs/errors/catalog/#E0604)).
+- **Changed:** a list, a map or a string is freed when its owner ends, with everything inside it. `free` is optional.
+- **Added:** `&` lends an item too: `fill(&grid[0])` and `fill(&index[key])`. `copy` takes tagged unions, and any value in a generic function.
+- **Removed:** the messages `E0471`, `E0472` and `E0473`. `--strict-memory` is accepted and does nothing.
+- **Fixed:** `f(&p, g())` on a struct or an array lost the change; an assignment to an outer variable inside `case Enum.member(x):` was lost; a tagged union holding a struct or a `bool` could corrupt memory; `lib.Result[i64].done(5)` works.
+
+What is guaranteed, and what is not: [memory safety](/memory-safety/).
 
 ## 0.20.3 (2026-12-26)
 
@@ -97,7 +110,7 @@ No change to the language: `type_args` for each builtin and `number-exponent` in
 
 ## 0.14.0 (2026-11-08)
 
-- **Breaking:** the confirmed leak [E0472](/docs/errors/catalog/#E0472) is a compile error, and so is a parameter or variable named after a builtin ([E0474](/docs/errors/catalog/#E0474)).
+- **Breaking:** the confirmed leak `E0472` is a compile error, and so is a parameter or variable named after a builtin ([E0474](/docs/errors/catalog/#E0474)).
 - **Added:** tuples and destructuring, enum values and widths, hexadecimal and binary literals, the opaque struct in `extern`, the reader, the writer and binary files in `fs`, and byte strings. ([migration](/docs/migration/to-0-14/))
 
 ## 0.13.0 (2026-11-07)

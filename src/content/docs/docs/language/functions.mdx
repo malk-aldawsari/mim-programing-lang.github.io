@@ -31,13 +31,13 @@ return type ends with `return`, or it is **a compile error** (`E0266`; a warning
 - `&` is written in both places: the signature says the function changes it, and the call says this very value is changed.
   Leaving it out of either is a compile error (`E0568` and `E0569`). For a working variable take a local copy: `m = n` (and
   for a container `m = copy(q)`).
-- An ordinary parameter is passed as an assignment is: a list and a map are handles that share their items, a struct and an
-  array are copied. `&` makes the caller's own slot the parameter's slot, so every change shows in it (even a list growing).
+- An ordinary parameter is read, and stays the caller's: returning it or storing it takes `copy(q)` ([Memory: one owner, and automatic freeing](/docs/memory/reference/)).
+  `&` makes the caller's own slot the parameter's slot, so every change shows in it (even a list growing).
 - A reference is a loan that is not stored: `&` is written on an argument only, not in the type of a variable, a field or a
-  return value (`E0572`). What it takes is a variable or a field of one (`E0571`), and its type is exactly the parameter's
+  return value (`E0572`). What it takes is a variable, a field or an item: `&q`, `&p.marks`, `&grid[0]`, `&index[key]` (`E0571`), and its type is exactly the parameter's
   with no widening (`E0570`). Manual memory stays with `pointer[T]`
-  ([Memory: allocators and closure](/docs/memory/reference/)).
-- A last parameter of type `allocator` may be left out: the default is passed ([Memory: allocators and closure](/docs/memory/reference/)).
+  ([Memory: one owner, and automatic freeing](/docs/memory/reference/)).
+- A last parameter of type `allocator` may be left out: the default is passed ([Memory: one owner, and automatic freeing](/docs/memory/reference/)).
 - Recursion is allowed; a full stack is a runtime error, not a crash.
 - **A function pointer** (since 0.7.0): its type is `func(i64) i64`, its value is the name of a defined function with no brackets, and it is called through the name of a variable or a parameter, or through an expression (since 0.8.0): `q[0](x)`, `z.f(x)`, `pick(1)(9)`.
 - `danger func` is a function whose body is a danger region ([The low-level layer: danger, slices and pointers](/docs/language/low-level/)).

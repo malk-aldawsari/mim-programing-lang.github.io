@@ -16,10 +16,9 @@
 // حارس الصيغ: «..» ممنوع في كل مثال (scripts/lib/forbidden.mjs). ثم كل مثال (عدا ما سُجّل له خطأ ترجمة مقصود، رمز 2) يُفحص أيضاً بخيارات الحارس،
 // فأي تحذير من المجمّع، ومنه تحذيرات الصيغ القديمة، يُفشل البناء.
 import { readFileSync, writeFileSync, existsSync, rmSync, readdirSync, statSync, mkdtempSync, cpSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { meem, root, BuildError } from './meem.mjs';
+import { meem, meemAsync, parallel, run as runProgram, root, BuildError } from './meem.mjs';
 import { findConcat } from './forbidden.mjs';
 
 export const examplesDir = path.join(root, 'examples');
@@ -42,8 +41,8 @@ export function guardFlags() {
  * يفحص ملفاً أو نصاً بـ«meem --check» وخيارات الحارس (guardFlags) ويقرأ التشخيصات.
  * يرجع قائمة مشاكل نصية (فارغة = سليم). الصيغة المهجورة تُذكر بمعرّفها من الحقل deprecated.
  */
-export function guardCheck(args, opts, guard) {
-  const r = meem(['--check', ...guard, ...args], opts);
+export async function guardCheck(args, opts, guard) {
+  const r = await meemAsync(['--check', ...guard, ...args], opts);
   let report;
   try {
     report = JSON.parse(r.stdout);
@@ -68,14 +67,15 @@ function walk(dir) {
     });
 }
 
-export function runExamples({ record = false, guard = guardFlags(), language } = {}) {
+export async function runExamples({ record = false, guard = guardFlags(), language } = {}) {
   const failures = [];
   const out = [];
   let libraries = 0;
   let expectedErrors = 0;
   const unguarded = [];
   const frozen = [];
-  for (const file of walk(examplesDir)) {
+  // Every example is a program of its own, so they run a few at a time; the report keeps the order of the files.
+  const one = async (file) => {
     const id = path.relative(examplesDir, file);
     const cwd = path.dirname(file);
     const name = path.basename(file);
@@ -84,23 +84,23 @@ export function runExamples({ record = false, guard = guardFlags(), language } =
     const problems = [];
     const concat = findConcat(readFileSync(file, 'utf8'), language);
     if (concat.length) problems.push(`عامل الدمج «..» ممنوع في أمثلة الموقع (السطر ${concat.join('، ')})`);
-    const check = () => {
+    const check = async () => {
       // «.warn-ok»: مثال منقول من وثيقة المجمّع يعرض تحذيراً عن قصد؛ يبقى عليه حارس الصيغ المهجورة وحده.
       const flags = existsSync(`${base}.warn-ok`) ? guard.filter((f) => f !== '--strict') : guard;
-      const found = guardCheck([name], { cwd }, flags);
+      const found = await guardCheck([name], { cwd }, flags);
       if (found.length) problems.push(`الحارس رفضه:\n${indent(found.join('\n'))}`);
     };
     if (isLibrary) {
       libraries++;
-      check();
+      await check();
       if (problems.length) failures.push(`✗ ${id}\n    ${problems.join('\n    ')}`);
-      continue;
+      return;
     }
     if (existsSync(`${base}.frozen`)) {
       const want = { stdout: read(`${base}.out`), stderr: read(`${base}.err`), exit: Number(read(`${base}.exit`).trim() || 0) };
       out.push({ id, file: name, args: read(`${base}.args`).trim().split(/\s+/).filter(Boolean), argv: [], env: {}, built: null, frozen: read(`${base}.frozen`).trim(), code: readFileSync(file, 'utf8').replace(/\n+$/, ''), stdin: '', ...want });
       frozen.push(id);
-      continue;
+      return;
     }
     const stdin = read(`${base}.in`);
     const args = read(`${base}.args`).trim().split(/\s+/).filter(Boolean);
@@ -111,7 +111,7 @@ export function runExamples({ record = false, guard = guardFlags(), language } =
     const work = mkdtempSync(path.join(tmpdir(), 'meem-run-'));
     const data = `${base}.files`;
     if (existsSync(data)) cpSync(data, work, { recursive: true });
-    const r = meem(['run', path.join(cwd, name), ...args, ...(argv.length ? ['--', ...argv] : [])], { cwd: work, input: stdin, env });
+    const r = await meemAsync(['run', path.join(cwd, name), ...args, ...(argv.length ? ['--', ...argv] : [])], { cwd: work, input: stdin, env });
     rmSync(work, { recursive: true, force: true });
     if (record) {
       writeFileSync(`${base}.out`, r.stdout);
@@ -136,14 +136,14 @@ export function runExamples({ record = false, guard = guardFlags(), language } =
       try {
         if (existsSync(data)) cpSync(data, dir, { recursive: true });
         const exe = path.join(dir, 'program');
-        const b = meem(['build', name, '-o', exe, '--json'], { cwd, env });
+        const b = await meemAsync(['build', name, '-o', exe, '--json'], { cwd, env });
         let info = null;
         try {
           info = JSON.parse(b.stdout).build;
         } catch {}
         if (b.status !== 0 || !info) problems.push(`meem build فشل (رمز ${b.status}):\n${indent(b.stdout + b.stderr)}`);
         else {
-          const run = spawnSync(exe, argv, { input: stdin, encoding: 'utf8', timeout: 60_000, env: {}, cwd: dir });
+          const run = await runProgram(exe, argv, { input: stdin, timeout: 60_000, env: {}, cwd: dir });
           if (run.status !== want.exit) problems.push(`الملف المبني خرج بالرمز ${run.status}، والمسجَّل ${want.exit}`);
           if (run.stdout !== want.stdout) problems.push(diff('مخرج الملف المبني', want.stdout, run.stdout ?? ''));
           if (run.stderr !== want.stderr) problems.push(diff('مخرج خطأ الملف المبني', want.stderr, run.stderr ?? ''));
@@ -155,10 +155,14 @@ export function runExamples({ record = false, guard = guardFlags(), language } =
     }
     if (want.exit === 2) expectedErrors++;
     else if (existsSync(`${base}.noguard`)) unguarded.push(id);
-    else check();
+    else await check();
     if (problems.length) failures.push(`✗ ${id}\n    ${problems.join('\n    ')}`);
     out.push({ id, file: name, args, argv, env, built, code: readFileSync(file, 'utf8').replace(/\n+$/, ''), stdin, ...want });
-  }
+  };
+  await parallel(walk(examplesDir), one);
+  const order = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  out.sort((a, b) => order(a.id, b.id));
+  for (const l of [failures, unguarded, frozen]) l.sort(order);
   if (failures.length) {
     throw new BuildError(
       `أمثلة فشلت (${failures.length}):\n\n${failures.join('\n\n')}\n\n` +

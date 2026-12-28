@@ -26,7 +26,7 @@ To split a string, search it, and trim the spaces from both ends.
 
 <aside class="lesson-note">
 
-**Note:** `sub` and `trim` return a «view» onto the original string without copying, and `len`, comparison and indexing on a view allocate nothing (since 0.10.0). But a view lives as long as its original string: do not free the original while you still use the view. `split`, on the other hand, allocates the list and a string for each piece. Details in [allocation and performance of builtins](/docs/stdlib/allocation/).
+**Note:** `sub` and `trim` passed straight to `len`, a comparison or a loop copy nothing. Given a name, as in `n = trim(line)`, the part is a string of its own. You free none of them. Details in [allocation and performance of builtins](/docs/stdlib/allocation/).
 
 </aside>
 

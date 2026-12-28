@@ -341,7 +341,51 @@ exit code: 3
       print(math.trunc(x))
 ```
 
-### A str whose value is nil (runtime)
+### Two names for one list, and one changes
+
+```meem
+func main():
+    a = [1, 2]
+    b = a
+    append(b, 3)
+    print(a, b)
+```
+
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0588] line 3:5 - 'b' and 'a' would be two names for one list, and 'b' changes while the other is in use
+   3 |     b = a
+     |     ^
+  hint: take a copy:  b = copy(a)   or change it in its place, or lend it to a function with '&'. a name that is only read needs nothing, as long as its owner does not change.
+```
+
+### A list given away and used again
+
+```meem
+struct box:
+    items list[i64]
+
+func main():
+    q = [1]
+    b = box(q)
+    print(b, q)
+```
+
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0593] line 6:13 - 'q' is used after it is stored in a field
+   6 |     b = box(q)
+     |             ^
+  hint: a list or a map has one owner. give a copy:  copy(q)
+```
+
+### Using a value after freeing it
 
 ```meem
 func main():
@@ -351,11 +395,14 @@ func main():
 ```
 
 ```error
-exit code: 3
+exit code: 2
 --- stdout ---
 --- stderr ---
-[runtime error E0369] line 4:15 - a str whose value is nil cannot be used here (was it freed with free?)
-      print(len(n))
+
+[semantic error E0599] line 4:15 - 'n' is used after it was freed (on some path)
+   4 |     print(len(n))
+     |               ^
+  hint: remove the 'free': the value is freed by itself when its owner ends. or give the name a new value first.
 ```
 
 ### Overflowing 64 bits (runtime)
@@ -508,16 +555,17 @@ exit code: 2
 
 ```meem
 func main():
-    m pointer[i64] = nil
-    print(deref(m))
+    danger:
+        m pointer[i64] = nil
+        print(deref(m))
 ```
 
 ```error
 exit code: 3
 --- stdout ---
 --- stderr ---
-[runtime error E0368] line 3:11 - dereferencing a pointer whose value is nil (check it first: pointer != nil)
-      print(deref(m))
+[runtime error E0368] line 4:15 - dereferencing a pointer whose value is nil (check it first: pointer != nil)
+          print(deref(m))
 ```
 
 ### A statement that is not simple after closure
@@ -1154,7 +1202,6 @@ exit code: 2
 | `E0061` | 'range' is only used in the head of a 'loop' | 2 | `builtin_funcs.py (emit)` | `tests/programs/errors/semantic_builtin.me` |
 | `E0062` | 'from_c_str' takes a c_str (pointer[u8]) but '…' was found | 2 | `lowlevel.py (check)` | `tests/programs/errors/str_c_errors.me` |
 | `E0063` | 'copy' works with lists, maps, structs, arrays and strings but the type '…' was found | 2 | `builtin_funcs.py (check)` | `tests/programs/errors/containers_with_allocator_errors.me` |
-| `E0064` | 'copy' does not work with the type '…' | 2 | `builtin_funcs.py (emit)` | — |
 | `E0065` | 'c_str' takes a str but '…' was found | 2 | `lowlevel.py (check)` | `tests/programs/errors/str_c_errors.me` |
 | `E0068` | '…' is a command, not a function that returns a value | 2 | `semantic_analyzer.py (analyze_value)` | `tests/programs/errors/semantic_builtin.me` |
 | `E0069` | '…' is a function's name, not a variable | 2 | `semantic_analyzer.py (undefined_name_error)` | — |
@@ -1437,7 +1484,7 @@ exit code: 2
 | `E0568` | the parameter '…' of '…' is written '&…': the argument is written '&' | 2 | `semantic_analyzer.py (check_ref_arguments)` | `tests/programs/errors/references_read_only.me` |
 | `E0569` | the parameter '…' of '…' is read-only, so the argument is not written '&' | 2 | `semantic_analyzer.py (check_ref_arguments)` | `tests/programs/errors/references_read_only.me` |
 | `E0570` | the reference argument for the parameter '…' in the function '…' must be of type '…' exactly but '…' was passed | 2 | `semantic_analyzer.py (analyze_call)` | `tests/programs/errors/references_places.me` |
-| `E0571` | '&' is written before a variable, or before a field of one | 2 | `semantic_analyzer.py (analyze_ref_arg)` | `tests/programs/errors/references_places.me` |
+| `E0571` | '&' is written before a variable, or before a field or an item of one | 2 | `semantic_analyzer.py (analyze_ref_arg)` | `tests/programs/errors/references_places.me` |
 | `E0572` | '&' is only written for an argument to a parameter declared '&T' | 2 | `semantic_analyzer.py (visit_RefNode)` | `tests/programs/errors/references_read_only.me` |
 | `E0573` | the parameter '…' of the extern function '…' is not written '&' | 2 | `semantic_analyzer.py (visit_ExternFuncNode)` | `tests/programs/errors/reference_extern.me` |
 | `E0577` | the variable '…' is assigned and never read | 2 | `semantic_analyzer.py (unread_error)` | `tests/programs/errors/allocator_errors_compile.me` |
@@ -1447,6 +1494,23 @@ exit code: 2
 | `E0583` | the program has no func main() | 2 | `semantic_analyzer.py (check_main_exists)` | `tests/programs/errors/main_missing.me` |
 | `E0584` | 'main' takes no parameters | 2 | `semantic_analyzer.py (check_main_exists)` | `tests/programs/errors/main_signature.me` |
 | `E0585` | 'main' returns '…': it returns nothing, or an error with error? | 2 | `semantic_analyzer.py (check_main_exists)` | `tests/programs/errors/main_returns.me` |
+| `E0588` | '…' and '…' would be two names for one …, and '…' changes while the other is in use | 2 | `ownership.py (say_alias)` | `tests/programs/debug_memory/container_free_double.me` |
+| `E0589` | '…' belongs to the caller, so it cannot be … | 2 | `ownership.py (say_store)` | `tests/programs/errors/ownership_rules.me` |
+| `E0590` | '…' is an item of its loop, so it cannot be … | 2 | `ownership.py (say_store)` | `tests/programs/errors/ownership_rules.me` |
+| `E0591` | '…' stays in '…', so it cannot be … as well | 2 | `ownership.py (say_store)` | `tests/programs/errors/ownership_rules.me` |
+| `E0592` | '…' is a constant, so it cannot be … | 2 | `ownership.py (say_store)` | `tests/programs/errors/ownership_rules.me` |
+| `E0593` | '…' is used after it is … | 2 | `ownership.py (say_store)` | `tests/programs/errors/ownership_rules.me` |
+| `E0594` | '…' changes while a loop goes over it | 2 | `ownership.py (say_loop)` | `tests/programs/errors/ownership_rules.me` |
+| `E0595` | '…' is an item of '…', and changing it here would not be clear | 2 | `ownership.py (say_item)` | `tests/programs/errors/ownership_rules.me` |
+| `E0596` | '…' belongs to its loop and cannot be used after it | 2 | `ownership.py (say_after_loop)` | `tests/programs/errors/ownership_rules.me` |
+| `E0597` | '…' is part of '…', which changes while '…' is in use | 2 | `ownership.py (say_binding)` | `tests/programs/errors/ownership_rules.me` |
+| `E0598` | '…' is lent with '&' and used again in the same statement | 2 | `ownership.py (say_overlap)` | `tests/programs/errors/ownership_rules.me` |
+| `E0599` | '…' is used after it was freed (on some path) | 2 | `ownership.py (say_after_free)` | `tests/programs/errors/container_after_free.me` |
+| `E0600` | '…' is freed twice (on some path) | 2 | `ownership.py (say_double)` | `tests/programs/errors/ownership_rules.me` |
+| `E0601` | '…' is returned, and 'closure free(…)' frees it on the way out | 2 | `ownership.py (say_return_freed)` | `tests/programs/errors/ownership_rules.me` |
+| `E0602` | 'free' takes a whole name, and '…' is a part of '…' | 2 | `ownership.py (say_free_part)` | `tests/programs/errors/ownership_rules.me` |
+| `E0603` | '…' does not own its value, so it cannot be freed here | 2 | `ownership.py (say_free_view)` | `tests/programs/debug_memory/container_free_double.me` |
+| `E0604` | … only inside 'danger' | 2 | `ownership.py (say_danger)` | `tests/programs/ownership/17_arena_escape.me` |
 
 ## warning
 
@@ -1470,9 +1534,6 @@ exit code: 2
 | `E0276` | … '…' … the builtin with the same name | 0 | `semantic_analyzer.py (warn_builtin_name)` | — |
 | `E0400` | (in a function that was never called) … | 0 | `semantic_analyzer.py (demote_unused)` | `tests/programs/errors/convert_removed.me` |
 | `E0452` | 'case _' is never reached: every error of '…' is named | 0 | `semantic_analyzer.py (check_error_sets)` | — |
-| `E0471` | no evidence that the … '…' is freed: … | 0 | `memory_check.py (check_body)` | — |
-| `E0472` | … '…' is allocated on every … and never freed: … | 2 | `memory_check.py (check_body)` | `tests/programs/memory/warnings_memory.me` |
-| `E0473` | 'free(…)' returns the list alone: the parts from 'split' inside it are left with no owner | 0 | `memory_check.py (check_body)` | — |
 | `E0476` | … '…' named after … '…' | 2 | `semantic_analyzer.py (warn_type_name)` | `tests/programs/check/name_type_variable.me` |
 | `E0514` | the generic … '…' passed … instances | 0 | `semantic_analyzer.py (check_generic_budget)` | — |
 
@@ -1547,17 +1608,16 @@ exit code: 2
 | `E0337` | the key '%s' is not in the map | 3 | `codegen.py (emit_missing_key_error)` | `tests/programs/errors/runtime_key_not_AlreadyExists.me` |
 | `E0338` | system and default are not reset: 'reset' is for an arena and a tracker | 3 | `allocators.py (emit)` | `tests/programs/errors/runtime_reset_system.me` |
 | `E0339` | the function '…' ended without returning a value of type '…' (add 'return' on every path) | 3 | `codegen.py (function_instance)` | — |
-| `E0340` | a cyclic structure is not copied (a container holding itself, or nesting deeper than … levels) | 3 | `codegen.py (emit_copy_cycle_error)` | — |
 | `E0341` | the type '…' overflowed in the operation '…' | 3 | `codegen.py (int_arith)` | `tests/programs/precision/skip_add.me` |
 | `E0342` | the recursion depth was exceeded: the program's stack filled up (does the function have a stopping case?) | 3 | `target_os.py` | `tests/programs/safety/recursion_no_end.me` |
 | `E0343` | freeing with the default allocator a slot allocated from another one: free it with that one, free(pointer, allocator) | 3 | `codegen.py (emit_free)` | `tests/programs/debug_memory/allocators_owner_last.me` |
 | `E0344` | freeing part of a block: free the whole slice that alloc returned | 3 | `codegen.py (emit_free)` | `tests/programs/errors/runtime_free_sub_from_block.me` |
-| `E0345` | freeing part of a str: free the str that fills its buffer (not a part of it and not one appended after it), or it was already freed under another name | 3 | `codegen.py (emit_free_str)` | `tests/programs/errors/runtime_free_sub_from_str.me` |
+| `E0345` | freeing part of a str: free the str that fills its buffer (not a part of it and not one appended after it), or it was already freed under another name | 3 | `codegen.py (emit_free_str)` | — |
 | `E0346` | freeing a container with an allocator other than the one that allocated it | 3 | `codegen.py (emit_free_container)` | `tests/programs/errors/runtime_free_container_with_allocator_last.me` |
-| `E0347` | freeing a container whose value is nil (was it freed before?) | 3 | `codegen.py (emit_free_container)` | `tests/programs/errors/runtime_free_container_twice.me` |
+| `E0347` | freeing a container whose value is nil (was it freed before?) | 3 | `codegen.py (emit_free_container)` | — |
 | `E0348` | freeing a slice that owns no block (empty, or already freed, or from raw_slice) | 3 | `codegen.py (emit_free)` | — |
 | `E0349` | freeing a pointer whose value is nil (was it freed before?) | 3 | `codegen.py (emit_free)` | `tests/programs/debug_memory/unpack_empty.me` |
-| `E0350` | a double free: the container was already freed (under another name holding it) | 3 | `codegen.py (emit_free_container)` | `tests/programs/debug_memory/container_free_double.me` |
+| `E0350` | a double free: the container was already freed (under another name holding it) | 3 | `codegen.py (emit_free_container)` | — |
 | `E0351` | freeing a str that owns no buffer (a literal, or nil, or already freed) | 3 | `codegen.py (emit_free_str)` | — |
 | `E0352` | cast: the slice's size of %lld bytes does not divide by the new item's size %lld | 3 | `lowlevel.py (emit)` | — |
 | `E0353` | unhandled error: %s | 3 | `codegen.py (fail_current)` | `tests/programs/errors/error_not_handles.me` |
@@ -1600,10 +1660,10 @@ exit code: 2
 | `E0421` | a double free: the slot was already freed | 3 | `allocators.py (free)` | `tests/programs/errors/runtime_allocator_free_double.me` |
 | `E0422` | the separator of 'split' cannot be an empty string | 3 | `builtin_funcs.py (emit)` | `tests/programs/errors/runtime_split_separator_empty.me` |
 | `E0427` | out of memory: could not allocate a str's memory (or its allocator is an arena that was reset) | 3 | `runtime_lib.py (str_buffer)` | — |
-| `E0428` | the container '…' was used after it was freed (its value is nil) | 3 | `codegen.py (check_freed_container)` | `tests/programs/errors/container_after_free.me` |
+| `E0428` | the container '…' was used after it was freed (its value is nil) | 3 | `codegen.py (check_freed_container)` | — |
 | `E0429` | using the list or the map after it was freed (…) | 3 | `codegen.py (check_freed_container)` | `tests/programs/memory/tracker_arena_after_reset.me` |
-| `E0430` | using the str after it was freed (…) | 3 | `codegen.py (check_str_live)` | `tests/programs/memory/removing_during_passing.me` |
-| `E0431` | a double free: the str was already freed (under another name holding it) | 3 | `codegen.py (emit_free_str)` | `tests/programs/memory/tracker_free_str_twice.me` |
+| `E0430` | using the str after it was freed (…) | 3 | `codegen.py (check_str_live)` | — |
+| `E0431` | a double free: the str was already freed (under another name holding it) | 3 | `codegen.py (emit_free_str)` | — |
 | `E0443` | the extern function '…' returned NULL, and the type 'str' is never nil: declare its return as 'str?' | 3 | `codegen.py (call_extern)` | — |
 | `E0462` | the value %llu is outside the range of '…' (… to …) | 3 | `codegen.py (numeric_cast)` | `tests/programs/errors/runtime_u64_no_fits.me` |
 | `E0492` | the position %lld is in the middle of a character: cutting by byte happens on a UTF-8 character boundary | 3 | `collection_builtins.py (_utf8_boundary_check)` | `tests/programs/errors/sub_byte_middle_char.me` |
@@ -1611,4 +1671,4 @@ exit code: 2
 | `E0534` | a key of type '…' is not in the map | 3 | `codegen.py (emit_missing_key_error)` | — |
 | `E0559` | the container '…' came from a call that failed: check its error first | 3 | `codegen.py (_eval_expr)` | `tests/programs/errors/errors_zero_container.me` |
 
-Messages: 532; with an example in the reference programs: 281.
+Messages: 544; with an example in the reference programs: 291.

@@ -18,7 +18,7 @@ before it. The examples run with no input, so `read_line` returns nil.
 | 10. More about texts | split a text, search it and trim its spaces |
 | 11. Modules | import a standard module and use its functions |
 | 12. Files | write a file and read its lines |
-| 13. Memory for beginners | see that what is allocated goes back when the program ends, and when to write `closure free` in long loops |
+| 13. Memory for beginners | see that memory goes back by itself, and when to write `copy` |
 
 ## 1. Printing and texts
 
@@ -303,17 +303,21 @@ func main() error?:
 
 ## 13. Memory for beginners
 
-**Goal:** see that what is allocated goes back when the program ends, and when to write `closure free` in long loops.
+**Goal:** see that memory goes back by itself, and know the one thing the compiler may ask you for: `copy`.
 
 ```meem
 func main():
+    marks = [17, 19]
+    saved = copy(marks)
+    append(marks, 20)
+    print(marks, " ", saved)
     loop z in range(0, 3):
         n = "line " + str(z)
-        closure free(n)
         print(n)
 ```
 
 ```output
+[17, 19, 20] [17, 19]
 line 0
 line 1
 line 2
@@ -322,35 +326,13 @@ line 2
 
 Three rules are enough for a beginner:
 
-1. What you build (a text with `+` or `str(...)`, a list, a map) stays until the program ends if you do not free it, and then all of
-   it goes back. In a short program there is no harm in that.
-2. A text you build **and assign to a variable inside a long loop**: free it with `closure free(name)` right after making it. It goes
-   back at the end of every round.
-3. A text you build **and do not assign**, passing it straight to `print`, `len` or a comparison, goes back by itself after it is used
-   (since 0.8.0): `print("line " + str(z))` needs no `free`.
+1. A list or a map belongs to one name, and goes back when that name ends. You write nothing.
+2. If you want two lists, say so: `saved = copy(marks)`. If you forget it where it matters, the compiler refuses the program and shows
+   you where `copy` goes.
+3. To change an item, change it in its place: `append(grid[0], 5)`. To let a function change your list, lend it: `fill(&q)`.
 
-To see what is left, run the program with `--debug-mem`: at the end it prints every line that allocated something that was not freed,
-with the number of blocks and their size, the biggest first. This program builds a thousand texts in a loop with no `free`:
-
-```
-func main():
-    total = 0
-    loop z in range(0, 1000):
-        n = "line " + str(z)
-        total += len(n)
-    print(total)
-```
-
-This is what `meem run program.me --debug-mem` prints at its end:
-
-```
-[memory] note: blocks not freed from default: 1000 (24890 bytes), returned to the system at exit
-  line 4: 1000 blocks, 24890 bytes
-  hint: a repeated allocation on one line (a loop, most likely) is returned with  closure free(...)  right after it is made, or with an arena for the stage
-```
-
-**Common errors:** forgetting to free inside a long loop raises the memory peak (`--debug-mem` shows the line). Freeing a text and then
-using it is a runtime error that the tracker catches.
+**Common errors:** two names for one list where one of them changes (`E0588`), and using a list after storing it somewhere else
+(`E0593`). Both messages end with the line to write.
 
 **Reference:** [08-memory.md](../language/08-memory.md)
 

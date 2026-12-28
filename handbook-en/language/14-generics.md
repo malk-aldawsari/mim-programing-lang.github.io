@@ -261,7 +261,8 @@ A fraction field (`f32`/`f64`) is not hashed, so a struct with one is not a key 
 - **No constraints on type parameters** since 0.20.0: the check is made on copying, so the error names the line that does the operation.
 - **No generics in a `cstruct` or an `extern`** (`E0511` and `E0515`): C's layout and a C function's signature are one fixed type.
 - A pointer to a generic function (taking it as a value without a call) is not supported.
-- **Explicit type parameters on a qualified name** (`module.fn[i64](...)`, `module.Enum[i64].member(...)`) are not supported;
+- **Explicit type parameters** are written on a struct and on an enum's member, qualified or not, since 0.21.0: `lib.Box[i64](4)`,
+  `lib.Result[i64].done(5)`, `lib.Pair[str, i64].both("a", 1)`. On a call of a function (`fn[i64](4)`) they are not supported:
   inference is enough, and the `collections` library is built on it.
 - **A qualified generic type is written as a type since 0.17.3**: `collections.Stack[i64]` in a declaration, a parameter, a return
   type, a field and inside `pointer[...]`, and with a type parameter too (`collections.Stack[T]` in a generic function).

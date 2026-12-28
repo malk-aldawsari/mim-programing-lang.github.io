@@ -12,6 +12,10 @@ import HBSource from '../../../../components/HBSource.astro';
 
 <HBSource file="migration/0.18-to-0.19.md" />
 
+:::note[An older guide]
+This guide describes the memory of its time. Since 0.21, lists, maps and strings are freed by themselves, and `free` is not needed for them: see [0.20 to 0.21](/docs/migration/to-0-21/).
+:::
+
 0.19.0 changes **one** thing: how a function that may fail says so, and how its caller handles
 the failure. A failing function now returns the error as an ordinary return value, exactly as in
 Go, and the compiler refuses a program that ignores one.

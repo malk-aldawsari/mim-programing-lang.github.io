@@ -1,2 +1,5 @@
-[runtime error E0429] line 5:15 - using the list or the map after it was freed (it was made on line 2 and freed on line 4)
-      print(same[0])
+
+[semantic error E0588] line 3:5 - 'same' and 'grades' would be two names for one list, and 'grades' changes while the other is in use
+   3 |     same = grades
+     |     ^~~~
+  hint: take a copy:  same = copy(grades)   or change it in its place, or lend it to a function with '&'. a name that is only read needs nothing, as long as its owner does not change.

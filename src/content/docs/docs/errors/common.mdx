@@ -181,9 +181,10 @@ is computed where it stands, so it does not see a function defined after it.
 
 <HBExample id="errors/common.md#32" />
 
-## A dangerous operation outside `danger`
+## A pointer or an allocator outside `danger`
 
-**The cause:**
+**The cause:** since 0.21.0 ordinary memory is freed by its owner, and pointers, slices, allocators and C calls that take a text are
+written inside `danger:`.
 
 <HBExample id="errors/common.md#33" />
 

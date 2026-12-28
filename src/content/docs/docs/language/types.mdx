@@ -30,12 +30,12 @@ fits is checked when the program is compiled
 | `bool` | `true` or `false` | |
 | `nil` | the absence of a value | assigned only to an optional type `T?` and to `pointer[...]`, `raw_pointer` and `c_str` |
 | `T?` | a `T` or `nil` (since 0.11.0) | `i64?`, `str?`, `list[str]?`... checked before it is used as a `T`: below |
-| `list[T]` | items of one type; it grows | **by reference**: `b = q` makes two names for the same list |
-| `map[K, V]` | keys that are `str`, a sized integer, `char`, `bool`, or a struct or enum whose hash is derived | by reference; iteration follows insertion order |
+| `list[T]` | items of one type; it grows | **one owner**: `b = q` gives the list away, or is a name for reading; `copy(q)` makes another ([Memory: one owner, and automatic freeing](/docs/memory/reference/)) |
+| `map[K, V]` | keys that are `str`, a sized integer, `char`, `bool`, or a struct or enum whose hash is derived | one owner, as a list; iteration follows insertion order |
 | `array[T, length]` | a fixed size | **by value**: copied on assignment |
 | a struct | named fields ([Structs](/docs/language/structs/)) | by value |
 | `pointer[T]`, `raw_pointer` and `slice[T]` | the low-level layer ([The low-level layer: danger, slices and pointers](/docs/language/low-level/)) | |
-| `allocator` | a memory allocator ([Memory: allocators and closure](/docs/memory/reference/)) | |
+| `allocator` | a memory allocator ([Memory: one owner, and automatic freeing](/docs/memory/reference/)) | |
 | `func(types) type` | a function pointer ([Functions](/docs/language/functions/)) | since 0.7.0 |
 
 The names `count` and `float` **were removed** (0.12.0, `E0456`): write the width (`i64` and `f64` in most cases). Every width

@@ -1,3 +1,2 @@
-[memory] note: blocks not freed from default: 3 (69 bytes), returned to the system at exit
-  line 3: 3 blocks, 69 bytes
-  hint: a repeated allocation on one line (a loop, most likely) is returned with  closure free(...)  right after it is made, or with an arena for the stage
+[memory] slots not freed: 3 of 3 (24 bytes)
+  line 4: pointer[i64] × 3

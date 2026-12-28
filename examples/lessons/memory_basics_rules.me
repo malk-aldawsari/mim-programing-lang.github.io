@@ -1,13 +1,16 @@
+struct Student:
+    name str
+    grades list[i64]
+
 func main():
-    // Rule 1: what you build is allocated: a list, and a string built with +
-    names = ["Layla", "Omar"]
-    greeting = "Hello, " + names[0]
-    print(greeting)
-    // Rule 2: free what you are done with, once
-    free(greeting)
-    // Rule 3: closure frees on leaving the block, written next to the allocation
-    closure free(names)
-    loop i in range(0, 3):
-        line = "line " + str(i)
-        closure free(line)
-        print(line)
+    // Rule 1: a list belongs to one name, and is freed when that name ends
+    grades = [90, 75]
+    // Rule 2: to have two lists, write copy
+    before = copy(grades)
+    append(grades, 60)
+    print(before, " ", grades)
+    // The last use of 'grades': the list moves into the struct, and nothing is copied
+    layla = Student("Layla", grades)
+    // Rule 3: change what is inside a value in its place
+    append(layla.grades, 100)
+    print(layla.name, " ", layla.grades)

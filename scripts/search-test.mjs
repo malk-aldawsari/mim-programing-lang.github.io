@@ -17,6 +17,8 @@ const expect = [
   [['csv', 'sales'], ['/learn/projects/sales/']],
   [['generics', 'type parameter'], ['/learn/generics/', '/docs/language/generics/']],
   [['error handling'], ['/docs/understand/errors/', '/learn/errors/', '/docs/language/errors/']],
+  [['memory safety', 'memory safe'], ['/memory-safety/', '/docs/memory/guarantees/']],
+  [['migration 0.21'], ['/docs/migration/to-0-21/']],
   [['migration 0.20', 'func main'], ['/docs/migration/to-0-20/']],
   [['migration 0.18', 'ar2en'], ['/docs/migration/to-0-18/']],
   [['print', 'printing'], ['/learn/print/', '/docs/stdlib/builtins/']],

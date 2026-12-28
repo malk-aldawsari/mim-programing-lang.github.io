@@ -88,9 +88,9 @@ try {
   write('meem.tmLanguage.json', buildGrammar(highlightLang));
 
   const grammar = buildGrammar(highlightLang);
-  const { examples, libraries, expectedErrors, unguarded, frozen, guard } = runExamples({ record, language });
+  const { examples, libraries, expectedErrors, unguarded, frozen, guard } = await runExamples({ record, language });
   write('examples.json', examples);
-  const fences = checkFences({ names: [grammar.name, ...grammar.aliases], guard, language });
+  const fences = await checkFences({ names: [grammar.name, ...grammar.aliases], guard, language });
 
   // الكتاب المرجعي: أمثلته (الشيفرة من الكتاب والمخرج من البيان) وفهرس رسائله.
   const hb = assertHandbook();

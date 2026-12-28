@@ -1,6 +1,9 @@
+struct Student:
+    name str
+    grades list[i64]
+
 func main():
     grades = [90, 75]
-    closure free(grades)
-    summary = "number of grades: " + str(len(grades))
-    closure free(summary)
-    print(summary)
+    layla = Student("Layla", copy(grades))
+    print(layla.name, " ", layla.grades)
+    print(len(grades))

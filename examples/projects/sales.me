@@ -20,11 +20,9 @@ errors:
 
 func parse_line(line str) (Record, error?):
     fields = split(line, ",")
-    closure free(fields)
     if len(fields) != 5:
         return error.MissingFields
     date = split(fields[0], "-")
-    closure free(date)
     if len(date) != 3:
         return error.InvalidFormat
     month, err = parse(date[1], i64)
@@ -49,11 +47,8 @@ func main() error?:
     lines, err = fs.read_lines(args[0])
     if err != nil:
         return err
-    closure free(lines)
     regions map[str, i64] = {}       // region -> its position in the list
-    closure free(regions)
     table list[Total] = []
-    closure free(table)
     months array[f64, 13] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     bad = 0
     first_bad = ""

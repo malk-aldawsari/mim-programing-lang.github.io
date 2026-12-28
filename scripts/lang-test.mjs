@@ -45,8 +45,11 @@ walk(dist, '');
     for (let next; (next = queue.shift()); ) {
       const [from, to] = next;
       await tab.goto(base + from, { waitUntil: 'commit' });
-      await tab.waitForURL((u) => pathOf(u.toString()) === to, { timeout: 10000, waitUntil: 'commit' }).catch(() => {});
-      if (pathOf(tab.url()) !== to) bad.push(`${from} → ${pathOf(tab.url())} (expected ${to})`);
+      await tab.waitForURL((u) => pathOf(u.toString()) === to, { timeout: 30000, waitUntil: 'commit' }).catch(() => {});
+      if (pathOf(tab.url()) !== to) {
+        bad.push(`${from} → ${pathOf(tab.url())} (expected ${to})`);
+        tab = await ctx.newPage(); // a late redirect in the old tab must not interrupt the next address
+      }
     }
   };
   await Promise.all([page, await ctx.newPage(), await ctx.newPage()].map(follow));
@@ -132,17 +135,17 @@ await ctx.close();
   await c.close();
 }
 
-// 5) The download page: the compiler 0.20.3 and both editor 0.6.0 files are linked, and nothing is left disabled.
+// 5) The download page: the compiler 0.21.0 and both editor 0.6.0 files are linked, and nothing is left disabled.
 {
   const c = await ctxFor({ locale: 'en-US' });
   const pg = await c.newPage();
   await pg.goto(base + '/download/', { waitUntil: 'load' });
   const r = await pg.evaluate(() => ({
-    compiler: [...document.querySelectorAll('a[href]')].filter((a) => /meem-0\.20\.3-linux-x86_64\.tar\.xz$/.test(a.getAttribute('href'))).length,
+    compiler: [...document.querySelectorAll('a[href]')].filter((a) => /meem-0\.21\.0-linux-x86_64\.tar\.xz$/.test(a.getAttribute('href'))).length,
     editorLinks: [...document.querySelectorAll('a[href]')].filter((a) => /meem-editor_0\.6\.0/.test(a.getAttribute('href'))).length,
     editorShown: document.querySelectorAll('.dl-disabled[aria-disabled="true"]').length,
   }));
-  check('Download: compiler 0.20.3 and editor 0.6.0 (deb, AppImage) linked, none disabled', r.compiler >= 1 && r.editorLinks >= 2 && r.editorShown === 0, JSON.stringify(r));
+  check('Download: compiler 0.21.0 and editor 0.6.0 (deb, AppImage) linked, none disabled', r.compiler >= 1 && r.editorLinks >= 2 && r.editorShown === 0, JSON.stringify(r));
   await c.close();
 }
 
@@ -174,6 +177,31 @@ await ctx.close();
     check(`VS Code page at ${viewport.width} px: linked, button, four steps with a picture each, readable pictures, no version number`, from.every(Boolean) && r.button && r.steps.length === 4 && r.steps.every((n) => n === 1) && good && !r.version, JSON.stringify({ from, ...r }));
     await c.close();
   }
+}
+
+// 5c) Memory safety: the home section and the page show both examples, with the compiler's own message; the claim is always
+// followed by a link to what is not guaranteed, and no page claims more than that.
+{
+  const c = await ctxFor({ locale: 'en-US' });
+  const pg = await c.newPage();
+  const CLAIM = 'Memory-safe outside danger blocks';
+  for (const [p, scope] of [['/', '.memory'], ['/memory-safety/', 'main']]) {
+    await pg.goto(base + p, { waitUntil: 'load' });
+    const r = await pg.evaluate(([scope, claim]) => {
+      const el = document.querySelector(scope), t = el?.innerText ?? '';
+      return {
+        claim: t.includes(claim),
+        limits: !!el?.querySelector('a[href$="#what-is-not-guaranteed"]'),
+        error: t.includes("[semantic error E0588] line 3:5 - 'b' and 'a' would be two names for one list, and 'b' changes while the other is in use") && t.includes('b = copy(a)'),
+        grows: t.includes('1000 squares, the last is 998001'),
+        left: [...(el?.querySelectorAll('.meem-output pre .line') ?? [])].every((l) => getComputedStyle(l).textAlign === 'left'),
+      };
+    }, [scope, CLAIM]);
+    check(`Memory safety on ${p}: the claim, the link to its limits, both examples`, Object.values(r).every(Boolean), JSON.stringify(r));
+  }
+  await c.close();
+  const claims = pages.filter((p) => /100\s?% (memory[- ])?safe|zero bugs/i.test(readFileSync(path.join(dist, p, 'index.html'), 'utf8').replace(/<[^>]+>/g, ' ')));
+  check('No page says «100% safe» or «zero bugs»', claims.length === 0, claims.join(', '));
 }
 
 // 7) Search finds English pages.

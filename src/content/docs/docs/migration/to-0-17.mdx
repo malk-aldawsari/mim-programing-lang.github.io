@@ -12,6 +12,10 @@ import HBSource from '../../../../components/HBSource.astro';
 
 <HBSource file="migration/0.16-to-0.17.md" />
 
+:::note[An older guide]
+This guide describes the memory of its time. Since 0.21, lists, maps and strings are freed by themselves, and `free` is not needed for them: see [0.20 to 0.21](/docs/migration/to-0-21/).
+:::
+
 Sources: the compiler repository's `CHANGELOG.md` (section 0.17.0), the design `design-generics.md` (section 5, items 6 and 7 of section 15, and the recommendations of section 16), and the owner's decision on warnings (2026-11-09, in the repository's CLAUDE.md). **Before 1.0, the better design wins over compatibility** (`deprecation-policy.md`).
 
 ## What breaks

@@ -12,6 +12,10 @@ import HBSource from '../../../../components/HBSource.astro';
 
 <HBSource file="migration/0.7-to-0.8.md" />
 
+:::note[An older guide]
+This guide describes the memory of its time. Since 0.21, lists, maps and strings are freed by themselves, and `free` is not needed for them: see [0.20 to 0.21](/docs/migration/to-0-21/).
+:::
+
 Source: the compiler repository's `CHANGELOG.md` (section 0.8.0). A correct 0.7 program with no warning stays correct, with the same output,
 in 0.8.0, except for what is in the table below.
 

@@ -1,2 +1,5 @@
-[runtime error E0428] line 4:15 - the container 'q' was used after it was freed (its value is nil)
-      print(len(q))
+
+[semantic error E0599] line 4:15 - 'q' is used after it was freed (on some path)
+   4 |     print(len(q))
+     |               ^
+  hint: remove the 'free': the value is freed by itself when its owner ends. or give the name a new value first.

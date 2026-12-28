@@ -46,7 +46,6 @@ func write_then_read(path str) (i64, error?):
             return err
         if line == nil:
             stop
-        closure free(line)
         count_ += 1
     err = fs.remove_file(path)
     if err != nil:
@@ -64,11 +63,9 @@ func main():
 2
 ```
 
-**A stack, a queue and a set, and freeing them** (since 0.17.0, in `collections`). The three are generic structs that hold
-a list or a map. They are made with `stack_of`, `queue_of` and `set_of`, and **their memory goes back with `free_stack`,
-`free_queue` and `free_set`**: each frees its field (the list or the table), and the container is not used afterwards (the
-tracker sees a use after free). What was allocated with `new` needs its slot freed as well: `free_stack(&deref(k))` and then
-`free(k)`. A list from an allocator other than the default is freed by hand: `free(k.items, m)`.
+**A stack, a queue and a set** (since 0.17.0, in `collections`). The three are generic structs that hold a list or a map. They are
+made with `stack_of`, `queue_of` and `set_of`, hold a copy of the items they are given, and are freed when their variable ends.
+`free_stack`, `free_queue` and `free_set` give the memory back earlier, and are not needed.
 
 ```meem
 import collections
@@ -79,10 +76,8 @@ func main():
     if value == nil:
         value = -1
     print(value, " ", collections.stack_len(k))
-    collections.free_stack(&k)
     c = collections.set_of(["alef", "bah", "alef"])
     print(collections.set_len(c), " ", collections.set_has(c, "bah"))
-    collections.free_set(&c)
 ```
 
 ```output

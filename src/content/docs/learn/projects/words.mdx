@@ -17,24 +17,24 @@ import DataFiles from '../../../../components/DataFiles.astro';
 
 <Example file="projects/words.me" title="words.me" />
 
-We changed two things from the report's version: we removed the «internal time» line because its output changes on every run, and we corrected the comment on `clean`, which said «a view, with no allocation».
+We changed two things from the report's version: we removed the «internal time» line because its output changes on every run, and, with 0.21, every `free`.
 
 ## Step by step
 
 1. **Arguments:** `read_args` returns `(list[str], error?)`, and its error is `WrongUsage` from the `errors:` block. `main` checks it with `if err != nil:` and prints how to use the program.
-2. **Reading:** `lines, err = fs.read_lines(path)` reads the whole file as lines, and the `closure free(lines)` next to it gives the list back on exit.
+2. **Reading:** `lines, err = fs.read_lines(path)` reads the whole file as lines. The list is freed when `count_words` ends.
 3. **Counting:** each line is split into pieces with `split`, `clean` removes punctuation from the end of a word with `sub`, and the map `counts`, passed with `&`, counts.
 4. **Sorting:** `sort_by(entries, before)` with a comparison function: the most frequent first, then alphabetical order.
 5. **Printing:** `math.format_int` aligns the columns to a fixed width.
 
 ## What was hard
 
-- **The hidden cost (in 0.9.1):** `clean` uses `sub` because it is a «view» with no copying. But in 0.9.1, `len(n)` on the view inside the loop allocated a small copy every time, never given back and not visible in the code, and that only showed up with `--debug-mem`. **In 0.10.0**, operations on a view allocate nothing.
-- **Memory:** on a 9 MB file, the built program's peak was 69.6 MB, against 10.7 for the equivalent Python program: Meem reads the whole file and its lines into memory (there was no line-by-line reading before 0.14.0), and on top of that came the hidden copies in 0.9.1. This measurement has not been redone since 0.9.1.
+- **A part with a name is a copy:** in `clean`, `n = sub(...)` makes a new string for each character it removes. That costs little here, because few words end with punctuation.
+- **Memory:** on a 9 MB file, the built program's peak was 69.6 MB, against 10.7 for the equivalent Python program: Meem reads the whole file and its lines into memory (there was no line-by-line reading before 0.14.0), and on top of that came copies that 0.9.1 never gave back. This measurement has not been redone since 0.9.1.
 - **Time:** 0.70 s built statically, 0.56 s built with `--dynamic`, and Python 0.74 s.
 
 ## What we learned
 
 - Errors are values: forgetting to check one is a compile error, so the program never reaches run time with a neglected failure.
-- `closure free(...)` next to the allocating line is enough in simple cases, and `--debug-mem` tells you which line did not free.
+- Lists, maps and strings are freed by themselves (since 0.21), so the program holds nothing about memory.
 - In a long loop over strings from `sub`, compute `len` once and keep it.

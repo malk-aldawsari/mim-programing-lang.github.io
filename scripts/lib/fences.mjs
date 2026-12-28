@@ -2,7 +2,7 @@
 // كتلة لا تصلح برنامجاً وحدها تُكتب ```ميم nocheck وتُعدّ في تقرير البناء.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { meem, root, BuildError } from './meem.mjs';
+import { parallel, root, BuildError } from './meem.mjs';
 import { findConcat } from './forbidden.mjs';
 import { guardCheck } from './examples.mjs';
 
@@ -13,10 +13,10 @@ const walk = (d) =>
     return statSync(p).isDirectory() ? walk(p) : /\.mdx?$/.test(p) ? [p] : [];
   });
 
-export function checkFences({ names, guard, language }) {
+export async function checkFences({ names, guard, language }) {
   const langs = new Set(names);
   const failures = [];
-  let checked = 0;
+  const jobs = [];
   const skipped = [];
   for (const file of walk(docs)) {
     const lines = readFileSync(file, 'utf8').split('\n');
@@ -33,11 +33,11 @@ export function checkFences({ names, guard, language }) {
         skipped.push(where);
         continue;
       }
-      checked++;
-      const found = guardCheck(['--stdin', 'كتلة.م'], { input: body.join('\n') + '\n' }, guard);
-      if (found.length) failures.push(`✗ ${where}\n${found.map((l) => `      ${l}`).join('\n')}`);
+      jobs.push({ where, input: body.join('\n') + '\n' });
     }
   }
+  const found = await parallel(jobs, ({ input }) => guardCheck(['--stdin', 'كتلة.م'], { input }, guard));
+  found.forEach((f, i) => f.length && failures.push(`✗ ${jobs[i].where}\n${f.map((l) => `      ${l}`).join('\n')}`));
   if (failures.length) throw new BuildError(`كتل كود في الصفحات رفضها المجمّع (${failures.length}):\n\n${failures.join('\n\n')}`);
-  return { checked, skipped };
+  return { checked: jobs.length, skipped };
 }

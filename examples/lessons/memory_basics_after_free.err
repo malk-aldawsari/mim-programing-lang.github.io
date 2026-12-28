@@ -1,2 +1,0 @@
-[runtime error E0428] line 4:15 - the container 'grades' was used after it was freed (its value is nil)
-      print(len(grades))

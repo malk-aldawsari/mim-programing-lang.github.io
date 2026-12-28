@@ -9,7 +9,7 @@
 
 A stack from items (and for an empty one pass an empty list with its type written:
 `items list[i64] = []`).
-The item type is inferred from the list, so it is not written explicitly.
+The item type is inferred from the list, so it is not written explicitly. The stack holds a copy.
 
 ```meem
 import collections
@@ -26,7 +26,7 @@ func main():
 
 `func queue_of[T](items list[T]) Queue[T]`
 
-A queue from items, the first of them the front of the queue.
+A queue from a copy of items, the first of them the front of the queue.
 
 ```meem
 import collections
@@ -108,8 +108,7 @@ func main():
 
 `func free_stack[T](s &Stack[T])`
 
-Returns the stack's memory to the default allocator: it frees the list of items, so the stack is
-not used after it.
+Empties the stack now and gives its memory back (not needed: it ends with its variable).
 usage: s = stack_of([1, 2])  then  free_stack(&s)
 
 ## `push_back`
@@ -147,8 +146,7 @@ func main():
 
 `func free_queue[T](q &Queue[T])`
 
-Returns the queue's memory to the default allocator: it frees the list of items, so the queue is
-not used after it.
+Empties the queue now and gives its memory back (not needed: it ends with its variable).
 usage: q = queue_of([1, 2])  then  free_queue(&q)
 
 ## `set_add`
@@ -203,8 +201,7 @@ func main():
 
 `func free_set[T](s &Set[T])`
 
-Returns the set's memory to the default allocator: it frees its table, so the set is not used
-after it.
+Empties the set now and gives its memory back (not needed: it ends with its variable).
 usage: s = set_of([1, 2])  then  free_set(&s)
 
 ## `Stack` (struct)

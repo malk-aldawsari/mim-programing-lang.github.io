@@ -10,8 +10,10 @@ import downloads from '../data/downloads.json';
 interface Props {
   example: string;
   errorsExample: string;
+  growExample: string;
+  refusedExample: string;
 }
-const { example, errorsExample } = Astro.props;
+const { example, errorsExample, growExample, refusedExample } = Astro.props;
 
 // The build runs from the project root.
 const logoPath = path.resolve('brand/language-logo.svg');
@@ -24,6 +26,9 @@ const find = (id: string) => {
 };
 const ex = find(example);
 const errorsEx = find(errorsExample);
+const growEx = find(growExample);
+const refusedEx = find(refusedExample);
+if (growEx.exit !== 0 || !/ E0588\]/.test(refusedEx.stderr)) throw new Error('The memory examples of the home page do not show what the text says.');
 
 const compiler = (downloads.products as { id: string; fileName: string; url: string; version: string }[]).find((p) => p.id === 'compiler-linux-x86_64');
 if (!compiler?.url) throw new Error('downloads.json has no compiler link for the install lines.');
@@ -45,8 +50,8 @@ const features = [
   },
   {
     title: 'Low-level control',
-    text: 'Manual memory with allocators, arenas and free, and no garbage collector. Pointers and raw memory inside a danger block, where they are easy to find, and any C function through extern.',
-    href: '/docs/memory/',
+    text: 'No garbage collector, sized integers, and any C function through extern. Pointers, allocators and raw memory are written inside a danger block, where they are easy to find.',
+    href: '/docs/language/low-level/',
     icon: 'M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3M7 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z',
   },
   {
@@ -64,8 +69,8 @@ const features = [
       {logo && <div class="hero-logo" aria-hidden="true" set:html={logo} />}
       <h1 id="_top" class="hero-title">Simple syntax.<br />Low-level control.</h1>
       <p class="hero-lead">
-        Meem is a general-purpose, statically typed language with manual memory, pointers and C interop. It compiles to
-        small, standalone native executables.
+        Meem is a general-purpose, statically typed language. Memory is freed automatically, with no garbage collector, and
+        programs compile to small, standalone native executables.
       </p>
       <div class="hero-actions">
         <a class="button primary" href="/start/">Get started</a>
@@ -98,6 +103,38 @@ const features = [
         <p>{f.text}</p>
       </a>
     ))}
+  </section>
+
+  <section class="install memory" aria-labelledby="memory-title">
+    <div class="install-text">
+      <h2 id="memory-title">Memory you do not manage</h2>
+      <p>
+        Memory is freed automatically, and there is no garbage collector: every list has one owner, and goes back when its
+        owner ends. The compiler refuses code that is not safe, and says what to write instead.
+      </p>
+      <p><strong>Memory-safe outside danger blocks.</strong> <a href="/memory-safety/#what-is-not-guaranteed">What is not guaranteed</a></p>
+      <div class="hero-actions">
+        <a class="button" href="/memory-safety/">How memory safety works</a>
+      </div>
+    </div>
+    <div class="memory-examples">
+      <div class="install-code">
+        <h3>A list grows. Nothing to free.</h3>
+        <Code code={growEx.code} lang="meem" title={growEx.file} />
+        <div class="hero-output" aria-label="Output">
+          <div class="hero-output-head"><span>$ meem run {growEx.file}</span></div>
+          <pre>{growEx.stdout}</pre>
+        </div>
+      </div>
+      <div class="install-code">
+        <h3>Two names for one list. Refused.</h3>
+        <Code code={refusedEx.code} lang="meem" title={refusedEx.file} />
+        <div class="hero-output" aria-label="The compiler's message">
+          <div class="hero-output-head"><span>$ meem run {refusedEx.file}</span></div>
+          <pre class="wrap">{refusedEx.stderr.trim()}</pre>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="install errors" aria-labelledby="errors-title">
@@ -350,6 +387,35 @@ const features = [
   }
   .install p code {
     font-size: 0.88em;
+    overflow-wrap: anywhere;
+  }
+  .install.memory {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .memory .install-text p {
+    max-width: 46rem;
+  }
+  .memory .install-text p a {
+    color: var(--sl-color-text-accent);
+  }
+  .memory-examples {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 62rem) {
+    .memory-examples {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem;
+    }
+  }
+  .memory-examples h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+  .hero-output pre.wrap {
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
   .install-code {

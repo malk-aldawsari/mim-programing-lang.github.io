@@ -1,0 +1,5 @@
+
+[semantic error E0595] line 4:9 - 'row' is an item of 'table', and changing it here would not be clear
+   4 |         append(row, 0)
+     |         ^~~
+  hint: change it in its place, by its index:  table[i]

@@ -1,5 +1,6 @@
 // تشغيل المجمّع الحقيقي وقت البناء، عبر MEEM_BIN (الافتراضي: meem من PATH).
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { availableParallelism } from 'node:os';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -44,6 +45,42 @@ export function meem(args, { cwd, input, env } = {}) {
     throw new BuildError(`تعذّر تشغيل المجمّع «${MEEM_BIN}»: ${r.error.message}`);
   }
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
+}
+
+/** The same as meem(), without blocking: for work that runs a few programs at a time. */
+export function run(command, args, { cwd, input, env, timeout = 300_000 } = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { cwd, env, timeout });
+    const out = [], err = [];
+    child.stdout.on('data', (d) => out.push(d));
+    child.stderr.on('data', (d) => err.push(d));
+    child.stdin.on('error', () => {}); // the program ended without reading its input
+    child.on('error', reject);
+    child.on('close', (status, signal) => resolve({ status, signal, stdout: Buffer.concat(out).toString('utf8'), stderr: Buffer.concat(err).toString('utf8') }));
+    child.stdin.end(input ?? '');
+  });
+}
+export async function meemAsync(args, { env, ...opts } = {}) {
+  let r;
+  try {
+    r = await run(MEEM_BIN, args, { ...opts, env: { ...process.env, ...env } });
+  } catch (e) {
+    if (e.code === 'ENOENT' || e.code === 'EACCES') throw missing();
+    throw e;
+  }
+  if (r.signal) throw new BuildError(`المجمّع أوقفته الإشارة ${r.signal}: meem ${args.join(' ')}`);
+  return r;
+}
+
+/** Maps over a list with three quarters of the cores, and keeps the order of the results. */
+export async function parallel(list, fn) {
+  const results = new Array(list.length);
+  let next = 0;
+  const worker = async () => {
+    for (let i; (i = next++) < list.length; ) results[i] = await fn(list[i]);
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.floor(availableParallelism() * 0.75)) }, worker));
+  return results;
 }
 
 /** يشغّل أمراً يُنتظر نجاحه ويرجع JSON. */

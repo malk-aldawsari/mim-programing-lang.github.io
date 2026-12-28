@@ -23,12 +23,12 @@ A `docs` folder with a subfolder, text files with different extensions, a file w
 
 1. **Walking:** `walk` reads the folder's names with `fs.list_dir`. If that returns the error `NotADirectory`, the path is a file, so `count_file` counts it. And `match err` tells `PermissionDenied` apart from other errors.
 2. **The file:** `fs.read_file` rejects anything that is not UTF-8 with the error `NotText`, so the file is counted as binary. Lines are counted by going through the file's characters.
-3. **The extension:** `path.extension(file)` returns `str?`: `nil` when there is none, written here as «(none)»; then `record` stores it in the table **as a copy** with `copy(sub(ext, 0))`.
+3. **The extension:** `path.extension(file)` returns `str?`: `nil` when there is none, written here as «(none)»; then `record` stores it in the table. Strings are shared safely, so it needs no copy.
 4. **The totals:** `main` owns the table, the index and a `Totals` struct, and passes them with `&` to the functions that change them.
 
 ## What was hard
 
-- **The dangling view, the worst thing in the report:** `path.extension` returns a view onto the path. The view was first stored in the struct, then the path was freed, and the extension was printed corrupted (`ss.` instead of `.md`) with exit code 0. `--debug-mem` did not catch it in 0.9.1; it actually fixed the output and so hid the error. **In 0.10.0**, the detector that is on by default in a direct run catches it as error [E0430](/docs/errors/catalog/#E0430), with the lines where the string was created and freed; in a file built without the detector, the output stays undefined. The program here keeps a copy, so it has no dangling view.
+- **A dangling view (in 0.9.1), the worst thing in the report:** `path.extension` returned a view onto the path. The path was freed, and the extension was printed corrupted (`ss.` instead of `.md`) with exit code 0. Since 0.21 this cannot be written: the extension is a string of its own, and nothing is freed by hand.
 - **No way to find a file's type** (no `stat`), so a folder is told apart from a file by the error from `list_dir`.
 - **No detection of symbolic links**, so the depth is limited to forty.
 - **`len` counts characters, not bytes**: the column is «characters», not «bytes». There was no function for the byte count in 0.9.1; since 0.14.0 `byte_len` gives it, and the program here keeps the logic it had in the report.
@@ -36,4 +36,4 @@ A `docs` folder with a subfolder, text files with different extensions, a file w
 ## What we learned
 
 - Handling errors with `match err` turns «folder or file, allowed or denied, text or binary» into clear branches.
-- Everything that `path.extension`, `dir_name`, `file_name`, `sub` and `trim` return is a view: if it must live longer than its original string, copy it.
+- Strings can be stored anywhere without thinking about who frees them.

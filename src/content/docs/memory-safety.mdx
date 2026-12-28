@@ -1,0 +1,60 @@
+---
+title: "Memory safety"
+description: "Meem frees memory automatically, with no garbage collector, and the compiler refuses code that would use a value after it is gone. Memory-safe outside danger blocks: what that covers, and what is not guaranteed."
+keywords: ["memory safety", "memory safe", "safe", "ownership", "owner", "borrow", "copy", "garbage collector", "danger", "guarantee"]
+template: splash
+---
+
+import Example from '../../components/Example.astro';
+
+**[Memory-safe outside danger blocks.](#what-is-not-guaranteed)** Memory is freed automatically, there is no garbage collector, and the compiler refuses code that is not safe.
+
+## Nothing to free
+
+Every list and every map has one owner: a variable, a field or an item. When the owner ends, the memory goes back, with everything inside it. This list grows a thousand times, and nothing in the program frees it:
+
+<Example file="memory/growing.me" title="A list that grows" />
+
+It was run with `--debug-mem`, which reports whatever was not freed. There was nothing to report.
+
+## The compiler refuses the rest
+
+`b = a` does not copy a list. If one name changes it while the other is still in use, the program does not compile, and the message says what to write:
+
+<Example file="memory/two_names.me" title="Two names for one list" />
+
+Take the copy, and it runs:
+
+<Example file="memory/two_names_copy.me" title="With copy" />
+
+If `a` is not used again, `b = a` needs no copy: the list moves to `b`.
+
+## What is covered
+
+Outside `danger`, these are compile errors:
+
+| Mistake | Error |
+|---|---|
+| Using a list after giving it away or freeing it | [E0593](/docs/errors/catalog/#E0593), [E0599](/docs/errors/catalog/#E0599) |
+| Freeing twice | [E0600](/docs/errors/catalog/#E0600) |
+| Two names for one list, and one of them changes | [E0588](/docs/errors/catalog/#E0588) |
+| Changing a list while a loop goes over it | [E0594](/docs/errors/catalog/#E0594) |
+| A pointer, a slice or an allocator outside `danger` | [E0604](/docs/errors/catalog/#E0604) |
+
+An index out of bounds, an integer overflow and a division by zero stop the program with an error that names the line. The option `--fast` removes the bounds check and lets numbers wrap.
+
+The check looks at one function at a time, so it refuses some correct programs too. Then write `copy`, or split the statement in two.
+
+## What is not guaranteed
+
+- **Inside `danger`:** pointers, slices and allocators are yours to get right. The compiler does not follow them, and a mistake there can break what is outside the block.
+- **C:** Meem does not check what a C function does with the memory it receives.
+- **Threads:** the language has none. Threads started through C are not covered.
+- **Memory that runs out** ends the program with an error, and so does recursion that never stops.
+- **Bugs in the compiler:** it is tested, not proven.
+
+The full list is in [what Meem guarantees about memory](/docs/memory/guarantees/).
+
+## More
+
+[Memory for beginners](/learn/memory-basics/) · [Memory reference](/docs/memory/reference/) · [What is danger?](/docs/understand/unsafe/) · [Migrating from 0.20 to 0.21](/docs/migration/to-0-21/)

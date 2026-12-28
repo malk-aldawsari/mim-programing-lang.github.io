@@ -2,7 +2,7 @@
   "note": "مسار التعلّم: المصدر الوحيد لصفحة المسار وبيانات كل درس (المستوى والزمن والمتطلبات والتالي). الزمن تقدير للقراءة وحل التمرين. والحقول المنتهية بـ _en للنسخة الإنجليزية تحت /en/.",
   "levels": [
     { "id": "beginner", "name": "مبتدئ", "about": "أساسيات أي برنامج: الطباعة والمتغيرات والإدخال والشروط والحلقات والقوائم والقواميس والدوال والهياكل، وثلاث قواعد للذاكرة.", "name_en": "Beginner", "about_en": "The basics of any program: printing, variables, input, conditions, loops, lists, dictionaries, functions and structs, and three rules for memory." },
-    { "id": "intermediate", "name": "متوسط", "about": "النصوص والوحدات والملفات، والتعداد، ومعالجة الأخطاء، والذاكرة في الحلقات الطويلة، والصفوف، والمعمّمة، ومكتبة مجموعات.", "name_en": "Intermediate", "about_en": "Strings, modules and files, enums, error handling, memory in long loops, tuples, generics, and the collections library." },
+    { "id": "intermediate", "name": "متوسط", "about": "النصوص والوحدات والملفات، والتعداد، ومعالجة الأخطاء، والذاكرة في الحلقات الطويلة، والصفوف، والمعمّمة، ومكتبة مجموعات.", "name_en": "Intermediate", "about_en": "Strings, modules and files, enums, error handling, changing lists safely, tuples, generics, and the collections library." },
     { "id": "systems", "name": "نظامي", "about": "المخصصات والساحات، و«خطر» واستدعاء C، وبناء ملف تنفيذي مستقل.", "name_en": "Systems", "about_en": "Allocators and arenas, danger (unsafe code) and calling C, and building a standalone executable." }
   ],
   "lessons": [
@@ -19,7 +19,7 @@
     { "slug": "learn/strings", "title": "المزيد عن النصوص", "level": "intermediate", "minutes": 20, "requires": ["learn/lists"], "title_en": "More about strings" },
     { "slug": "learn/modules", "title": "الوحدات", "level": "intermediate", "minutes": 15, "requires": ["learn/functions"], "title_en": "Modules" },
     { "slug": "learn/files", "title": "الملفات", "level": "intermediate", "minutes": 20, "requires": ["learn/modules", "learn/strings"], "title_en": "Files" },
-    { "slug": "learn/memory", "title": "الذاكرة في الحلقات الطويلة", "level": "intermediate", "minutes": 20, "requires": ["learn/memory-basics", "learn/strings"], "title_en": "Memory in long loops" },
+    { "slug": "learn/memory", "title": "الذاكرة في الحلقات الطويلة", "level": "intermediate", "minutes": 20, "requires": ["learn/memory-basics", "learn/strings"], "title_en": "Changing lists safely" },
     { "slug": "learn/enums", "title": "التعداد", "level": "intermediate", "minutes": 15, "requires": ["learn/conditions", "learn/functions"], "title_en": "Enums" },
     { "slug": "learn/errors", "title": "معالجة الأخطاء", "level": "intermediate", "minutes": 25, "requires": ["learn/functions", "learn/files"], "title_en": "Error handling" },
     { "slug": "learn/tuples", "title": "الصفوف والإرجاع المتعدد", "level": "intermediate", "minutes": 15, "requires": ["learn/functions", "learn/structs"], "title_en": "Tuples and multiple return values" },

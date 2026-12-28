@@ -1,37 +1,38 @@
 ---
 title: "What is danger?"
-description: "danger is a block where you write what the compiler does not check: raw memory, raw pointers, and switching checks off. When you need it, why a beginner does not, and how --no-unsafe forbids it."
+description: "danger is a block where you write what the compiler does not check: pointers, allocators, raw memory, and switching checks off. When you need it, why a beginner does not, and how --no-unsafe forbids it."
 keywords: ["unsafe", "raw pointer", "no-unsafe", "unchecked", "danger", "alloc_raw"]
 ---
 
 import Example from '../../../../components/Example.astro';
 
-**In short:** outside `danger`, the compiler checks bounds and overflow and forbids raw operations. Inside `danger:` you write what is not checked: raw memory, indexing a raw pointer without a length, converting between pointer types, and `unchecked` to switch off one particular check. A mistake there is your responsibility, but it is confined to a block you can see.
+**In short:** outside `danger`, the compiler keeps memory safe: values are freed by their owners, and bounds and overflow are checked. Inside `danger:` you write what it cannot follow: pointers, slices, allocators, raw memory, C functions that take a text or a pointer, and `unchecked` to switch off one particular check. A mistake there is your responsibility, but it is confined to a block you can see.
 
 ## When you need it
 
+- **Pointers and allocators:** `new`, `alloc`, a slice, or an arena that gives many values back at once.
 - **Raw memory:** `alloc_raw(type, count)` and indexing it, for a buffer you pass to C, for example.
 - **A raw pointer** (`raw_pointer`) coming from C, and reading what it points to.
 - **Working with C** when it needs memory Meem does not manage: a buffer a C function fills, or a C string without a terminating zero.
 - **Switching off one particular check** with `unchecked` in a loop you know is safe.
 
-`extern` itself, declaring a C function and calling it, does not need `danger` when the types are ordinary:
+`extern` itself, declaring a C function, does not need `danger`, and neither does a call that passes only numbers. A call that passes a text or a pointer does:
 
-<Example file="lessons/unsafe_extern.me" title="Two functions from C, without danger" />
+<Example file="lessons/unsafe_extern.me" title="Two functions from C" />
 
 <Example file="lessons/unsafe_danger.me" title="Raw memory inside danger" />
 
 ## And why a beginner does not need it
 
-Lists, dictionaries, structs and the standard modules are enough for most programs, and all of them are checked. A raw operation outside `danger` is a compile error:
+Lists, dictionaries, structs and the standard modules are enough for most programs, and all of them are checked. A linked list or a tree needs no pointers either: [the memory reference](/docs/memory/reference/) shows both with a list and indexes. A raw operation outside `danger` is a compile error:
 
 <Example file="lessons/unsafe_outside_danger.me" title="alloc_raw outside danger" />
 
 ## It keeps the danger in a visible place
 
-When a program crashes with a memory error, you look in the `danger` blocks first: they are the only places where checking was switched off. `danger func` makes the whole function unsafe, and whoever calls it needs `danger` too.
+When a program crashes with a memory error, you look in the `danger` blocks first: they are the only places where the compiler does not check memory. `danger func` makes the whole function unsafe, and whoever calls it needs `danger` too.
 
-But note: **not every memory error is inside `danger`**. Using a list after `free` through another name is possible in ordinary code: the detector catches it in a direct run, and in a file built without the detector it is undefined behaviour. Details in [memory in Meem](/docs/understand/memory/).
+A mistake inside `danger` can still show up outside it: a slot written after it was freed may hold another value by then. The detector catches a use after free and a double free in a direct run; a file built without it does not. Details in [memory in Meem](/docs/understand/memory/) and [what Meem guarantees about memory](/docs/memory/guarantees/).
 
 ## `--no-unsafe` forbids it
 

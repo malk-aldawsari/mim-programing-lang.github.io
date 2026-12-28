@@ -48,11 +48,9 @@ func heap_pop(h &list[HeapItem]) HeapItem:
 func shortest_path(weight list[i64]) i64:
     n = side * side
     dist list[i64] = []
-    closure free(dist)
     loop i in range(0, n):
         append(dist, infinity)
     heap list[HeapItem] = []
-    closure free(heap)
     dist[0] = weight[0]
     heap_push(&heap, HeapItem(weight[0], 0))
     loop len(heap) > 0:
@@ -79,13 +77,13 @@ func shortest_path(weight list[i64]) i64:
                 heap_push(&heap, HeapItem(new_dist, c))
     return dist[n - 1]
 
-// ---- a binary search tree ----
+// ---- a binary search tree: pointers, so its functions are danger functions ----
 struct TreeNode:
     key i64
     left pointer[TreeNode]
     right pointer[TreeNode]
 
-func insert_into(root pointer[TreeNode], key i64) pointer[TreeNode]:
+danger func insert_into(root pointer[TreeNode], key i64) pointer[TreeNode]:
     if root == nil:
         return new(TreeNode(key, nil, nil))
     n = deref(root)
@@ -95,7 +93,7 @@ func insert_into(root pointer[TreeNode], key i64) pointer[TreeNode]:
         root.right = insert_into(n.right, key)
     return root
 
-func height(root pointer[TreeNode]) i64:
+danger func height(root pointer[TreeNode]) i64:
     if root == nil:
         return 0
     l = height(root.left)
@@ -104,18 +102,17 @@ func height(root pointer[TreeNode]) i64:
         return l + 1
     return r + 1
 
-func count(root pointer[TreeNode]) i64:
+danger func count(root pointer[TreeNode]) i64:
     if root == nil:
         return 0
     return 1 + count(root.left) + count(root.right)
 
-func free_tree(root pointer[TreeNode]):
+danger func free_tree(root pointer[TreeNode]):
     // a deep free by hand: free does not follow pointers
     if root == nil:
         return
     free_tree(root.left)
     free_tree(root.right)
-    free(root)
 
 func main():
     random.seed(42)
@@ -125,10 +122,11 @@ func main():
     t0 = os.monotonic()
     print("shortest path: ", shortest_path(weight))
     t1 = os.monotonic()
-    root pointer[TreeNode] = nil
-    loop i in range(0, 200000):
-        root = insert_into(root, random.randint(0, 1000000000))
-    print("tree nodes: ", count(root), " height: ", height(root))
-    free_tree(root)
+    danger:
+        root pointer[TreeNode] = nil
+        loop i in range(0, 200000):
+            root = insert_into(root, random.randint(0, 1000000000))
+        print("tree nodes: ", count(root), " height: ", height(root))
+        free_tree(root)
     t2 = os.monotonic()
     print("path time ", t1 - t0 > 0.0, ", tree time ", t2 - t1 > 0.0)

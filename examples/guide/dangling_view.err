@@ -1,2 +1,0 @@
-[runtime error E0430] line 6:5 - using the str after it was freed (it was made on line 3 and freed on line 5)
-      print(ext)

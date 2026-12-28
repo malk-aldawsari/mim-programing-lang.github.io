@@ -1,19 +1,20 @@
 # The low-level layer: `danger`, slices and pointers
 
-**The rule (since 0.7.0).** Raw memory operations go inside `danger:` (a block) or a `danger func`, and `--no-unsafe` forbids them.
+**The rule.** Pointers, slices, allocators and raw memory go inside `danger:` (a block) or a `danger func`, and `--no-unsafe` forbids them
+(since 0.21.0 this includes `new`, `alloc` and an `extern` call that takes a text or a pointer: `E0604`).
 The details and the design decisions are in [../../low-level.md](../../low-level.md).
 
 | Form | Where | What it does |
 |---|---|---|
-| `alloc(type, count[, m])` | anywhere | a zeroed block as **a slice** `slice[type]` with bounds checks; `free(sh[, m])` |
-| `try_alloc(...)` | anywhere | the same, but it returns `(slice[type], error?)`: `error.OutOfMemory` when it fails (since 0.7.0) |
+| `alloc(type, count[, m])` | `danger` | a zeroed block as **a slice** `slice[type]` with bounds checks; `free(sh[, m])` |
+| `try_alloc(...)` | `danger` | the same, but it returns `(slice[type], error?)`: `error.OutOfMemory` when it fails (since 0.7.0) |
 | `alloc_raw(type, count[, m])` | `danger` | the block as a pointer `pointer[type]`, whose indexing `m[i]` is not checked (`--debug-mem` checks it) |
 | `slice(m, len)` and `raw_slice(e, type, len)` | `danger` | a slice over a pointer, or over memory from C |
-| `chunk(sh, from, to)` | anywhere | a part of a slice, checked |
+| `chunk(sh, from, to)` | `danger` | a part of a slice, checked |
 | `convert(value, type)` | `danger` | a pointer to another pointer, a pointer to `raw_pointer` and back, and a slice to another slice |
 | `size_of(type)` | anywhere | the bytes of one item |
 | `unchecked expression` | `danger` | indexing with no bounds check, and a number conversion that cuts with no range check (`unchecked u8(x)`) |
-| `new(value[, m])`, `deref(m)` and `free(m)` | anywhere | one slot on the heap |
+| `new(value[, m])`, `deref(m)` and `free(m)` | `danger` | one slot on the heap; `free` gives back what is in it too |
 
 Numbers with their widths (`i8` to `u64`, `byte`, `f32`, `f64`) are full value types since 0.12.0 ([02-types.md](02-types.md)): an
 item of a block has the block's type, and is written with a value of that type or of one that widens to it safely. Narrowing is
@@ -22,15 +23,15 @@ outside the type's range is a compile error (`E0457`).
 
 ```meem
 func main():
-    sh = alloc(byte, 4)
-    sh[0] = 200
-    print(sh, " ", len(sh), " ", size_of(i32))
     danger:
+        sh = alloc(byte, 4)
+        sh[0] = 200
+        print(sh, " ", len(sh), " ", size_of(i32))
         m = alloc_raw(i32, 2)
         m[1] = -5
         print(m[0] + m[1], " ", unchecked u8(300))
         free(m)
-    free(sh)
+        free(sh)
 ```
 
 ```output

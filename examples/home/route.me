@@ -15,7 +15,6 @@ func main():
         Point(3.0, 4.0),
         Point(6.0, 8.0),
     ]
-    closure free(route)  // no garbage collector
     total = 0.0
     loop i in range(1, len(route)):
         total += distance(route[i - 1], route[i])

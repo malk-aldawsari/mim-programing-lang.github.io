@@ -3,7 +3,6 @@ import collections
 
 func main():
     steps = collections.stack_of(["typed M", "typed e"])
-    closure collections.free_stack(&steps)
     collections.push(&steps, "deleted a line")
     last = collections.top(steps)
     if last != nil:

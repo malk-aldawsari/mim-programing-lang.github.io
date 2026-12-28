@@ -24,7 +24,8 @@ cstruct head:
     len i32
 
 func main():
-    print(sqrt(2.0), " ", length_c("meem"), " ", size_of(head))
+    danger:
+        print(sqrt(2.0), " ", length_c("meem"), " ", size_of(head))
 ```
 
 ```output
@@ -40,9 +41,10 @@ extern func open(path str, mode str) pointer[file_c] as "fopen"
 extern func close(m pointer[file_c]) i32 as "fclose"
 
 func main():
-    m = open("/etc/hostname", "r")
-    if m != nil:
-        print(close(m))
+    danger:
+        m = open("/etc/hostname", "r")
+        if m != nil:
+            print(close(m))
 ```
 
 ```output

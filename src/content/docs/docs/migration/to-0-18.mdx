@@ -12,6 +12,10 @@ import HBSource from '../../../../components/HBSource.astro';
 
 <HBSource file="migration/0.17-to-0.18.md" />
 
+:::note[An older guide]
+This guide describes the memory of its time. Since 0.21, lists, maps and strings are freed by themselves, and `free` is not needed for them: see [0.20 to 0.21](/docs/migration/to-0-21/).
+:::
+
 0.18.0 replaces the Arabic surface of the language with an English one. Every keyword, type
 name, constant, builtin, standard module and compiler message is English; the file extension is
 `.me` (0.18.1; it was `.meem` in 0.18.0); identifiers are ASCII, and a comment is `//` for one
