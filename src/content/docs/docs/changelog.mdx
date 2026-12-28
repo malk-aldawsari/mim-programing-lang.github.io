@@ -1,10 +1,19 @@
 ---
 title: "Changelog"
-description: "What changed in the Meem compiler from 0.10.0 to 0.21.0, release by release: what breaks, what is added and what is fixed."
-keywords: ["changelog", "new", "changes", "release", "0.21.0", "0.21", "0.20.3", "0.20.2", "0.20.1", "0.20", "upgrade"]
+description: "What changed in the Meem compiler from 0.10.0 to 0.21.1, release by release: what breaks, what is added and what is fixed."
+keywords: ["changelog", "new", "changes", "release", "0.21.1", "0.21.0", "0.21", "0.20.3", "0.20.2", "0.20.1", "0.20", "upgrade"]
 ---
 
-Source: `CHANGELOG.md` in the compiler repository (tag `v0.21.0`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+Source: `CHANGELOG.md` in the compiler repository (tag `v0.21.1`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+
+## 0.21.1 (2026-12-28)
+
+The syntax does not change. If you use 0.21.0, please update: the first fix below closes a hole in its memory check.
+
+- **Fixed:** a loop that begins with `q = copy(q)` and gives `q` away further down was accepted, and the next round read a value that was gone, so the program could crash with no `danger` in it. It is now compile error [E0593](/docs/errors/catalog/#E0593).
+- **Fixed:** a closed file leaves nothing in memory. Every opened file used to keep 32 bytes until the program ended. Using a file after closing it is still a runtime error.
+- **Fixed:** correct programs that were refused: a value given away on a path that leaves the function and used after the branch ([E0593](/docs/errors/catalog/#E0593)), a number read beside a loan, as in `grow(&q, len(q))` ([E0598](/docs/errors/catalog/#E0598)), and a function that ends in `loop:` with no `stop` ([E0266](/docs/errors/catalog/#E0266)).
+- **Added:** three complete programs: a JSON reader, a task list and a game. See [three complete programs](/learn/projects/apps/).
 
 ## 0.21.0 (2026-12-27)
 

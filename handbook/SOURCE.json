@@ -1,7 +1,7 @@
 {
   "repo": "my_compiler",
   "branch": "master",
-  "commit": "67a3db288d03556c00975dae78686ae4187436a7",
+  "commit": "ca0a77459666910188cbc62cc0044b3788dca12b",
   "paths": [
     "docs/handbook",
     "docs/playground.md",

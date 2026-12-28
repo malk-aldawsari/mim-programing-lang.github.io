@@ -14,8 +14,10 @@ interface Props {
   file: string;
   /** عنوان فوق الشيفرة بدل اسم الملف */
   title?: string;
+  /** For a long program: the address of its source. The page then shows what it prints, not its code. */
+  source?: string;
 }
-const { file, title } = Astro.props;
+const { file, title, source } = Astro.props;
 const lang = contentLang(Astro);
 const en = lang === 'en';
 const ex = examples.find((e) => e.id === file);
@@ -34,8 +36,8 @@ const printedIds = [...new Set([...`${ex.stderr}${ex.stdout}`.matchAll(/\[[^\]\n
 ---
 
 <section class="meem-example not-content" data-example={ex.id} data-runner="recorded">
-  <Code code={ex.code} lang="meem" title={title ?? ex.file} />
-  <figure class="meem-output">
+  {!source && <Code code={ex.code} lang="meem" title={title ?? ex.file} />}
+  <figure class:list={['meem-output', { 'meem-output-alone': source }]}>
     <figcaption>
       <span>{en ? 'Output recorded from the compiler' : 'مخرجات مسجّلة من المجمّع'}</span>
       <span class="meem-output-meta"><bdi dir="ltr">{command}</bdi> · <bdi dir="ltr">meem {(ex as { frozen?: string }).frozen ?? version.build}</bdi>{(ex as { frozen?: string }).frozen && (en ? ' · recorded with an older release, not re-run (historical page)' : ' · مسجَّل بإصدار أقدم، لا يُعاد تشغيله (صفحة تاريخية)')}</span>
@@ -55,6 +57,7 @@ const printedIds = [...new Set([...`${ex.stderr}${ex.stdout}`.matchAll(/\[[^\]\n
     {printedIds.length > 0 && (
       <p class="meem-ids">{en ? 'In the error catalog:' : 'في فهرس الأخطاء:'} {printedIds.map((i, n) => <>{n ? (en ? ', ' : '، ') : ''}<a href={localHref(lang, `/docs/errors/catalog/#${i}`)}><code dir="ltr">{i}</code></a></>)}</p>
     )}
+    {source && <p class="meem-exit"><a href={source}>The source of {ex.file} on GitHub</a> ({ex.code.split('\n').length} lines)</p>}
     {ex.built && (
       en ? (
         <p class="meem-exit">
@@ -87,6 +90,10 @@ const printedIds = [...new Set([...`${ex.stderr}${ex.stdout}`.matchAll(/\[[^\]\n
     border-radius: 0 0 0.5rem 0.5rem;
     background: var(--meem-surface);
     overflow: hidden;
+  }
+  .meem-output-alone {
+    border-block-start: 1px solid var(--meem-border);
+    border-radius: 0.5rem;
   }
   .meem-output figcaption {
     display: flex;

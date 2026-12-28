@@ -1504,7 +1504,7 @@ exit code: 2
 | `E0595` | '…' is an item of '…', and changing it here would not be clear | 2 | `ownership.py (say_item)` | `tests/programs/errors/ownership_rules.me` |
 | `E0596` | '…' belongs to its loop and cannot be used after it | 2 | `ownership.py (say_after_loop)` | `tests/programs/errors/ownership_rules.me` |
 | `E0597` | '…' is part of '…', which changes while '…' is in use | 2 | `ownership.py (say_binding)` | `tests/programs/errors/ownership_rules.me` |
-| `E0598` | '…' is lent with '&' and used again in the same statement | 2 | `ownership.py (say_overlap)` | `tests/programs/errors/ownership_rules.me` |
+| `E0598` | '…' is lent with '&' and used again in the same statement | 2 | `ownership.py (say_overlap)` | `tests/programs/errors/index_that_lends.me` |
 | `E0599` | '…' is used after it was freed (on some path) | 2 | `ownership.py (say_after_free)` | `tests/programs/errors/container_after_free.me` |
 | `E0600` | '…' is freed twice (on some path) | 2 | `ownership.py (say_double)` | `tests/programs/errors/ownership_rules.me` |
 | `E0601` | '…' is returned, and 'closure free(…)' frees it on the way out | 2 | `ownership.py (say_return_freed)` | `tests/programs/errors/ownership_rules.me` |
@@ -1523,7 +1523,7 @@ exit code: 2
 | `E0263` | the name '…' is reserved for a builtin | 2 | `semantic_analyzer.py (warn_builtin_name)` | `tests/programs/errors/warning_name_reserved.me` |
 | `E0264` | the declared size (…) differs from how many items there are (…) | 2 | `semantic_analyzer.py (visit_ArrayNode)` | — |
 | `E0265` | the function '…' was defined again | 2 | `semantic_analyzer.py (visit_FuncDefNode)` | — |
-| `E0266` | the function '…' may end without returning a value | 2 | `semantic_analyzer.py (visit_FuncDefNode)` | `tests/programs/errors/semantic_batch_a.me` |
+| `E0266` | the function '…' may end without returning a value | 2 | `semantic_analyzer.py (visit_FuncDefNode)` | `tests/programs/errors/endless_loop_that_stops.me` |
 | `E0267` | the value … is repeated in 'match' | 2 | `semantic_analyzer.py (visit_SwitchNode)` | — |
 | `E0268` | the variable '…' may be used here before a value is assigned to it | 0 | `semantic_analyzer.py (check_assigned)` | — |
 | `E0269` | the key … is repeated in the map | 2 | `semantic_analyzer.py (dict_literal)` | — |

@@ -252,7 +252,7 @@ usage: err = fs.write_file_bytes("out.bin", bytes)
 
 ## `Reader` (struct)
 
-`_box pointer[_file_box]`
+`_id i64`
 
 A file open for reading (from open_read or stdin()). It is closed with close(r), and better with
 closure fs.close(r) right after opening it.
@@ -260,7 +260,7 @@ usage: r, err = fs.open_read("data.txt")
 
 ## `Writer` (struct)
 
-`_box pointer[_file_box]`
+`_id i64`
 
 A file open for writing (from open_write or open_append or stdout() or stderr()). close(w)
 flushes what is left and may fail.

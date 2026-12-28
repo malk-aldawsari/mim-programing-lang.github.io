@@ -1,0 +1,44 @@
+---
+title: "Three complete programs"
+description: "Three programs written in Meem 0.21.1, each in one file and with no danger in it: a JSON reader and printer, a task list for the terminal, and a game about a lighthouse."
+keywords: ["examples", "apps", "programs", "json", "tasks", "todo", "game", "keeper", "lighthouse", "terminal"]
+---
+
+import Example from '../../../../components/Example.astro';
+import DataFiles from '../../../../components/DataFiles.astro';
+
+Three programs from the compiler repository, each in one file, with no `danger`, no `free` and nothing to install. What you see under each one is what it printed when this site was built.
+
+## JSON
+
+Reads a JSON file and prints it again: indented, on one line, sorted, or one part of it. A mistake is reported with its line and column. A JSON value is a [tagged union](/docs/language/enums/), so a list of values is an ordinary list.
+
+<DataFiles dir="apps/json.files" />
+
+<Example file="apps/json.me" source="https://github.com/Malk-Aldawsari/meem-compiler/tree/v0.21.1/examples/apps/json" />
+
+Other options: `--compact`, `--sort`, `--stats`, and `--get users[0].name` for one part.
+
+## Tasks
+
+A task list for the terminal, kept in a text file you can read. A task has a date, a priority and tags, and late tasks come first.
+
+<Example file="apps/tasks.me" source="https://github.com/Malk-Aldawsari/meem-compiler/tree/v0.21.1/examples/apps/tasks" />
+
+To add one: `meem run tasks.me -- add buy milk --due friday`. With no command, the program opens a prompt; `help` lists the commands. `TASKS_TODAY` is set here so that the output is the same on every day.
+
+## Keeper, a game
+
+You keep a lighthouse for three nights. Ships come in from the right through fog, and the harbour is on the left. A ship in the light steers around the rocks; a ship in the dark goes where the current takes it. You have one lamp and little oil.
+
+<Example file="apps/keeper.me" source="https://github.com/Malk-Aldawsari/meem-compiler/tree/v0.21.1/examples/apps/game" />
+
+`--seed 7` gives the same sea every time, and `--plain` turns the colours off. Leave both out to play.
+
+## Run them
+
+Download [Meem 0.21.1](/download/), save one of the files, and run it: `meem run keeper.me`. `meem build keeper.me` makes an executable of its own.
+
+## See also
+
+[Small projects, explained step by step](/learn/projects/) · [Enums](/learn/enums/) · [Files](/learn/files/)

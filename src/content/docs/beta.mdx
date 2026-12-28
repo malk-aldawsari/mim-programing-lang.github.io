@@ -1,13 +1,13 @@
 ---
-title: "Try 0.21.0 with us"
-description: "Meem 0.21.0 is a beta release before 1.0: what we ask you to test, how to report a bug with one template, what is already known, and when 1.0 comes."
-keywords: ["beta", "testing", "bug report", "reports", "bug", "test", "0.21", "0.21.0", "detector", "1.0"]
+title: "Try 0.21.1 with us"
+description: "Meem 0.21.1 is a beta release before 1.0: what we ask you to test, how to report a bug with one template, what is already known, and when 1.0 comes."
+keywords: ["beta", "testing", "bug report", "reports", "bug", "test", "0.21", "0.21.1", "detector", "1.0"]
 template: splash
 ---
 
 import IssuesLink from '../../components/IssuesLink.astro';
 
-Meem **0.21.0** is **the beta before 1.0**. The aim is for many people to write real programs in Meem on their own machines, so that what automated testing misses comes to light before the language is frozen in 1.0. Download it from the [download](/download/) page; what changed in each release is in [the changelog](/docs/changelog/).
+Meem **0.21.1** is **the beta before 1.0**. The aim is for many people to write real programs in Meem on their own machines, so that what automated testing misses comes to light before the language is frozen in 1.0. Download it from the [download](/download/) page; what changed in each release is in [the changelog](/docs/changelog/).
 
 ## What we ask you to test
 
@@ -72,7 +72,7 @@ The output of `meem --check --json program.me`:
 
 | What you attach | Why |
 |---|---|
-| `meem --version` | It holds the commit (such as `0.21.0+abcdef0`), which identifies the exact package |
+| `meem --version` | It holds the commit (such as `0.21.1+abcdef0`), which identifies the exact package |
 | The system and glibc | The package was tested on Debian 12 and Ubuntu 22.04 only |
 | The program as text (the `.me` file, not a screenshot) | To reproduce the bug; a smaller program is fixed faster |
 | stderr and the exit code | The most important part is the message's ID, explained in the [error catalog](/docs/errors/catalog/) |
@@ -93,7 +93,7 @@ The output of `meem --check --json program.me`:
 
 ## Known issues
 
-Meem Editor 0.6.0 has Meem 0.18.1 built in, so it does not support 0.21 yet: programs written for 0.21 do not run in it. Use the 0.21.0 compiler from the [download](/download/) page with the [VS Code extension](/vscode/) or any text editor.
+Meem Editor 0.6.0 has Meem 0.18.1 built in, so it does not support 0.21 yet: programs written for 0.21 do not run in it. Use the 0.21.1 compiler from the [download](/download/) page with the [VS Code extension](/vscode/) or any text editor.
 
 ## What is already known (no report needed)
 
@@ -106,7 +106,6 @@ Meem Editor 0.6.0 has Meem 0.18.1 built in, so it does not support 0.21 yet: pro
 | No JSON, networking or running commands in the library | Not before 1.0, and `extern` to C is available |
 | The ownership check refuses some correct programs | It looks at one function at a time. Write `copy`, or split the statement in two |
 | Mistakes inside `danger` in a built file | A use after free or a double free through a pointer is undefined behaviour there. A direct run and `meem build --debug` catch both |
-| A file opened with `fs.open_read` and the like | Keeps 32 bytes until the program ends |
 | The detector is slower | A direct run is slower than `--release`, and memory freed in its mode is not returned to the system |
 | A very deep call chain | A compile error «the program is deeper than the compiler supports», not a crash; a documented limit that stays |
 | No CPU or memory limit in the compiler | A program runs with the user's full permissions ([what a program can do on your machine](/docs/language/security/)); the options `--no-system`, `--no-ffi` and `--no-unsafe` restrict it |

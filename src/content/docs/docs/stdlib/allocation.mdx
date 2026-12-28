@@ -22,7 +22,7 @@ Since 0.21 you do not free lists, maps and strings: each is freed when its owner
 | `sub` or `trim` passed to `len`, `==`, `<`, `contains`, `find`, `starts_with` or a loop | nothing | — |
 | `n = sub(s, 0, 3)` | a copy of the part, because it has a name | when `n` ends |
 
-`--debug-mem` prints whatever was not freed at the end of the program, with its line. In a program without `danger` it has nothing to print, except the 32 bytes of each opened file.
+`--debug-mem` prints whatever was not freed at the end of the program, with its line. In a program without `danger` it has nothing to print, except a file you never closed.
 
 ## Notes on performance
 

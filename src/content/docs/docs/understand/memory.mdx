@@ -73,7 +73,7 @@ In a file built without the detector, those three programs have **undefined beha
 ## What is not guaranteed
 
 - **What is inside `danger`,** and what C does with memory it receives. A mistake there can break what is outside.
-- **Files:** a file opened with `fs.open_read` and the like keeps 32 bytes until the program ends.
+- **Files:** a file is closed when you close it. One you never close is reported by `--debug-mem`.
 - **Runtime errors do not run `closure`.** The program ends at once: the system takes the memory back, but a temporary file stays on disk. An error you return with `return error.name` does run it.
 - **Threads:** the language has none, and threads started through C are not covered.
 

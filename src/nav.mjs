@@ -18,7 +18,7 @@ export const sections = [
       { label: 'Level 3: Systems', items: ['learn/allocators', 'learn/unsafe', 'learn/build'] },
       {
         label: 'Small projects',
-        items: ['learn/projects', 'learn/projects/words', 'learn/projects/sales', 'learn/projects/algorithms', 'learn/projects/tictactoe', 'learn/projects/linecount'],
+        items: ['learn/projects', 'learn/projects/words', 'learn/projects/sales', 'learn/projects/algorithms', 'learn/projects/tictactoe', 'learn/projects/linecount', 'learn/projects/apps'],
       },
       'learn/next',
     ],

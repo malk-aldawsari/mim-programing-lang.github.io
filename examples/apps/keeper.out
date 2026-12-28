@@ -1,0 +1,46 @@
+Each turn, say where the lamp shines:
+  4      row 4            1 oil
+  w 4    rows 3, 4 and 5  3 oil
+  Enter  nowhere          0 oil
+A ship in the light steers clear of rocks (^) and toward the harbour, the gap on the left.
+A ship in the dark goes where the current takes it, one row every other turn. Small letters are where a ship was last seen.
+q leaves the lighthouse.
+
+Night 1   oil 36   ships still out 3
+      ''''',,,,,'''''-----,,,,,,  the current: ' up  , down  - still
+ 1 #  ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 2 #  ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 3 #  ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 4    ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 5    ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 6    ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 7 #  ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 8 #  ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 9 #  ░░░░░░░░░░░░░░░░░░░░░░░░░░
+A horn from the north: the Alba is coming in.
+lamp> 
+Night 1   oil 33   ships still out 3
+      ''''',,,,,'''''-----,,,,,,  the current: ' up  , down  - still
+ 1 #  ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 2 #  ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 3 #= ······^···················
+ 4  = ···················^····A·
+ 5  = ···^······················
+ 6    ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 7 #  ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 8 #  ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 9 #  ░░░░░░░░░░░░░░░░░░░░░░░░░░
+lamp> 
+Night 1   oil 32   ships still out 3
+      ''''',,,,,'''''-----,,,,,,  the current: ' up  , down  - still
+ 1 #  ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 2 #  ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 3 #  ······^···················
+ 4  = ···················^···A··
+ 5    ···^······················
+ 6    ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 7 #  ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 8 #  ░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 9 #  ░░░░░░░░░░░░░░░░░░░░░░░░░░
+lamp> 
+The lamp goes out.

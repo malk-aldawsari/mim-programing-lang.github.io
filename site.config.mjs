@@ -13,7 +13,7 @@ export const site = {
 };
 
 // الإصدار التجريبي الذي تدعو إليه صفحة /beta/: مصدر نص الزر «جرّب … معنا» في التذييل وصفحة الدعم.
-export const betaVersion = '0.21.0';
+export const betaVersion = '0.21.1';
 export const betaLabel = `Try ${betaVersion} with us`;
 export const betaLabelEn = betaLabel;
 

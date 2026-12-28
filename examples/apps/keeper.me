@@ -1,0 +1,369 @@
+// keeper: you keep a lighthouse. Ships come in from the right through fog, and you have one lamp and little oil.
+// No 'danger' in it.
+//
+//   meem run keeper.me                  play three nights
+//   meem run keeper.me -- --seed 7      the same sea every time
+//   meem run keeper.me -- --plain       no colours
+//
+// A ship in the light sees: it steers around rocks and toward the harbour. A ship in the dark is carried by the current.
+// You only know what the lamp has shown you, and the fog closes over it again.
+import os
+import random
+import math
+
+const width = 26
+const height = 9
+const harbour_top = 3           // the harbour's mouth: rows 3 to 5 of the left edge
+const harbour_bottom = 5
+const memory = 6                // turns until the fog hides a place again
+
+enum lamp:
+    dark
+    narrow(row i64)
+    wide(row i64)
+
+enum fate:
+    sailing
+    home
+    wrecked
+
+struct ship:
+    name str
+    row i64
+    column i64
+    state fate = fate.sailing
+
+struct sighting:
+    row i64
+    column i64
+    name str
+    turn i64
+
+struct night:
+    number i64
+    oil i64
+    turn i64 = 0
+    rocks list[list[bool]] = []
+    current list[i64] = []          // for each column: -1 up, 0 still, 1 down
+    seen list[list[i64]] = []       // for each place: the turn it was last lit, or -1
+    waiting list[str] = []          // ships still beyond the horizon
+    ships list[ship] = []
+    sightings list[sighting] = []
+    light lamp = lamp.dark
+    news list[str] = []
+
+struct score:
+    saved i64 = 0
+    lost i64 = 0
+    oil i64 = 0
+
+const names = ["Alba", "Bream", "Corvo", "Dunlin", "Egret", "Fulmar", "Gannet", "Heron", "Ibis", "Jaeger", "Kelp", "Lapwing"]
+
+// ------------------------------------------------------------------ making a night
+
+func filled[T](rows i64, columns i64, value T) list[list[T]]:
+    grid list[list[T]] = []
+    loop _row in range(rows):
+        line list[T] = []
+        loop _column in range(columns):
+            append(line, copy(value))
+        append(grid, line)
+    return grid
+
+func make_night(number i64) night:
+    n = night(number, 30 + number * 6)
+    n.rocks = filled(height, width, false)
+    n.seen = filled(height, width, -1)
+    // the current changes in bands of columns
+    flow = 0
+    loop column in range(width):
+        if column % 5 == 0:
+            flow = random.randint(-1, 1)
+        append(n.current, flow)
+    placed = 0
+    loop placed < 6 + number * 3:
+        row = random.randint(0, height - 1)
+        column = random.randint(3, width - 5)
+        if !n.rocks[row][column]:
+            n.rocks[row][column] = true
+            placed += 1
+    first = (number - 1) * 4
+    loop index in range(2 + number):
+        append(n.waiting, names[(first + index) % len(names)])
+    return n
+
+// ------------------------------------------------------------------ the light
+
+func is_lit(light lamp, row i64) bool:
+    match light:
+        case lamp.dark:
+            return false
+        case lamp.narrow(at):
+            return row == at
+        case lamp.wide(at):
+            return math.abs_int(row - at) <= 1
+
+func cost(light lamp) i64:
+    match light:
+        case lamp.dark:
+            return 0
+        case lamp.narrow(_at):
+            return 1
+        case lamp.wide(_at):
+            return 3
+
+func look(n &night):
+    loop row in range(height):
+        if is_lit(n.light, row):
+            loop column in range(width):
+                n.seen[row][column] = n.turn
+    fresh list[sighting] = []
+    loop old in n.sightings:
+        if n.turn - old.turn < memory and !is_lit(n.light, old.row):
+            append(fresh, copy(old))
+    loop s in n.ships:
+        if s.state == fate.sailing and is_lit(n.light, s.row):
+            append(fresh, sighting(s.row, s.column, s.name, n.turn))
+    n.sightings = fresh
+
+// ------------------------------------------------------------------ the sea
+
+func has_rock(n night, row i64, column i64) bool:
+    return column >= 0 and column < width and n.rocks[row][column]
+
+func toward_harbour(row i64) i64:
+    if row < harbour_top:
+        return 1
+    if row > harbour_bottom:
+        return -1
+    return 0
+
+// Where a ship that sees goes: toward the harbour if that way is clear, else straight on, else whichever side is free
+func steer(n night, s ship) i64:
+    wish = toward_harbour(s.row)
+    loop turn_by in [wish, 0, -1, 1]:
+        row = s.row + turn_by
+        if row >= 0 and row < height and !has_rock(n, row, s.column - 1):
+            return row
+    return s.row
+
+// The current is slow: it moves a ship on every other turn
+func drift(n night, s ship) i64:
+    if n.turn % 2 == 0:
+        return s.row
+    return math.max_int(0, math.min_int(height - 1, s.row + n.current[s.column]))
+
+func sail(n &night, index i64):
+    s = copy(n.ships[index])
+    row = drift(n, s)
+    if is_lit(n.light, s.row):
+        row = steer(n, s)
+    s.row = row
+    s.column -= 1
+    if has_rock(n, s.row, s.column):
+        s.state = fate.wrecked
+        append(n.news, "The " + s.name + " struck a rock.")
+        n.seen[s.row][s.column] = n.turn
+    elif s.column < 0:
+        if s.row >= harbour_top and s.row <= harbour_bottom:
+            s.state = fate.home
+            append(n.news, "The " + s.name + " is home.")
+        else:
+            s.state = fate.wrecked
+            append(n.news, "The " + s.name + " ran ashore outside the harbour.")
+    n.ships[index] = s
+
+func arrive(n &night):
+    if len(n.waiting) == 0 or n.turn % 5 != 0:
+        return
+    name = n.waiting[0]
+    remove(n.waiting, 0)
+    row = random.randint(1, height - 2)
+    append(n.ships, ship(name, row, width - 1))
+    append(n.news, "A horn from the " + side(row) + ": the " + name + " is coming in.")
+
+func side(row i64) str:
+    if row < height / 3:
+        return "north"
+    if row >= height - height / 3:
+        return "south"
+    return "middle"
+
+func count_ships(n night, state fate) i64:
+    total = 0
+    loop s in n.ships:
+        if s.state == state:
+            total += 1
+    return total
+
+func over(n night) bool:
+    return len(n.waiting) == 0 and count_ships(n, fate.sailing) == 0
+
+func pass_turn(n &night, light lamp):
+    n.news = []
+    n.light = light
+    n.oil -= cost(light)
+    look(&n)                            // what the light finds before anything moves
+    loop index in range(len(n.ships)):
+        if n.ships[index].state == fate.sailing:
+            sail(&n, index)
+    n.turn += 1
+    arrive(&n)
+    look(&n)
+
+// ------------------------------------------------------------------ drawing
+
+struct screen:
+    colours bool = true
+
+func paint(s screen, code str, text str) str:
+    if !s.colours:
+        return text
+    return "\x1b[" + code + "m" + text + "\x1b[0m"
+
+func sighting_at(n night, row i64, column i64) sighting?:
+    loop found in n.sightings:
+        if found.row == row and found.column == column:
+            return copy(found)
+    return nil
+
+func draw_place(s screen, n night, row i64, column i64) str:
+    lit = is_lit(n.light, row)
+    found = sighting_at(n, row, column)
+    if found != nil:
+        letter = str(found.name[0])
+        if lit:
+            return paint(s, "1;97", letter)
+        return paint(s, "90", lower(letter))        // where it was, not where it is
+    last = n.seen[row][column]
+    if last >= 0 and n.turn - last < memory:
+        if n.rocks[row][column]:
+            return paint(s, "33", "^")
+        if lit:
+            return paint(s, "93", "·")
+        return paint(s, "34", "·")
+    return paint(s, "90", "░")
+
+func draw(s screen, n night):
+    print("")
+    left = count_ships(n, fate.sailing) + len(n.waiting)
+    print("Night ", n.number, "   oil ", n.oil, "   ships still out ", left)
+    flow = "      "
+    loop column in range(width):
+        match n.current[column]:
+            case -1:
+                flow += "'"
+            case 1:
+                flow += ","
+            case _:
+                flow += "-"
+    print(paint(s, "34", flow), "  the current: ' up  , down  - still")
+    loop row in range(height):
+        edge = "#"
+        if row >= harbour_top and row <= harbour_bottom:
+            edge = " "
+        beam = " "
+        if is_lit(n.light, row):
+            beam = "="
+        line = " " + str(row + 1) + " " + edge + paint(s, "93", beam) + " "
+        loop column in range(width):
+            line += draw_place(s, n, row, column)
+        print(line)
+    loop item in n.news:
+        print(item)
+
+// ------------------------------------------------------------------ what the player says
+
+errors:
+    NotUnderstood
+
+func read_order(line str, oil i64) (lamp, error?):
+    word = trim(lower(line))
+    if word == "" or word == "0":
+        return lamp.dark, nil
+    is_wide = starts_with(word, "w")
+    if is_wide:
+        word = trim(sub(word, 1))
+    row, bad = parse(word, i64)
+    if bad != nil or row < 1 or row > height:
+        return error.NotUnderstood with "a row from 1 to " + str(height) + ", w and a row for a wide beam, or nothing to stay dark"
+    light = lamp.narrow(row - 1)
+    if is_wide:
+        light = lamp.wide(row - 1)
+    if cost(light) > oil:
+        return error.NotUnderstood with "not enough oil for that"
+    return light, nil
+
+const rules = [
+    "Each turn, say where the lamp shines:",
+    "  4      row 4            1 oil",
+    "  w 4    rows 3, 4 and 5  3 oil",
+    "  Enter  nowhere          0 oil",
+    "A ship in the light steers clear of rocks (^) and toward the harbour, the gap on the left.",
+    "A ship in the dark goes where the current takes it, one row every other turn. Small letters are where a ship was last seen.",
+    "q leaves the lighthouse.",
+]
+
+// Plays one night. false when the player left.
+func play_night(s screen, n &night, total &score) bool:
+    draw(s, n)
+    loop !over(n):
+        line = read_line("lamp> ")
+        if line == nil:
+            return false
+        if trim(line) == "q":
+            return false
+        light, err = read_order(line, n.oil)
+        if err != nil:
+            print("? ", err)
+            skip
+        pass_turn(&n, light)
+        draw(s, n)
+    saved = count_ships(n, fate.home)
+    total.saved += saved
+    total.lost += len(n.ships) - saved
+    total.oil += n.oil
+    print("")
+    print("Dawn after night ", n.number, ": ", saved, " of ", len(n.ships), " ships came home, with ", n.oil, " oil left.")
+    return true
+
+func judge(total score) str:
+    if total.lost == 0:
+        return "Not one ship was lost. They will name the light after you."
+    if total.saved > total.lost * 2:
+        return "A good keeper. The captains leave a bottle at your door."
+    if total.saved >= total.lost:
+        return "Half the harbour thanks you."
+    return "The sea was darker than your lamp."
+
+func main():
+    s = screen()
+    words = os.args()
+    at = 0
+    loop at < len(words):
+        if words[at] == "--plain":
+            s.colours = false
+        elif words[at] == "--seed" and at + 1 < len(words):
+            seed, bad = parse(words[at + 1], i64)
+            if bad != nil:
+                print("--seed takes a number")
+                os.exit(1)
+            random.seed(seed)
+            at += 1
+        else:
+            print("usage: keeper [--seed n] [--plain]")
+            os.exit(1)
+        at += 1
+    loop line in rules:
+        print(line)
+    total = score()
+    loop number in range(1, 4):
+        n = make_night(number)
+        arrive(&n)
+        if !play_night(s, &n, &total):
+            print("")
+            print("The lamp goes out.")
+            return
+    print("")
+    print("Three nights: ", total.saved, " ships home, ", total.lost, " lost, ", total.oil, " oil saved.")
+    print(judge(total))

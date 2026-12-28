@@ -1,0 +1,563 @@
+// json: reads a JSON file, says exactly where it is wrong, and prints it again: indented, compact, sorted, or one
+// part of it. No 'danger' in it.
+//
+//   meem run json.me -- data.json                       print it indented by two spaces
+//   meem run json.me -- data.json --compact             on one line
+//   meem run json.me -- data.json --indent 4 --sort     four spaces, keys in order
+//   meem run json.me -- data.json --get users[0].name   one part of it
+//   meem run json.me -- data.json --stats               how much of everything it holds
+//   meem run json.me -- -                               read the standard input
+import fs
+import os
+
+errors:
+    BadJson
+    BadPath
+    BadOption
+
+// A JSON value. A number with no fraction and no exponent that fits in 64 bits stays whole.
+enum value:
+    null
+    truth(state bool)
+    whole(number i64)
+    real(number f64)
+    text(content str)
+    items(all list[value])
+    table(fields map[str, value])
+
+// ------------------------------------------------------------------ reading
+
+// The characters of the document and where the reader stands. A list, because indexing a text by character counts from
+// its start every time.
+struct scanner:
+    letters list[char]
+    at i64 = 0
+    line i64 = 1
+    column i64 = 1
+
+const max_depth = 512
+
+func scan(document str) scanner:
+    letters list[char] = []
+    loop letter in document:
+        append(letters, letter)
+    return scanner(letters)
+
+func done(s scanner) bool:
+    return s.at >= len(s.letters)
+
+// The letter under the reader, or '\0' at the end: a zero never appears in a text file.
+func here(s scanner) char:
+    if done(s):
+        return '\0'
+    return s.letters[s.at]
+
+func advance(s &scanner):
+    if here(s) == '\n':
+        s.line += 1
+        s.column = 1
+    else:
+        s.column += 1
+    s.at += 1
+
+func place(s scanner) str:
+    return "line " + str(s.line) + ", column " + str(s.column) + ": "
+
+// What the reader sees, for a message
+func seen(s scanner) str:
+    if done(s):
+        return "the end of the file"
+    if here(s) == '\n':
+        return "the end of the line"
+    return "'" + str(here(s)) + "'"
+
+func skip_spaces(s &scanner):
+    loop here(s) == ' ' or here(s) == '\n' or here(s) == '\t' or here(s) == '\r':
+        advance(&s)
+
+func expect(s &scanner, wanted char, where str) error?:
+    if here(s) != wanted:
+        return error.BadJson with place(s) + "expected '" + str(wanted) + "' " + where + ", found " + seen(s)
+    advance(&s)
+    return nil
+
+func is_digit(letter char) bool:
+    return letter >= '0' and letter <= '9'
+
+func read_value(s &scanner, depth i64) (value, error?):
+    if depth > max_depth:
+        return error.BadJson with place(s) + "nested deeper than " + str(max_depth) + " levels"
+    skip_spaces(&s)
+    letter = here(s)
+    if letter == '{':
+        found, err = read_table(&s, depth)
+        if err != nil:
+            return err
+        return found, nil
+    if letter == '[':
+        found, err = read_items(&s, depth)
+        if err != nil:
+            return err
+        return found, nil
+    if letter == '"':
+        content, err = read_text(&s)
+        if err != nil:
+            return err
+        return value.text(content), nil
+    if letter == '-' or is_digit(letter):
+        found, err = read_number(&s)
+        if err != nil:
+            return err
+        return found, nil
+    if letter >= 'a' and letter <= 'z':
+        found, err = read_word(&s)
+        if err != nil:
+            return err
+        return found, nil
+    return error.BadJson with place(s) + "expected a value, found " + seen(s)
+
+func read_word(s &scanner) (value, error?):
+    start = place(s)
+    word = ""
+    loop here(s) >= 'a' and here(s) <= 'z':
+        word += str(here(s))
+        advance(&s)
+    match word:
+        case "true":
+            return value.truth(true), nil
+        case "false":
+            return value.truth(false), nil
+        case "null":
+            return value.null, nil
+        case _:
+            return error.BadJson with start + "'" + word + "' is not a value (true, false, null, a number, a text in quotes)"
+
+func read_digits(s &scanner, digits &str) i64:
+    before = len(digits)
+    loop is_digit(here(s)):
+        digits += str(here(s))
+        advance(&s)
+    return len(digits) - before
+
+func read_number(s &scanner) (value, error?):
+    start = place(s)
+    digits = ""
+    fraction = false
+    if here(s) == '-':
+        digits = "-"
+        advance(&s)
+    leading_zero = here(s) == '0'
+    length = read_digits(&s, &digits)
+    if length == 0:
+        return error.BadJson with place(s) + "expected a digit after '-', found " + seen(s)
+    if leading_zero and length > 1:
+        return error.BadJson with start + "a number does not start with an extra zero"
+    if here(s) == '.':
+        fraction = true
+        digits += "."
+        advance(&s)
+        if read_digits(&s, &digits) == 0:
+            return error.BadJson with place(s) + "expected a digit after the point, found " + seen(s)
+    if here(s) == 'e' or here(s) == 'E':
+        fraction = true
+        digits += "e"
+        advance(&s)
+        if here(s) == '+' or here(s) == '-':
+            digits += str(here(s))
+            advance(&s)
+        if read_digits(&s, &digits) == 0:
+            return error.BadJson with place(s) + "expected a digit in the exponent, found " + seen(s)
+    if !fraction:
+        number, too_big = parse(digits, i64)
+        if too_big == nil:
+            return value.whole(number), nil
+    number_f, err = parse(digits, f64)
+    if err != nil:
+        return error.BadJson with start + "the number " + digits + " is out of range"
+    return value.real(number_f), nil
+
+// Meem has no function from a code point to its character, so the characters an escape may name are written out here,
+// in blocks: the first code point of each, and its characters in order.
+struct block:
+    first i64
+    letters str
+
+const blocks = [
+    block(0, "\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f"),
+    block(16, "\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f"),
+    block(32, " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"),
+    block(161, "¡¢£¤¥¦§¨©ª«¬"),
+    block(174, "®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ"),
+    block(1569, "ءآأؤإئابةتثجحخدذرزسشصضطظعغ"),
+    block(1601, "فقكلمنهوىي"),
+    block(8211, "–—"),
+    block(8364, "€"),
+]
+
+func letter_of(code i64) char?:
+    loop part in blocks:
+        if code >= part.first and code < part.first + len(part.letters):
+            return part.letters[code - part.first]
+    return nil
+
+func hex_digit(letter char) i64?:
+    if is_digit(letter):
+        return i64(letter) - i64('0')
+    if letter >= 'a' and letter <= 'f':
+        return i64(letter) - i64('a') + 10
+    if letter >= 'A' and letter <= 'F':
+        return i64(letter) - i64('A') + 10
+    return nil
+
+func read_escape(s &scanner) (char, error?):
+    start = place(s)
+    letter = here(s)
+    advance(&s)
+    match letter:
+        case '"' or '\\' or '/':
+            return letter, nil
+        case 'n':
+            return '\n', nil
+        case 't':
+            return '\t', nil
+        case 'r':
+            return '\r', nil
+        case 'b':
+            return '\x08', nil
+        case 'f':
+            return '\x0c', nil
+        case 'u':
+            code = 0
+            loop _place in range(4):
+                digit = hex_digit(here(s))
+                if digit == nil:
+                    return error.BadJson with place(s) + "expected four hexadecimal digits after \\u, found " + seen(s)
+                code = code * 16 + digit
+                advance(&s)
+            found = letter_of(code)
+            if found == nil:
+                return error.BadJson with start + "this program does not know the character of the code point " + str(code)
+            return found, nil
+        case _:
+            return error.BadJson with start + "'\\" + str(letter) + "' is not an escape"
+
+func read_text(s &scanner) (str, error?):
+    start = place(s)
+    advance(&s)
+    content = ""
+    loop here(s) != '"':
+        if done(s) or here(s) == '\n':
+            return error.BadJson with start + "this text is not closed"
+        if here(s) < ' ':
+            return error.BadJson with place(s) + "a control character is written as an escape inside a text"
+        if here(s) == '\\':
+            advance(&s)
+            letter, err = read_escape(&s)
+            if err != nil:
+                return err
+            content += str(letter)
+        else:
+            content += str(here(s))
+            advance(&s)
+    advance(&s)
+    return content, nil
+
+func read_items(s &scanner, depth i64) (value, error?):
+    all list[value] = []
+    advance(&s)
+    skip_spaces(&s)
+    if here(s) == ']':
+        advance(&s)
+        return value.items(all), nil
+    loop:
+        item, err = read_value(&s, depth + 1)
+        if err != nil:
+            return err
+        append(all, item)
+        skip_spaces(&s)
+        if here(s) != ',':
+            stop
+        advance(&s)
+    err = expect(&s, ']', "or ',' after an item")
+    if err != nil:
+        return err
+    return value.items(all), nil
+
+func read_table(s &scanner, depth i64) (value, error?):
+    fields map[str, value] = {}
+    advance(&s)
+    skip_spaces(&s)
+    if here(s) == '}':
+        advance(&s)
+        return value.table(fields), nil
+    loop:
+        skip_spaces(&s)
+        start = place(s)
+        if here(s) != '"':
+            return error.BadJson with start + "expected a key in quotes, found " + seen(s)
+        key, err = read_text(&s)
+        if err != nil:
+            return err
+        if contains(fields, key):
+            return error.BadJson with start + "the key \"" + key + "\" is written twice"
+        skip_spaces(&s)
+        err = expect(&s, ':', "after the key")
+        if err != nil:
+            return err
+        item, bad = read_value(&s, depth + 1)
+        if bad != nil:
+            return bad
+        fields[key] = item
+        skip_spaces(&s)
+        if here(s) != ',':
+            stop
+        advance(&s)
+    err = expect(&s, '}', "or ',' after a value")
+    if err != nil:
+        return err
+    return value.table(fields), nil
+
+func read_json(document str) (value, error?):
+    s = scan(document)
+    result, err = read_value(&s, 1)
+    if err != nil:
+        return err
+    skip_spaces(&s)
+    if !done(s):
+        return error.BadJson with place(s) + "expected the end of the file, found " + seen(s)
+    return result, nil
+
+// ------------------------------------------------------------------ printing
+
+// indent -1 prints on one line
+struct style:
+    indent i64 = 2
+    sorted bool = false
+
+const hex_letters = "0123456789abcdef"
+
+func quoted(content str) str:
+    out = "\""
+    loop letter in content:
+        match letter:
+            case '"':
+                out += "\\\""
+            case '\\':
+                out += "\\\\"
+            case '\n':
+                out += "\\n"
+            case '\t':
+                out += "\\t"
+            case '\r':
+                out += "\\r"
+            case _:
+                code = i64(letter)
+                if code < 32:
+                    out += "\\u00" + str(hex_letters[code / 16]) + str(hex_letters[code % 16])
+                else:
+                    out += str(letter)
+    return out + "\""
+
+func new_line(how style, depth i64) str:
+    if how.indent < 0:
+        return ""
+    out = "\n"
+    loop _space in range(how.indent * depth):
+        out += " "
+    return out
+
+func show(v value, how style, depth i64) str:
+    match v:
+        case value.null:
+            return "null"
+        case value.truth(state):
+            return str(state)
+        case value.whole(number):
+            return str(number)
+        case value.real(number):
+            return str(number)
+        case value.text(content):
+            return quoted(content)
+        case value.items(all):
+            if len(all) == 0:
+                return "[]"
+            parts list[str] = []
+            loop item in all:
+                append(parts, new_line(how, depth + 1) + show(item, how, depth + 1))
+            return "[" + join(parts, ",") + new_line(how, depth) + "]"
+        case value.table(fields):
+            if len(fields) == 0:
+                return "{}"
+            names = keys(fields)
+            if how.sorted:
+                sort(names)
+            colon = ": "
+            if how.indent < 0:
+                colon = ":"
+            parts list[str] = []
+            loop name in names:
+                append(parts, new_line(how, depth + 1) + quoted(name) + colon + show(fields[name], how, depth + 1))
+            return "{" + join(parts, ",") + new_line(how, depth) + "}"
+
+// ------------------------------------------------------------------ one part of a document
+
+func kind(v value) str:
+    match v:
+        case value.null:
+            return "null"
+        case value.truth(_state):
+            return "a boolean"
+        case value.whole(_number):
+            return "a number"
+        case value.real(_number):
+            return "a number"
+        case value.text(_content):
+            return "a text"
+        case value.items(_all):
+            return "a list"
+        case value.table(_fields):
+            return "an object"
+
+// 'users[0].name' into its steps: users, 0, name
+func steps_of(route str) list[str]:
+    return split(replace(replace(route, "]", ""), "[", "."), ".")
+
+func find_part(v value, steps list[str], from_step i64) (value, error?):
+    if from_step == len(steps):
+        return copy(v), nil
+    step = steps[from_step]
+    if step == "":
+        found, err = find_part(v, steps, from_step + 1)
+        if err != nil:
+            return err
+        return found, nil
+    match v:
+        case value.items(all):
+            at, err = parse(step, i64)
+            if err != nil:
+                return error.BadPath with "'" + step + "' is not an index, and this is a list"
+            if at < 0 or at >= len(all):
+                return error.BadPath with "the index " + step + " is outside a list of " + str(len(all))
+            found, err = find_part(all[at], steps, from_step + 1)
+            if err != nil:
+                return err
+            return found, nil
+        case value.table(fields):
+            if !contains(fields, step):
+                return error.BadPath with "no key '" + step + "'; the keys are: " + join(keys(fields), ", ")
+            found, err = find_part(fields[step], steps, from_step + 1)
+            if err != nil:
+                return err
+            return found, nil
+        case _:
+            return error.BadPath with "'" + step + "' is asked of " + kind(v)
+
+// ------------------------------------------------------------------ counting
+
+func count(v value, totals &map[str, i64], depth i64) i64:
+    name = kind(v)
+    if contains(totals, name):
+        totals[name] += 1
+    else:
+        totals[name] = 1
+    deepest = depth
+    match v:
+        case value.items(all):
+            loop item in all:
+                below = count(item, &totals, depth + 1)
+                if below > deepest:
+                    deepest = below
+        case value.table(fields):
+            loop name_of_field in fields:
+                below = count(fields[name_of_field], &totals, depth + 1)
+                if below > deepest:
+                    deepest = below
+        case _:
+            deepest = depth
+    return deepest
+
+func print_stats(v value):
+    totals map[str, i64] = {}
+    depth = count(v, &totals, 1)
+    names = keys(totals)
+    sort(names)
+    loop name in names:
+        print(name, ": ", totals[name])
+    print("depth: ", depth)
+
+// ------------------------------------------------------------------ the command line
+
+struct options:
+    file str = ""
+    route str = ""
+    stats bool = false
+    how style = style()
+
+func read_options(words list[str]) (options, error?):
+    out = options()
+    at = 0
+    loop at < len(words):
+        word = words[at]
+        at += 1
+        match word:
+            case "--compact":
+                out.how.indent = -1
+            case "--sort":
+                out.how.sorted = true
+            case "--stats":
+                out.stats = true
+            case "--indent" or "--get":
+                if at == len(words):
+                    return error.BadOption with word + " needs a value after it"
+                if word == "--get":
+                    out.route = words[at]
+                else:
+                    width, err = parse(words[at], i64)
+                    if err != nil or width < 0 or width > 16:
+                        return error.BadOption with "--indent takes a number from 0 to 16, not '" + words[at] + "'"
+                    out.how.indent = width
+                at += 1
+            case _:
+                if starts_with(word, "--") or out.file != "":
+                    return error.BadOption with "'" + word + "' is not understood"
+                out.file = word
+    if out.file == "":
+        return error.BadOption with "usage: json file.json [--indent n | --compact] [--sort] [--get path] [--stats]"
+    return out, nil
+
+func read_input() str:
+    lines list[str] = []
+    loop:
+        line = read_line()
+        if line == nil:
+            return join(lines, "\n")
+        append(lines, line)
+
+func work(chosen options) error?:
+    document = ""
+    if chosen.file == "-":
+        document = read_input()
+    else:
+        content, err = fs.read_file(chosen.file)
+        if err != nil:
+            return err
+        document = content
+    whole, bad = read_json(document)
+    if bad != nil:
+        return bad
+    part, missing = find_part(whole, steps_of(chosen.route), 0)
+    if missing != nil:
+        return missing
+    if chosen.stats:
+        print_stats(part)
+    else:
+        print(show(part, chosen.how, 0))
+    return nil
+
+func main():
+    chosen, err = read_options(os.args())
+    if err == nil:
+        err = work(chosen)
+    if err != nil:
+        _ = fs.write_line(fs.stderr(), "json: ", err)
+        os.exit(1)
