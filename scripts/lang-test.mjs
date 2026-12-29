@@ -135,17 +135,17 @@ await ctx.close();
   await c.close();
 }
 
-// 5) The download page: the compiler 0.21.1 and both editor 0.6.0 files are linked, and nothing is left disabled.
+// 5) The download page: the compiler 0.21.2 and both editor 0.6.0 files are linked, and nothing is left disabled.
 {
   const c = await ctxFor({ locale: 'en-US' });
   const pg = await c.newPage();
   await pg.goto(base + '/download/', { waitUntil: 'load' });
   const r = await pg.evaluate(() => ({
-    compiler: [...document.querySelectorAll('a[href]')].filter((a) => /meem-0\.21\.1-linux-x86_64\.tar\.xz$/.test(a.getAttribute('href'))).length,
+    compiler: [...document.querySelectorAll('a[href]')].filter((a) => /meem-0\.21\.2-linux-x86_64\.tar\.xz$/.test(a.getAttribute('href'))).length,
     editorLinks: [...document.querySelectorAll('a[href]')].filter((a) => /meem-editor_0\.6\.0/.test(a.getAttribute('href'))).length,
     editorShown: document.querySelectorAll('.dl-disabled[aria-disabled="true"]').length,
   }));
-  check('Download: compiler 0.21.1 and editor 0.6.0 (deb, AppImage) linked, none disabled', r.compiler >= 1 && r.editorLinks >= 2 && r.editorShown === 0, JSON.stringify(r));
+  check('Download: compiler 0.21.2 and editor 0.6.0 (deb, AppImage) linked, none disabled', r.compiler >= 1 && r.editorLinks >= 2 && r.editorShown === 0, JSON.stringify(r));
   await c.close();
 }
 

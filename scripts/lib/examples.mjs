@@ -143,7 +143,7 @@ export async function runExamples({ record = false, guard = guardFlags(), langua
         } catch {}
         if (b.status !== 0 || !info) problems.push(`meem build فشل (رمز ${b.status}):\n${indent(b.stdout + b.stderr)}`);
         else {
-          const run = await runProgram(exe, argv, { input: stdin, timeout: 60_000, env: {}, cwd: dir });
+          const run = await runProgram(exe, argv, { input: stdin, timeout: 60_000, env, cwd: dir });
           if (run.status !== want.exit) problems.push(`الملف المبني خرج بالرمز ${run.status}، والمسجَّل ${want.exit}`);
           if (run.stdout !== want.stdout) problems.push(diff('مخرج الملف المبني', want.stdout, run.stdout ?? ''));
           if (run.stderr !== want.stderr) problems.push(diff('مخرج خطأ الملف المبني', want.stderr, run.stderr ?? ''));

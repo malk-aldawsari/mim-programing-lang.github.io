@@ -2,7 +2,7 @@
 
 مولَّد في كل بناء (scripts/prebuild.mjs، والقواعد في scripts/lib/playground.mjs). لا يُحرَّر باليد.
 
-المتاح في الملعب: 337 مثالاً. المستبعد: 0. أمثلة ما بعد 0.21.1: مستبعدة (PUBLIC_PLAYGROUND_INCLUDE_DEV).
+المتاح في الملعب: 337 مثالاً. المستبعد: 0. أمثلة ما بعد 0.21.2: مستبعدة (PUBLIC_PLAYGROUND_INCLUDE_DEV).
 
 ## الأسباب
 

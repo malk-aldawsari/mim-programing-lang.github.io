@@ -13,7 +13,7 @@ rule itself is in [08-memory.md](08-memory.md).
 | changing a list or a map while a loop goes over it | a compile error (`E0594`) |
 | memory that is never given back | none is left at the end; a file you never close is reported by `--debug-mem` |
 | a list or a map copied without being written | none: a copy is the word `copy` |
-| an index out of bounds, an overflow, a division by zero | a runtime error with its line (exit code 3), in every mode except `--fast`, which removes the bounds check and lets numbers wrap |
+| an index out of bounds, an overflow, a division by zero | a runtime error with its line (exit code 3), in every mode; with `--fast` only the overflow is not an error: numbers wrap |
 
 A compile error may refuse a program that is correct: the check looks at one function at a time and keeps to what it can see. Then
 write `copy`, or split the statement in two.

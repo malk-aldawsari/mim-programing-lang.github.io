@@ -29,6 +29,8 @@ Take the copy, and it runs:
 
 If `a` is not used again, `b = a` needs no copy: the list moves to `b`.
 
+Writing to the name of a loop, as in `w += "!"` inside `loop w in q:`, changes a copy for that round. The list `q` stays as it was.
+
 ## What is covered
 
 Outside `danger`, these are compile errors:
@@ -41,7 +43,7 @@ Outside `danger`, these are compile errors:
 | Changing a list while a loop goes over it | [E0594](/docs/errors/catalog/#E0594) |
 | A pointer, a slice or an allocator outside `danger` | [E0604](/docs/errors/catalog/#E0604) |
 
-An index out of bounds, an integer overflow and a division by zero stop the program with an error that names the line. The option `--fast` removes the bounds check and lets numbers wrap.
+An index out of bounds, an integer overflow and a division by zero stop the program with an error that names the line. With the option `--fast`, only the overflow is not an error: numbers wrap. The bounds check stays in every mode (since 0.21.2).
 
 The check looks at one function at a time, so it refuses some correct programs too. Then write `copy`, or split the statement in two.
 
@@ -51,7 +53,7 @@ The check looks at one function at a time, so it refuses some correct programs t
 - **C:** Meem does not check what a C function does with the memory it receives.
 - **Threads:** the language has none. Threads started through C are not covered.
 - **Memory that runs out** ends the program with an error, and so does recursion that never stops.
-- **Bugs in the compiler:** it is tested, not proven.
+- **Bugs in the compiler:** it is tested, not proven. Versions 0.21.0 and 0.21.1 had holes in this check, closed in [0.21.2](/docs/changelog/): use the newest version.
 
 The full list is in [what Meem guarantees about memory](/docs/memory/guarantees/).
 

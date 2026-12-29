@@ -1,14 +1,22 @@
 ---
 title: "Changelog"
-description: "What changed in the Meem compiler from 0.10.0 to 0.21.1, release by release: what breaks, what is added and what is fixed."
-keywords: ["changelog", "new", "changes", "release", "0.21.1", "0.21.0", "0.21", "0.20.3", "0.20.2", "0.20.1", "0.20", "upgrade"]
+description: "What changed in the Meem compiler from 0.10.0 to 0.21.2, release by release: what breaks, what is added and what is fixed."
+keywords: ["changelog", "new", "changes", "release", "0.21.2", "0.21.1", "0.21.0", "0.21", "0.20.3", "0.20.2", "0.20.1", "0.20", "upgrade"]
 ---
 
-Source: `CHANGELOG.md` in the compiler repository (tag `v0.21.1`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+Source: `CHANGELOG.md` in the compiler repository (tag `v0.21.2`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+
+## 0.21.2 (2026-12-28)
+
+A safety release: **if you use 0.21.0 or 0.21.1, please update.** Two holes let a program touch memory it no longer owned, with no `danger` in it. The syntax does not change.
+
+- **Fixed:** writing to the name of a loop or of a `match` binding damaged the original. In `loop w in q:`, the line `w += "!"` freed the string still held by `q`; a built file could crash or print damaged text. Such a name now takes a copy of its own in every round, and the original never changes. A name that is only read is not copied.
+- **Changed:** `--fast` keeps the bounds check. An index out of bounds is the same runtime error in every mode, and `--fast` only lets numbers wrap. In the release's own measurements, a program made of list indexing (n-body) takes 1.52 times as long with `--fast` as it did in 0.21.1, and the other programs measured stayed within 4%. `unchecked` inside `danger` still skips the check at one place.
+- **Fixed:** more cases of the same kind, found by the random program generator. A program that 0.21.1 accepted may be refused now ([E0588](/docs/errors/catalog/#E0588), [E0593](/docs/errors/catalog/#E0593), [E0595](/docs/errors/catalog/#E0595)), with the fix in the message.
 
 ## 0.21.1 (2026-12-28)
 
-The syntax does not change. If you use 0.21.0, please update: the first fix below closes a hole in its memory check.
+The syntax does not change. The first fix below closes a hole in the memory check of 0.21.0.
 
 - **Fixed:** a loop that begins with `q = copy(q)` and gives `q` away further down was accepted, and the next round read a value that was gone, so the program could crash with no `danger` in it. It is now compile error [E0593](/docs/errors/catalog/#E0593).
 - **Fixed:** a closed file leaves nothing in memory. Every opened file used to keep 32 bytes until the program ended. Using a file after closing it is still a runtime error.

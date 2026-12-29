@@ -6,12 +6,12 @@
       "name": "المجمّع meem",
       "platform": "لينكس x86_64",
       "format": "أرشيف",
-      "version": "0.21.1",
-      "build": "0.21.1+ca0a774",
-      "fileName": "meem-0.21.1-linux-x86_64.tar.xz",
-      "bytes": 47473228,
-      "sha256": "47694777e71879df0ef9495e7882c36c011245a4804fe6122413b7c1236e34cc",
-      "url": "https://github.com/Malk-Aldawsari/meem-compiler/releases/download/v0.21.1/meem-0.21.1-linux-x86_64.tar.xz",
+      "version": "0.21.2",
+      "build": "0.21.2+c60ad6a",
+      "fileName": "meem-0.21.2-linux-x86_64.tar.xz",
+      "bytes": 47470284,
+      "sha256": "12796b163f89fb0b6bcb10307f1f1381d0c2b54ed0ce52e3d45f6f9cf49ce01e",
+      "url": "https://github.com/Malk-Aldawsari/meem-compiler/releases/download/v0.21.2/meem-0.21.2-linux-x86_64.tar.xz",
       "requires": [
         "لينكس x86_64",
         "مكتبة glibc بإصدار 2.35 أو أحدث (مقيس على ملفات الحزمة)"

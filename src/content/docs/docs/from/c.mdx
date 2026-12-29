@@ -33,7 +33,7 @@ Like C, Meem compiles to machine code (through LLVM), with no garbage collector.
 
 <Example file="guide/overflow.me" title="Overflow is an error, not undefined behaviour" />
 
-## What will surprise you (from writing real programs with 0.9.1, reviewed on 0.21.1)
+## What will surprise you (from writing real programs with 0.9.1, reviewed on 0.21.2)
 
 - **One owner for every list and map** (since 0.21): `b = a` does not copy, and a program that changes the list through one name while the other is in use does not compile. Write `copy(a)` ([memory safety](/memory-safety/)).
 - **Two modes, as in Zig, for what is inside `danger`:** `meem run program.me` runs the program with a memory detector that catches a use after free and a double free through pointers, naming both lines, while `meem build` builds without it, and there such a mistake is undefined behaviour, as in C. Build with `--debug` to keep the detector.

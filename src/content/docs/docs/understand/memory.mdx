@@ -46,7 +46,7 @@ An index out of bounds, an integer overflow and a division by zero are runtime e
 
 <Example file="guide/overflow.me" title="Overflowing i64" />
 
-`--fast` removes the bounds check and lets numbers wrap.
+With `--fast`, numbers wrap instead of stopping the program. The bounds check stays (since 0.21.2).
 
 ## Inside `danger`
 

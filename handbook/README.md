@@ -1,6 +1,6 @@
 # The Meem reference handbook
 
-**The single source of truth for the language.** It describes **0.21.1** (the tag `v0.21.1`): every list and map has one owner and is
+**The single source of truth for the language.** It describes **0.21.2** (the tag `v0.21.2`): every list and map has one owner and is
 freed by itself, and pointers and allocators are written inside `danger` ([../release-0.21.0.md](../release-0.21.0.md),
 [language/08-memory.md](language/08-memory.md)). The syntax is that of 0.20: `func main():` is mandatory and nothing executable lives
 outside the functions, `meem run`, one `loop`, read-only parameters with `&` for the ones that change, no unread variables, `==` and
@@ -35,6 +35,7 @@ What each release brought, with the details in its notes:
 
 | Version | What it brought |
 |---|---|
+| 0.21.2 | A safety release: writing to a loop variable or a `match` binding never touches the original, and `--fast` keeps the bounds check ([notes](../release-0.21.2.md)) |
 | 0.21.1 | Three complete example programs, and what they found; files leave nothing in memory after closing ([notes](../release-0.21.1.md)) |
 | 0.21.0 | One owner and automatic freeing; pointers and allocators inside `danger` ([notes](../release-0.21.0.md)) |
 | 0.20.3 | Tools contract 4: symbols, `--check --library`, builtin signatures; qualified names in `case` ([notes](../release-0.20.3.md)) |

@@ -33,6 +33,7 @@ follows from the rule:
 | let a function change a value | `fill(&q)`; an item too: `fill(&grid[0])`, `fill(&index[key])` |
 | change a list while going over it | `loop z in copy(q):`, or collect the changes and make them after the loop |
 | return a parameter | `return copy(q)`: the parameter belongs to the caller |
+| change a text that a loop or a `match` gives you | write to its name: `w += "!"`. It is a copy of your own for that round; the list or the value it came from does not change |
 | the last item seen by a loop | keep it in a name of your own; the loop's name ends with the loop |
 
 The errors are `E0588` to `E0603`, each with its fix ([Index of error and warning messages](/docs/errors/catalog/)):
