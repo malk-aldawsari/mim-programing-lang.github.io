@@ -21,7 +21,7 @@ To import a standard module and use its functions.
 ## Explanation
 
 - A **module** is a `.me` file you import into your program. The **standard library** is the set of modules that come with the compiler.
-- Write `import math` at the top of the file, then call its functions like this: `math.sqrt(81.0)`, that is, the module name, a dot, then the function name.
+- Write `import math` at the top of the file, then call its functions like this: `math.sqrt(81.0)`, that is, the module name, a dot, then the function name. The module name is always written (since 0.22.0).
 
 ## Example
 
@@ -29,9 +29,13 @@ To import a standard module and use its functions.
 
 ## Common mistakes
 
-Importing a module that does not exist:
+Leaving out the module's name ([E0634](/docs/errors/catalog/#E0634)):
 
 <HBExample id="language/07-modules.md#2" label="Causes the error" section="Modules" />
+
+Importing a module that does not exist:
+
+<HBExample id="language/07-modules.md#3" label="Causes the error" section="Modules" />
 
 ## Exercise
 

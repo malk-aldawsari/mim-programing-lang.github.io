@@ -32,7 +32,7 @@ func next(a Signal) Signal:
 func main():
     a = Signal.red
     loop step in range(0, 4):
-        print(step, ": ", a, " (", i64(a), ")")
+        print(str(step) + ":", a, "(" + str(i64(a)) + ")")
         a = next(a)
     value, err = Signal(1)
     if err != nil:
@@ -40,7 +40,7 @@ func main():
     value2, err = Signal(9)
     if err != nil:
         value2 = Signal.red
-    print(value, " ", value2)
+    print(value, value2)
 ```
 
 ```output
@@ -60,10 +60,10 @@ enum day:
     two
 
 func main():
-    hours map[day, i64] = {}
+    hours = dynmap[day, i64]()
     loop i in day:
         hours[i] = 8 - i64(i)
-    print(hours, " ", hours[day.one])
+    print(hours, hours[day.one])
 ```
 
 ```output
@@ -89,9 +89,9 @@ func main():
     value, err = state(500)
     if err != nil:
         value = state.done
-    print(hh, " ", i64(hh), " ", size_of(state), " ", value)
+    print(hh, i64(hh), size_of(state), value)
     loop a in dir:
-        print(a, " = ", i64(a))
+        print(a, "=", i64(a))
 ```
 
 ```output
@@ -162,9 +162,9 @@ enum result:
 func show(n result):
     match n:
         case result.passed(q):
-            print("passed:", q)
+            print("passed:" + str(q))
         case result.fail(_, code):
-            print("failed:", code)
+            print("failed:" + str(code))
 
 func main():
     show(result.passed(42))

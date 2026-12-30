@@ -14,7 +14,7 @@ func main():
     b = a
     b.x = 10
     c = point(y = 7, x = 1)
-    print(a, " ", b.x, " ", c, " ", point(5))
+    print(a, b.x, c, point(5))
 ```
 
 ```output

@@ -1,0 +1,84 @@
+---
+title: "Migrating from 0.21 to 0.22 — lists that change, and a settled syntax"
+description: "What changed between Meem 0.21 and 0.22: dynlist and dynmap for what changes, qualified module names, not, spaces in print, and the migrate_0_22.py converter."
+keywords: ["migration","upgrade","0.22","dynlist","dynmap","converter","migrate_0_22"]
+---
+
+import HBExample from '../../../../components/HBExample.astro';
+import VersionBanner from '../../../../components/VersionBanner.astro';
+import HBSource from '../../../../components/HBSource.astro';
+
+<VersionBanner />
+
+<HBSource file="migration/0.21-to-0.22.md" />
+
+0.22.0 changes two things. A list or a map that changes is written so (`dynlist`, `dynmap`), and the others never change. And six points of
+the syntax are settled before it is frozen. Memory is still freed by itself: there is no `free` to add.
+
+The memory rules are in [Memory: lists, owners, and when memory is freed](/docs/memory/reference/), and what they guarantee in [What Meem guarantees about memory, and what it does not](/docs/memory/guarantees/).
+
+## Do this
+
+The converter comes with the source of the compiler, not with the release archive. It needs Python 3.10 or newer and `llvmlite`, and
+the folder must be named `my_compiler`:
+
+```sh
+git clone --depth 1 -b v0.22.0 https://github.com/Malk-Aldawsari/meem-compiler my_compiler
+python3 -m venv .venv
+.venv/bin/pip install "llvmlite>=0.49"
+```
+
+Run it **once** on each file or folder (`src` here), with your work saved in version control:
+
+```sh
+.venv/bin/python my_compiler/scripts/migrate_0_22.py --check src     # shows what it would do
+.venv/bin/python my_compiler/scripts/migrate_0_22.py src             # writes the files
+```
+
+It rewrites what has one answer, and prints the rest with its place and its fix. Do not run it twice on the same file: a `print` it has
+already changed looks like any other.
+
+| It writes | For |
+|---|---|
+| `not x` | `!x` |
+| `path.join(a, b)` | `join(a, b)` from an imported module |
+| `q = dynlist[i64]()`, `dynlist(1, 2)`, `dynmap("a": 1)`, and `dynlist[T]` in fields and `&` parameters | a list or a map that the program changes |
+| `d = copy(f())` | a list that `f` returns and the caller changes |
+| `print(a, b)`, `print("n =", n)`, `print("n=" + str(n))` | `print(a, " ", b)`, `print("n = ", n)`, `print("n=", n)`: the output stays the same |
+
+It says so when it cannot keep the output of a `print` exactly: a list, a struct or an optional value cannot be joined with `+`, so it
+stays an argument of its own and gets a space beside it.
+
+On the 167 programs of the compiler's tests that ran in 0.21.2, the tool alone was enough for 146; in 11 of them a printed list gained a
+space. The other 21 needed a decision, most of them for lists inside lists.
+
+## What breaks, and what to write
+
+| 0.21 | 0.22 | Error |
+|---|---|---|
+| `q list[i64] = []` and then `append(q, 1)` | `q = dynlist[i64]()` | `E0610` |
+| `q = [1, 2]` and then `q[0] = 5` | `q = dynlist(1, 2)` | `E0611` |
+| `func fill(q &list[i64])` | `func fill(q &dynlist[i64])` | `E0610` |
+| `b = a`, and both are read | the same for a `list`; for a `dynlist` write `copy(a)`, or read `b` only | `E0627` |
+| `t.x = 5` where `t` is a tuple | `t = (5, t.y)`: a tuple never changes | `E0609` |
+| `free(s)` where `s` is a text, a `list` or a `map` | remove it | `E0612` |
+| `free(q)` in one branch, then `q` | move the `free` below the use | `E0616` |
+| `sqrt(2)` after `import math` | `math.sqrt(2)`; types, enums and constants too | `E0634` |
+| `!ready` | `not ready`; and `!=` stays | `E0632` |
+| `!a == b` | `(not a) == b`; `not a == b` is `not (a == b)` | |
+| `collections.free_stack(s)` and its sisters | nothing: it is freed with its owner | `E0168` |
+
+## What changes without an error
+
+- **`print` puts a space between its values.** `print("a", 1)` prints `a 1`. The tool rewrites your calls so that the output stays.
+  `fs.write`, `fs.write_line` and `read_line` still join what they are given with nothing between.
+- **`copy` of a list gives a `dynlist`**, and of a map a `dynmap`.
+- **`split`, `keys`, `values` and `fs.read_lines`** return lists that never change. Write `copy(...)` around one to change it.
+- **A name you define may be the name of something in a module you import.** There is no message, since they cannot be confused.
+
+## New
+
+- `x != nil` counts at once: `if x != nil and len(x) > 1:`. And it works on a field: `if t.due != nil:`.
+- `return f(x)` hands on the value and the error of a function that returns the same.
+- `(1, "a")` is a tuple with no names needed: `t[0]`, `a, b = t`, `==`, `<`, and a key of a map.
+- `sorted(q)`, `swap(&q, i, j)`, and `char(code)`, which gives `char?`.

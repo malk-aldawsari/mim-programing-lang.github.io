@@ -6,7 +6,7 @@ keywords: ["allocation", "memory", "performance", "view", "split", "keys", "copy
 
 import AllocationNotes from '../../../../components/AllocationNotes.astro';
 
-Since 0.21 you do not free lists, maps and strings: each is freed when its owner ends. This page says where memory is allocated, which matters when a loop runs millions of times.
+Since 0.21 you do not free lists, maps and strings: each is freed by itself. This page says where memory is allocated, which matters when a loop runs millions of times.
 
 ## What allocates
 
@@ -14,11 +14,12 @@ Since 0.21 you do not free lists, maps and strings: each is freed when its owner
 |---|---|---|
 | `x = "a" + str(z)`, `concat`, `replace`, `upper`, `read_line()`, `read_file` | a new string | when the last name for it ends |
 | Two strings joined and passed straight to `print` or a comparison | a temporary | at the end of the statement |
-| `[z, z]`, `{"k": z}`, `copy(q)` | a new list or map | when its owner ends |
-| `split`, `keys` | a list and its strings | the list with its owner, and the strings with it |
-| `values(d)` | a list with copies of the values | with its owner |
+| `dynlist(z, z)`, `dynmap("k": z)`, `copy(q)` | a new list or map | when its owner ends |
+| `[z, z]`, `{"k": z}` | a new list or map that never changes | when the last name for it ends |
+| `split`, `keys` | a list and its strings | when the last name for the list ends, and the strings with it |
+| `values(d)` | a list of the values | when the last name for it ends |
 | `s += "b"` in a loop | grows by doubling | the old buffer goes back |
-| `b = a` on a list or a map | nothing: the list moves, or `b` is a name for reading | — |
+| `b = a` on a list or a map | nothing: a `dynlist` moves, and a list that never changes is shared | — |
 | `sub` or `trim` passed to `len`, `==`, `<`, `contains`, `find`, `starts_with` or a loop | nothing | — |
 | `n = sub(s, 0, 3)` | a copy of the part, because it has a name | when `n` ends |
 
@@ -26,7 +27,7 @@ Since 0.21 you do not free lists, maps and strings: each is freed when its owner
 
 ## Notes on performance
 
-The measurements here are from 0.9.1 to 0.11.0, and have not been repeated on 0.21.
+The measurements here are from 0.9.1 to 0.11.0, and have not been repeated since.
 
 - **Indexing a string by character, `n[f]`,** goes through the string from its start on every call: 20 thousand indexings took 2.2 s on one string in 0.9.1 (and 1.74 s instead of 2.56 in the 0.11.0 measurement). `loop c in n` goes through it once.
 - **The default static build (musl)** is slower than `--dynamic` (glibc) by 1.2 to 1.6 times in allocation-heavy programs.

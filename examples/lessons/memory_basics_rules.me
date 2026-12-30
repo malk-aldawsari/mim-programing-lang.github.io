@@ -1,16 +1,15 @@
 struct Student:
     name str
-    grades list[i64]
+    grades dynlist[i64]
 
 func main():
-    // Rule 1: a list belongs to one name, and is freed when that name ends
-    grades = [90, 75]
-    // Rule 2: to have two lists, write copy
+    // Rule 1: a list that changes is a dynlist
+    grades = dynlist(90, 75)
+    // Rule 2: to have two of them, write copy
     before = copy(grades)
     append(grades, 60)
-    print(before, " ", grades)
-    // The last use of 'grades': the list moves into the struct, and nothing is copied
+    print(before, grades)
+    // Rule 3: giving it away moves it, and nothing is copied
     layla = Student("Layla", grades)
-    // Rule 3: change what is inside a value in its place
     append(layla.grades, 100)
-    print(layla.name, " ", layla.grades)
+    print(layla.name, layla.grades)

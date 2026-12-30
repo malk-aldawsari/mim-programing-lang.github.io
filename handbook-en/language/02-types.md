@@ -14,12 +14,15 @@ fits is checked when the program is compiled
 | `u8` .. `u64`, and `byte` (= `u8`) | an unsigned integer | `-` on it is a compile error |
 | `f64` (and `f32`) | an IEEE-754 fraction of its width | the type of a fraction literal (`2.5`, `1e10`); `1 / 2` is an integer, `1 / 2.0` a fraction; a fraction becomes an integer with a named rounding: `math.trunc/floor/ceil/round` |
 | `str` | UTF-8 bytes that do not change | length and indexing count code points; `+` only between two texts; never `nil` (since 0.11.0) |
-| `char` | one code point | `'m'`, and an item of a text `n[0]` |
+| `char` | one code point | `'m'`, and an item of a text `n[0]`; `i64(c)` is its number, and `char(code)` goes back: a `char?`, nil when the number is no character |
 | `bool` | `true` or `false` | |
 | `nil` | the absence of a value | assigned only to an optional type `T?` and to `pointer[...]`, `raw_pointer` and `c_str` |
 | `T?` | a `T` or `nil` (since 0.11.0) | `i64?`, `str?`, `list[str]?`... checked before it is used as a `T`: below |
-| `list[T]` | items of one type; it grows | **one owner**: `b = q` gives the list away, or is a name for reading; `copy(q)` makes another ([08-memory.md](08-memory.md)) |
-| `map[K, V]` | keys that are `str`, a sized integer, `char`, `bool`, or a struct or enum whose hash is derived | one owner, as a list; iteration follows insertion order |
+| `list[T]` | `[1, 2]`: items of one type | never changes, so any number of names may hold it ([08-memory.md](08-memory.md)) |
+| `dynlist[T]` | `dynlist(1, 2)`, and empty `dynlist[str]()` | changes and grows; **one owner**, and `b = q` moves it (since 0.22.0) |
+| `map[K, V]` | `{"a": 1}`: keys that are `str`, a sized integer, `char`, `bool`, or a tuple, a struct or an enum whose hash is derived | never changes; iteration follows insertion order |
+| `dynmap[K, V]` | `dynmap("a": 1)`, and empty `dynmap[str, i64]()` | the map that changes; one owner, like `dynlist` |
+| `(A, B)` | `(1, "a")`: a tuple | never changes; `t[0]`, and `a, b = t`; below |
 | `array[T, length]` | a fixed size | **by value**: copied on assignment |
 | a struct | named fields ([06-structs.md](06-structs.md)) | by value |
 | `pointer[T]`, `raw_pointer` and `slice[T]` | the low-level layer ([09-low-level.md](09-low-level.md)) | |
@@ -34,14 +37,14 @@ integers) a map key. A text is read as a number with `value, err = parse(n, i64)
 func main():
     x i64 = 7
     k = f64(x) / 2       // an integer and a fraction do not mix without a conversion (since 0.12.0)
-    names list[str] = []
+    names = dynlist[str]()
     append(names, "meem")
     b = copy(names)
     append(b, "noon")
     m array[i64, 2] = [1, 2]
     n = m
     n[0] = 9
-    print(k, " ", names, " ", m, " ", n)
+    print(k, names, m, n)
 ```
 
 ```output
@@ -51,7 +54,10 @@ func main():
 
 **The optional type** (since 0.11.0). `T?` is a `T` or `nil`, and it is not used as a `T` before a check:
 - inside `if x != nil:` the type of `x` is `T`; so it is after `if x == nil:` with `return`, `stop`, `skip` or `panic`, and
-  inside `loop x != nil:`. The narrowing is for a variable or a parameter, and assigning a value that may be nil ends it.
+  inside `loop x != nil:`. The check counts at once in the same condition, `if x != nil and len(x) > 1:`, and after `or`:
+  `if x == nil or len(x) == 0:` (since 0.22.0).
+- It works on a variable, a parameter, and a field: after `if t.due != nil:` the type of `t.due` is `T`. Assigning to it or to what
+  holds it, or lending that with `&`, ends it.
 - A fallback is written out: `if x == nil:` and then `x = fallback` (`x iferr fallback` was removed in 0.19.0).
 - `print(x)` prints the value or `nil`. A `T?` field of a struct with no value starts as `nil`.
 - **`==` between two optional values is a compile error** (`E0537` since 0.17.3): narrow first (`if x != nil:`), or give
@@ -73,7 +79,7 @@ func main():
     none_here = first_even([1])
     if none_here == nil:
         none_here = -1
-    print(first_even([1]), " ", none_here, " ", find("meem", "y"))
+    print(first_even([1]), none_here, find("meem", "y"))
 ```
 
 ```output
@@ -107,7 +113,35 @@ nil
 ```
 
 
-**Tuples and several return values** (since 0.14.0, [../../design-types-survey.md](../../design-types-survey.md) section 3). A tuple is a struct with no name, written with its fields and their types: `(outside i64, rest i64)`, two fields or more. It is written wherever a type is (a return type, a variable `zz (x i64, y i64) = (3, 4)`, a parameter, an item of a list or a map), and its value `(a, b)` takes its type from its place. It is taken apart with `e, b = f()` (`_` for a field you do not want) and in `loop (x, y) in ...`, a field is read as `n.outside`, and it prints as `(outside: 3, rest: 1)`. Two tuples with the same names and types in the same order are one type. With an error (0.19.0): `func f() (a i64, b i64, error?)`, then `e, b, err = f()` and a check of `err`.
+**Tuples and several return values.** `(1, "a")` is a tuple of type `(i64, str)`, with two items or more. An item is read by a number written
+in the program, `t[0]`, and that number is checked when the program is compiled; or all are taken at once, `a, b = t`, with `_` for one you
+do not want. Names are optional: `(outside i64, rest i64)` gives `n.outside`, and either every item has a name or none has. A tuple is
+written wherever a type is: a return type, a parameter, a field, an item of a list, a key of a map. It never changes. `==` and `<` compare
+item by item. It is also taken apart in `loop (x, y) in points:`, and prints as `(1, a)`. `(5)` is only a number in brackets. A tuple that holds a `dynlist` moves like one ([08-memory.md](08-memory.md)).
+
+```meem
+func bounds(q list[i64]) (i64, i64):
+    low, high = (q[0], q[0])
+    loop z in q:
+        if z < low:
+            low = z
+        if z > high:
+            high = z
+    return (low, high)
+
+func main():
+    t = bounds([4, 1, 7])
+    print(t, t[1], t == (1, 7), t < (2, 0))
+    seen = {(1, 2): "a"}
+    print(seen[(1, 2)])
+```
+
+```output
+(1, 7) 7 true true
+a
+```
+
+With names:
 
 ```meem
 func section(a i64, b i64) (outside i64, rest i64):
@@ -116,7 +150,7 @@ func section(a i64, b i64) (outside i64, rest i64):
 func main():
     e, b = section(17, 5)
     n = section(9, 4)
-    print(e, " ", b, " ", n, " ", n.outside)
+    print(e, b, n, n.outside)
     places list[(x f64, y f64)] = [(1.0, 2.0), (3.5, 0.5)]
     loop (x, y) in places:
         print(x + y)
@@ -181,10 +215,10 @@ func main():
     french = "déjà vu"
     greek = "Καλημέρα"
     russian = "Привет"
-    print(greeting, " | ", french, " | ", greek, " | ", russian)
-    print(len(french), " ", byte_len(french), " ", len(greek), " ", byte_len(greek))
+    print(greeting, "|", french, "|", greek, "|", russian)
+    print(len(french), byte_len(french), len(greek), byte_len(greek))
     mixed = greeting + " / " + greek
-    print(mixed, " ", len(mixed))
+    print(mixed, len(mixed))
 ```
 
 ```output
@@ -199,14 +233,14 @@ Hello / Καλημέρα 16
 func main():
     danger:
         n = "meem: 3"
-        print(len(n), " ", byte_len(n), " ", byte_at(n, 0), " ", find_byte(n, ":"), " [", byte_slice(n, 0, 6), "]")
+        print(len(n), byte_len(n), byte_at(n, 0), find_byte(n, ":"), "[" + byte_slice(n, 0, 6) + "]")
         sh = bytes(n)
         value, err = str_from_bytes(sh)
         if err != nil:
             value = "?"
-        print(len(sh), " ", value)
+        print(len(sh), value)
         free(sh)
-        print(0xFF, " ", 0b1010, " ", 0x10 | 0b1)
+        print(0xFF, 0b1010, 0x10 | 0b1)
 ```
 
 ```output

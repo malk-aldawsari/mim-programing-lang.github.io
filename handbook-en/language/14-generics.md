@@ -68,7 +68,7 @@ struct pair[a, b]:
 
 func main():
     zz = pair("Oscar", 31)
-    print(zz.first, " ", zz.second)
+    print(zz.first, zz.second)
 ```
 
 ```output
@@ -84,12 +84,12 @@ When the values do not settle the parameters (an empty list, for example), they 
 
 ```meem
 struct box[n]:
-    items list[n]
+    items dynlist[n]
 
 func main():
-    y = box[i64]([])
+    y = box[i64](dynlist[i64]())
     append(y.items, 7)
-    print(len(y.items), " ", y.items[0])
+    print(len(y.items), y.items[0])
 ```
 
 ```output
@@ -134,9 +134,9 @@ enum result[n]:
 func show(r result[i64]):
     match r:
         case result.done(q):
-            print("done: ", q)
+            print("done:", q)
         case result.fail(x):
-            print("failed on line ", x)
+            print("failed on line", x)
 
 const r = result.done(2.5)          // T = f64, from the field
 
@@ -181,7 +181,7 @@ struct point:
 
 func main():
     a = point(1, 2)
-    print(a == point(1, 2), " ", a < point(1, 3), " ", a != point(3, 4), " ", a >= point(1, 2))
+    print(a == point(1, 2), a < point(1, 3), a != point(3, 4), a >= point(1, 2))
 ```
 
 ```output
@@ -222,7 +222,7 @@ func min[n](a n, b n) n:
     return b
 
 func main():
-    print(min(7, 3), " ", min("b", "a"))
+    print(min(7, 3), min("b", "a"))
 ```
 
 ```output
@@ -242,9 +242,9 @@ struct key:
     name str
 
 func main():
-    d map[key, i64] = {}
+    d = dynmap[key, i64]()
     d[key(1, "A")] = 10
-    print(len(d), " ", d[key(1, "A")])
+    print(len(d), d[key(1, "A")])
 ```
 
 ```output

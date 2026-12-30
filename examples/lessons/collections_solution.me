@@ -8,9 +8,9 @@ struct Square:
 func main():
     words = split("Meem is easy and Meem is fast", " ")
     distinct = collections.set_of(words)
-    print("all words: ", len(words), ", different: ", collections.set_len(distinct))
+    print("all words:", str(len(words)) + ", different:", collections.set_len(distinct))
     path list[Square] = [Square(0, 0), Square(0, 1), Square(0, 0), Square(1, 1)]
     visited = collections.set_of(path)
-    print("different squares: ", collections.set_len(visited))
-    print("visited (1, 1)? ", collections.set_has(visited, Square(1, 1)))
-    print("visited (2, 2)? ", collections.set_has(visited, Square(2, 2)))
+    print("different squares:", collections.set_len(visited))
+    print("visited (1, 1)?", collections.set_has(visited, Square(1, 1)))
+    print("visited (2, 2)?", collections.set_has(visited, Square(2, 2)))

@@ -135,17 +135,17 @@ await ctx.close();
   await c.close();
 }
 
-// 5) The download page: the compiler 0.21.2 and both editor 0.6.0 files are linked, and nothing is left disabled.
+// 5) The download page: the compiler 0.22.0 and both editor 0.6.0 files are linked, and nothing is left disabled.
 {
   const c = await ctxFor({ locale: 'en-US' });
   const pg = await c.newPage();
   await pg.goto(base + '/download/', { waitUntil: 'load' });
   const r = await pg.evaluate(() => ({
-    compiler: [...document.querySelectorAll('a[href]')].filter((a) => /meem-0\.21\.2-linux-x86_64\.tar\.xz$/.test(a.getAttribute('href'))).length,
+    compiler: [...document.querySelectorAll('a[href]')].filter((a) => /meem-0\.22\.0-linux-x86_64\.tar\.xz$/.test(a.getAttribute('href'))).length,
     editorLinks: [...document.querySelectorAll('a[href]')].filter((a) => /meem-editor_0\.6\.0/.test(a.getAttribute('href'))).length,
     editorShown: document.querySelectorAll('.dl-disabled[aria-disabled="true"]').length,
   }));
-  check('Download: compiler 0.21.2 and editor 0.6.0 (deb, AppImage) linked, none disabled', r.compiler >= 1 && r.editorLinks >= 2 && r.editorShown === 0, JSON.stringify(r));
+  check('Download: compiler 0.22.0 and editor 0.6.0 (deb, AppImage) linked, none disabled', r.compiler >= 1 && r.editorLinks >= 2 && r.editorShown === 0, JSON.stringify(r));
   await c.close();
 }
 
@@ -192,7 +192,7 @@ await ctx.close();
       return {
         claim: t.includes(claim),
         limits: !!el?.querySelector('a[href$="#what-is-not-guaranteed"]'),
-        error: t.includes("[semantic error E0588] line 3:5 - 'b' and 'a' would be two names for one list, and 'b' changes while the other is in use") && t.includes('b = copy(a)'),
+        error: t.includes("[semantic error E0627] line 5:11 - 'a' is used after it moved to 'b' on line 3. write copy(a) on that line"),
         grows: t.includes('1000 squares, the last is 998001'),
         left: [...(el?.querySelectorAll('.meem-output pre .line') ?? [])].every((l) => getComputedStyle(l).textAlign === 'left'),
       };
@@ -200,6 +200,11 @@ await ctx.close();
     check(`Memory safety on ${p}: the claim, the link to its limits, both examples`, Object.values(r).every(Boolean), JSON.stringify(r));
   }
   await c.close();
+  const text = (p) => (/<main[\s\S]*<\/main>/.exec(readFileSync(path.join(dist, p, 'index.html'), 'utf8'))?.[0] ?? '').replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ');
+  const SLOGAN = 'Safety without the complexity.';
+  check(`«${SLOGAN}» on the home page and on /memory-safety/`, ['', 'memory-safety'].every((p) => text(p).includes(SLOGAN)));
+  const wrong = ['', 'memory-safety', 'docs/memory/guarantees'].filter((p) => /\bimpossible\b|100\s?%|\b(Rust|Zig|Python|Java|C\+\+)\b/.test(text(p)));
+  check('The memory pages make no absolute claim and compare with no other language', wrong.length === 0, wrong.join(', '));
   const claims = pages.filter((p) => /100\s?% (memory[- ])?safe|zero bugs/i.test(readFileSync(path.join(dist, p, 'index.html'), 'utf8').replace(/<[^>]+>/g, ' ')));
   check('No page says «100% safe» or «zero bugs»', claims.length === 0, claims.join(', '));
 }

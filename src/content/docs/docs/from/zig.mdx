@@ -1,6 +1,6 @@
 ---
 title: "Coming from Zig"
-description: "For Zig programmers: what corresponds to allocators, defer, errdefer, error unions and optionals in Meem 0.21, and where Meem departs from Zig's model."
+description: "For Zig programmers: what corresponds to allocators, defer, errdefer, error unions and optionals in Meem 0.22, and where Meem departs from Zig's model."
 keywords: ["zig", "from zig", "defer", "errdefer", "allocator", "arena", "comptime"]
 ---
 
@@ -30,7 +30,7 @@ Meem shares several ideas with Zig: `closure` corresponds to `defer`, errors are
 
 ## Where Meem departs from Zig's model
 
-- **Freeing is automatic** (since 0.21): a list or a map has one owner and is freed with everything inside it, so there is no `deinit` to write. A list is never copied unless you write `copy`.
+- **Freeing is automatic** (since 0.21): a `dynlist` or a `dynmap` has one owner and is freed with everything inside it, so there is no `deinit` to write. It is never copied unless you write `copy`. A plain list or map never changes, and names share it.
 - **Strings:** a string never changes, and names share it through a hidden count. A part (`sub`, `trim`) is a view inside its own statement, and a copy when it is given a name.
 - **No `comptime`:** generics use type parameters copied for each combination, and each copy is checked on its own, not code run at compile time.
 - **No user-written allocators**, and no `resize` or alignment.

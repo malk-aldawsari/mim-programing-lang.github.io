@@ -1,7 +1,7 @@
 ---
 title: "10. Memory for beginners: three rules"
-description: "Memory in Meem goes back by itself. Three rules are enough for a beginner: a list belongs to one name, copy makes a second list, and what is inside a value is changed in its place."
-keywords: ["memory", "owner", "copy", "beginner", "free", "list"]
+description: "Memory in Meem goes back by itself. Three rules are enough for a beginner: a list that changes is a dynlist, copy makes a second one, and giving it away moves it."
+keywords: ["memory", "dynlist", "move", "owner", "copy", "beginner", "free", "list"]
 ---
 
 import Example from '../../../components/Example.astro';
@@ -20,23 +20,27 @@ To know that memory goes back by itself in Meem, and the one word the compiler m
 
 ## Explanation
 
-Your program takes memory for every list, map and string it builds. You do not give it back yourself: Meem does, at the moment nothing can use the value any more. Three rules are enough for now:
+Your program takes memory for every list, map and string it builds. You do not give it back yourself: Meem does, when nothing can use the value any more. Three rules are enough for now:
 
-1. **A list or a map belongs to one name.** It is freed when that name ends, at the end of its function.
-2. **To have two lists, write `copy`:** `before = copy(grades)`. Without it, `before = grades` is not a second list.
-3. **Change what is inside a value in its place:** `append(layla.grades, 100)`.
+1. **A list that changes is a `dynlist`.** `[90, 75]` stays as it is; `dynlist(90, 75)` can grow. The same goes for maps: `{ }` and `dynmap`.
+2. **To have two of them, write `copy`:** `before = copy(grades)`.
+3. **Giving it away moves it.** After `same = grades`, or after storing it in a struct, use the new place and not the old name.
 
 <Example file="lessons/memory_basics_rules.me" title="The three rules" />
 
-Numbers and strings need none of this: they never change, so any number of names can share them.
+Numbers, strings and lists in square brackets need none of this: they never change, so any number of names can share them.
 
 ## How the compiler tells you
 
-If you forget `copy` where it matters, the program does not run. The compiler shows the line and what to write:
+If you add to a list that never changes, the program does not run. The compiler shows the line and what to write:
 
-<Example file="lessons/memory_basics_other_name.me" title="Two names for one list" />
+<Example file="lessons/memory_basics_fixed.me" title="Adding to a list in square brackets" />
 
-`line 3:5` means line 3, character 5. `E0588` is the error's ID, explained in the [error catalog](/docs/errors/catalog/#E0588).
+`line 3:12` means line 3, character 12. `E0610` is the error's ID, explained in the [error catalog](/docs/errors/catalog/#E0610).
+
+If you use the old name after giving the list away, the message names the line where it moved, and the word to write there:
+
+<Example file="lessons/memory_basics_other_name.me" title="The old name after a move" />
 
 The same happens when you store a list somewhere and then go on using it. The struct owns the list now:
 
@@ -50,9 +54,9 @@ Fix the program «using a list after storing it» above, so that it prints Layla
 
 ## Common mistakes
 
-- Thinking that `b = a` copies a list: it does not. Write `copy(a)` if you want two lists ([E0588](/docs/errors/catalog/#E0588)).
-- Using a list after storing it in a struct or in another list ([E0593](/docs/errors/catalog/#E0593)): store `copy(grades)`, or do not use the old name again.
-- Writing `free` for a list or a string: it is not needed. Using the name after it is a compile error ([E0599](/docs/errors/catalog/#E0599)).
+- Adding to a list written with `[ ]` ([E0610](/docs/errors/catalog/#E0610)): make it with `dynlist(...)`.
+- Thinking that `b = a` copies a `dynlist`: it moves it. Write `copy(a)` if you want two ([E0627](/docs/errors/catalog/#E0627)).
+- Writing `free` for a list or a string: it is freed by itself, and the compiler asks you to remove the line ([E0612](/docs/errors/catalog/#E0612)).
 
 ## See also
 

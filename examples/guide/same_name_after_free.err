@@ -1,5 +1,4 @@
 
-[semantic error E0599] line 4:15 - 'q' is used after it was freed (on some path)
+[semantic error E0616] line 4:15 - 'q' is used after it was freed on line 3. move the free below this line
    4 |     print(len(q))
      |               ^
-  hint: remove the 'free': the value is freed by itself when its owner ends. or give the name a new value first.

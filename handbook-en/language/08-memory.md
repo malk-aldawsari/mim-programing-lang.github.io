@@ -1,29 +1,27 @@
-# Memory: one owner, and automatic freeing
+# Memory: lists, owners, and when memory is freed
 
-**The rule (since 0.21.0).** Every list and every map has **one owner**: one variable, one field or one item. When its owner ends,
-or is given another value, it is freed, with everything inside it. There is no garbage collector, and nothing to write. What
-follows from the rule:
+**The rule (since 0.22.0).**
 
-- **`b = a` gives the list away** when `a` is not used after it: nothing is copied.
-- **`b = a` is a second name for reading** when `a` is still used and neither changes while the other is in use.
-- **Anything else is a compile error**, and the message says what to write: `copy(a)`, a change in its place, or `&`.
-- A struct or a tagged union that holds a list or a map follows the same rule. Numbers, texts and values that hold only these are
-  free to share: a text never changes, so two names for one text cannot be told apart.
+- **`[1, 2]` is a list and `{"a": 1}` is a map, and they never change.** Any number of names may hold one.
+- **`dynlist(1, 2)` and `dynmap("a": 1)` change and grow.** Such a value has **one owner**: a variable, a field or an item. `b = a` moves
+  it to `b`, and so do storing it and returning it. Nothing is copied unless you write `copy`.
+- **A text never changes in place.** `s += "x"` gives `s` a new text, and other names keep what they had.
+- **You never have to free anything.** Memory goes back when its owner ends.
 
 ```meem
 struct person:
     name str
-    marks list[i64]
+    marks dynlist[i64]
 
 func main():
-    marks = [17, 19]
-    first = person("Ali", copy(marks))   // 'marks' is used again below, so this one is a copy
+    marks = dynlist(17, 19)
+    first = person("Ali", copy(marks))   // a copy: 'marks' is used again below
     append(marks, 20)
-    second = person("Mona", marks)       // the last use of 'marks': the list moves
-    people = [first, second]
+    second = person("Mona", marks)       // 'marks' moves into 'second', and nothing is copied
+    people = dynlist(first, second)
     append(people[0].marks, 5)           // change an item in its place
     loop p in people:
-        print(p.name, " ", p.marks)
+        print(p.name, p.marks)
 ```
 
 ```output
@@ -31,26 +29,28 @@ Ali [17, 19, 5]
 Mona [17, 19, 20]
 ```
 
-## What you write, and when
+## Which one to write
 
 | You want to | Write |
 |---|---|
-| keep a list and also store it | `box.items = copy(q)` |
-| change an item of a list | `append(grid[0], 5)`, `people[z].name = "x"`: by its place, not through a second name |
-| let a function change a value | `fill(&q)`; an item too: `fill(&grid[0])`, `fill(&index[key])` |
-| change a list while going over it | `loop z in copy(q):`, or collect the changes and make them after the loop |
-| return a parameter | `return copy(q)`: the parameter belongs to the caller |
-| change a text that a loop or a `match` gives you | write to its name: `w += "!"`. It is a copy of your own for that round; the list or the value it came from does not change |
-| the last item seen by a loop | keep it in a name of your own; the loop's name ends with the loop |
+| write a list down and read it | `[1, 2]`, of type `list[i64]` |
+| build a list step by step | `q = dynlist[i64]()` and then `append(q, 1)`; its type is `dynlist[i64]` |
+| build it here and give it out finished | `return q` in a function that returns `list[i64]`: it stops changing, and nothing is copied |
+| take a list, whichever kind it is | a parameter `q list[i64]`: it accepts both, and only reads |
+| let a function change it | a parameter `q &dynlist[i64]`, and the call `fill(&q)`; an item too: `fill(&grid[0])` |
+| change something that never changes | `d = copy(q)`: the copy is always a `dynlist` or a `dynmap` |
+| sort without changing it | `sorted(q)`; and `sort(q)` changes a `dynlist` in place |
+| exchange two items | `swap(&q, i, j)`, with no copy |
 
-The errors are `E0588` to `E0603`, each with its fix ([../errors/catalog.md](../errors/catalog.md)):
+## What a move does
+
+After a move the old name is empty, and using it is a compile error that says where it went:
 
 ```meem
 func main():
-    a = [1, 2]
-    b = a
-    append(b, 3)
-    print(a, b)
+    q = dynlist(1, 2)
+    b = q
+    print(q, b)
 ```
 
 ```error
@@ -58,27 +58,83 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0588] line 3:5 - 'b' and 'a' would be two names for one list, and 'b' changes while the other is in use
-   3 |     b = a
-     |     ^
-  hint: take a copy:  b = copy(a)   or change it in its place, or lend it to a function with '&'. a name that is only read needs nothing, as long as its owner does not change.
+[semantic error E0627] line 4:11 - 'q' is used after it moved to 'b' on line 3. write copy(q) on that line
+   4 |     print(q, b)
+     |           ^
 ```
 
-## When memory goes back
+Giving the name a new value makes it good again. A move on **one** path counts too: after `if full: append(all, q)` nobody may use `q`,
+because on some path it is gone. The same in a loop, when the next round would find it empty:
 
-| What | When it is freed |
+```meem
+func main():
+    all = dynlist[dynlist[i64]]()
+    q = dynlist(1)
+    loop z in range(3):
+        append(all, q)
+    print(all)
+```
+
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0636] line 5:21 - 'q' is moved to 'all' on line 5, so the next round of this loop may find it empty. write copy(q) there
+   5 |         append(all, q)
+     |                     ^
+```
+
+## What is lent, and what stays
+
+- A parameter is lent to the function: it reads it, or changes it when it is written `&`. It cannot keep it or give it away.
+- The item of a loop and the names of a `case` are for reading when they hold something dynamic. Change it in its place:
+  `append(grid[0], 5)`. A text they give you is your own for that round: `w += "!"` does not change the list.
+- `row = grid[0]` would take an item out of its list. Write `row = copy(grid[0])`, or use `grid[0]` where it is.
+- A list or a map does not change while a loop goes over it. Go over `copy(q)`, or change it after the loop.
+- The name of a loop ends with it. To keep the last item, give it a name of your own inside the loop.
+
+A struct or a tagged union that holds something dynamic follows the same rules, and so does a tuple.
+
+## When is memory freed?
+
+| What | When |
 |---|---|
-| a variable | when it is given a new value, and when its function is left (by `return` or an error too) |
+| a variable | when its function is left, by any path: the end, `return`, or an error. And when it is given a new value |
 | a field, an item, a value of a map | when it is replaced or removed, and with the value that holds it |
 | what an expression builds and nobody keeps: `print(a + b)` | at the end of the statement |
+| texts, and lists and maps that never change | when the last name that holds them is gone |
 | a constant of the file | at the end of the program |
 
-`free(x)` is **optional**: it gives the memory back now, for a big value in a long function. It takes a whole name that owns its
-value; using the name after it is a compile error (`E0599`), and so is freeing twice (`E0600`).
+So there is nothing to write. `free(x)` is there for one thing: to give a large value back **sooner**, when much work is left before its
+owner ends.
 
-**What it costs.** Freeing is a call at the end of the owner's life. A list or a map is never copied unless you write `copy`. A text
-is shared through a hidden count beside its bytes, for texts only; a part of a text (`sub`, `trim`) is a view inside its own
-statement, and a copy when you give it a name.
+```meem
+func summary(n i64) i64:
+    numbers = dynlist[i64]()
+    loop z in range(n):
+        append(numbers, z * z)
+    total = 0
+    loop number in numbers:
+        total += number
+    free(numbers)                // the big list goes back here, and not after the long work below
+    return total + long_work()
+
+func long_work() i64:
+    return 1
+
+func main():
+    print(summary(1000))
+```
+
+```output
+332833501
+```
+
+`free` takes a whole name that owns a dynamic value. Using the name after it, freeing twice, and freeing what is not yours are compile
+errors. A text, a `list` and a `map` are freed by themselves, so `free` on one of them is an error too.
+
+**What it costs.** Moving is free of charge. A text, and a list or a map that never changes, are shared through a hidden count.
 
 ## A linked list with no pointers
 
@@ -90,7 +146,7 @@ struct cell:
     next i64
 
 struct chain:
-    cells list[cell]
+    cells dynlist[cell]
     head i64
 
 func push(c &chain, value str):
@@ -98,7 +154,7 @@ func push(c &chain, value str):
     c.head = len(c.cells) - 1
 
 func main():
-    c = chain([], -1)
+    c = chain(dynlist[cell](), -1)
     loop word in ["one", "two", "three"]:
         push(&c, word)
     at = c.head
@@ -120,7 +176,7 @@ A node holds the list of its children, so the whole tree goes with its root.
 ```meem
 struct node:
     name str
-    children list[node] = []
+    children dynlist[node] = dynlist[node]()
 
 func count(n node) i64:
     total = 1
@@ -128,14 +184,14 @@ func count(n node) i64:
         total += count(child)
     return total
 
-func add_child(n &node, name str):
+func grow(n &node, name str):
     append(n.children, node(name))
 
 func main():
     root = node("root")
-    add_child(&root, "left")
-    add_child(&root, "right")
-    add_child(&root.children[0], "leaf")
+    grow(&root, "left")
+    grow(&root, "right")
+    grow(&root.children[0], "leaf")
     print(count(root))
     print(root.children[0].children[0].name)
 ```
@@ -149,7 +205,7 @@ leaf
 
 `new`, `deref`, `alloc`, a slice, an allocator (`system`, `arena(...)`, `tracker(...)`, `fixed_buffer(...)`) and an `extern` call that
 takes a text or a pointer are written inside `danger:` (`E0604`), because the compiler does not follow what they point at. What you
-allocate there with an allocator of its own is yours to free, as before 0.21.
+allocate there with an allocator of its own is yours to free.
 
 | Tool | What it does |
 |---|---|
@@ -197,5 +253,5 @@ exit code: 3
           free(m)
 ```
 
-What the language guarantees and what it does not is one page: [15-safety.md](15-safety.md). Coming from 0.20:
-[../migration/0.20-to-0.21.md](../migration/0.20-to-0.21.md).
+What the language guarantees and what it does not is one page: [15-safety.md](15-safety.md). Coming from 0.21:
+[../migration/0.21-to-0.22.md](../migration/0.21-to-0.22.md).

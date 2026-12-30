@@ -1,7 +1,7 @@
 ---
 title: "Memory"
-description: "How memory works in Meem since 0.21: one owner for every list and map, automatic freeing, copy and &, and danger for pointers and allocators."
-keywords: ["memory", "memory management", "owner", "ownership", "copy", "free", "allocator", "arena", "closure"]
+description: "How memory works in Meem since 0.22: lists that never change, dynlist and dynmap for what grows, moving and copying, automatic freeing, and danger for pointers and allocators."
+keywords: ["memory", "memory management", "dynlist", "dynmap", "owner", "ownership", "move", "copy", "free", "allocator", "arena", "closure"]
 ---
 
 import HBExample from '../../../../components/HBExample.astro';
@@ -11,20 +11,21 @@ import VersionBanner from '../../../../components/VersionBanner.astro';
 
 ## Goal
 
-To know who owns a value in Meem, when its memory goes back, and what the compiler may ask you to write.
+To know which list changes and which does not, who owns it, and when its memory goes back.
 
 ## The rule
 
-- Every list and every map has **one owner**: a variable, a field or an item. When the owner ends or gets another value, the memory goes back, with everything inside it. There is no garbage collector.
-- `b = a` gives the list to `b` when `a` is not used again. If both are still used and neither changes, `b` is a second name for reading.
-- If one of them changes while the other is in use, that is a compile error, and its hint says what to write: `copy(a)`, a change in its place, or `&`.
+- `[1, 2]` is a list and `{"a": 1}` is a map, and they never change. Any number of names may hold one.
+- `dynlist(1, 2)` and `dynmap("a": 1)` change and grow. Each has **one owner**: a variable, a field or an item.
+- `b = a` moves a `dynlist` to `b`, and `a` is not used after it. `b = copy(a)` makes a second one.
+- Memory goes back when the owner ends or gets another value, with everything inside it. There is no garbage collector, and `free` is optional.
 - Numbers and strings are free to share: a string never changes.
 
 <HBExample id="learn/README.md#13" />
 
 ## The pages
 
-- [Memory safety](/memory-safety/): the short version, with two examples.
+- [Memory safety](/memory-safety/): one short example for each idea, and what is not guaranteed.
 - [The memory reference](/docs/memory/reference/): the full rule, what to write in each case, and a linked list and a tree without pointers.
 - [What Meem guarantees about memory](/docs/memory/guarantees/), and what it does not.
 - [Memory in Meem](/docs/understand/memory/): direct runs, built files and the detector.
@@ -35,7 +36,7 @@ They are written inside `danger:`, because the compiler does not follow what the
 
 ## Coming from an older version
 
-Before 0.21 you freed lists, maps and strings yourself. [Migrating from 0.20 to 0.21](/docs/migration/to-0-21/) lists what to change.
+In 0.21 every list could change. [Migrating from 0.21 to 0.22](/docs/migration/to-0-22/) has the converter and what it leaves to you. Before 0.21 you freed memory yourself: see [0.20 to 0.21](/docs/migration/to-0-21/).
 
 ## See also
 

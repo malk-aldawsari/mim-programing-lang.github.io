@@ -1,0 +1,4 @@
+
+[semantic error E0612] line 4:5 - 'names' is freed by itself. remove this line
+   4 |     free(names)
+     |     ^~~~

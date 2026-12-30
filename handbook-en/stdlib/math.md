@@ -460,7 +460,7 @@ Turns radians into degrees.
 import math
 
 func main():
-    print(math.to_degrees(pi))
+    print(math.to_degrees(math.pi))
 ```
 
 ```output
@@ -742,7 +742,7 @@ import math
 
 func main():
     loop z in [7, 42, 1234]:
-        print("[", math.format_int(z, 4, false), "] ", math.format_int(z, 4, true))
+        print("[" + math.format_int(z, 4, false) + "]", math.format_int(z, 4, true))
 ```
 
 ```output
@@ -753,13 +753,13 @@ func main():
 
 ## `pi` (const)
 
-Type: `f64`. The ratio of a circle's circumference to its diameter. example: pi  ←  3.141592653589793
+Type: `f64`. The ratio of a circle's circumference to its diameter. example: math.pi  ←  3.141592653589793
 
 ```meem
 import math
 
 func main():
-    print(math.format_float(math.pi, 5), " ", math.format_float(2 * math.pi * 3.0, 2))
+    print(math.format_float(math.pi, 5), math.format_float(2 * math.pi * 3.0, 2))
 ```
 
 ```output
@@ -768,13 +768,13 @@ func main():
 
 ## `e` (const)
 
-Type: `f64`. The base of the natural logarithm (Euler's number). example: e  ←  2.718281828459045
+Type: `f64`. The base of the natural logarithm (Euler's number). example: math.e  ←  2.718281828459045
 
 ```meem
 import math
 
 func main():
-    print(math.format_float(math.e, 5), " ", math.format_float(math.log(math.e), 1))
+    print(math.format_float(math.e, 5), math.format_float(math.log(math.e), 1))
 ```
 
 ```output

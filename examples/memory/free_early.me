@@ -1,0 +1,13 @@
+func total(n i64) i64:
+    numbers = dynlist[i64]()
+    loop i in range(0, n):
+        append(numbers, i)
+    sum = 0
+    loop x in numbers:
+        sum += x
+    free(numbers)
+    // The memory is already back while the rest of the function runs.
+    return sum
+
+func main():
+    print(total(1000))

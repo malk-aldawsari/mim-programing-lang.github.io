@@ -26,10 +26,10 @@ func main():
     danger:
         sh = alloc(byte, 4)
         sh[0] = 200
-        print(sh, " ", len(sh), " ", size_of(i32))
+        print(sh, len(sh), size_of(i32))
         m = alloc_raw(i32, 2)
         m[1] = -5
-        print(m[0] + m[1], " ", unchecked u8(300))
+        print(m[0] + m[1], unchecked u8(300))
         free(m)
         free(sh)
 ```

@@ -1,11 +1,11 @@
 # Expressions
 
-**The rule.** Precedence from the weakest: `or`, `and`, comparisons, `|`, `^`, `&`, `<<` `>>`, `+` `-`, `*` `/` `%`, and then
-the unary `!` `-` `~`. All group from the left. Comparisons do not chain. `and` and `or` stop at the first value that decides. The table and its details are in
+**The rule.** Precedence from the weakest: `or`, `and`, `not`, comparisons, `|`, `^`, `&`, `<<` `>>`, `+` `-`, `*` `/` `%`, and then
+the unary `-` `~`. All group from the left. `not` comes after a comparison, so `not a == b` is `not (a == b)` (since 0.22.0, in place of `!`). Comparisons do not chain. `and` and `or` stop at the first value that decides. The table and its details are in
 [../../semantics.md](../../semantics.md).
 
 - `/` between two integers cuts toward zero, and `%` takes the sign of the dividend. Dividing by zero is a runtime error.
-- `+` between two texts joins them; a text with anything else is a compile error: `"x = " + str(3)`, or `print("x = ", 3)`.
+- `+` between two texts joins them; a text with anything else is a compile error: `"x = " + str(3)`, or `print("x =", 3)`, which puts a space between two values.
 - `==` and `!=` work on integers, fractions, texts, characters, booleans and pointers; `<` on texts goes by code point. **Comparing
   lists, arrays and maps directly is a compile error** (`E0147`): compare their items. **For a struct `==` and `<` are derived**
   field by field with no declaration (since 0.20.0, [14-generics.md](14-generics.md)), and for a tagged union `==` alone.
@@ -14,15 +14,15 @@ the unary `!` `-` `~`. All group from the left. Comparisons do not chain. `and` 
 
 ```meem
 func main():
-    print(2 + 3 * 4, " ", -7 / 2, " ", -7 % 2, " ", 1 / 2.0)
-    print("a" + "b", " ", "b" > "a", " ", 6 & 3, " ", 1 << 4)
+    print(2 + 3 * 4, -7 / 2, -7 % 2, 1 / 2.0)
+    print("a" + "b", "b" > "a", 6 & 3, 1 << 4, not 1 > 2)
     q = {"a": 1}
     print(contains(q, "b") or q["a"] == 1)
 ```
 
 ```output
 14 -3 -1 0.5
-ab true 2 16
+ab true 2 16 true
 true
 ```
 
@@ -40,8 +40,7 @@ func main():
         "bread": 2,      // in riyals
         "dates": 30,
     }
-    print(prices["bread"] + prices["dates"],
-         " riyals")
+    print(prices["bread"] + prices["dates"], "riyals")
 ```
 
 ```output
@@ -69,7 +68,7 @@ exit code: 2
 [semantic error E0226] line 2:18 - cannot add 'str' and 'i64' with '+': the two types differ and there is no automatic conversion
    2 |     print("age " + 30)
      |                  ^
-  hint: convert the value explicitly so both sides are strings: "the number " + str(5)   or separate the values with a comma inside print: print("the number ", 5)
+  hint: convert the value explicitly so both sides are strings: "the number " + str(5)   or separate the values with a comma inside print: print("the number", 5)
 ```
 
 

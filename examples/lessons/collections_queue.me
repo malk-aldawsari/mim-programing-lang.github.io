@@ -4,8 +4,8 @@ import collections
 func main():
     line = collections.queue_of(["Layla", "Omar"])
     collections.push_back(&line, "Hind")
-    print("in the queue: ", collections.queue_len(line))
+    print("in the queue:", collections.queue_len(line))
     loop collections.queue_len(line) > 0:
         who = collections.pop_front(&line)
         if who != nil:
-            print("now serving: ", who)
+            print("now serving:", who)

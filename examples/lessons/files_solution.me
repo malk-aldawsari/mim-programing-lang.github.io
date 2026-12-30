@@ -7,9 +7,9 @@ func main() error?:
     lines, err = fs.read_lines("tasks.txt")
     if err != nil:
         return err
-    print("number of tasks: ", len(lines))
+    print("number of tasks:", len(lines))
     longest = ""
     loop line in lines:
         if len(line) > len(longest):
             longest = line
-    print("the longest: ", longest)
+    print("the longest:", longest)

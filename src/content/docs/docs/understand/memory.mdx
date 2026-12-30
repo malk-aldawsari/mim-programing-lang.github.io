@@ -1,34 +1,40 @@
 ---
 title: "Memory in Meem"
-description: "Memory in Meem is freed by its owner, with no garbage collector. What the compiler refuses, what a direct run adds with its detector, and what is not guaranteed, with examples that were run."
-keywords: ["memory", "memory management", "owner", "ownership", "copy", "move", "allocator", "arena", "free", "debug-mem", "release", "detector", "garbage collector"]
+description: "What changes in Meem has one owner and is freed with it, with no garbage collector. What the compiler refuses, what a direct run adds with its detector, and what is not guaranteed, with examples that were run."
+keywords: ["memory", "dynlist", "dynmap", "memory management", "owner", "ownership", "copy", "move", "allocator", "arena", "free", "debug-mem", "release", "detector", "garbage collector"]
 ---
 
 import Example from '../../../../components/Example.astro';
 
-**In short:** every list and every map has one owner, and is freed when its owner ends. You write nothing for that, and there is no garbage collector. The compiler refuses a program that would use a value after it is gone, or change a list behind another name's back. Pointers and allocators are written inside `danger`, and are yours.
+**In short:** `[1, 2]` never changes, and `dynlist(1, 2)` does. What changes has one owner, and is freed when its owner ends. You write nothing for that, and there is no garbage collector. The compiler refuses a program that would use a value after it is gone. Pointers and allocators are written inside `danger`, and are yours.
 
 ## Who owns what
 
-A list belongs to one variable, one field or one item. It is freed when that owner ends, or is given another value, together with everything inside it:
+A `dynlist` or a `dynmap` belongs to one variable, one field or one item. It is freed when that owner ends, or is given another value, together with everything inside it:
 
 <Example file="memory/growing.me" title="A list that grows, and is freed at the end of main" />
 
 | You write | What happens |
 |---|---|
-| `b = a`, and `a` is not used again | the list moves to `b`; nothing is copied |
-| `b = a`, both are used, and neither changes | `b` is a second name for reading |
-| `b = a`, and one of them changes | compile error [E0588](/docs/errors/catalog/#E0588) |
-| `b = copy(a)` | two separate lists |
+| `b = a`, and `a` is a list or a map that never changes | both names hold it |
+| `b = a`, and `a` is a `dynlist` or a `dynmap` | it moves to `b`; nothing is copied, and using `a` is compile error [E0627](/docs/errors/catalog/#E0627) |
+| `b = copy(a)` | a second one, separate from the first. The copy is always a `dynlist` or a `dynmap` |
+| `f(a)` | the function reads it |
 | `f(&a)` | `a` is lent to the function, which may change it |
 
-A list or a map is never copied unless you write `copy`. Strings never change, so names share them freely; a hidden count beside the bytes says when the last name is gone.
+A `dynlist` is never copied unless you write `copy`. Strings, and lists and maps that never change, are shared through a hidden count that says when the last name is gone.
 
-<Example file="memory/two_names.me" title="Two names, and one of them changes" />
+<Example file="memory/move_used.me" title="Using a list after it moved" />
+
+## Build a list, then hand it out finished
+
+A function that returns `list[T]` may build it with a `dynlist`. On `return` it stops changing, and nothing is copied:
+
+<Example file="memory/finished.me" title="Built step by step, returned finished" />
 
 ## `free` is optional
 
-`free(x)` gives memory back now, which helps with a big value in the middle of a long function. Using the name after it is a compile error:
+`free(x)` gives a `dynlist` or a `dynmap` back now, which helps with a big value in the middle of a long function. Using the name after it is a compile error:
 
 <Example file="guide/same_name_after_free.me" title="Using a list after freeing it" />
 

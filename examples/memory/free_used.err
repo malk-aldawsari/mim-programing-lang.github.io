@@ -1,0 +1,4 @@
+
+[semantic error E0616] line 4:11 - 'q' is used after it was freed on line 3. move the free below this line
+   4 |     print(q)
+     |           ^

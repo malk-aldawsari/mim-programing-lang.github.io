@@ -25,7 +25,7 @@ cstruct head:
 
 func main():
     danger:
-        print(sqrt(2.0), " ", length_c("meem"), " ", size_of(head))
+        print(sqrt(2.0), length_c("meem"), size_of(head))
 ```
 
 ```output

@@ -66,7 +66,7 @@ func factorial(n i64) i64:
     return n * factorial(n - 1)
 
 func main():
-    print(akbr_item([3, 9, 2]), " ", apply(double, 21), " ", factorial(10))
+    print(akbr_item([3, 9, 2]), apply(double, 21), factorial(10))
 ```
 
 ```output
@@ -94,7 +94,7 @@ func pick(i i64) func(i64) i64:
 func main():
     q list[func(i64) i64] = [twice, square]
     z = op("square", square)
-    print(q[0](5), " ", z.f(7), " ", pick(1)(9))
+    print(q[0](5), z.f(7), pick(1)(9))
 ```
 
 ```output
@@ -122,7 +122,7 @@ func main():
     value2, err = f(-3)
     if err != nil:
         value2 = -1
-    print(value, " ", value2)
+    print(value, value2)
 ```
 
 ```output

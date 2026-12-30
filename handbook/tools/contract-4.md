@@ -25,6 +25,16 @@ Lines and columns start at 1. A column counts characters, not bytes, and a lengt
 - `--list-keywords --json`: `returns` of a builtin is a type in the language's syntax, or `null`. It used to be a description
   ("the map's value type"), the old `!str`, or "unknown".
 
+## What 0.22.0 adds
+
+The number stays 4: nothing a reader relies on changed its meaning. New values to expect:
+
+- `--list-keywords`: the words `not`, `dynlist` and `dynmap` (the last two have the new `kind` `value`, and are ordinary names outside their
+  form), and the operator `!` is gone. The builtins `sorted`, `swap` and `char`.
+- Types in any output: `dynlist[T]`, `dynmap[K, V]`, and a tuple with no names, `(i64, str)`. The fields of such a tuple are named `0`, `1`
+  and so on.
+- A name written without its module is `E0634`, with the module's definition in `related` as `candidate`.
+
 ## Checking a file: `--check --json`
 
 The fields are in [check-json.md](check-json.md) and their schema in [check-json.schema.json](check-json.schema.json).

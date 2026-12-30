@@ -22,7 +22,7 @@ func cell_symbol(c Cell, number i64) str:
 
 func draw(b Board):
     loop r in range(0, 3):
-        print(" ", cell_symbol(b.cells[3 * r], 3 * r + 1), " | ", cell_symbol(b.cells[3 * r + 1], 3 * r + 2), " | ", cell_symbol(b.cells[3 * r + 2], 3 * r + 3))
+        print("", cell_symbol(b.cells[3 * r], 3 * r + 1), "|", cell_symbol(b.cells[3 * r + 1], 3 * r + 2), "|", cell_symbol(b.cells[3 * r + 2], 3 * r + 3))
         if r < 2:
             print("---+---+---")
 
@@ -88,14 +88,14 @@ func computer_move(board Board, nodes &i64) i64:
     return pos
 
 func read_move(b Board) i64:
-    loop !eof():
+    loop not eof():
         typed = read_line("your move (1-9): ")
         if typed == nil:
             stop
         line = trim(typed)
         n, err = parse(line, i64)
         if err != nil:
-            print("«", line, "» is not a number")
+            print("«" + line + "» is not a number")
             skip
         if n < 1 or n > 9:
             print("the square is between 1 and 9")
@@ -110,7 +110,7 @@ func main():
     nodes_checked = 0
     b = Board([Cell.empty, Cell.empty, Cell.empty, Cell.empty, Cell.empty, Cell.empty, Cell.empty, Cell.empty, Cell.empty])
     print("you are X and the computer is O")
-    loop winner(b) == Cell.empty and !full(b):
+    loop winner(b) == Cell.empty and not full(b):
         draw(b)
         m = read_move(b)
         if m < 0:
@@ -120,7 +120,7 @@ func main():
         if winner(b) != Cell.empty or full(b):
             stop
         c = computer_move(b, &nodes_checked)
-        print("the computer plays ", c + 1)
+        print("the computer plays", c + 1)
         b.cells[c] = Cell.computer
     draw(b)
     match winner(b):
@@ -130,4 +130,4 @@ func main():
             print("the computer wins")
         case Cell.empty:
             print("a draw")
-    print("nodes checked: ", nodes_checked)
+    print("nodes checked:", nodes_checked)

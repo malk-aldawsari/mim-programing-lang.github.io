@@ -1,0 +1,5 @@
+
+[semantic error E0610] line 3:12 - 'grades' is a list, and a list never changes: 'append' needs a dynlist
+   3 |     append(grades, 60)
+     |            ^
+  hint: make it with dynlist(...), or take one from it:  d = copy(grades)

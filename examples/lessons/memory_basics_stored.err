@@ -1,5 +1,4 @@
 
-[semantic error E0593] line 7:30 - 'grades' is used after it is stored in a field
-   7 |     layla = Student("Layla", grades)
-     |                              ^~~~~~
-  hint: a list or a map has one owner. give a copy:  copy(grades)
+[semantic error E0627] line 9:15 - 'grades' is used after it moved to 'Student' on line 7. write copy(grades) on that line
+   9 |     print(len(grades))
+     |               ^~~~~~

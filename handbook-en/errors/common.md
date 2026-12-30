@@ -21,7 +21,7 @@ exit code: 2
 [semantic error E0226] line 2:18 - cannot add 'str' and 'i64' with '+': the two types differ and there is no automatic conversion
    2 |     print("age " + 30)
      |                  ^
-  hint: convert the value explicitly so both sides are strings: "the number " + str(5)   or separate the values with a comma inside print: print("the number ", 5)
+  hint: convert the value explicitly so both sides are strings: "the number " + str(5)   or separate the values with a comma inside print: print("the number", 5)
 ```
 
 
@@ -30,7 +30,7 @@ exit code: 2
 ```meem
 func main():
     print("age " + str(30))
-    print("age ", 30)
+    print("age", 30)
 ```
 
 ```output
@@ -180,7 +180,7 @@ exit code: 2
 func main():
     x = 1
     describe = "one"
-    print(x, " ", describe)
+    print(x, describe)
 ```
 
 ```output
@@ -366,7 +366,7 @@ import math
 func main():
     x i64 = math.trunc(2.5)
     k f64 = 2.5
-    print(x, " ", k)
+    print(x, k)
 ```
 
 ```output
@@ -407,7 +407,7 @@ func main():
     print(value + 1)
     n, e = parse("3", i64)
     if e != nil:
-        print("not a number: ", e)
+        print("not a number:", e)
         n = 0
     print(n)
 ```
@@ -449,7 +449,7 @@ import fs
 func main() error?:
     e = fs.write_file("out.txt", "line\n")
     if e != nil:
-        print("could not write: ", e)
+        print("could not write:", e)
     err = fs.append_file("out.txt", "a second line\n")
     if err != nil:
         return err
@@ -508,7 +508,7 @@ func main():
     value2, err = aqra_count("s")
     if err != nil:
         value2 = -1
-    print(value, " ", value2)
+    print(value, value2)
 ```
 
 ```output
@@ -635,7 +635,7 @@ true
 
 ## A pointer or an allocator outside `danger`
 
-**The cause:** since 0.21.0 ordinary memory is freed by its owner, and pointers, slices, allocators and C calls that take a text are
+**The cause:** ordinary memory is freed by its owner, and pointers, slices, allocators and C calls that take a text are
 written inside `danger:`.
 
 ```meem

@@ -1,11 +1,11 @@
-func add_total(row &list[i64]):
+func add_total(row &dynlist[i64]):
     total = 0
     loop x in row:
         total += x
     append(row, total)
 
 func main():
-    table = [[1, 2], [3, 4]]
+    table = dynlist(dynlist(1, 2), dynlist(3, 4))
     // An item, changed in its place
     append(table[0], 10)
     // Every item, by its index: each row is lent to the function
@@ -13,7 +13,7 @@ func main():
         add_total(&table[i])
     print(table)
     // The list grows while a copy of it is gone over
-    names = ["Layla", "Omar"]
+    names = dynlist("Layla", "Omar")
     loop name in copy(names):
         append(names, upper(name))
     print(names)

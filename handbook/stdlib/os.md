@@ -20,7 +20,7 @@ The last allocator is optional: if it is left out, the default one is used.
 import os
 
 func main():
-    print(len(args()))
+    print(len(os.args()))
 ```
 
 ```output
@@ -53,7 +53,7 @@ true
 Ends the program at once with the given exit code (0 is success). The code is between 0 and 255;
 anything else is a runtime error.
 Everything printed before it is written out. A --debug-mem report is not printed after such an end.
-usage: exit(2)
+usage: os.exit(2)
 
 ```meem
 import os
@@ -140,7 +140,7 @@ The last allocator is optional: if it is left out, the default one is used.
 import os
 
 func main():
-    print(os.format_date(DateTime(2026, 3, 7, 9, 5, 0)))
+    print(os.format_date(os.DateTime(2026, 3, 7, 9, 5, 0)))
 ```
 
 ```output
@@ -154,7 +154,7 @@ func main():
 Waits for a duration in milliseconds and then the program carries on (since 0.8.0). 0 does not
 wait; a negative duration is a runtime error. A signal that interrupts the wait does not shorten
 it: what is left of it is waited out.
-usage: sleep(250)
+usage: os.sleep(250)
 
 ```meem
 import os
@@ -192,8 +192,7 @@ import os
 
 func main():
     tt = os.now()
-    print(tt.month >= 1 and tt.month <= 12, " ", tt.day >= 1 and tt.day <= 31, " ",
-         tt.hour < 24, " ", tt.minute < 60)
+    print(tt.month >= 1 and tt.month <= 12, tt.day >= 1 and tt.day <= 31, tt.hour < 24, tt.minute < 60)
 ```
 
 ```output

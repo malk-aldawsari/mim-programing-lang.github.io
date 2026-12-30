@@ -11,7 +11,7 @@ The whole content of the file as text. It fails with: NotFound, PermissionDenied
 directory), TooLarge (bigger than 1 GB), NotText (bytes that are not UTF-8, or a zero byte),
 OutOfMemory, SystemFailure. Line endings stay as they are in the file.
 The text comes from the allocator `a` if passed, otherwise from the default.
-usage: text, err = read_file("data.txt")   then   if err != nil:  (or  text, _ = read_file(...))
+usage: text, err = fs.read_file("data.txt")   then   if err != nil:  (or  text, _ = fs.read_file(...))
 
 The last allocator is optional: if it is left out, the default one is used.
 
@@ -25,10 +25,10 @@ func main() error?:
     n, err = fs.read_file("note.txt")
     if err != nil:
         return err
-    print(len(n), " characters")
+    print(len(n), "characters")
     _, e = fs.read_file("missing.txt")
     if e != nil:
-        print("could not read: ", e)
+        print("could not read:", e)
 ```
 
 ```output
@@ -43,7 +43,7 @@ could not read: NotFound: missing.txt (system number 2: no file or directory by 
 Writes the text into the file: it creates it when it does not exist, and replaces all of its
 content when it does. It fails with: NotFound (a missing directory in the path),
 PermissionDenied, NotAFile, SystemFailure. It adds no newline at the end.
-usage: err = write_file("out.txt", "the first line\n")
+usage: err = fs.write_file("out.txt", "the first line\n")
 
 ```meem
 import fs
@@ -61,7 +61,7 @@ func main() error?:
     print(value)
     e = fs.write_file("no_dir/out.txt", "s")
     if e != nil:
-        print("could not write: ", e)
+        print("could not write:", e)
 ```
 
 ```output
@@ -75,7 +75,7 @@ could not write: NotFound: no_dir/out.txt (system number 2: no file or directory
 
 Appends the text to the end of the file, and creates it when it does not exist. Its errors are
 those of write_file.
-usage: err = append_file("log.txt", "a new event\n")
+usage: err = fs.append_file("log.txt", "a new event\n")
 
 ```meem
 import fs
@@ -124,7 +124,7 @@ func main() error?:
     err = fs.write_file("here.txt", "")
     if err != nil:
         return err
-    print(fs.file_exists("here.txt"), " ", fs.file_exists("missing.txt"), " ", fs.file_exists("."))
+    print(fs.file_exists("here.txt"), fs.file_exists("missing.txt"), fs.file_exists("."))
 ```
 
 ```output
@@ -140,7 +140,7 @@ no line ending counts as a line; an empty file gives an empty list. A \r\n endin
 removed whole: no \r is left at the end of a line (since 0.8.0).
 Its errors are those of read_file. The list and its strings come from the allocator `a` if
 passed, otherwise from the default.
-usage: items, err = read_lines("data.txt")   then   for line in items:
+usage: items, err = fs.read_lines("data.txt")   then   loop line in items:
 
 The last allocator is optional: if it is left out, the default one is used.
 
@@ -155,7 +155,7 @@ func main() error?:
     if err != nil:
         return err
     loop line in value:
-        print("- ", line)
+        print("-", line)
 ```
 
 ```output
@@ -171,7 +171,7 @@ func main() error?:
 The names of what is in the directory (files and directories) sorted by code point, without "."
 and "..". It fails with: NotFound, PermissionDenied, NotADirectory, SystemFailure. The list and
 its strings come from the allocator `a` if passed, otherwise from the default.
-usage: items, err = list_dir(".")   then   for name in items:
+usage: items, err = fs.list_dir(".")   then   loop name in items:
 
 The last allocator is optional: if it is left out, the default one is used.
 
@@ -194,7 +194,7 @@ func main() error?:
     print(value)
     _, e = fs.list_dir("images/a.png")
     if e != nil:
-        print("not a directory: ", e)
+        print("not a directory:", e)
 ```
 
 ```output
@@ -208,7 +208,7 @@ not a directory: NotADirectory: images/a.png (system number 20: not a directory)
 
 Creates a directory (it does not create the ones above it). It fails with: AlreadyExists,
 NotFound (the one above it), PermissionDenied, NotADirectory, SystemFailure.
-usage: err = create_dir("out")
+usage: err = fs.create_dir("out")
 
 ```meem
 import fs
@@ -219,10 +219,10 @@ func main() error?:
         return err
     e = fs.create_dir("out")
     if e != nil:
-        print("a second time: ", e)
+        print("a second time:", e)
     e = fs.create_dir("no/sub")
     if e != nil:
-        print("without the parent: ", e)
+        print("without the parent:", e)
 ```
 
 ```output
@@ -236,7 +236,7 @@ without the parent: NotFound: no/sub (system number 2: no file or directory by t
 
 Removes a file (not a directory). It fails with: NotFound, PermissionDenied, NotAFile (a
 directory), SystemFailure.
-usage: err = remove_file("temp.txt")
+usage: err = fs.remove_file("temp.txt")
 
 ```meem
 import fs
@@ -251,7 +251,7 @@ func main() error?:
     print(fs.file_exists("temp.txt"))
     e = fs.remove_file("temp.txt")
     if e != nil:
-        print("a second time: ", e)
+        print("a second time:", e)
 ```
 
 ```output

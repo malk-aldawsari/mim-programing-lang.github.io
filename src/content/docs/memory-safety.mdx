@@ -1,62 +1,127 @@
 ---
 title: "Memory safety"
-description: "Meem frees memory automatically, with no garbage collector, and the compiler refuses code that would use a value after it is gone. Memory-safe outside danger blocks: what that covers, and what is not guaranteed."
-keywords: ["memory safety", "memory safe", "safe", "ownership", "owner", "borrow", "copy", "garbage collector", "danger", "guarantee"]
+description: "Safety without the complexity. In Meem a list never changes, a dynlist grows, giving a value away moves it, and memory is freed for you. What is refused, what stops the program, and what is not guaranteed."
+keywords: ["memory safety", "memory safe", "safe", "memory", "dynlist", "dynmap", "owner", "ownership", "move", "copy", "free", "garbage collector", "danger", "guarantee"]
 template: splash
 ---
 
 import Example from '../../components/Example.astro';
 
-**[Memory-safe outside danger blocks.](#what-is-not-guaranteed)** Memory is freed automatically, there is no garbage collector, and the compiler refuses code that is not safe.
+<p class="memory-lead">Safety without the complexity.</p>
 
-## Nothing to free
+**[Memory-safe outside danger blocks.](#what-is-not-guaranteed)** Six short ideas are all there is to learn. Each one has an example, and the messages are the compiler's own.
 
-Every list and every map has one owner: a variable, a field or an item. When the owner ends, the memory goes back, with everything inside it. This list grows a thousand times, and nothing in the program frees it:
+## `[1, 2]` never changes
 
-<Example file="memory/growing.me" title="A list that grows" />
+A list in square brackets stays as you wrote it, and so does a map in braces. Any number of names may hold it:
 
-It was run with `--debug-mem`, which reports whatever was not freed. There was nothing to report.
+<Example file="memory/fixed.me" title="Two names, one list" />
 
-## The compiler refuses the rest
+Changing it is a compile error, and the hint says what to write:
 
-`b = a` does not copy a list. If one name changes it while the other is still in use, the program does not compile, and the message says what to write:
+<Example file="memory/fixed_append.me" title="Adding to a list that never changes" />
 
-<Example file="memory/two_names.me" title="Two names for one list" />
+## `dynlist` and `dynmap` grow
 
-Take the copy, and it runs:
+For a list or a map that changes, write `dynlist(...)` or `dynmap(...)`. An empty one names its type: `dynlist[str]()`.
 
-<Example file="memory/two_names_copy.me" title="With copy" />
+<Example file="memory/dynamic.me" title="A list and a map that grow" />
 
-If `a` is not used again, `b = a` needs no copy: the list moves to `b`.
+If you use braces and then change the map, the compiler tells you:
 
-Writing to the name of a loop, as in `w += "!"` inside `loop w in q:`, changes a copy for that round. The list `q` stays as it was.
+<Example file="memory/fixed_map.me" title="Changing a map that never changes" />
 
-## What is covered
+## `b = a` moves
+
+A `dynlist` has one owner. `b = a` hands it to `b`, and nothing is copied:
+
+<Example file="memory/move.me" title="The list moves to b" />
+
+After that, `a` is empty. Using it is a compile error that names the line where it moved:
+
+<Example file="memory/move_used.me" title="Using a list after it moved" />
+
+## `copy(a)` copies
+
+To keep both, write `copy`. Now there are two lists, and changing one leaves the other alone:
+
+<Example file="memory/copied.me" title="Two separate lists" />
+
+The compiler asks for `copy` wherever a value would be needed again, such as the next round of a loop:
+
+<Example file="memory/copy_loop.me" title="The same row, given away in every round" />
+
+## The compiler frees
+
+When the owner ends, its memory goes back, with everything inside it. There is no garbage collector, and nothing to write. This program was run with `--debug-mem`, which reports whatever was not freed, and it had nothing to report:
+
+<Example file="memory/growing.me" title="A list that grows a thousand times" />
+
+A list that never changes, a map that never changes and a string are always freed by themselves, so `free` on one of them is an error:
+
+<Example file="memory/free_list.me" title="Nothing to free here" />
+
+## `free` is optional
+
+`free(x)` does one thing: it gives a big `dynlist` or `dynmap` back sooner, before its owner ends.
+
+<Example file="memory/free_early.me" title="Giving a list back early" />
+
+Using it afterwards does not compile:
+
+<Example file="memory/free_used.me" title="Using a list after free" />
+
+## What is refused before the program runs
 
 Outside `danger`, these are compile errors:
 
 | Mistake | Error |
 |---|---|
-| Using a list after giving it away or freeing it | [E0593](/docs/errors/catalog/#E0593), [E0599](/docs/errors/catalog/#E0599) |
-| Freeing twice | [E0600](/docs/errors/catalog/#E0600) |
-| Two names for one list, and one of them changes | [E0588](/docs/errors/catalog/#E0588) |
-| Changing a list while a loop goes over it | [E0594](/docs/errors/catalog/#E0594) |
-| A pointer, a slice or an allocator outside `danger` | [E0604](/docs/errors/catalog/#E0604) |
-
-An index out of bounds, an integer overflow and a division by zero stop the program with an error that names the line. With the option `--fast`, only the overflow is not an error: numbers wrap. The bounds check stays in every mode (since 0.21.2).
+| Using a value after it moved, on any path that may happen | [E0627](/docs/errors/catalog/#E0627), and [E0636](/docs/errors/catalog/#E0636) in a loop |
+| Using a value after `free` | [E0616](/docs/errors/catalog/#E0616) |
+| Freeing twice, or freeing what moved | [E0613](/docs/errors/catalog/#E0613), [E0617](/docs/errors/catalog/#E0617) |
+| Freeing what is not yours: a parameter, an item, a part | [E0605](/docs/errors/catalog/#E0605), [E0614](/docs/errors/catalog/#E0614) |
+| Changing a list or a map while a loop goes over it | [E0608](/docs/errors/catalog/#E0608) |
+| Changing a list, a map or a tuple, which never change | [E0610](/docs/errors/catalog/#E0610), [E0611](/docs/errors/catalog/#E0611), [E0609](/docs/errors/catalog/#E0609) |
+| Using what may be `nil` without a check | [E0440](/docs/errors/catalog/#E0440) |
+| A pointer or an allocator outside `danger` | [E0604](/docs/errors/catalog/#E0604) |
 
 The check looks at one function at a time, so it refuses some correct programs too. Then write `copy`, or split the statement in two.
+
+## What stops the program with a message
+
+These depend on what happens while the program runs. The program ends at once with exit code 3, in a direct run, in a built file and with `--fast`. Such an error cannot be handled, and `closure` statements do not run after it.
+
+**An index out of bounds:**
+
+<Example file="memory/bounds.me" title="One past the end" />
+
+**Recursion that never ends:**
+
+<Example file="memory/recursion.me" title="A function that only calls itself" />
+
+**No memory left.** This is the message of a program that kept adding to a list, run with a limit of 200 MB:
+
+```text
+[runtime error E0381] out of memory: could not allocate a container's memory (or its allocator is an arena that was reset)
+```
+
+A number too big for its type and a division by zero stop the program too. With `--fast`, a number that is too big wraps instead.
 
 ## What is not guaranteed
 
 - **Inside `danger`:** pointers, slices and allocators are yours to get right. The compiler does not follow them, and a mistake there can break what is outside the block.
 - **C:** Meem does not check what a C function does with the memory it receives.
 - **Threads:** the language has none. Threads started through C are not covered.
-- **Memory that runs out** ends the program with an error, and so does recursion that never stops.
-- **Bugs in the compiler:** it is tested, not proven. Versions 0.21.0 and 0.21.1 had holes in this check, closed in [0.21.2](/docs/changelog/): use the newest version.
+- **How much memory is in use:** a big list in `main` stays until `main` ends, unless you free it.
+- **Bugs in the compiler:** it is tested, not proven. Versions 0.21.0 and 0.21.1 had holes in this check, closed in [0.21.2](/docs/changelog/). Use the newest version.
 
 The full list is in [what Meem guarantees about memory](/docs/memory/guarantees/).
 
 ## More
 
-[Memory for beginners](/learn/memory-basics/) · [Memory reference](/docs/memory/reference/) · [What is danger?](/docs/understand/unsafe/) · [Migrating from 0.20 to 0.21](/docs/migration/to-0-21/)
+[Memory for beginners](/learn/memory-basics/) · [Memory reference](/docs/memory/reference/) · [What is danger?](/docs/understand/unsafe/) · [Migrating from 0.21 to 0.22](/docs/migration/to-0-22/)
+
+<style>{`
+  .memory-lead { font-size: clamp(1.4rem, 3.5vw, 2rem); font-weight: 700; line-height: 1.25; color: var(--sl-color-white); margin-bottom: 1rem; }
+`}</style>

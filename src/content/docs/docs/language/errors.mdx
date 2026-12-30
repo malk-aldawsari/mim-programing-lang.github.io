@@ -50,15 +50,19 @@ In its body: `return error.name` on failure, and `return value, nil` on success.
 
 <HBExample id="language/13-errors.md#4" />
 
-**3. Drop it on purpose with `_`:**
+When your function returns exactly what the other one returns, hand it on in one word (since 0.22.0): the value and the error go together.
 
 <HBExample id="language/13-errors.md#5" />
+
+**3. Drop it on purpose with `_`:**
+
+<HBExample id="language/13-errors.md#6" />
 
 ## The rule the compiler enforces
 
 **An error that is neither checked nor dropped with `_` is a compile error, not a notice.** Try to forget one:
 
-<HBExample id="language/13-errors.md#6" />
+<HBExample id="language/13-errors.md#7" />
 
 So it is when you call it on a line of its own (`store(5)`), or write over an error you have not checked yet (`err = f()` and
 then `err = g()`): all are compile errors. This is stricter than Go, where forgetting goes through.
@@ -76,11 +80,11 @@ Only a list and a map are not read on failure: nothing is allocated for them. If
 
 Checking the error first makes all of it natural:
 
-<HBExample id="language/13-errors.md#7" />
+<HBExample id="language/13-errors.md#8" />
 
 ## When errors differ: `match`
 
-<HBExample id="language/13-errors.md#8" />
+<HBExample id="language/13-errors.md#9" />
 
 `case nil` is the branch for success, and `case _` for whatever is left. `match err` is a full check of the error, as `if err != nil` is.
 
@@ -96,7 +100,7 @@ Checking the error first makes all of it natural:
 
 You add the context when you return: `with` builds a message from values (like the arguments of `print`), and `from` keeps the earlier error.
 
-<HBExample id="language/13-errors.md#9" />
+<HBExample id="language/13-errors.md#10" />
 
 The context is in a fixed store of 64 errors: it allocates nothing and is not freed. An old error, after 64 newer ones, keeps
 **its name**, and its message becomes "no longer available"; if you need the message for good, copy it in time with
@@ -106,7 +110,7 @@ The context is in a fixed store of 64 errors: it allocates nothing and is not fr
 
 A `closure` runs when the function is left, whether it succeeded or failed, in the reverse of the order they are declared:
 
-<HBExample id="language/13-errors.md#10" />
+<HBExample id="language/13-errors.md#11" />
 
 A cleanup that may fail is a call like any other: either `closure _ = close(k)`, which drops its error on purpose, or move it into
 a function that checks the error, and then `closure cleanup(k)`.

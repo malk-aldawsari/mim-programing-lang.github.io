@@ -24,7 +24,7 @@ To write a function that can fail, and to handle its failure: with a fallback va
 - When it fails, it returns `error.Name`; when it succeeds, it returns its value with `nil`: `return n, nil`.
 - You define the names of your errors in an `errors:` block at the top of the file.
 - The caller takes both: `n, err = f()`, then `if err != nil:` decides what happens on failure.
-- `return err` passes the failure on to whoever called your function, and `_ = f()` drops it on purpose.
+- `return err` passes the failure on to whoever called your function, `return f(x)` hands on both the value and the error of a function that returns the same types (since 0.22.0), and `_ = f()` drops it on purpose.
 - Forgetting to handle it is a **compile error**: your program never reaches run time with a failure you have not decided what to do with.
 
 <Example file="lessons/errors_values.me" title="An error you define, and two calls that check it" />

@@ -54,7 +54,10 @@ A "contextual" word is an ordinary name outside its own form; the others are res
 | `as` | — | declaration | yes | a qualified name for the imported module:  import library as lib   then   lib.function(...); and the function's name in C after an extern declaration |
 | `extern` | — | definition | — | declare a function from a C library:  extern "m" func sqrt(x f64) f64 as "sqrt"   (with no body) |
 | `private` | — | declaration | — | before a function, a struct or a const: whoever imports the file does not see it:  private func helper(...) |
+| `dynlist` | — | value | yes | a list that changes:  q = dynlist(1, 2)   and an empty one names its type:  dynlist[str]()  . its one owner frees it:  closure free(q)   (since 0.22.0) |
+| `dynmap` | — | value | yes | a map that changes:  m = dynmap("a": 1)   and an empty one names its types:  dynmap[str, i64]()   (since 0.22.0) |
 | `and` | — | logic | — | true when both sides hold (the right side is not evaluated if the left is false) |
+| `not` | — | logic | — | the opposite of a boolean:  not ready  . it applies after a comparison: not a == b is not (a == b) |
 | `or` | — | logic | — | true when either side holds (the right side is not evaluated if the left is true) |
 
 ## Constants
@@ -85,8 +88,10 @@ A "contextual" word is an ordinary name outside its own form; the others are res
 | `f64` | a 64-bit fraction (double; the type of a fraction literal) |
 | `bool` | true or false |
 | `nil` | the type of the value nil |
-| `map` | a map \{key: value\} |
-| `list` | a list [items] that can grow |
+| `map` | a map \{"a": 1\}, which never changes; dynmap is the one that does |
+| `list` | a list [1, 2], which never changes; dynlist is the one that grows |
+| `dynmap` |  |
+| `dynlist` |  |
 | `array` | a fixed-size array, copied on assignment:  name array[item_type, size] = [items] |
 | `pointer` | a pointer to a slot on the heap, made with new(value) and freed with free(p) by hand; what is in it is read with deref(p), and its value is nil when it points at nothing:  name pointer[pointee_type] = new(value) |
 | `raw_pointer` | a pointer from the C library (void *): it is stored, passed and compared with nil, and never dereferenced or freed with free |
@@ -145,7 +150,6 @@ The types of `extern` signatures and what they are in C:
 | `*` | arithmetic | multiply |
 | `/` | arithmetic | divide |
 | `%` | arithmetic | the remainder of a division |
-| `!` | logical | logical not |
 | `<` | comparison | less than |
 | `>` | comparison | greater than |
 | `=` | assignment | assignment |
@@ -156,6 +160,7 @@ The types of `extern` signatures and what they are in C:
 | `<<` | bitwise | shift left (by 0 to the type's width minus one; what leaves is dropped) |
 | `>>` | bitwise | arithmetic shift right, keeping the sign (by 0 to the type's width minus one) |
 | `and` | logical | true when both sides hold (the right side is not evaluated if the left is false) |
+| `not` | logical | the opposite of a boolean:  not ready  . it applies after a comparison: not a == b is not (a == b) |
 | `or` | logical | true when either side holds (the right side is not evaluated if the left is true) |
 
 Punctuation: `[` `]` `{` `}` `,` `:` `.` `?` `(` `)`.

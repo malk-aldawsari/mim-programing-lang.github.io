@@ -28,7 +28,7 @@ const ex = find(example);
 const errorsEx = find(errorsExample);
 const growEx = find(growExample);
 const refusedEx = find(refusedExample);
-if (growEx.exit !== 0 || !/ E0588\]/.test(refusedEx.stderr)) throw new Error('The memory examples of the home page do not show what the text says.');
+if (growEx.exit !== 0 || !/ E0627\]/.test(refusedEx.stderr)) throw new Error('The memory examples of the home page do not show what the text says.');
 
 const compiler = (downloads.products as { id: string; fileName: string; url: string; version: string }[]).find((p) => p.id === 'compiler-linux-x86_64');
 if (!compiler?.url) throw new Error('downloads.json has no compiler link for the install lines.');
@@ -38,7 +38,7 @@ const folder = compiler.fileName.replace(/\.tar\.xz$/, '');
 const features = [
   {
     title: 'Simple syntax',
-    text: 'Indentation instead of braces, 31 keywords, and types written after the name. Compiler errors name the line and column, often with a hint that says what to write instead.',
+    text: 'Indentation instead of braces, 34 keywords, and types written after the name. Compiler errors name the line and column, often with a hint that says what to write instead.',
     href: '/learn/',
     icon: 'M4 7h16M4 12h10M4 17h13',
   },
@@ -107,10 +107,10 @@ const features = [
 
   <section class="install memory" aria-labelledby="memory-title">
     <div class="install-text">
-      <h2 id="memory-title">Memory you do not manage</h2>
+      <h2 id="memory-title">Safety without the complexity.</h2>
       <p>
-        Memory is freed automatically, and there is no garbage collector: every list has one owner, and goes back when its
-        owner ends. The compiler refuses code that is not safe, and says what to write instead.
+        A list in brackets never changes. A <code>dynlist</code> grows, and has one owner. Memory goes back when the owner
+        ends, with no garbage collector, and the compiler refuses a program that uses a value after it is gone.
       </p>
       <p><strong>Memory-safe outside danger blocks.</strong> <a href="/memory-safety/#what-is-not-guaranteed">What is not guaranteed</a></p>
       <div class="hero-actions">
@@ -127,7 +127,7 @@ const features = [
         </div>
       </div>
       <div class="install-code">
-        <h3>Two names for one list. Refused.</h3>
+        <h3>Used after it moved. Refused.</h3>
         <Code code={refusedEx.code} lang="meem" title={refusedEx.file} />
         <div class="hero-output" aria-label="The compiler's message">
           <div class="hero-output-head"><span>$ meem run {refusedEx.file}</span></div>

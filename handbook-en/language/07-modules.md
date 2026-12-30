@@ -1,9 +1,10 @@
 # Modules
 
 **The rule.** `import name` at the top of the file brings in a standard module or `name.me` beside the file, `import "path/file"`
-a file by a relative path, and `as` gives it another name. What a module holds is used qualified, `module.fn(...)`, or by its
-name alone when nothing else has that name. The qualified form works for everything: `module.Struct`, `module.Enum.member`,
-and `case module.Enum.member(field)` in a `match` (since 0.20.3). `private` before a function, a struct, an enum or a constant
+a file by a relative path, and `as` gives it another name. **What a module holds is always written with its name** (since 0.22.0):
+`module.fn(...)`, `module.Struct`, `module.Enum.member`, `module.constant`, and `case module.Enum.member(field)` in a `match`. So a
+function added to a library never changes a program that is already written, and your own names never clash with it. A call after a dot
+on a value needs no module: `text.slug()` finds `slug` in what the file imports. `private` before a function, a struct, an enum or a constant
 hides it from the importer. The standard modules: [../stdlib/README.md](../stdlib/README.md);
 the search and initialization rules are in [../../stdlib-design.md](../../stdlib-design.md).
 
@@ -13,7 +14,7 @@ import random as z
 
 func main():
     z.seed(7)
-    print(math.sqrt(16.0), " ", math.gcd(12, 18), " ", z.randint(1, 1))
+    print(math.sqrt(16.0), math.gcd(12, 18), z.randint(1, 1))
 ```
 
 ```output
@@ -25,6 +26,23 @@ func main():
 book are single files; importing between files is tested in `tests/programs/modules/` and `tests/programs/multi/`.
 
 **Likely errors.**
+
+```meem
+import math
+
+func main():
+    print(sqrt(16.0))
+```
+
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0634] example.me:4:11 - 'sqrt' belongs to the module 'math'. write math.sqrt
+   4 |     print(sqrt(16.0))
+     |           ^~~~
+```
 
 ```meem
 import no_such_module

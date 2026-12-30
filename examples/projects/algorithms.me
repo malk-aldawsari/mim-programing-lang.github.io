@@ -10,7 +10,7 @@ struct HeapItem:
     node i64
 
 // ---- a min-heap over a list ----
-func heap_push(h &list[HeapItem], item HeapItem):
+func heap_push(h &dynlist[HeapItem], item HeapItem):
     append(h, item)
     i = len(h) - 1
     loop i > 0:
@@ -22,7 +22,7 @@ func heap_push(h &list[HeapItem], item HeapItem):
         h[i] = tmp
         i = parent
 
-func heap_pop(h &list[HeapItem]) HeapItem:
+func heap_pop(h &dynlist[HeapItem]) HeapItem:
     top = h[0]
     last = h[len(h) - 1]
     remove(h, len(h) - 1)
@@ -47,10 +47,10 @@ func heap_pop(h &list[HeapItem]) HeapItem:
 
 func shortest_path(weight list[i64]) i64:
     n = side * side
-    dist list[i64] = []
+    dist = dynlist[i64]()
     loop i in range(0, n):
         append(dist, infinity)
-    heap list[HeapItem] = []
+    heap = dynlist[HeapItem]()
     dist[0] = weight[0]
     heap_push(&heap, HeapItem(weight[0], 0))
     loop len(heap) > 0:
@@ -116,17 +116,17 @@ danger func free_tree(root pointer[TreeNode]):
 
 func main():
     random.seed(42)
-    weight list[i64] = []
+    weight = dynlist[i64]()
     loop i in range(0, side * side):
         append(weight, random.randint(1, 9))
     t0 = os.monotonic()
-    print("shortest path: ", shortest_path(weight))
+    print("shortest path:", shortest_path(weight))
     t1 = os.monotonic()
     danger:
         root pointer[TreeNode] = nil
         loop i in range(0, 200000):
             root = insert_into(root, random.randint(0, 1000000000))
-        print("tree nodes: ", count(root), " height: ", height(root))
+        print("tree nodes:", count(root), "height:", height(root))
         free_tree(root)
     t2 = os.monotonic()
-    print("path time ", t1 - t0 > 0.0, ", tree time ", t2 - t1 > 0.0)
+    print("path time", str(t1 - t0 > 0.0) + ", tree time", t2 - t1 > 0.0)

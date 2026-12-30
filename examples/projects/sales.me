@@ -47,8 +47,8 @@ func main() error?:
     lines, err = fs.read_lines(args[0])
     if err != nil:
         return err
-    regions map[str, i64] = {}       // region -> its position in the list
-    table list[Total] = []
+    regions = dynmap[str, i64]()       // region -> its position in the list
+    table = dynlist[Total]()
     months array[f64, 13] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     bad = 0
     first_bad = ""
@@ -61,7 +61,7 @@ func main() error?:
             if bad == 1:
                 first_bad = "line " + str(i + 1) + ": " + str(err)
             skip
-        if !contains(regions, r.region):
+        if not contains(regions, r.region):
             regions[r.region] = len(table)
             append(table, Total(r.region, 0, 0.0, 0))
         at = regions[r.region]
@@ -75,12 +75,12 @@ func main() error?:
     print("region        lines    quantity       revenue")
     all = 0.0
     loop t in table:
-        print(t.region, "\t", math.format_int(t.lines, 8, false), math.format_int(t.quantity, 10, false), "  ", math.format_float(t.revenue, 2))
+        print(t.region + "\t" + math.format_int(t.lines, 8, false) + math.format_int(t.quantity, 10, false), "", math.format_float(t.revenue, 2))
         all += t.revenue
-    print("total: ", math.format_float(all, 2), "  bad lines: ", bad, " (", first_bad, ")")
+    print("total:", math.format_float(all, 2), " bad lines:", bad, "(" + first_bad + ")")
     best = 1
     loop m in range(2, 13):
         if months[m] > months[best]:
             best = m
-    print("best month: ", best, " with revenue ", math.format_float(months[best], 2))
+    print("best month:", best, "with revenue", math.format_float(months[best], 2))
     return nil

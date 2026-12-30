@@ -31,7 +31,7 @@ The file is run with `meem run file.me`.
 ```meem
 func main():
     print("hello world")
-    print("my age ", 12, " years")
+    print("my age", 12, "years")
 ```
 
 ```output
@@ -52,7 +52,7 @@ my age 12 years
 func main():
     length = 7
     width = 2
-    print(length * width, " ", length / width, " ", f64(length) / 2)
+    print(length * width, length / width, f64(length) / 2)
 ```
 
 ```output
@@ -77,7 +77,7 @@ func main():
     name = read_line("what is your name? ")
     if name == nil:
         name = ""
-    print("welcome ", name)
+    print("welcome", name)
 ```
 
 ```output
@@ -146,10 +146,10 @@ func main():
 
 ```meem
 func main():
-    grades = [70, 95, 82]
+    grades = dynlist(70, 95, 82)
     append(grades, 60)
     sort(grades)
-    print(grades, " ", len(grades), " ", find(grades, 95))
+    print(grades, len(grades), find(grades, 95))
 ```
 
 ```output
@@ -167,10 +167,10 @@ func main():
 
 ```meem
 func main():
-    ages = {"Sarah": 30, "Alice": 25}
+    ages = dynmap("Sarah": 30, "Alice": 25)
     ages["Mona"] = 28
     loop name in ages:
-        print(name, ": ", ages[name])
+        print(name + ":", ages[name])
     print(keys(ages))
 ```
 
@@ -218,7 +218,7 @@ struct talb:
 
 func main():
     t = talb("Lily", 91)
-    print(t.name, " ", t.grade)
+    print(t.name, t.grade)
     print(t)
 ```
 
@@ -240,7 +240,7 @@ talb { name: Lily, grade: 91 }
 func main():
     line = "  apple, banana, grapes  "
     qta = split(trim(line), ", ")
-    print(qta, " ", contains(line, "banana"), " ", starts_with(qta[0], "ap"))
+    print(qta, contains(line, "banana"), starts_with(qta[0], "ap"))
 ```
 
 ```output
@@ -260,7 +260,7 @@ func main():
 import math
 
 func main():
-    print(math.sqrt(81.0), " ", math.format_float(math.pi, 2))
+    print(math.sqrt(81.0), math.format_float(math.pi, 2))
 ```
 
 ```output
@@ -287,7 +287,7 @@ func main() error?:
     if err != nil:
         panic("unhandled error: " + error_name(err))
     loop purpose in value:
-        print("- ", purpose)
+        print("-", purpose)
 ```
 
 ```output
@@ -307,10 +307,10 @@ func main() error?:
 
 ```meem
 func main():
-    marks = [17, 19]
+    marks = dynlist(17, 19)
     saved = copy(marks)
     append(marks, 20)
-    print(marks, " ", saved)
+    print(marks, saved)
     loop z in range(0, 3):
         n = "line " + str(z)
         print(n)
@@ -326,13 +326,13 @@ line 2
 
 Three rules are enough for a beginner:
 
-1. A list or a map belongs to one name, and goes back when that name ends. You write nothing.
-2. If you want two lists, say so: `saved = copy(marks)`. If you forget it where it matters, the compiler refuses the program and shows
-   you where `copy` goes.
-3. To change an item, change it in its place: `append(grid[0], 5)`. To let a function change your list, lend it: `fill(&q)`.
+1. `[1, 2]` never changes. A list that grows is written `dynlist(1, 2)`, and it belongs to one name.
+2. If you want two of them, say so: `saved = copy(marks)`. Without `copy`, `saved = marks` moves the list, and the compiler tells you when
+   you use the old name.
+3. Memory goes back by itself when its owner ends. To change an item, change it in its place: `append(grid[0], 5)`. To let a function change your list, lend it: `fill(&q)`.
 
-**Common errors:** two names for one list where one of them changes (`E0588`), and using a list after storing it somewhere else
-(`E0593`). Both messages end with the line to write.
+**Common errors:** changing a list written with `[ ]` (`E0610`), and using a `dynlist` after it moved (`E0627`). Both messages say what to
+write.
 
 **Reference:** [08-memory.md](../language/08-memory.md)
 

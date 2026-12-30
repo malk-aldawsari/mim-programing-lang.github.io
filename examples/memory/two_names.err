@@ -1,5 +1,0 @@
-
-[semantic error E0588] line 3:5 - 'b' and 'a' would be two names for one list, and 'b' changes while the other is in use
-   3 |     b = a
-     |     ^
-  hint: take a copy:  b = copy(a)   or change it in its place, or lend it to a function with '&'. a name that is only read needs nothing, as long as its owner does not change.

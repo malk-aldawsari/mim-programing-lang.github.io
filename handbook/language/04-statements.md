@@ -31,7 +31,7 @@ func main():
         case 0:
             print("zero")
         case 12 or 13:
-            print("sum = ", total)
+            print("sum =", total)
         case _:
             print("else")
     loop key in {"b": 2, "a": 1}:

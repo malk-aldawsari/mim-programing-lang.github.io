@@ -38,7 +38,7 @@ struct scanner:
 const max_depth = 512
 
 func scan(document str) scanner:
-    letters list[char] = []
+    letters = dynlist[char]()
     loop letter in document:
         append(letters, letter)
     return scanner(letters)
@@ -90,30 +90,18 @@ func read_value(s &scanner, depth i64) (value, error?):
     skip_spaces(&s)
     letter = here(s)
     if letter == '{':
-        found, err = read_table(&s, depth)
-        if err != nil:
-            return err
-        return found, nil
+        return read_table(&s, depth)
     if letter == '[':
-        found, err = read_items(&s, depth)
-        if err != nil:
-            return err
-        return found, nil
+        return read_items(&s, depth)
     if letter == '"':
         content, err = read_text(&s)
         if err != nil:
             return err
         return value.text(content), nil
     if letter == '-' or is_digit(letter):
-        found, err = read_number(&s)
-        if err != nil:
-            return err
-        return found, nil
+        return read_number(&s)
     if letter >= 'a' and letter <= 'z':
-        found, err = read_word(&s)
-        if err != nil:
-            return err
-        return found, nil
+        return read_word(&s)
     return error.BadJson with place(s) + "expected a value, found " + seen(s)
 
 func read_word(s &scanner) (value, error?):
@@ -144,7 +132,7 @@ func read_number(s &scanner) (value, error?):
     digits = ""
     fraction = false
     if here(s) == '-':
-        digits = "-"
+        digits += "-"
         advance(&s)
     leading_zero = here(s) == '0'
     length = read_digits(&s, &digits)
@@ -167,7 +155,7 @@ func read_number(s &scanner) (value, error?):
             advance(&s)
         if read_digits(&s, &digits) == 0:
             return error.BadJson with place(s) + "expected a digit in the exponent, found " + seen(s)
-    if !fraction:
+    if not fraction:
         number, too_big = parse(digits, i64)
         if too_big == nil:
             return value.whole(number), nil
@@ -175,30 +163,6 @@ func read_number(s &scanner) (value, error?):
     if err != nil:
         return error.BadJson with start + "the number " + digits + " is out of range"
     return value.real(number_f), nil
-
-// Meem has no function from a code point to its character, so the characters an escape may name are written out here,
-// in blocks: the first code point of each, and its characters in order.
-struct block:
-    first i64
-    letters str
-
-const blocks = [
-    block(0, "\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f"),
-    block(16, "\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f"),
-    block(32, " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"),
-    block(161, "¡¢£¤¥¦§¨©ª«¬"),
-    block(174, "®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ"),
-    block(1569, "ءآأؤإئابةتثجحخدذرزسشصضطظعغ"),
-    block(1601, "فقكلمنهوىي"),
-    block(8211, "–—"),
-    block(8364, "€"),
-]
-
-func letter_of(code i64) char?:
-    loop part in blocks:
-        if code >= part.first and code < part.first + len(part.letters):
-            return part.letters[code - part.first]
-    return nil
 
 func hex_digit(letter char) i64?:
     if is_digit(letter):
@@ -208,6 +172,31 @@ func hex_digit(letter char) i64?:
     if letter >= 'A' and letter <= 'F':
         return i64(letter) - i64('A') + 10
     return nil
+
+// The four hexadecimal digits after \u
+func read_code(s &scanner) (i64, error?):
+    code = 0
+    loop _place in range(4):
+        digit = hex_digit(here(s))
+        if digit == nil:
+            return error.BadJson with place(s) + "expected four hexadecimal digits after \\u, found " + seen(s)
+        code = code * 16 + digit
+        advance(&s)
+    return code, nil
+
+// A character above 65535 is written as two escapes; this is the second
+func read_low_half(s &scanner) (i64, error?):
+    start = place(s)
+    if here(s) == '\\':
+        advance(&s)
+        if here(s) == 'u':
+            advance(&s)
+            code, err = read_code(&s)
+            if err != nil:
+                return err
+            if code >= 0xDC00 and code < 0xE000:
+                return code, nil
+    return error.BadJson with start + "expected the second half of a character, like \\ude00"
 
 func read_escape(s &scanner) (char, error?):
     start = place(s)
@@ -227,16 +216,17 @@ func read_escape(s &scanner) (char, error?):
         case 'f':
             return '\x0c', nil
         case 'u':
-            code = 0
-            loop _place in range(4):
-                digit = hex_digit(here(s))
-                if digit == nil:
-                    return error.BadJson with place(s) + "expected four hexadecimal digits after \\u, found " + seen(s)
-                code = code * 16 + digit
-                advance(&s)
-            found = letter_of(code)
+            code, err = read_code(&s)
+            if err != nil:
+                return err
+            if code >= 0xD800 and code < 0xDC00:
+                low, alone = read_low_half(&s)
+                if alone != nil:
+                    return alone
+                code = 0x10000 + (code - 0xD800) * 1024 + low - 0xDC00
+            found = char(code)
             if found == nil:
-                return error.BadJson with start + "this program does not know the character of the code point " + str(code)
+                return error.BadJson with start + "the code point " + str(code) + " is not a character"
             return found, nil
         case _:
             return error.BadJson with start + "'\\" + str(letter) + "' is not an escape"
@@ -263,7 +253,7 @@ func read_text(s &scanner) (str, error?):
     return content, nil
 
 func read_items(s &scanner, depth i64) (value, error?):
-    all list[value] = []
+    all = dynlist[value]()
     advance(&s)
     skip_spaces(&s)
     if here(s) == ']':
@@ -284,7 +274,7 @@ func read_items(s &scanner, depth i64) (value, error?):
     return value.items(all), nil
 
 func read_table(s &scanner, depth i64) (value, error?):
-    fields map[str, value] = {}
+    fields = dynmap[str, value]()
     advance(&s)
     skip_spaces(&s)
     if here(s) == '}':
@@ -323,7 +313,7 @@ func read_json(document str) (value, error?):
     if err != nil:
         return err
     skip_spaces(&s)
-    if !done(s):
+    if not done(s):
         return error.BadJson with place(s) + "expected the end of the file, found " + seen(s)
     return result, nil
 
@@ -381,7 +371,7 @@ func show(v value, how style, depth i64) str:
         case value.items(all):
             if len(all) == 0:
                 return "[]"
-            parts list[str] = []
+            parts = dynlist[str]()
             loop item in all:
                 append(parts, new_line(how, depth + 1) + show(item, how, depth + 1))
             return "[" + join(parts, ",") + new_line(how, depth) + "]"
@@ -390,11 +380,11 @@ func show(v value, how style, depth i64) str:
                 return "{}"
             names = keys(fields)
             if how.sorted:
-                sort(names)
+                names = sorted(names)
             colon = ": "
             if how.indent < 0:
                 colon = ":"
-            parts list[str] = []
+            parts = dynlist[str]()
             loop name in names:
                 append(parts, new_line(how, depth + 1) + quoted(name) + colon + show(fields[name], how, depth + 1))
             return "{" + join(parts, ",") + new_line(how, depth) + "}"
@@ -424,13 +414,10 @@ func steps_of(route str) list[str]:
 
 func find_part(v value, steps list[str], from_step i64) (value, error?):
     if from_step == len(steps):
-        return copy(v), nil
+        return v, nil
     step = steps[from_step]
     if step == "":
-        found, err = find_part(v, steps, from_step + 1)
-        if err != nil:
-            return err
-        return found, nil
+        return find_part(v, steps, from_step + 1)
     match v:
         case value.items(all):
             at, err = parse(step, i64)
@@ -438,23 +425,17 @@ func find_part(v value, steps list[str], from_step i64) (value, error?):
                 return error.BadPath with "'" + step + "' is not an index, and this is a list"
             if at < 0 or at >= len(all):
                 return error.BadPath with "the index " + step + " is outside a list of " + str(len(all))
-            found, err = find_part(all[at], steps, from_step + 1)
-            if err != nil:
-                return err
-            return found, nil
+            return find_part(all[at], steps, from_step + 1)
         case value.table(fields):
-            if !contains(fields, step):
+            if not contains(fields, step):
                 return error.BadPath with "no key '" + step + "'; the keys are: " + join(keys(fields), ", ")
-            found, err = find_part(fields[step], steps, from_step + 1)
-            if err != nil:
-                return err
-            return found, nil
+            return find_part(fields[step], steps, from_step + 1)
         case _:
             return error.BadPath with "'" + step + "' is asked of " + kind(v)
 
 // ------------------------------------------------------------------ counting
 
-func count(v value, totals &map[str, i64], depth i64) i64:
+func count(v value, totals &dynmap[str, i64], depth i64) i64:
     name = kind(v)
     if contains(totals, name):
         totals[name] += 1
@@ -477,13 +458,11 @@ func count(v value, totals &map[str, i64], depth i64) i64:
     return deepest
 
 func print_stats(v value):
-    totals map[str, i64] = {}
+    totals = dynmap[str, i64]()
     depth = count(v, &totals, 1)
-    names = keys(totals)
-    sort(names)
-    loop name in names:
-        print(name, ": ", totals[name])
-    print("depth: ", depth)
+    loop name in sorted(keys(totals)):
+        print(name + ":", totals[name])
+    print("depth:", depth)
 
 // ------------------------------------------------------------------ the command line
 
@@ -526,7 +505,7 @@ func read_options(words list[str]) (options, error?):
     return out, nil
 
 func read_input() str:
-    lines list[str] = []
+    lines = dynlist[str]()
     loop:
         line = read_line()
         if line == nil:

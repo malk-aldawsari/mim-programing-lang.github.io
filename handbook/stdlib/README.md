@@ -46,7 +46,6 @@ func write_then_read(path str) (i64, error?):
             return err
         if line == nil:
             stop
-        closure free(line)
         count_ += 1
     err = fs.remove_file(path)
     if err != nil:
@@ -78,11 +77,11 @@ func main():
     value = collections.top(k)
     if value == nil:
         value = -1
-    print(value, " ", collections.stack_len(k))
-    collections.free_stack(&k)
+    print(value, collections.stack_len(k))
+    free(k)
     c = collections.set_of(["alef", "bah", "alef"])
-    print(collections.set_len(c), " ", collections.set_has(c, "bah"))
-    collections.free_set(&c)
+    print(collections.set_len(c), collections.set_has(c, "bah"))
+    free(c)
 ```
 
 ```output

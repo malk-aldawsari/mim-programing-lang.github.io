@@ -2,13 +2,13 @@
 [semantic error E0248] collections_mistake.me:8:21 - the key type 'T' is not supported in maps
    8 |     _ = collections.set_of([Reading("north", 1.5), Reading("south", 2.0)])
      |                     ^~~~~~
-  note: in <stdlib>/collections.me, line 38: table map[T, bool] = {}
+  note: in <stdlib>/collections.me, line 36: table = dynmap[T, bool]()
   hint: the supported keys are: str, the integers with their widths (i64, u8...), char, bool and an enum; and a struct of your own whose every field is one of these (its hash and equality are derived field by field).
 
 [semantic error E0506] collections_mistake.me:8:21 - could not infer the type parameter 'T' in 'Set'
    8 |     _ = collections.set_of([Reading("north", 1.5), Reading("south", 2.0)])
      |                     ^~~~~~
-  note: in <stdlib>/collections.me, line 41: return Set(table)
+  note: in <stdlib>/collections.me, line 39: return Set(table)
   hint: the values passed do not settle it (an empty list, say). Write the types explicitly: collections.Set[T](...)
 
 could not finish: 2 errors found.

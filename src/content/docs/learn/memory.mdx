@@ -1,7 +1,7 @@
 ---
 title: "14. Changing lists safely"
 description: "Change an item in its place by its index, lend a list or an item to a function with &, and go over a copy when the list itself grows."
-keywords: ["memory", "loop", "copy", "index", "&", "list", "owner"]
+keywords: ["memory", "dynlist", "loop", "copy", "index", "&", "list", "owner"]
 ---
 
 import Example from '../../../components/Example.astro';
@@ -20,11 +20,11 @@ To change lists inside lists, lend them to functions, and change a list while yo
 
 ## Explanation
 
-The [three rules](/learn/memory-basics/) say who owns a list. This lesson is about changing it:
+The [three rules](/learn/memory-basics/) say which list changes and who owns it. This lesson is about changing it:
 
-1. **By its place:** `append(table[0], 10)` changes the first row inside the table. The name of a loop, `row` in `loop row in table:`, is for reading only. To change every row, go over the indexes: `loop i in range(0, len(table)):`.
+1. **By its place:** `append(table[0], 10)` changes the first row inside the table. The name of a loop, `row` in `loop row in table:`, is for reading only when the item is a `dynlist`. To change every row, go over the indexes: `loop i in range(0, len(table)):`.
 2. **By lending it:** a function that changes its parameter takes it with `&`, and you write `&` in the call. An item can be lent too: `add_total(&table[i])`.
-3. **Over a copy:** a loop goes over a list that must not change meanwhile. If the loop adds to that list, go over a copy of it: `loop name in copy(names):`.
+3. **Over a copy:** a loop goes over a `dynlist` that must not change meanwhile. If the loop adds to it, go over a copy of it: `loop name in copy(names):`.
 
 <Example file="lessons/memory_places.me" title="In its place, lent, and over a copy" />
 

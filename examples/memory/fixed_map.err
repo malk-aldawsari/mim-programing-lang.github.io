@@ -1,0 +1,5 @@
+
+[semantic error E0611] line 3:9 - 'ages' is a map, and a map never changes: its items are not replaced
+   3 |     ages["Mona"] = 28
+     |         ^
+  hint: make it with dynmap(...), or take one from it:  d = copy(ages)

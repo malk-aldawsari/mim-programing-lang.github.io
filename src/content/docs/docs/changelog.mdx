@@ -1,10 +1,27 @@
 ---
 title: "Changelog"
-description: "What changed in the Meem compiler from 0.10.0 to 0.21.2, release by release: what breaks, what is added and what is fixed."
-keywords: ["changelog", "new", "changes", "release", "0.21.2", "0.21.1", "0.21.0", "0.21", "0.20.3", "0.20.2", "0.20.1", "0.20", "upgrade"]
+description: "What changed in the Meem compiler from 0.10.0 to 0.22.0, release by release: what breaks, what is added and what is fixed."
+keywords: ["changelog", "new", "changes", "release", "0.22.0", "0.22", "0.21.2", "0.21.1", "0.21.0", "0.21", "0.20.3", "0.20.2", "0.20.1", "0.20", "upgrade"]
 ---
 
-Source: `CHANGELOG.md` in the compiler repository (tag `v0.21.2`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+Source: `CHANGELOG.md` in the compiler repository (tag `v0.22.0`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+
+## 0.22.0 (2026-12-29)
+
+A list or a map that changes is now written so, and six points of the syntax are settled before it is frozen. This release breaks programs: the steps and the converter are in [migrating from 0.21 to 0.22](/docs/migration/to-0-22/).
+
+- **Breaking:** `[1, 2]` and `{"a": 1}` never change, and any number of names may hold one. What changes is written `dynlist(1, 2)` and `dynmap("a": 1)` ([E0610](/docs/errors/catalog/#E0610), [E0611](/docs/errors/catalog/#E0611)).
+- **Breaking:** `b = a` moves a `dynlist` or a `dynmap`. Using `a` afterwards is compile error [E0627](/docs/errors/catalog/#E0627), on any path that may happen.
+- **Breaking:** what a module holds is always written with its name: `path.join(a, b)` ([E0634](/docs/errors/catalog/#E0634)).
+- **Breaking:** `not` replaces `!` ([E0632](/docs/errors/catalog/#E0632)), and `print` puts a space between its values.
+- **Changed:** `free` on a list, a map or a string that never changes is compile error [E0612](/docs/errors/catalog/#E0612). On a `dynlist` or a `dynmap` it stays optional.
+- **Added:** tuples with no names: `t = (1, "a")`, `t[0]`, `a, b = t`, compared with `==` and `<`, and as the key of a map.
+- **Added:** `x != nil` counts at once in the same condition, and on a field: `if t.due != nil and t.due < day:`. `return f(x)` hands on a value and its error.
+- **Added:** `sorted(q)`, `swap(&q, i, j)`, and `char(code)`, which gives `char?`.
+- **Fixed:** in `loop x in q:`, a variable checked for `nil` was still treated as checked after the body set it to `nil`. Writing to a field of an optional struct after checking it changed a copy, and lending such a value with `&` did not compile.
+- **Speed:** in the release's own measurements against 0.21.2, six of the seven benchmarks are unchanged and the seventh, many small texts moving between lists, is 7% slower. The JSON program is 15% faster with a third less memory.
+
+What is guaranteed, and what is not: [memory safety](/memory-safety/).
 
 ## 0.21.2 (2026-12-28)
 
@@ -12,22 +29,22 @@ A safety release: **if you use 0.21.0 or 0.21.1, please update.** Two holes let 
 
 - **Fixed:** writing to the name of a loop or of a `match` binding damaged the original. In `loop w in q:`, the line `w += "!"` freed the string still held by `q`; a built file could crash or print damaged text. Such a name now takes a copy of its own in every round, and the original never changes. A name that is only read is not copied.
 - **Changed:** `--fast` keeps the bounds check. An index out of bounds is the same runtime error in every mode, and `--fast` only lets numbers wrap. In the release's own measurements, a program made of list indexing (n-body) takes 1.52 times as long with `--fast` as it did in 0.21.1, and the other programs measured stayed within 4%. `unchecked` inside `danger` still skips the check at one place.
-- **Fixed:** more cases of the same kind, found by the random program generator. A program that 0.21.1 accepted may be refused now ([E0588](/docs/errors/catalog/#E0588), [E0593](/docs/errors/catalog/#E0593), [E0595](/docs/errors/catalog/#E0595)), with the fix in the message.
+- **Fixed:** more cases of the same kind, found by the random program generator. A program that 0.21.1 accepted may be refused now (`E0588`, `E0593`, `E0595`), with the fix in the message.
 
 ## 0.21.1 (2026-12-28)
 
 The syntax does not change. The first fix below closes a hole in the memory check of 0.21.0.
 
-- **Fixed:** a loop that begins with `q = copy(q)` and gives `q` away further down was accepted, and the next round read a value that was gone, so the program could crash with no `danger` in it. It is now compile error [E0593](/docs/errors/catalog/#E0593).
+- **Fixed:** a loop that begins with `q = copy(q)` and gives `q` away further down was accepted, and the next round read a value that was gone, so the program could crash with no `danger` in it. It is now compile error `E0593`.
 - **Fixed:** a closed file leaves nothing in memory. Every opened file used to keep 32 bytes until the program ended. Using a file after closing it is still a runtime error.
-- **Fixed:** correct programs that were refused: a value given away on a path that leaves the function and used after the branch ([E0593](/docs/errors/catalog/#E0593)), a number read beside a loan, as in `grow(&q, len(q))` ([E0598](/docs/errors/catalog/#E0598)), and a function that ends in `loop:` with no `stop` ([E0266](/docs/errors/catalog/#E0266)).
+- **Fixed:** correct programs that were refused: a value given away on a path that leaves the function and used after the branch (`E0593`), a number read beside a loan, as in `grow(&q, len(q))` ([E0598](/docs/errors/catalog/#E0598)), and a function that ends in `loop:` with no `stop` ([E0266](/docs/errors/catalog/#E0266)).
 - **Added:** three complete programs: a JSON reader, a task list and a game. See [three complete programs](/learn/projects/apps/).
 
 ## 0.21.0 (2026-12-27)
 
 Memory is freed by itself, with no garbage collector, and a program that would use a value after it is gone does not compile. This release breaks programs: the steps and the tool `migrate_0_21.py` are in [migrating from 0.20 to 0.21](/docs/migration/to-0-21/).
 
-- **Breaking:** every list and map has one owner. `b = a` gives the list to `b`, or makes `b` a name for reading; when one of them changes while the other is in use, that is compile error [E0588](/docs/errors/catalog/#E0588). The other rules are [E0589](/docs/errors/catalog/#E0589) to [E0603](/docs/errors/catalog/#E0603).
+- **Breaking:** every list and map has one owner. `b = a` gives the list to `b`, or makes `b` a name for reading; when one of them changes while the other is in use, that is compile error `E0588`. The other rules are `E0589` to `E0603`.
 - **Breaking:** pointers, slices, allocators, and `extern` calls that take a text or a pointer are written inside `danger` ([E0604](/docs/errors/catalog/#E0604)).
 - **Changed:** a list, a map or a string is freed when its owner ends, with everything inside it. `free` is optional.
 - **Added:** `&` lends an item too: `fill(&grid[0])` and `fill(&index[key])`. `copy` takes tagged unions, and any value in a generic function.

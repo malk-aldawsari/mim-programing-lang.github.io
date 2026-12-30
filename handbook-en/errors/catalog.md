@@ -271,27 +271,23 @@ exit code: 2
 could not finish: 2 errors found.
 ```
 
-### A definition that shadows an imported name (error)
+### An imported name without its module
 
 ```meem
 import math
-func sqrt(x f64) f64:
-    return x
 
 func main():
     print(sqrt(4.0))
 ```
 
 ```error
-exit code: 0
+exit code: 2
 --- stdout ---
-4.0
 --- stderr ---
 
-[semantic warning E0271] example.me:2:1 - defining the function 'sqrt' here shadows 'sqrt' imported from 'math'
-   2 | func sqrt(x f64) f64:
-     | ^
-  hint: inside this file 'sqrt' is your definition; the imported one stays available under the qualified name math.sqrt
+[semantic error E0634] example.me:4:11 - 'sqrt' belongs to the module 'math'. write math.sqrt
+   4 |     print(sqrt(4.0))
+     |           ^~~~
 ```
 
 ### A cstruct field with no layout in C
@@ -341,14 +337,13 @@ exit code: 3
       print(math.trunc(x))
 ```
 
-### Two names for one list, and one changes
+### Changing a list that never changes
 
 ```meem
 func main():
     a = [1, 2]
-    b = a
-    append(b, 3)
-    print(a, b)
+    append(a, 3)
+    print(a)
 ```
 
 ```error
@@ -356,20 +351,20 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0588] line 3:5 - 'b' and 'a' would be two names for one list, and 'b' changes while the other is in use
-   3 |     b = a
-     |     ^
-  hint: take a copy:  b = copy(a)   or change it in its place, or lend it to a function with '&'. a name that is only read needs nothing, as long as its owner does not change.
+[semantic error E0610] line 3:12 - 'a' is a list, and a list never changes: 'append' needs a dynlist
+   3 |     append(a, 3)
+     |            ^
+  hint: make it with dynlist(...), or take one from it:  d = copy(a)
 ```
 
 ### A list given away and used again
 
 ```meem
 struct box:
-    items list[i64]
+    items dynlist[i64]
 
 func main():
-    q = [1]
+    q = dynlist(1)
     b = box(q)
     print(b, q)
 ```
@@ -379,19 +374,20 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0593] line 6:13 - 'q' is used after it is stored in a field
-   6 |     b = box(q)
-     |             ^
-  hint: a list or a map has one owner. give a copy:  copy(q)
+[semantic error E0627] line 7:14 - 'q' is used after it moved to 'box' on line 6. write copy(q) on that line
+   7 |     print(b, q)
+     |              ^
 ```
 
-### Using a value after freeing it
+### A list moved in a loop
 
 ```meem
 func main():
-    n = "a" + str(1)
-    free(n)
-    print(len(n))
+    all = dynlist[dynlist[i64]]()
+    q = dynlist(1)
+    loop z in range(2):
+        append(all, q)
+    print(all)
 ```
 
 ```error
@@ -399,10 +395,47 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0599] line 4:15 - 'n' is used after it was freed (on some path)
-   4 |     print(len(n))
+[semantic error E0636] line 5:21 - 'q' is moved to 'all' on line 5, so the next round of this loop may find it empty. write copy(q) there
+   5 |         append(all, q)
+     |                     ^
+```
+
+### Changing a list while a loop goes over it
+
+```meem
+func main():
+    q = dynlist(1, 2)
+    loop z in q:
+        append(q, z)
+```
+
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0608] line 4:9 - 'q' changes while a loop goes over it (line 3). change it after that, or go over copy(q)
+   4 |         append(q, z)
+     |         ^
+```
+
+### Using a value after freeing it
+
+```meem
+func main():
+    q = dynlist(1, 2)
+    free(q)
+    print(len(q))
+```
+
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0616] line 4:15 - 'q' is used after it was freed on line 3. move the free below this line
+   4 |     print(len(q))
      |               ^
-  hint: remove the 'free': the value is freed by itself when its owner ends. or give the name a new value first.
 ```
 
 ### Overflowing 64 bits (runtime)
@@ -492,7 +525,7 @@ func log_line():
     x = 1
 
 func main():
-    print("the result: ", log_line())
+    print("the result:", log_line())
 ```
 
 ```error
@@ -505,9 +538,9 @@ exit code: 2
      |     ^
   hint: read it, or drop the value with '_ = ...', or remove the line.
 
-[semantic error E0173] line 5:27 - argument number 2 to 'print' cannot be printed: the function 'log_line' returns nothing
-   5 |     print("the result: ", log_line())
-     |                           ^~~~~~~~
+[semantic error E0173] line 5:26 - argument number 2 to 'print' cannot be printed: the function 'log_line' returns nothing
+   5 |     print("the result:", log_line())
+     |                          ^~~~~~~~
   hint: call it on a line of its own before this line, or change its return type if you want to print its result.
 
 could not finish: 2 errors found.
@@ -799,7 +832,7 @@ exit code: 2
 [lexical error E0005] line 2:15 - the '..' operator was removed from the language: use "+" between two strings, or a comma inside print
    2 |     print("a" .. "b")
      |               ^~
-  hint: "the number " + str(5) or print("the number ", 5)
+  hint: "the number " + str(5) or print("the number", 5)
 ```
 
 ### A text that is not closed
@@ -1165,8 +1198,6 @@ exit code: 2
 | `E0546` | the '!T' return type was removed in 0.19.0 | 2 | `parser.py (_parse_type_base)` | `tests/programs/errors/errors_misuse_use.me` |
 | `E0547` | 'error?' comes last in the return type | 2 | `parser.py (parse_return_type)` | — |
 | `E0548` | the field '…' is repeated in the return type | 2 | `parser.py (parse_return_type)` | — |
-| `E0549` | every field of a tuple has a name | 2 | `parser.py (parse_return_type)` | — |
-| `E0550` | with two values or more every one of them has a name | 2 | `parser.py (parse_return_type)` | — |
 | `E0561` | '…' was removed in 0.20.0: the only loop is 'loop' | 2 | `parser.py (_parse_statement)` | — |
 | `E0574` | '&T' is only written in a function parameter | 2 | `parser.py (parse_type)` | `tests/programs/errors/reference_type_outside_parameter.me` |
 | `E0575` | '&' once: a reference is not a reference again | 2 | `parser.py (parse_type)` | `tests/programs/errors/reference_twice.me` |
@@ -1174,6 +1205,9 @@ exit code: 2
 | `E0579` | 'impl' was removed in 0.20.0: '==' and '<' are derived for every struct | 2 | `parser.py (reject_impl)` | `tests/programs/errors/impl_removed.me` |
 | `E0586` | 'global' was removed in 0.20.0: there are no variables outside the functions | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/global_removed.me` |
 | `E0587` | remove 'void': a function with no return type returns nothing | 2 | `parser.py (void_error)` | `tests/programs/errors/void_removed.me` |
+| `E0624` | in a tuple either every field has a name or none has | 2 | `parser.py (tuple_names)` | — |
+| `E0632` | '!' became 'not' in 0.22 | 2 | `parser.py (parse_unary)` | — |
+| `E0633` | 'not' after an operator needs brackets | 2 | `parser.py (parse_unary)` | — |
 
 ## semantic
 
@@ -1193,7 +1227,6 @@ exit code: 2
 | `E0048` | 'enum' is only at the top level of the file | 2 | `semantic_analyzer.py (visit_EnumDefNode)` | — |
 | `E0049` | 'stop' cannot be used outside a loop | 2 | `semantic_analyzer.py (visit_BreakNode)` | `tests/programs/errors/semantic_multi.me` |
 | `E0050` | 'new' with no allocator allocates from the default one | 2 | `semantic_analyzer.py (analyze_new)` | — |
-| `E0054` | 'sort' on a list whose items are '…' is not supported | 2 | `collection_builtins.py (check)` | `tests/programs/errors/functions_main_errors.me` |
 | `E0055` | 'slice' takes a pointer to a block but '…' was found | 2 | `lowlevel.py (check)` | `tests/programs/errors/layer_low_errors.me` |
 | `E0056` | 'raw_slice' takes a raw_pointer but '…' was found | 2 | `lowlevel.py (check)` | — |
 | `E0058` | 'list_of' takes a list, not '…' | 2 | `builtin_funcs.py (check)` | — |
@@ -1231,11 +1264,9 @@ exit code: 2
 | `E0097` | the name '…' is already used for a struct | 2 | `semantic_analyzer.py (visit_FuncDefNode)` | — |
 | `E0098` | the name '…' is used for two modules imported in this file | 2 | `modules.py (load_module)` | `tests/programs/multi/18_errors_import.me` |
 | `E0099` | the name '…' is already defined | 2 | `semantic_analyzer.py (visit_ExternFuncNode)` | `tests/programs/errors/semantic_extern.me` |
-| `E0100` | the name '…' is defined in more than one imported file: … | 2 | `semantic_analyzer.py (imported_constant)` | `tests/programs/multi/12b_structs_error.me` |
 | `E0101` | the name '…' is already defined as a struct | 2 | `semantic_analyzer.py (visit_EnumDefNode)` | — |
 | `E0102` | the enum '…' has no member named '…' | 2 | `semantic_analyzer.py (analyze_generic_enum_ctor)` | `tests/programs/errors/enum_errors.me` |
 | `E0103` | the enum '…' is already defined (line …) | 2 | `semantic_analyzer.py (visit_EnumDefNode)` | — |
-| `E0104` | the enum '…' is defined in more than one imported file: … | 2 | `modules.py (enum_name)` | `tests/programs/multi/25b_enum_imported_error.me` |
 | `E0105` | the constant '…' is not defined in its module | 2 | `semantic_analyzer.py (visit_VarNode)` | — |
 | `E0106` | the field '…' has no default value and comes after the field '…', which has one | 2 | `semantic_analyzer.py (visit_StructDefNode)` | `tests/programs/errors/field_required_after_default.me` |
 | `E0107` | the field '…' in the cstruct '…' has no type | 2 | `semantic_analyzer.py (visit_StructDefNode)` | `tests/programs/errors/struct_c_errors.me` |
@@ -1292,7 +1323,6 @@ exit code: 2
 | `E0161` | the struct '…' is not defined | 2 | `semantic_analyzer.py (visit_StructInitNode)` | — |
 | `E0162` | the struct '…' has no field named '…' | 2 | `semantic_analyzer.py (_struct_field)` | `tests/programs/errors/semantic_did_you_mean.me` |
 | `E0163` | the struct '…' is defined after '…' and is not held by value before it is defined | 2 | `semantic_analyzer.py (check_field_references)` | `tests/programs/errors/semantic_structs_nominal.me` |
-| `E0164` | the struct '…' is defined in more than one imported file: … | 2 | `modules.py (type_name)` | `tests/programs/multi/12b_structs_error.me` |
 | `E0165` | the struct '…' is already defined (line …) | 2 | `semantic_analyzer.py (visit_StructDefNode)` | `tests/programs/errors/semantic_structs_nominal.me` |
 | `E0166` | the struct '…' holds itself by value in the field '…' (its size would be infinite) | 2 | `semantic_analyzer.py (check_field_references)` | `tests/programs/errors/semantic_structs_nominal.me` |
 | `E0167` | the module '…' does not exist | 2 | `modules.py (locate)` | `tests/programs/multi/18_errors_import.me` |
@@ -1313,7 +1343,6 @@ exit code: 2
 | `E0182` | an 'extern' declaration is only at the top level of the file, not inside a function | 2 | `semantic_analyzer.py (visit_ExternFuncNode)` | `tests/programs/errors/semantic_extern.me` |
 | `E0183` | an 'extern' declaration is refused by the --no-ffi option | 2 | `semantic_analyzer.py (visit_ExternFuncNode)` | `tests/programs/extern/PermissionDenied.me` |
 | `E0184` | could not settle what the function '…' returns at this recursive call | 2 | `semantic_analyzer.py (analyze_call)` | `tests/programs/errors/semantic_batch_a.me` |
-| `E0185` | your definition of '…'… shadows '…' imported from '…' in the whole file, and it is not defined yet at this line | 2 | `semantic_analyzer.py (raise_if_shadowing_definition_comes_later)` | `tests/programs/stdlib/math_shadow_before_definition.me` |
 | `E0186` | an 'import' statement after other statements | 2 | `modules.py (load_module)` | `tests/programs/multi/18_errors_import.me` |
 | `E0187` | every item of … must be of the same type (expected '…' and found '…') | 2 | `semantic_analyzer.py (_unify_element_types)` | `tests/programs/errors/semantic_multi.me` |
 | `E0188` | an array's size must be 1 or more | 2 | `semantic_analyzer.py (resolve_container_type)` | `tests/programs/errors/semantic_types.me` |
@@ -1358,7 +1387,6 @@ exit code: 2
 | `E0231` | no … with an explicit allocator for a slot of type '…': it holds a managed value (a str, a list or a map) | 2 | `semantic_analyzer.py (check_explicit_allocator)` | — |
 | `E0232` | the loop variable '…' was defined earlier with the type '…' and cannot take items of type '…' | 2 | `semantic_analyzer.py (check_loop_variable)` | `tests/programs/precision/loop_and_const.me` |
 | `E0233` | the minus operator '-' only applies to numbers but the type '…' was found | 2 | `semantic_analyzer.py (visit_UnaryOpNode)` | — |
-| `E0234` | the not operator '!' needs a boolean value but the type '…' was found | 2 | `semantic_analyzer.py (visit_UnaryOpNode)` | — |
 | `E0235` | the map's key is of type '…', not '…' | 2 | `collection_builtins.py (_check_container_search)` | — |
 | `E0236` | the map's key should be of type '…', not '…' | 2 | `semantic_analyzer.py (visit_IndexNode)` | `tests/programs/errors/semantic_builtin.me` |
 | `E0237` | the comparator of 'sort_by' is of type '…' but '…' was found | 2 | `collection_builtins.py (check)` | `tests/programs/errors/semantic_sort_b.me` |
@@ -1440,7 +1468,6 @@ exit code: 2
 | `E0480` | the width of the enum '…' is an integer type with its size, not '…' | 2 | `semantic_analyzer.py (visit_EnumDefNode)` | `tests/programs/errors/enum_values_bad.me` |
 | `E0481` | the value of the member '…' (…) is outside the range of '…' (… to …) | 2 | `semantic_analyzer.py (visit_EnumDefNode)` | `tests/programs/errors/enum_values_bad.me` |
 | `E0482` | the value … is repeated in the enum '…': the members '…' and '…' | 2 | `semantic_analyzer.py (visit_EnumDefNode)` | `tests/programs/errors/enum_values_bad.me` |
-| `E0486` | a tuple value with no known type: its type comes from its place | 2 | `semantic_analyzer.py (visit_TupleNode)` | `tests/programs/errors/tuples_bad.me` |
 | `E0487` | the tuple '…' has … fields but the value holds … | 2 | `semantic_analyzer.py (analyze_tuple)` | — |
 | `E0488` | the field '…' in the tuple is of type '…' but the value is of type '…' | 2 | `semantic_analyzer.py (analyze_tuple)` | `tests/programs/errors/tuples_bad.me` |
 | `E0489` | destructuring is for a tuple, and the value is of type '…' | 2 | `semantic_analyzer.py (visit_DestructureNode)` | `tests/programs/errors/tuples_bad.me` |
@@ -1494,23 +1521,38 @@ exit code: 2
 | `E0583` | the program has no func main() | 2 | `semantic_analyzer.py (check_main_exists)` | `tests/programs/errors/main_missing.me` |
 | `E0584` | 'main' takes no parameters | 2 | `semantic_analyzer.py (check_main_exists)` | `tests/programs/errors/main_signature.me` |
 | `E0585` | 'main' returns '…': it returns nothing, or an error with error? | 2 | `semantic_analyzer.py (check_main_exists)` | `tests/programs/errors/main_returns.me` |
-| `E0588` | '…' and '…' would be two names for one …, and '…' changes while the other is in use | 2 | `ownership.py (say_alias)` | `tests/programs/debug_memory/container_free_double.me` |
-| `E0589` | '…' belongs to the caller, so it cannot be … | 2 | `ownership.py (say_store)` | `tests/programs/errors/ownership_rules.me` |
-| `E0590` | '…' is an item of its loop, so it cannot be … | 2 | `ownership.py (say_store)` | `tests/programs/errors/ownership_rules.me` |
-| `E0591` | '…' stays in '…', so it cannot be … as well | 2 | `ownership.py (say_store)` | `tests/programs/errors/ownership_rules.me` |
-| `E0592` | '…' is a constant, so it cannot be … | 2 | `ownership.py (say_store)` | `tests/programs/errors/ownership_rules.me` |
-| `E0593` | '…' is used after it is … | 2 | `ownership.py (say_store)` | `tests/programs/errors/ownership_rules.me` |
-| `E0594` | '…' changes while a loop goes over it | 2 | `ownership.py (say_loop)` | `tests/programs/errors/ownership_rules.me` |
-| `E0595` | '…' is an item of '…', and changing it here would not be clear | 2 | `ownership.py (say_item)` | `tests/programs/errors/ownership_rules.me` |
-| `E0596` | '…' belongs to its loop and cannot be used after it | 2 | `ownership.py (say_after_loop)` | `tests/programs/errors/ownership_rules.me` |
-| `E0597` | '…' is part of '…', which changes while '…' is in use | 2 | `ownership.py (say_binding)` | `tests/programs/errors/ownership_rules.me` |
+| `E0596` | '…' belongs to its loop and cannot be used after it | 2 | `ownership.py (say_after_loop)` | — |
 | `E0598` | '…' is lent with '&' and used again in the same statement | 2 | `ownership.py (say_overlap)` | `tests/programs/errors/index_that_lends.me` |
-| `E0599` | '…' is used after it was freed (on some path) | 2 | `ownership.py (say_after_free)` | `tests/programs/errors/container_after_free.me` |
-| `E0600` | '…' is freed twice (on some path) | 2 | `ownership.py (say_double)` | `tests/programs/errors/ownership_rules.me` |
-| `E0601` | '…' is returned, and 'closure free(…)' frees it on the way out | 2 | `ownership.py (say_return_freed)` | `tests/programs/errors/ownership_rules.me` |
-| `E0602` | 'free' takes a whole name, and '…' is a part of '…' | 2 | `ownership.py (say_free_part)` | `tests/programs/errors/ownership_rules.me` |
-| `E0603` | '…' does not own its value, so it cannot be freed here | 2 | `ownership.py (say_free_view)` | `tests/programs/debug_memory/container_free_double.me` |
-| `E0604` | … only inside 'danger' | 2 | `ownership.py (say_danger)` | `tests/programs/ownership/17_arena_escape.me` |
+| `E0604` | … only inside 'danger' | 2 | `ownership.py (say_danger)` | `tests/programs/memory3/17_arena_escape.me` |
+| `E0605` | '…' belongs to …, which frees it. remove this line | 2 | `ownership.py (say_free_borrowed)` | `tests/programs/memory3/11_free_through_reference.me` |
+| `E0606` | '…' belongs to …. take a copy: copy(…) | 2 | `ownership.py (say_not_yours)` | `tests/programs/memory3/13_lent_and_read.me` |
+| `E0607` | '…' changes while … (line …). change it after that | 2 | `ownership.py (say_changes)` | `tests/programs/memory3/25_match_binding.me` |
+| `E0608` | '…' changes while … (line …). change it after that, or go over copy(…) | 2 | `ownership.py (say_changes)` | `tests/programs/memory/removing_during_passing.me` |
+| `E0609` | '…' is a tuple, and a tuple never changes | 2 | `semantic_analyzer.py (check_not_fixed)` | `tests/programs/errors/tuples_bad.me` |
+| `E0610` | '…' is a …, and a … never changes: '…' needs a … | 2 | `semantic_analyzer.py (check_in_place_builtin)` | — |
+| `E0611` | '…' is a …, and a … never changes: … | 2 | `semantic_analyzer.py (check_not_fixed)` | — |
+| `E0612` | '…' is freed by itself. remove this line | 2 | `ownership.py (say_free_plain)` | `tests/programs/memory3/07_view_after_free.me` |
+| `E0613` | '…' is freed twice: also on line …. remove one of them | 2 | `ownership.py (say_twice)` | `tests/programs/memory3/02_double_free.me` |
+| `E0614` | '…' is freed with '…'. remove this line, or free '…' | 2 | `ownership.py (say_free_part)` | `tests/programs/memory3/29_text_kept_from_item.me` |
+| `E0615` | '…' is only read here: it is a part of …. … | 2 | `ownership.py (say_item)` | — |
+| `E0616` | '…' is used after it was freed on line …. move the free below this line | 2 | `ownership.py (say_used)` | `tests/programs/memory3/01_use_after_free.me` |
+| `E0617` | '…' moved to … on line …, which owns it now. remove this free | 2 | `ownership.py (say_free_moved)` | `tests/programs/memory3/15_stored_then_freed.me` |
+| `E0618` | '…' stays in '…'. take a copy: copy(…) | 2 | `ownership.py (say_part)` | `tests/programs/memory3/12_item_after_owner_freed.me` |
+| `E0619` | a tuple's index is a number written in the program, like t[0] | 2 | `semantic_analyzer.py (tuple_item)` | — |
+| `E0620` | an empty '…' needs its type | 2 | `semantic_analyzer.py (dynamic_literal)` | — |
+| `E0621` | the type '…' needs its item type | 2 | `semantic_analyzer.py (resolve_declared)` | — |
+| `E0622` | this item of the tuple has no type of its own | 2 | `semantic_analyzer.py (visit_TupleNode)` | — |
+| `E0623` | this tuple has … items, from [0] to […] | 2 | `semantic_analyzer.py (tuple_item)` | — |
+| `E0625` | a constant never changes, so '…' is not dynamic | 2 | `semantic_analyzer.py (visit_ConstAssignNode)` | — |
+| `E0626` | 'swap' changes the list, so it is lent with '&' | 2 | `semantic_analyzer.py (analyze_builtin)` | — |
+| `E0627` | '…' is used after it moved to … on line …. write copy(…) on that line | 2 | `ownership.py (say_used)` | `tests/programs/memory3/04_alias_after_free.me` |
+| `E0628` | the place of an item in 'swap' is an integer, not '…' | 2 | `collection_builtins.py (check)` | — |
+| `E0629` | 'char' takes the number of a character, not '…' | 2 | `builtin_funcs.py (check)` | — |
+| `E0630` | 'not' needs a boolean value but the type '…' was found | 2 | `semantic_analyzer.py (visit_UnaryOpNode)` | — |
+| `E0631` | … returns '…' and the function '…' returns '…' | 2 | `semantic_analyzer.py (fallible_return)` | — |
+| `E0634` | '…' belongs to the …. write … | 2 | `semantic_analyzer.py (undefined_name_error)` | `tests/programs/multi/12b_structs_error.me` |
+| `E0635` | '…' is freed while a … reads it (line …). move the free below the …, or remove it | 2 | `ownership.py (say_changes)` | `tests/programs/memory3/09_free_during_loop.me` |
+| `E0636` | '…' is … on line …, so the next round of this loop may find it empty. … | 2 | `ownership.py (say_used)` | `tests/programs/memory3/40_new_value_then_old_copy.me` |
 
 ## warning
 
@@ -1527,7 +1569,6 @@ exit code: 2
 | `E0267` | the value … is repeated in 'match' | 2 | `semantic_analyzer.py (visit_SwitchNode)` | — |
 | `E0268` | the variable '…' may be used here before a value is assigned to it | 0 | `semantic_analyzer.py (check_assigned)` | — |
 | `E0269` | the key … is repeated in the map | 2 | `semantic_analyzer.py (dict_literal)` | — |
-| `E0271` | defining … '…' here shadows '…' imported from '…' | 2 | `modules.py (warn_shadowed_imports)` | `tests/programs/errors/semantic_math.me` |
 | `E0272` | the result of 'new' is dropped: the slot cannot be reached or freed after this line | 2 | `semantic_analyzer.py (analyze_statement)` | `tests/programs/errors/semantic_pointers.me` |
 | `E0274` | this expression does no work as a statement of its own | 2 | `semantic_analyzer.py (analyze_statement)` | `tests/programs/check/str_sound.me` |
 | `E0275` | this code will never run | 2 | `semantic_analyzer.py (_analyze_block)` | — |
@@ -1671,4 +1712,4 @@ exit code: 2
 | `E0534` | a key of type '…' is not in the map | 3 | `codegen.py (emit_missing_key_error)` | — |
 | `E0559` | the container '…' came from a call that failed: check its error first | 3 | `codegen.py (_eval_expr)` | `tests/programs/errors/errors_zero_container.me` |
 
-Messages: 544; with an example in the reference programs: 291.
+Messages: 552; with an example in the reference programs: 284.

@@ -9,7 +9,7 @@
 
 Fixes the generator's seed: what is drawn after it is one known sequence for that seed. Call it
 once at the start of the program for results that repeat.
-usage: seed(42)
+usage: random.seed(42)
 
 ```meem
 import random

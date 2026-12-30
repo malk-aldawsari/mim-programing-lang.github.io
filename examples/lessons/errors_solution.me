@@ -14,8 +14,8 @@ func main():
         age, err = read_age(text)
         match err:
             case nil:
-                print(text, ": age ", age)
+                print(text + ": age", age)
             case error.UnreasonableAge:
-                print(text, ": unreasonable age")
+                print(text + ": unreasonable age")
             case _:
-                print(text, ": not a number (", err, ")")
+                print(text + ": not a number:", err)

@@ -7,7 +7,7 @@ keywords: ["python", "from python", "indentation", "types", "division", "excepti
 import Example from '../../../../components/Example.astro';
 import HBExample from '../../../../components/HBExample.astro';
 
-You will find familiar things in Meem: blocks by indentation after `:`, loops over items, and lists and dictionaries in insertion order. The big differences: types are static and checked before the program runs, the program is compiled to an executable, errors are values rather than exceptions, and a list belongs to one name.
+You will find familiar things in Meem: blocks by indentation after `:`, loops over items, and lists and dictionaries in insertion order. The big differences: types are static and checked before the program runs, the program is compiled to an executable, errors are values rather than exceptions, and a list that changes is written `dynlist` and belongs to one name.
 
 ## What corresponds to what
 
@@ -18,13 +18,13 @@ You will find familiar things in Meem: blocks by indentation after `:`, loops ov
 | `for x in range(1, 11):` | `loop x in range(1, 11):` |
 | `while x < 5:`, `break` and `continue` | `loop x < 5:`, `stop` and `skip` |
 | `def f(x: int) -> int:` | `func f(x i64) i64:` (types are mandatory, and numbers have sizes) |
-| `list` and `dict` | `list[kind]` (one type) and `map[key, value]` |
+| `list` and `dict` | `dynlist[kind]` and `dynmap[key, value]`, of one type; `[1, 2]` and `{"a": 1}` never change |
 | a `class` with fields | a `struct` with fields, and functions take it as a parameter (no methods) |
 | `import math` then `math.sqrt` | `import math` then `math.sqrt` |
-| `print(a, b)` | `print(a, b)`: **no space** between the values; write it yourself |
+| `print(a, b)` | `print(a, b)`: a space between the values, as in Python (since 0.22.0) |
 | `try` / `except` | an error is a returned value: `n, err = f()`, then `if err != nil:` |
 | `None` and `Optional[int]` | `nil` in an optional type: `i64?`, `str?` (since 0.11.0), checked before use |
-| `return a, b` | a tuple: `func f() (a i64, b i64):` and `a, b = f()` (since 0.14.0) |
+| `return a, b` | `return (a, b)` in `func f() (i64, i64):`, then `a, b = f()` |
 
 ## What is different
 
@@ -36,13 +36,13 @@ You will find familiar things in Meem: blocks by indentation after `:`, loops ov
 
 <Example file="lessons/variables_solution.me" title="Division" />
 
-**A parameter is read-only:** a function that changes a list it is given says so with `&`, in its signature and at the call: `func add(q &list[i64], x i64):` and `add(&q, 5)`.
+**A parameter is read-only:** a function that changes a list it is given says so with `&`, in its signature and at the call: `func add(q &dynlist[i64], x i64):` and `add(&q, 5)`.
 
 **No exceptions:** a function that can fail says so in its type, and handling it is mandatory at compile time:
 
 <Example file="lessons/errors_values.me" title="An error is a value" />
 
-**A list belongs to one name.** In Python, `b = a` gives two names for one list, and a change through one shows in the other. In Meem that is a compile error; write `b = copy(a)` for a second list. Memory goes back by itself, as in Python, but with no garbage collector. Start with [memory for beginners: three rules](/learn/memory-basics/).
+**A list that changes belongs to one name.** In Python, `b = a` gives two names for one list, and a change through one shows in the other. In Meem, `b = a` moves a `dynlist` to `b`, and using `a` afterwards is a compile error; write `b = copy(a)` for a second one. Memory goes back by itself, as in Python, but with no garbage collector. Start with [memory for beginners: three rules](/learn/memory-basics/).
 
 ## Performance compared with Python (measurements on 0.9.1)
 

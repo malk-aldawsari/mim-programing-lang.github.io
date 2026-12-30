@@ -11,12 +11,10 @@ import HBSource from '../../../components/HBSource.astro';
 
 <HBSource file="README.md" />
 
-**The single source of truth for the language.** It describes **0.21.2** (the tag `v0.21.2`): every list and map has one owner and is
-freed by itself, and pointers and allocators are written inside `danger` (`release-0.21.0.md` <small>(a document in the compiler repository)</small>,
-[Memory: one owner, and automatic freeing](/docs/memory/reference/)). The syntax is that of 0.20: `func main():` is mandatory and nothing executable lives
-outside the functions, `meem run`, one `loop`, read-only parameters with `&` for the ones that change, no unread variables, `==` and
-`<` derived for structs, and no return type for a function that returns nothing.
-Coming from an older version: [Migrating from 0.20 to 0.21 — one owner, and automatic freeing](/docs/migration/to-0-21/).
+**The single source of truth for the language.** It describes **0.22.0** (the tag `v0.22.0`): a list never changes and a `dynlist`
+does, what changes has one owner, all memory is freed by itself, and pointers and allocators are written inside `danger`
+([Memory: lists, owners, and when memory is freed](/docs/memory/reference/)). What a module holds is written with the module's name.
+Coming from an older version: [Migrating from 0.21 to 0.22 — lists that change, and a settled syntax](/docs/migration/to-0-22/).
 
 **The rules.** Every code example (a `meem` block followed by an `output` or an `error` block) is run by
 `tests/test_docs.py` and its output is compared. What is generated from the code (marked "generated") comes from
@@ -31,12 +29,12 @@ new is in `history-hashes.md` <small>(a document in the compiler repository)</sm
 
 | Section | What is in it |
 |---|---|
-| [language/](/docs/language/lexicon/) | The language: [vocabulary](/docs/language/lexicon/) (generated), [types](/docs/language/types/), [expressions](/docs/language/expressions/), [statements](/docs/language/statements/), [functions](/docs/language/functions/), [structs](/docs/language/structs/), [modules](/docs/language/modules/), [memory: one owner](/docs/memory/reference/), [the low-level layer](/docs/language/low-level/), [FFI](/docs/language/ffi/), [what a program can do](/docs/language/security/), [enums](/docs/language/enums/), [error handling](/docs/language/errors/), [generics](/docs/language/generics/), [what is guaranteed about memory](/docs/memory/guarantees/). Each part gives the rule, examples, known limits and likely errors |
+| [language/](/docs/language/lexicon/) | The language: [vocabulary](/docs/language/lexicon/) (generated), [types](/docs/language/types/), [expressions](/docs/language/expressions/), [statements](/docs/language/statements/), [functions](/docs/language/functions/), [structs](/docs/language/structs/), [modules](/docs/language/modules/), [memory](/docs/memory/reference/), [the low-level layer](/docs/language/low-level/), [FFI](/docs/language/ffi/), [what a program can do](/docs/language/security/), [enums](/docs/language/enums/), [error handling](/docs/language/errors/), [generics](/docs/language/generics/), [what is guaranteed about memory](/docs/memory/guarantees/). Each part gives the rule, examples, known limits and likely errors |
 | [The standard library](/docs/stdlib/) | The [builtins](/docs/stdlib/builtins/) and the standard modules (generated): signature, meaning, errors and an example |
 | [errors/](/docs/errors/common/) | [An index of every message](/docs/errors/catalog/) (generated), and [common errors with their cause and fix](/docs/errors/common/) |
 | [tools/](/docs/tools/options/) | [Command-line options](/docs/tools/options/) (generated), [the tools contract](/docs/tools/contract-4/), and [the schema of `--check --json`](/docs/tools/check-json/) |
 | [A suggested path for beginners](/learn/) | A suggested path for beginners |
-| [Migrating from 0.20 to 0.21 — one owner, and automatic freeing](/docs/migration/to-0-21/) | From [0.20 to 0.21](/docs/migration/to-0-21/), [0.19 to 0.20](/docs/migration/to-0-20/) and [0.18 to 0.19](/docs/migration/to-0-19/). The older guides: [0.6 to 0.7](/docs/migration/), [0.7 to 0.8](/docs/migration/to-0-8/), [0.9 to 0.10](/docs/migration/to-0-10/), [0.11 to 0.12](/docs/migration/to-0-12/), [0.12 to 0.13](/docs/migration/to-0-13/), [0.13 to 0.14](/docs/migration/to-0-14/), [0.14 to 0.15](/docs/migration/to-0-15/), [0.15 to 0.16](/docs/migration/to-0-16/), [0.16 to 0.17](/docs/migration/to-0-17/), [0.17 to 0.18](/docs/migration/to-0-18/) |
+| [Migrating from 0.21 to 0.22 — lists that change, and a settled syntax](/docs/migration/to-0-22/) | From [0.21 to 0.22](/docs/migration/to-0-22/), [0.20 to 0.21](/docs/migration/to-0-21/), [0.19 to 0.20](/docs/migration/to-0-20/) and [0.18 to 0.19](/docs/migration/to-0-19/). The older guides: [0.6 to 0.7](/docs/migration/), [0.7 to 0.8](/docs/migration/to-0-8/), [0.9 to 0.10](/docs/migration/to-0-10/), [0.11 to 0.12](/docs/migration/to-0-12/), [0.12 to 0.13](/docs/migration/to-0-13/), [0.13 to 0.14](/docs/migration/to-0-14/), [0.14 to 0.15](/docs/migration/to-0-15/), [0.15 to 0.16](/docs/migration/to-0-16/), [0.16 to 0.17](/docs/migration/to-0-17/), [0.17 to 0.18](/docs/migration/to-0-18/) |
 | [Glossary](/docs/glossary/) | The terms the compiler and this book use |
 | `manifest.json` <small>(a document in the compiler repository)</small> | Every example: path, title, topic, tags, output, exit code and version |
 
@@ -46,6 +44,7 @@ What each release brought, with the details in its notes:
 
 | Version | What it brought |
 |---|---|
+| 0.22.0 | Lists that change are written `dynlist`; tuples; and the syntax settled before the freeze: qualified imports, `not`, `print` with spaces (notes <small>(a document in the compiler repository)</small>) |
 | 0.21.2 | A safety release: writing to a loop variable or a `match` binding never touches the original, and `--fast` keeps the bounds check (notes <small>(a document in the compiler repository)</small>) |
 | 0.21.1 | Three complete example programs, and what they found; files leave nothing in memory after closing (notes <small>(a document in the compiler repository)</small>) |
 | 0.21.0 | One owner and automatic freeing; pointers and allocators inside `danger` (notes <small>(a document in the compiler repository)</small>) |

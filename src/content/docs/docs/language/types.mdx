@@ -26,16 +26,19 @@ fits is checked when the program is compiled
 | `u8` .. `u64`, and `byte` (= `u8`) | an unsigned integer | `-` on it is a compile error |
 | `f64` (and `f32`) | an IEEE-754 fraction of its width | the type of a fraction literal (`2.5`, `1e10`); `1 / 2` is an integer, `1 / 2.0` a fraction; a fraction becomes an integer with a named rounding: `math.trunc/floor/ceil/round` |
 | `str` | UTF-8 bytes that do not change | length and indexing count code points; `+` only between two texts; never `nil` (since 0.11.0) |
-| `char` | one code point | `'m'`, and an item of a text `n[0]` |
+| `char` | one code point | `'m'`, and an item of a text `n[0]`; `i64(c)` is its number, and `char(code)` goes back: a `char?`, nil when the number is no character |
 | `bool` | `true` or `false` | |
 | `nil` | the absence of a value | assigned only to an optional type `T?` and to `pointer[...]`, `raw_pointer` and `c_str` |
 | `T?` | a `T` or `nil` (since 0.11.0) | `i64?`, `str?`, `list[str]?`... checked before it is used as a `T`: below |
-| `list[T]` | items of one type; it grows | **one owner**: `b = q` gives the list away, or is a name for reading; `copy(q)` makes another ([Memory: one owner, and automatic freeing](/docs/memory/reference/)) |
-| `map[K, V]` | keys that are `str`, a sized integer, `char`, `bool`, or a struct or enum whose hash is derived | one owner, as a list; iteration follows insertion order |
+| `list[T]` | `[1, 2]`: items of one type | never changes, so any number of names may hold it ([Memory: lists, owners, and when memory is freed](/docs/memory/reference/)) |
+| `dynlist[T]` | `dynlist(1, 2)`, and empty `dynlist[str]()` | changes and grows; **one owner**, and `b = q` moves it (since 0.22.0) |
+| `map[K, V]` | `{"a": 1}`: keys that are `str`, a sized integer, `char`, `bool`, or a tuple, a struct or an enum whose hash is derived | never changes; iteration follows insertion order |
+| `dynmap[K, V]` | `dynmap("a": 1)`, and empty `dynmap[str, i64]()` | the map that changes; one owner, like `dynlist` |
+| `(A, B)` | `(1, "a")`: a tuple | never changes; `t[0]`, and `a, b = t`; below |
 | `array[T, length]` | a fixed size | **by value**: copied on assignment |
 | a struct | named fields ([Structs](/docs/language/structs/)) | by value |
 | `pointer[T]`, `raw_pointer` and `slice[T]` | the low-level layer ([The low-level layer: danger, slices and pointers](/docs/language/low-level/)) | |
-| `allocator` | a memory allocator ([Memory: one owner, and automatic freeing](/docs/memory/reference/)) | |
+| `allocator` | a memory allocator ([Memory: lists, owners, and when memory is freed](/docs/memory/reference/)) | |
 | `func(types) type` | a function pointer ([Functions](/docs/language/functions/)) | since 0.7.0 |
 
 The names `count` and `float` **were removed** (0.12.0, `E0456`): write the width (`i64` and `f64` in most cases). Every width
@@ -46,7 +49,10 @@ integers) a map key. A text is read as a number with `value, err = parse(n, i64)
 
 **The optional type** (since 0.11.0). `T?` is a `T` or `nil`, and it is not used as a `T` before a check:
 - inside `if x != nil:` the type of `x` is `T`; so it is after `if x == nil:` with `return`, `stop`, `skip` or `panic`, and
-  inside `loop x != nil:`. The narrowing is for a variable or a parameter, and assigning a value that may be nil ends it.
+  inside `loop x != nil:`. The check counts at once in the same condition, `if x != nil and len(x) > 1:`, and after `or`:
+  `if x == nil or len(x) == 0:` (since 0.22.0).
+- It works on a variable, a parameter, and a field: after `if t.due != nil:` the type of `t.due` is `T`. Assigning to it or to what
+  holds it, or lending that with `&`, ends it.
 - A fallback is written out: `if x == nil:` and then `x = fallback` (`x iferr fallback` was removed in 0.19.0).
 - `print(x)` prints the value or `nil`. A `T?` field of a struct with no value starts as `nil`.
 - **`==` between two optional values is a compile error** (`E0537` since 0.17.3): narrow first (`if x != nil:`), or give
@@ -60,24 +66,32 @@ integers) a map key. A text is read as a number with `value, err = parse(n, i64)
 
 <HBExample id="language/02-types.md#3" />
 
-**Tuples and several return values** (since 0.14.0, `design-types-survey.md` <small>(a document in the compiler repository)</small> section 3). A tuple is a struct with no name, written with its fields and their types: `(outside i64, rest i64)`, two fields or more. It is written wherever a type is (a return type, a variable `zz (x i64, y i64) = (3, 4)`, a parameter, an item of a list or a map), and its value `(a, b)` takes its type from its place. It is taken apart with `e, b = f()` (`_` for a field you do not want) and in `loop (x, y) in ...`, a field is read as `n.outside`, and it prints as `(outside: 3, rest: 1)`. Two tuples with the same names and types in the same order are one type. With an error (0.19.0): `func f() (a i64, b i64, error?)`, then `e, b, err = f()` and a check of `err`.
+**Tuples and several return values.** `(1, "a")` is a tuple of type `(i64, str)`, with two items or more. An item is read by a number written
+in the program, `t[0]`, and that number is checked when the program is compiled; or all are taken at once, `a, b = t`, with `_` for one you
+do not want. Names are optional: `(outside i64, rest i64)` gives `n.outside`, and either every item has a name or none has. A tuple is
+written wherever a type is: a return type, a parameter, a field, an item of a list, a key of a map. It never changes. `==` and `<` compare
+item by item. It is also taken apart in `loop (x, y) in points:`, and prints as `(1, a)`. `(5)` is only a number in brackets. A tuple that holds a `dynlist` moves like one ([Memory: lists, owners, and when memory is freed](/docs/memory/reference/)).
 
 <HBExample id="language/02-types.md#4" />
 
-**A strong new type, as a pattern** (no new feature): a struct with one field makes metres and seconds two types that do not mix, and the code generated for it is that of `f64` itself (`design-types-survey.md` <small>(a document in the compiler repository)</small>, experiment 7).
+With names:
 
 <HBExample id="language/02-types.md#5" />
 
+**A strong new type, as a pattern** (no new feature): a struct with one field makes metres and seconds two types that do not mix, and the code generated for it is that of `f64` itself (`design-types-survey.md` <small>(a document in the compiler repository)</small>, experiment 7).
+
 <HBExample id="language/02-types.md#6" />
+
+<HBExample id="language/02-types.md#7" />
 
 **A text is in any language** (0.19.1). Meem is a general-purpose language: its keywords and library are English, and what is
 between the quotes is **full UTF-8** (Greek, Russian or any other script). `len` counts characters, not bytes:
 
-<HBExample id="language/02-types.md#7" />
+<HBExample id="language/02-types.md#8" />
 
 **Text by bytes** (since 0.14.0): `len`, `sub`, `find` and `n[i]` go by character, for text as a value; `byte_len`, `byte_at`, `byte_slice` (a view whose ends fall on UTF-8 character boundaries) and `find_byte` go by byte, for text as data; `bytes` and `str_from_bytes` go between a text and a `slice[byte]`. Numbers are also written in hexadecimal, `0xFF`, and in binary, `0b1010`.
 
-<HBExample id="language/02-types.md#8" />
+<HBExample id="language/02-types.md#9" />
 
 **Generic types** (since 0.15.0 for functions, 0.16.0 for structs and enums) and **the derived comparison** (since 0.20.0) are in
 [Generics: functions, structs and enums](/docs/language/generics/): `struct pair[a, b]:`, `enum result[n]:` and `func max[n](...)`.
@@ -91,4 +105,4 @@ use `loop ch in n` (`strings-and-print.md` <small>(a document in the compiler re
 
 **Likely errors.**
 
-<HBExample id="language/02-types.md#9" />
+<HBExample id="language/02-types.md#10" />

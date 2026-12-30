@@ -58,7 +58,7 @@ func main() error?:
     missing, err = sum_of("missing.txt")
     if err != nil:
         missing = -1
-    print(here, " ", missing)
+    print(here, missing)
 ```
 
 ```الناتج

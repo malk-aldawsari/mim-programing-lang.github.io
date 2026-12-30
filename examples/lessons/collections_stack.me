@@ -6,8 +6,8 @@ func main():
     collections.push(&steps, "deleted a line")
     last = collections.top(steps)
     if last != nil:
-        print("last step: ", last)
+        print("last step:", last)
     loop collections.stack_len(steps) > 0:
         s = collections.pop(&steps)
         if s != nil:
-            print("undo: ", s)
+            print("undo:", s)

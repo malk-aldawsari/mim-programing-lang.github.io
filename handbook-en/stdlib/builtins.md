@@ -18,7 +18,7 @@ func main():
     danger:
         sh = alloc(i32, 3)
         sh[0] = 7
-        print(sh, " ", len(sh))
+        print(sh, len(sh))
         free(sh)
 ```
 
@@ -47,7 +47,7 @@ func main():
 
 ## `append`
 
-- `append(items list[T], value T)`
+- `append(items dynlist[T], value T)`
 
 appends a value to the end of the list
 
@@ -60,7 +60,7 @@ appends a value to the end of the list
 
 ```meem
 func main():
-    q = [1]
+    q = dynlist(1)
     append(q, 2)
     print(q)
 ```
@@ -115,7 +115,7 @@ how many bytes the text holds in UTF-8 (not how many characters, as len gives), 
 
 ```meem
 func main():
-    print(len("meem"), " ", byte_len("meem"))
+    print(len("meem"), byte_len("meem"))
 ```
 
 ```output
@@ -174,7 +174,7 @@ The last allocator is optional (it is known by its type): what is built comes fr
 func main():
     danger:
         e = c_str("meem")
-        print(from_c_str(e), " ", e[0])
+        print(from_c_str(e), e[0])
         free(e)
 ```
 
@@ -205,6 +205,25 @@ func main():
 
 ```output
 InvalidFormat: 'x' is not a number
+```
+
+## `char`
+
+- `char(code i64) char?`
+
+the character of a Unicode code point, or nil when the number is not one (negative, above 1114111, or 55296 to 57343). i64(c) is the way back (since 0.22.0)
+
+**Its errors:**
+
+- 'char' takes the number of a character, not '…'
+
+```meem
+func main():
+    print(char(65), char(0x3BC), char(-1), i64('A'))
+```
+
+```output
+A μ nil 65
 ```
 
 ## `chunk`
@@ -264,7 +283,7 @@ does the part appear in the text, or the value in the list, or the key in the ma
 
 ```meem
 func main():
-    print(contains("meem", "y"), " ", contains([1, 2], 3), " ", contains({"a": 1}, "a"))
+    print(contains("meem", "y"), contains([1, 2], 3), contains({"a": 1}, "a"))
 ```
 
 ```output
@@ -298,6 +317,8 @@ func main():
 
 ## `copy`
 
+- `copy(items list[T][, a allocator]) dynlist[T]`
+- `copy(table map[K, V][, a allocator]) dynmap[K, V]`
 - `copy(value T[, a allocator]) T`
 
 an independent deep copy of a list, a map, a struct or an array (with every container inside it), or a copy of a str (since 0.13.0), from the allocator if passed and otherwise from the default; strings inside containers are shared, not copied. Inside a generic function it takes any value (since 0.21.0)
@@ -310,10 +331,10 @@ The last allocator is optional (it is known by its type): what is built comes fr
 
 ```meem
 func main():
-    a = [[1], [2]]
+    a = dynlist(dynlist(1), dynlist(2))
     b = copy(a)
     append(b[0], 9)
-    print(a, " ", b)
+    print(a, b)
 ```
 
 ```output
@@ -346,7 +367,7 @@ does the text end with the suffix? (an empty suffix: true)
 
 ```meem
 func main():
-    print(ends_with("file.txt", ".txt"), " ", ends_with("file.txt", ".me"))
+    print(ends_with("file.txt", ".txt"), ends_with("file.txt", ".me"))
 ```
 
 ```output
@@ -367,7 +388,7 @@ func main():
             stop
         _ = read_line()
         lines += 1
-    print("lines: ", lines)
+    print("lines:", lines)
 ```
 
 ```output
@@ -449,7 +470,7 @@ the index of the part's first occurrence in the text (counted in characters, fro
 
 ```meem
 func main():
-    print(find("hello world", "wel"), " ", find([5, 7, 9], 9), " ", find([1], 4))
+    print(find("hello world", "wel"), find([5, 7, 9], 9), find([1], 4))
 ```
 
 ```output
@@ -464,7 +485,7 @@ the index of the part's first occurrence in the text in bytes (from the index `f
 
 ```meem
 func main():
-    print(find_byte("meem: 3", ":"), " ", find_byte("meem", "x"))
+    print(find_byte("meem: 3", ":"), find_byte("meem", "x"))
 ```
 
 ```output
@@ -499,13 +520,13 @@ func main():
 ## `free`
 
 - `free(p pointer[T][, a allocator])`
-- `free(items list[T][, a allocator])`
-- `free(table map[K, V][, a allocator])`
+- `free(items dynlist[T][, a allocator])`
+- `free(table dynmap[K, V][, a allocator])`
 - `free(text str[, a allocator])`
 - `free(items slice[T][, a allocator])`
 - `free(text c_str[, a allocator])`
 
-gives memory back now: a list, a map, a str or a struct holding them, whole and with what is in it (optional since 0.21.0: it happens by itself when the owner ends), or inside danger a slot from 'new' or a block from 'alloc' (with the allocator that allocated it; if left out, the default)
+gives a dynlist, a dynmap or what holds them back now, with everything in it. It is optional: this happens by itself when the owner ends. Or, inside danger, a slot from 'new' or a block from 'alloc' (with the allocator that allocated it; if left out, the default)
 
 **Its errors:**
 
@@ -513,14 +534,13 @@ gives memory back now: a list, a map, a str or a struct holding them, whole and 
 
 ```meem
 func main():
-    danger:
-        m = new(1)
-        free(m)
-        print(m == nil)
+    numbers = dynlist(1, 2, 3)
+    print(len(numbers))
+    free(numbers)          // optional: it only gives the memory back sooner
 ```
 
 ```output
-true
+3
 ```
 
 ## `from_c_str`
@@ -539,7 +559,7 @@ func main():
         e = c_str("C")
         n = from_c_str(e)
         if n != nil:
-            print(n, " ", len(n))
+            print(n, len(n))
         free(e)
 ```
 
@@ -585,7 +605,7 @@ the value in the type 'i64': widening never fails, narrowing outside the range i
 
 ```meem
 func main():
-    print(i64(byte(200)) + 100, " ", i64(true))
+    print(i64(byte(200)) + 100, i64(true))
 ```
 
 ```output
@@ -600,7 +620,7 @@ the value in the type 'i8': widening never fails, narrowing outside the range is
 
 ```meem
 func main():
-    print(i8(100), " ", u8(255))
+    print(i8(100), u8(255))
 ```
 
 ```output
@@ -609,7 +629,7 @@ func main():
 
 ## `insert`
 
-- `insert(items list[T], index i64, value T)`
+- `insert(items dynlist[T], index i64, value T)`
 
 inserts the value before the item at that index (0 to the list's length; the length means at its end, as append does)
 
@@ -619,7 +639,7 @@ inserts the value before the item at that index (0 to the list's length; the len
 
 ```meem
 func main():
-    q = [1, 3]
+    q = dynlist(1, 3)
     insert(q, 1, 2)
     insert(q, 3, 4)
     print(q)
@@ -685,7 +705,7 @@ how many items a list, an array or a map holds, or how many characters a str hol
 
 ```meem
 func main():
-    print(len("hello"), " ", len([1, 2, 3]), " ", len({"a": 1}))
+    print(len("hello"), len([1, 2, 3]), len({"a": 1}))
 ```
 
 ```output
@@ -694,7 +714,7 @@ func main():
 
 ## `list_of`
 
-- `list_of(items list[T], a allocator) list[T]`
+- `list_of(items list[T], a allocator) dynlist[T]`
 
 a new list from the allocator with the same items as the list ; it grows from its allocator, and is freed with free(q, allocator) or with a reset of its arena
 
@@ -809,7 +829,7 @@ func main():
     bad, err = parse("s", i64)
     if err != nil:
         bad = -1
-    print(n + 1, " ", bad)
+    print(n + 1, bad)
 ```
 
 ```output
@@ -820,11 +840,11 @@ func main():
 
 - `print(values T, ...)`
 
-prints the values one after another with no separator, then a newline
+prints the values with a space between each two, then a newline (since 0.22.0; to join with no space, build one str with +)
 
 ```meem
 func main():
-    print("x = ", 3, " ", [1, 2], " ", true)
+    print("x =", 3, [1, 2], true)
 ```
 
 ```output
@@ -903,23 +923,23 @@ func main():
 ```
 
 ```output
-[nil]
+[ nil ]
 ```
 
 ## `remove`
 
-- `remove(table map[K, V], key K) V`
-- `remove(items list[T], index i64)`
+- `remove(table dynmap[K, V], key K) V`
+- `remove(items dynlist[T], index i64)`
 
 removes a key from the map and returns its value (since 0.13.0; a runtime error when it is not there, and the value is yours), or the item at that index from the list (outside it is a runtime error)
 
 ```meem
 func main():
-    q = {"a": 1, "b": 2}
+    q = dynmap("a": 1, "b": 2)
     remove(q, "a")
-    l = [10, 20, 30]
+    l = dynlist(10, 20, 30)
     remove(l, 1)
-    print(q, " ", l)
+    print(q, l)
 ```
 
 ```output
@@ -973,13 +993,13 @@ func main():
 
 ## `reverse`
 
-- `reverse(items list[T])`
+- `reverse(items dynlist[T])`
 
 reverses the order of the list's items in place
 
 ```meem
 func main():
-    q = [1, 2, 3]
+    q = dynlist(1, 2, 3)
     reverse(q)
     print(q)
 ```
@@ -996,7 +1016,7 @@ how many bytes one item of this type takes in a block or a slice
 
 ```meem
 func main():
-    print(size_of(i64), " ", size_of(i32), " ", size_of(byte))
+    print(size_of(i64), size_of(i32), size_of(byte))
 ```
 
 ```output
@@ -1032,21 +1052,17 @@ func main():
 
 ## `sort`
 
-- `sort(items list[T])`
+- `sort(items dynlist[T])`
 
-sorts a list of integers, fractions or strings in place, ascending. A not-a-number fraction goes last; strings go by code point (not Arabic dictionary order)
-
-**Its errors:**
-
-- 'sort' on a list whose items are '…' is not supported
+sorts a list of integers, fractions or strings in place, ascending. A not-a-number fraction goes last; strings go by code point (not dictionary order)
 
 ```meem
 func main():
-    q = [3, 1, 2]
+    q = dynlist(3, 1, 2)
     sort(q)
-    n = ["b", "a"]
+    n = dynlist("b", "a")
     sort(n)
-    print(q, " ", n)
+    print(q, n)
 ```
 
 ```output
@@ -1055,7 +1071,7 @@ func main():
 
 ## `sort_by`
 
-- `sort_by(items list[T], before func(T, T) bool)`
+- `sort_by(items dynlist[T], before func(T, T) bool)`
 
 sorts the list in place with a comparator: before(a, b) is true when a comes before b. A stable sort (equals keep their order), and for any item type (since 0.8.0)
 
@@ -1071,16 +1087,32 @@ func min(a person, b person) bool:
     return a.age < b.age
 
 func main():
-    n = [person("Alice", 30), person("Mona", 25), person("Sarah", 30)]
+    n = dynlist(person("Alice", 30), person("Mona", 25), person("Sarah", 30))
     sort_by(n, min)
     loop sh in n:
-        print(sh.name, " ", sh.age)
+        print(sh.name, sh.age)
 ```
 
 ```output
 Mona 25
 Alice 30
 Sarah 30
+```
+
+## `sorted`
+
+- `sorted(items list[T]) list[T]`
+
+a new list with the same items in ascending order (integers, fractions or strings); the list itself does not change (since 0.22.0)
+
+```meem
+func main():
+    q = [3, 1, 2]
+    print(sorted(q), q)
+```
+
+```output
+[1, 2, 3] [3, 1, 2]
 ```
 
 ## `split`
@@ -1112,7 +1144,7 @@ does the text start with the prefix? (an empty prefix: true)
 
 ```meem
 func main():
-    print(starts_with("hello", "hel"), " ", starts_with("hello", "lo"))
+    print(starts_with("hello", "hel"), starts_with("hello", "lo"))
 ```
 
 ```output
@@ -1171,16 +1203,37 @@ meem
 
 - `sub(text str, start i64[, end i64]) str`
 
-a part of the text (counted in characters) as a view over its own bytes, with no allocation and no copy inside one statement; given a name, it is a copy of its own (since 0.21.0)
+a part of the text (counted in characters) as a view over its own bytes, with no allocation; giving it a name takes a copy
 
 ```meem
 func main():
     n = "hello world"
-    print(sub(n, 6), "|", sub(n, 0, 5))
+    print(sub(n, 6) + "|" + sub(n, 0, 5))
 ```
 
 ```output
 world|hello
+```
+
+## `swap`
+
+- `swap(items &dynlist[T], i i64, j i64)`
+
+exchanges two items of a dynlist in place, with no copy; an index out of bounds is a runtime error (since 0.22.0)
+
+**Its errors:**
+
+- the place of an item in 'swap' is an integer, not '…'
+
+```meem
+func main():
+    q = dynlist("a", "b", "c")
+    swap(&q, 0, 2)
+    print(q)
+```
+
+```output
+[c, b, a]
 ```
 
 ## `tracker`
@@ -1211,7 +1264,7 @@ the text without the spaces at its start and end (space, \t, \n, \r, \v, \f), as
 
 ```meem
 func main():
-    print("[", trim("  text  \n"), "]")
+    print("[" + trim("  text  \n") + "]")
 ```
 
 ```output
@@ -1320,7 +1373,7 @@ MEEM MEEM
 
 - `values(table map[K, V][, a allocator]) list[V]`
 
-a new list of the map's values in insertion order, from the allocator (if left out, the default); each value is a copy (since 0.21.0)
+a new list of the map's values in insertion order, from the allocator (if left out, the default); the list never changes; copy it to change it
 
 The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
@@ -1346,7 +1399,7 @@ the value in the written integer type by cutting its bits (defined wrapping): wr
 
 ```meem
 func main():
-    print(wrapping(300, byte), " ", wrapping(-1, u16))
+    print(wrapping(300, byte), wrapping(-1, u16))
 ```
 
 ```output
@@ -1361,7 +1414,7 @@ adds two integers with defined wrapping on overflow (two's complement at their t
 
 ```meem
 func main():
-    print(wrapping_add(i8(127), i8(1)), " ", wrapping_add(u8(250), 10))
+    print(wrapping_add(i8(127), i8(1)), wrapping_add(u8(250), 10))
 ```
 
 ```output
@@ -1376,7 +1429,7 @@ multiplies two integers with defined wrapping on overflow (two's complement at t
 
 ```meem
 func main():
-    print(wrapping_mul(u8(16), 16), " ", wrapping_mul(i64(4611686018427387904), 2))
+    print(wrapping_mul(u8(16), 16), wrapping_mul(i64(4611686018427387904), 2))
 ```
 
 ```output

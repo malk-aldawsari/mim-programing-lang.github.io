@@ -33,7 +33,7 @@ struct book:
     path str
     today i64
     next_id i64 = 1
-    tasks list[task] = []
+    tasks dynlist[task] = dynlist[task]()
 
 // ------------------------------------------------------------------ dates
 
@@ -151,9 +151,8 @@ func write_line_of(t task) str:
     if t.done:
         state = "done"
     due = "-"
-    day = t.due
-    if day != nil:
-        due = show_date(day)
+    if t.due != nil:
+        due = show_date(t.due)
     return join([str(t.id), state, str(t.level), due, join(t.tags, ","), escape(t.text)], "\t")
 
 func read_level(word str) priority?:
@@ -188,31 +187,38 @@ func reason(err error) str:
         return error_name(err)
     return detail
 
-func load(path str, today i64) (book, error?):
-    b = book(path, today)
-    if !fs.file_exists(path):
-        return b, nil
+func read_tasks(path str) (dynlist[task], error?):
     lines, err = fs.read_lines(path)
     if err != nil:
         return err
     if len(lines) == 0 or lines[0] != file_header:
         return error.BadFile with path + " is not a task file (its first line is not '" + file_header + "')"
+    tasks = dynlist[task]()
     loop index in range(1, len(lines)):
         if lines[index] == "":
             skip
         t, bad = read_line_of(lines[index])
         if bad != nil:
             return error.BadFile with path + ", line " + str(index + 1) + ": " + reason(bad)
-        b.next_id = math.max_int(b.next_id, t.id + 1)
-        append(b.tasks, t)
-    return b, nil
+        append(tasks, t)
+    return tasks, nil
+
+func load(path str, today i64) (book, error?):
+    if not fs.file_exists(path):
+        return book(path, today), nil
+    tasks, err = read_tasks(path)
+    if err != nil:
+        return err
+    next_id = 1
+    loop t in tasks:
+        next_id = math.max_int(next_id, t.id + 1)
+    return book(path, today, next_id, tasks), nil
 
 func save(b book) error?:
-    lines = [file_header]
+    lines = dynlist(file_header)
     loop t in b.tasks:
         append(lines, write_line_of(t))
-    err = fs.write_file(b.path, join(lines, "\n") + "\n")
-    return err
+    return fs.write_file(b.path, join(lines, "\n") + "\n")
 
 // ------------------------------------------------------------------ the commands
 
@@ -227,7 +233,7 @@ func place_of(b book, word str) (i64, error?):
 
 // --high, --low, --normal, --due DATE and --tag NAME go into the task; the other words are its text
 func read_details(t &task, words list[str], today i64) error?:
-    text list[str] = []
+    text = dynlist[str]()
     at = 0
     loop at < len(words):
         word = words[at]
@@ -242,8 +248,10 @@ func read_details(t &task, words list[str], today i64) error?:
                 return error.BadCommand with "'" + word + "' is not understood here"
             if name == "tag":
                 tag = replace(lower(words[at]), ",", "")
-                if !contains(t.tags, tag):
-                    append(t.tags, tag)
+                if not contains(t.tags, tag):
+                    tags = copy(t.tags)
+                    append(tags, tag)
+                    t.tags = tags               // the tags a task holds are fixed, so the new list takes their place
             elif words[at] == "none":
                 t.due = nil
             else:
@@ -265,7 +273,7 @@ func add(b &book, words list[str]) error?:
         return err
     if trim(t.text) == "":
         return error.BadCommand with "a task needs a text: add buy milk --due friday"
-    print("added ", t.id, ": ", t.text)
+    print("added", str(t.id) + ":", t.text)
     b.next_id += 1
     append(b.tasks, t)
     return nil
@@ -273,10 +281,9 @@ func add(b &book, words list[str]) error?:
 const never = 1000000000
 
 func due_or_never(t task) i64:
-    due = t.due
-    if due == nil:
+    if t.due == nil:
         return never
-    return due
+    return t.due
 
 // Before in the list: late or nearer first, tasks with no date last; then by priority; then the older
 func comes_before(a task, b task) bool:
@@ -291,9 +298,9 @@ func comes_before(a task, b task) bool:
 func matches(t task, words list[str]) bool:
     loop word in words:
         if starts_with(word, "#"):
-            if !contains(t.tags, lower(sub(word, 1))):
+            if not contains(t.tags, lower(sub(word, 1))):
                 return false
-        elif !contains(lower(t.text), lower(word)):
+        elif not contains(lower(t.text), lower(word)):
             return false
     return true
 
@@ -309,42 +316,41 @@ func print_task(t task, today i64):
         line += " (low)"
     loop tag in t.tags:
         line += " #" + tag
-    due = t.due
-    if due != nil:
+    if t.due != nil:
         if t.done:
-            line += "  - " + show_date(due)
+            line += "  - " + show_date(t.due)
         else:
-            line += "  - " + when(due, today)
+            line += "  - " + when(t.due, today)
     print(line)
 
 func list_tasks(b book, words list[str]):
     all = false
-    wanted list[str] = []
+    wanted = dynlist[str]()
     loop word in words:
         if word == "--all":
             all = true
         else:
             append(wanted, word)
-    shown list[task] = []
+    shown = dynlist[task]()
     hidden = 0
     loop t in b.tasks:
         if matches(t, wanted):
-            if t.done and !all:
+            if t.done and not all:
                 hidden += 1
             else:
-                append(shown, copy(t))
+                append(shown, t)
     sort_by(shown, comes_before)
     loop t in shown:
         print_task(t, b.today)
     if len(shown) == 0:
         print("nothing to do")
     if hidden > 0:
-        print("(", hidden, " done: list --all)")
+        print("(" + str(hidden), "done: list --all)")
 
 func print_summary(b book):
     open = 0
     late = 0
-    by_tag map[str, i64] = {}
+    by_tag = dynmap[str, i64]()
     loop t in b.tasks:
         if t.done:
             skip
@@ -356,11 +362,9 @@ func print_summary(b book):
                 by_tag[tag] += 1
             else:
                 by_tag[tag] = 1
-    print(open, " open, ", late, " late, ", len(b.tasks) - open, " done")
-    names = keys(by_tag)
-    sort(names)
-    loop tag in names:
-        print("  #", tag, ": ", by_tag[tag])
+    print(open, "open,", late, "late,", len(b.tasks) - open, "done")
+    loop tag in sorted(keys(by_tag)):
+        print("  #" + tag + ":", by_tag[tag])
 
 const help_text = [
     "add TEXT [--due DATE] [--high | --low] [--tag NAME]",
@@ -403,11 +407,11 @@ func carry_out(b &book, command str, words list[str]) (bool, error?):
                 if err != nil:
                     return err
                 if command == "remove":
-                    print("removed: ", b.tasks[place].text)
+                    print("removed:", b.tasks[place].text)
                     remove(b.tasks, place)
                 else:
                     b.tasks[place].done = command == "done"
-                    print(command, ": ", b.tasks[place].text)
+                    print(command + ":", b.tasks[place].text)
             return true, nil
         case "edit":
             if len(words) < 2:
@@ -423,11 +427,11 @@ func carry_out(b &book, command str, words list[str]) (bool, error?):
             print_task(b.tasks[place], b.today)
             return true, nil
         case "clean":
-            kept list[task] = []
+            kept = dynlist[task]()
             loop t in b.tasks:
-                if !t.done:
-                    append(kept, copy(t))
-            print("cleaned ", len(b.tasks) - len(kept))
+                if not t.done:
+                    append(kept, t)
+            print("cleaned", len(b.tasks) - len(kept))
             b.tasks = kept
             return true, nil
         case _:
@@ -437,15 +441,15 @@ func carry_out(b &book, command str, words list[str]) (bool, error?):
 
 // Splits a line into words; quotes keep spaces inside a word
 func words_of(line str) (list[str], error?):
-    words list[str] = []
+    words = dynlist[str]()
     word = ""
     started = false
     quoted = false
     loop letter in line:
         if letter == '"':
-            quoted = !quoted
+            quoted = not quoted
             started = true
-        elif letter == ' ' and !quoted:
+        elif letter == ' ' and not quoted:
             if started:
                 append(words, word)
             word = ""
@@ -466,8 +470,7 @@ func run_command(b &book, words list[str]) error?:
     if err != nil:
         return err
     if changed:
-        err = save(b)
-        return err
+        return save(b)
     return nil
 
 func prompt(b &book):
@@ -484,7 +487,7 @@ func prompt(b &book):
                 stop
             err = run_command(&b, words)
         if err != nil:
-            print("error: ", reason(err))
+            print("error:", reason(err))
 
 func start() error?:
     path = os.env("TASKS_FILE")
@@ -505,8 +508,7 @@ func start() error?:
     if len(words) == 0:
         prompt(&b)
         return nil
-    err = run_command(&b, words)
-    return err
+    return run_command(&b, words)
 
 func main():
     err = start()

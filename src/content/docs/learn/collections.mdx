@@ -24,7 +24,7 @@ To choose the structure that fits what you are doing: the stack for the last thi
 - After `import collections`, you build the structure from a list: `stack_of`, `queue_of` and `set_of`. The element type is inferred from the list, because they are generic structs written in Meem (since 0.17.0).
 - What only reads takes the structure as it is (`top`, `stack_len`, `set_has`). What changes it takes it with `&`: `collections.push(&steps, "typed e")`, `pop`, `set_add`.
 - Taking from an empty structure returns `nil`, so the result of `pop` and `top` has the type `n?`: check it with `if x != nil:` before using it.
-- A structure keeps a copy of the items you give it, and is freed when its variable ends.
+- A structure keeps a copy of the items you give it, and is freed with its variable, as a `dynlist` is.
 
 **The stack:** the last thing in is the first thing out.
 

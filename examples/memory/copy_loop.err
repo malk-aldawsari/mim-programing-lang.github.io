@@ -1,0 +1,4 @@
+
+[semantic error E0636] line 5:21 - 'row' is moved to 'all' on line 5, so the next round of this loop may find it empty. write copy(row) there
+   5 |         append(all, row)
+     |                     ^~~

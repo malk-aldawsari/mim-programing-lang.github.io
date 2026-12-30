@@ -10,11 +10,11 @@ func bounds(grades list[i64]) (low i64, high i64):
     return (lo, hi)
 
 func main():
-    grades list[i64] = [72, 95, 64, 88]
+    grades = [72, 95, 64, 88]
     lo, hi = bounds(grades)
-    print("lowest grade: ", lo, ", highest grade: ", hi)
+    print("lowest:", lo, "highest:", hi)
     b = bounds(grades)
     print(b)
-    print("range: ", b.high - b.low)
+    print("range:", b.high - b.low)
     _, top = bounds([3, 9, 5])
-    print("the highest alone: ", top)
+    print("the highest alone:", top)

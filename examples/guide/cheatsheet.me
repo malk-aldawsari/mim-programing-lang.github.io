@@ -23,13 +23,13 @@ func average(s Student) (f64, error?):
 
 func main():
     students = [Student("Layla", [90, 85, 100], Level.advanced), Student("Omar", [], Level.beginner)]
-    per_level map[Level, i64] = {}
+    per_level = dynmap[Level, i64]()
     loop s in students:
         m, err = average(s)
         if err != nil:
-            print(s.name, ": no grades (", err, ")")
+            print(s.name + ": no grades (" + str(err) + ")")
             skip
-        print(s.name, ": ", math.format_float(m, 1))
+        print(s.name + ":", math.format_float(m, 1))
         match s.level:
             case Level.beginner:
                 print("  beginner")
@@ -40,4 +40,4 @@ func main():
             per_level[s.level] += 1
         else:
             per_level[s.level] = 1
-    print("levels: ", len(per_level))
+    print("levels:", len(per_level))

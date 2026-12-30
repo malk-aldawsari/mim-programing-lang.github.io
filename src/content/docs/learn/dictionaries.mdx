@@ -1,7 +1,7 @@
 ---
 title: "7. Dictionaries"
 description: "Map a key to a value, and go through the keys in the order they were inserted."
-keywords: ["dictionary", "dictionaries", "key", "keys", "map"]
+keywords: ["dictionary", "dynmap", "dictionaries", "key", "keys", "map"]
 ---
 
 import HBExample from '../../../components/HBExample.astro';
@@ -21,7 +21,7 @@ To map a key to a value, and to go through the keys in the order they were inser
 ## Explanation
 
 - A **dictionary** maps each **key** to a value: `{"Sara": 30}`. You reach the value through its key: `ages["Sara"]`.
-- Assigning a value to a new key adds it to the dictionary.
+- A dictionary in braces never changes. One that grows is written `dynmap("Sara": 30)`, and an empty one names its types: `dynmap[str, i64]()`. Assigning a value to a new key adds it: `ages["Mona"] = 28`.
 - `loop name in ages:` goes through the keys in insertion order. `keys(q)` returns them as a list in the same order.
 
 ## Example

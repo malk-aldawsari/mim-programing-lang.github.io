@@ -1,0 +1,2 @@
+[runtime error E0321] line 4:12 - the index 2 is out of bounds (the size is 2)
+      print(q[i])

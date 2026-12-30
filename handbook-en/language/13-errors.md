@@ -94,6 +94,23 @@ func main():
 42
 ```
 
+When your function returns exactly what the other one returns, hand it on in one word (since 0.22.0): the value and the error go together.
+
+```meem
+func read_age(text str) (i64, error?):
+    return parse(text, i64)
+
+func main():
+    age, err = read_age("31")
+    if err != nil:
+        age = 0
+    print(age)
+```
+
+```output
+31
+```
+
 **3. Drop it on purpose with `_`:**
 
 ```meem
@@ -152,7 +169,7 @@ Checking the error first makes all of it natural:
 func numbers(n i64) (list[i64], error?):
     if n < 0:
         return error.OutOfRange
-    q list[i64] = []
+    q = dynlist[i64]()
     append(q, n)
     return q, nil
 
@@ -160,7 +177,7 @@ func main():
     q, err = numbers(-1)
     if err != nil:
         q = [0]                 // a clear replacement before it is used
-    print(q, " ", len(q))
+    print(q, len(q))
 ```
 
 ```output
@@ -181,13 +198,13 @@ func main():
         number, err = to_number(text)
         match err:
             case nil:
-                print(text, " ← ", number)
+                print(text, "←", number)
             case error.InvalidFormat:
-                print(text, " <- not a number")
+                print(text, "<- not a number")
             case error.OutOfRange:
-                print(text, " <- too big to store")
+                print(text, "<- too big to store")
             case _:
-                print(text, " <- another error")
+                print(text, "<- another error")
 ```
 
 ```output
@@ -227,7 +244,7 @@ func main():
         print(err)
         reason = cause(err)
         if reason != nil:
-            print(error_name(reason), " | system number: ", errno(reason))
+            print(error_name(reason), "| system number:", errno(reason))
 ```
 
 ```output
@@ -254,7 +271,7 @@ func work(fail_now bool) error?:
 func main():
     err = work(true)
     if err != nil:
-        print("failed: ", error_name(err))
+        print("failed:", error_name(err))
 ```
 
 ```output

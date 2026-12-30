@@ -1,0 +1,8 @@
+func squares(n i64) list[i64]:
+    q = dynlist[i64]()
+    loop i in range(0, n):
+        append(q, i * i)
+    return q
+
+func main():
+    print(squares(5))

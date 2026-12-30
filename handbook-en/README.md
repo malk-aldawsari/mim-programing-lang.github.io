@@ -1,11 +1,9 @@
 # The Meem reference handbook
 
-**The single source of truth for the language.** It describes **0.21.2** (the tag `v0.21.2`): every list and map has one owner and is
-freed by itself, and pointers and allocators are written inside `danger` ([../release-0.21.0.md](../release-0.21.0.md),
-[language/08-memory.md](language/08-memory.md)). The syntax is that of 0.20: `func main():` is mandatory and nothing executable lives
-outside the functions, `meem run`, one `loop`, read-only parameters with `&` for the ones that change, no unread variables, `==` and
-`<` derived for structs, and no return type for a function that returns nothing.
-Coming from an older version: [migration/0.20-to-0.21.md](migration/0.20-to-0.21.md).
+**The single source of truth for the language.** It describes **0.22.0** (the tag `v0.22.0`): a list never changes and a `dynlist`
+does, what changes has one owner, all memory is freed by itself, and pointers and allocators are written inside `danger`
+([language/08-memory.md](language/08-memory.md)). What a module holds is written with the module's name.
+Coming from an older version: [migration/0.21-to-0.22.md](migration/0.21-to-0.22.md).
 
 **The rules.** Every code example (a `meem` block followed by an `output` or an `error` block) is run by
 `tests/test_docs.py` and its output is compared. What is generated from the code (marked "generated") comes from
@@ -20,12 +18,12 @@ new is in [../history-hashes.md](../history-hashes.md).
 
 | Section | What is in it |
 |---|---|
-| [language/](language/) | The language: [vocabulary](language/01-lexicon.md) (generated), [types](language/02-types.md), [expressions](language/03-expressions.md), [statements](language/04-statements.md), [functions](language/05-functions.md), [structs](language/06-structs.md), [modules](language/07-modules.md), [memory: one owner](language/08-memory.md), [the low-level layer](language/09-low-level.md), [FFI](language/10-ffi.md), [what a program can do](language/11-security.md), [enums](language/12-enums.md), [error handling](language/13-errors.md), [generics](language/14-generics.md), [what is guaranteed about memory](language/15-safety.md). Each part gives the rule, examples, known limits and likely errors |
+| [language/](language/) | The language: [vocabulary](language/01-lexicon.md) (generated), [types](language/02-types.md), [expressions](language/03-expressions.md), [statements](language/04-statements.md), [functions](language/05-functions.md), [structs](language/06-structs.md), [modules](language/07-modules.md), [memory](language/08-memory.md), [the low-level layer](language/09-low-level.md), [FFI](language/10-ffi.md), [what a program can do](language/11-security.md), [enums](language/12-enums.md), [error handling](language/13-errors.md), [generics](language/14-generics.md), [what is guaranteed about memory](language/15-safety.md). Each part gives the rule, examples, known limits and likely errors |
 | [stdlib/](stdlib/README.md) | The [builtins](stdlib/builtins.md) and the standard modules (generated): signature, meaning, errors and an example |
 | [errors/](errors/) | [An index of every message](errors/catalog.md) (generated), and [common errors with their cause and fix](errors/common.md) |
 | [tools/](tools/) | [Command-line options](tools/options.md) (generated), [the tools contract](tools/contract-4.md), and [the schema of `--check --json`](tools/check-json.md) |
 | [learn/](learn/README.md) | A suggested path for beginners |
-| [migration/](migration/0.20-to-0.21.md) | From [0.20 to 0.21](migration/0.20-to-0.21.md), [0.19 to 0.20](migration/0.19-to-0.20.md) and [0.18 to 0.19](migration/0.18-to-0.19.md). The older guides: [0.6 to 0.7](migration/0.6-to-0.7.md), [0.7 to 0.8](migration/0.7-to-0.8.md), [0.9 to 0.10](migration/0.9-to-0.10.md), [0.11 to 0.12](migration/0.11-to-0.12.md), [0.12 to 0.13](migration/0.12-to-0.13.md), [0.13 to 0.14](migration/0.13-to-0.14.md), [0.14 to 0.15](migration/0.14-to-0.15.md), [0.15 to 0.16](migration/0.15-to-0.16.md), [0.16 to 0.17](migration/0.16-to-0.17.md), [0.17 to 0.18](migration/0.17-to-0.18.md) |
+| [migration/](migration/0.21-to-0.22.md) | From [0.21 to 0.22](migration/0.21-to-0.22.md), [0.20 to 0.21](migration/0.20-to-0.21.md), [0.19 to 0.20](migration/0.19-to-0.20.md) and [0.18 to 0.19](migration/0.18-to-0.19.md). The older guides: [0.6 to 0.7](migration/0.6-to-0.7.md), [0.7 to 0.8](migration/0.7-to-0.8.md), [0.9 to 0.10](migration/0.9-to-0.10.md), [0.11 to 0.12](migration/0.11-to-0.12.md), [0.12 to 0.13](migration/0.12-to-0.13.md), [0.13 to 0.14](migration/0.13-to-0.14.md), [0.14 to 0.15](migration/0.14-to-0.15.md), [0.15 to 0.16](migration/0.15-to-0.16.md), [0.16 to 0.17](migration/0.16-to-0.17.md), [0.17 to 0.18](migration/0.17-to-0.18.md) |
 | [glossary.md](glossary.md) | The terms the compiler and this book use |
 | [examples/manifest.json](examples/manifest.json) | Every example: path, title, topic, tags, output, exit code and version |
 
@@ -35,6 +33,7 @@ What each release brought, with the details in its notes:
 
 | Version | What it brought |
 |---|---|
+| 0.22.0 | Lists that change are written `dynlist`; tuples; and the syntax settled before the freeze: qualified imports, `not`, `print` with spaces ([notes](../release-0.22.0.md)) |
 | 0.21.2 | A safety release: writing to a loop variable or a `match` binding never touches the original, and `--fast` keeps the bounds check ([notes](../release-0.21.2.md)) |
 | 0.21.1 | Three complete example programs, and what they found; files leave nothing in memory after closing ([notes](../release-0.21.1.md)) |
 | 0.21.0 | One owner and automatic freeing; pointers and allocators inside `danger` ([notes](../release-0.21.0.md)) |

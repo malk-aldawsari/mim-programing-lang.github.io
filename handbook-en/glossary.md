@@ -24,7 +24,7 @@ The terms this book and the compiler's messages use, and what they mean in Meem.
 | arena | an allocator that returns everything taken from it at once, with `reset` |
 | tracker | an allocator that reports leaks and misuse |
 | leak | memory that was not freed before the program ended |
-| owner | the one variable, field or item that a list or a map belongs to; when it ends, the value is freed (since 0.21.0) |
+| owner | the one variable, field or item that a dynlist or a dynmap belongs to; when it ends, the value is freed (since 0.21.0) |
 | free | returning memory to its allocator; for lists, maps and texts it happens by itself |
 | closure | a statement put off until the block is left (`closure`); other languages call it defer |
 | danger block | `danger:`, where raw memory operations are allowed |

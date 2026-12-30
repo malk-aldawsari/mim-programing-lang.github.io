@@ -1,6 +1,6 @@
 func main():
     word = "hello world"
-    counts map[char, i64] = {}
+    counts = dynmap[char, i64]()
     loop c in word:
         if c == ' ':
             skip
@@ -9,4 +9,4 @@ func main():
         else:
             counts[c] = 1
     loop c in counts:
-        print(c, ": ", counts[c])
+        print(str(c) + ":", counts[c])

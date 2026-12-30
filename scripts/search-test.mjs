@@ -19,6 +19,8 @@ const expect = [
   [['generics', 'type parameter'], ['/learn/generics/', '/docs/language/generics/']],
   [['error handling'], ['/docs/understand/errors/', '/learn/errors/', '/docs/language/errors/']],
   [['memory safety', 'memory safe'], ['/memory-safety/', '/docs/memory/guarantees/']],
+  [['migration 0.22'], ['/docs/migration/to-0-22/']],
+  [['dynlist'], ['/memory-safety/', '/docs/memory/reference/', '/docs/memory/', '/docs/language/types/', '/learn/lists/', '/docs/language/lexicon/']],
   [['migration 0.21'], ['/docs/migration/to-0-21/']],
   [['migration 0.20'], ['/docs/migration/to-0-20/']],
   [['func main'], ['/docs/migration/to-0-20/', '/docs/language/functions/', '/learn/functions/']],

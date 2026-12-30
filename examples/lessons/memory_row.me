@@ -1,5 +1,5 @@
 func main():
-    table = [[1, 2], [3, 4]]
+    table = dynlist(dynlist(1, 2), dynlist(3, 4))
     loop row in table:
         append(row, 0)
     print(table)

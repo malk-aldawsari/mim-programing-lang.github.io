@@ -1,5 +1,4 @@
 
-[semantic error E0588] line 3:5 - 'same' and 'grades' would be two names for one list, and 'grades' changes while the other is in use
-   3 |     same = grades
-     |     ^~~~
-  hint: take a copy:  same = copy(grades)   or change it in its place, or lend it to a function with '&'. a name that is only read needs nothing, as long as its owner does not change.
+[semantic error E0627] line 5:17 - 'grades' is used after it moved to 'same' on line 3. write copy(grades) on that line
+   5 |     print(same, grades)
+     |                 ^~~~~~

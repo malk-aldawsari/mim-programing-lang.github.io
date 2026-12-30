@@ -1,0 +1,4 @@
+
+[semantic error E0627] line 5:11 - 'a' is used after it moved to 'b' on line 3. write copy(a) on that line
+   5 |     print(a, b)
+     |           ^

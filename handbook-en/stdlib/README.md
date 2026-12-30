@@ -65,7 +65,6 @@ func main():
 
 **A stack, a queue and a set** (since 0.17.0, in `collections`). The three are generic structs that hold a list or a map. They are
 made with `stack_of`, `queue_of` and `set_of`, hold a copy of the items they are given, and are freed when their variable ends.
-`free_stack`, `free_queue` and `free_set` give the memory back earlier, and are not needed.
 
 ```meem
 import collections
@@ -75,9 +74,9 @@ func main():
     value = collections.top(k)
     if value == nil:
         value = -1
-    print(value, " ", collections.stack_len(k))
+    print(value, collections.stack_len(k))
     c = collections.set_of(["alef", "bah", "alef"])
-    print(collections.set_len(c), " ", collections.set_has(c, "bah"))
+    print(collections.set_len(c), collections.set_has(c, "bah"))
 ```
 
 ```output
