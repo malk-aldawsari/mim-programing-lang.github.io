@@ -35,6 +35,16 @@ The number stays 4: nothing a reader relies on changed its meaning. New values t
   and so on.
 - A name written without its module is `E0634`, with the module's definition in `related` as `candidate`.
 
+## What 0.23.0 adds
+
+The number stays 4, and these are new:
+
+- `--check --library --json`: `definitions`, the names at the top of the file in order, each with `name`, `kind`, `line` and `pub`. It is empty when there are errors.
+- `--list-module --json`: `private`, the names with no `pub`, each with `name`, `kind` and `line`. The other lists hold the `pub` names alone.
+- `--symbols --json`: `pub` on every symbol: `true` or `false` for a definition at the top of a file and for the fields and members in it, and `null` for the rest.
+  The `err` of an `iferr:` block is a `variable` with no `definition`. Two files with the same error name have a symbol each.
+- `--list-keywords`: `try` and `iferr`, and `pub` in the place of `private`. `with` and `from` are gone, and so is the builtin `cause`.
+
 ## Checking a file: `--check --json`
 
 The fields are in [check-json.md](check-json.md) and their schema in [check-json.schema.json](check-json.schema.json).
@@ -92,7 +102,7 @@ errors, and the output is printed in both cases. `--stdin` and `--overlay` work 
 
 ## A module: `meem --list-module name|path --json`
 
-`functions`, `structs`, `enums`, `errors` and `constants`, public names only. Each entry has `name`, `summary` (the first line of
+`functions`, `structs`, `enums`, `errors` and `constants` hold the `pub` names, and `private` the others. Each entry has `name`, `summary` (the first line of
 its doc comment), `doc` (all of them) and `line`, and:
 
 | Entry | Its other fields |

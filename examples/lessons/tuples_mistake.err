@@ -1,5 +1,5 @@
 
-[semantic error E0490] line 5:5 - the destructuring has 3 names and the tuple '(x i64, y i64)' has 2 fields
-   5 |     a, b, c = point()
-     |     ^
-  hint: a name for every field in order (x, y), and _ for a field you do not want.
+[syntax error E0673] line 2:12 - the values of 'return' are written with no brackets
+   2 |     return (3, 4)
+     |            ^
+  hint: write:  return a, b

@@ -4,7 +4,7 @@ struct Point:
     x f64
     y f64
 
-func distance(a Point, b Point) f64:
+func distance(a, b Point) f64:
     dx = b.x - a.x
     dy = b.y - a.y
     return math.sqrt(dx * dx + dy * dy)

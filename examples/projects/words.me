@@ -20,7 +20,7 @@ func clean(word str) str:
         n = sub(n, 0, len(n) - 1)
     return n
 
-func before(a Entry, b Entry) bool:
+func before(a, b Entry) bool:
     if a.times != b.times:
         return a.times > b.times
     return a.word < b.word
@@ -29,12 +29,10 @@ func read_args() (list[str], error?):
     args = os.args()
     if len(args) < 1 or len(args) > 2:
         return error.WrongUsage
-    return args, nil
+    return args
 
 func count_words(path str, counts &dynmap[str, i64]) (i64, error?):
-    lines, err = fs.read_lines(path)
-    if err != nil:
-        return err
+    lines = try fs.read_lines(path)
     total = 0
     loop line in lines:
         parts = split(trim(line), " ")
@@ -47,22 +45,19 @@ func count_words(path str, counts &dynmap[str, i64]) (i64, error?):
                 counts[w] = counts[w] + 1
             else:
                 counts[w] = 1
-    return total, nil
+    return total
 
 func main() error?:
-    args, err = read_args()
-    if err != nil:
+    args = read_args() iferr:
         print("usage: words <file> [how_many]")
         return err
     how_many = 10
     if len(args) == 2:
-        how_many, err = parse(args[1], i64)
-        if err != nil:
+        how_many = parse(args[1], i64) iferr:
             print("how_many is not a number:", args[1])
             return err
     counts = dynmap[str, i64]()
-    total, err = count_words(args[0], &counts)
-    if err != nil:
+    total = count_words(args[0], &counts) iferr:
         print("could not read", args[0] + ":", err)
         return err
     entries = dynlist[Entry]()
@@ -73,4 +68,3 @@ func main() error?:
     loop i in range(0, math.min_int(how_many, len(entries))):
         entry = entries[i]
         print(math.format_int(i + 1, 3, false), "", math.format_int(entry.times, 8, false), "", entry.word)
-    return nil

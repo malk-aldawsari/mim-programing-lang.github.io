@@ -1,0 +1,4 @@
+
+[semantic error E0656] not_shared.me:4:18 - 'tax' belongs to lib/prices.me alone. write 'pub' before it in lib/prices.me
+   4 |     print(prices.tax(200))
+     |                  ^~~

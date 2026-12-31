@@ -7,12 +7,11 @@ func load(valid bool) (i64, error?):
     if not valid:
         print("undo the half-done work")
         return error.BrokenFile
-    return 42, nil
+    return 42
 
 func main():
     loop valid in [true, false]:
-        n, err = load(valid)
-        if err != nil:
+        n = load(valid) iferr:
             print("failed:", err)
             skip
         print("loaded", n)

@@ -1,0 +1,5 @@
+
+[semantic error E0670] line 2:9 - 'parse(...)' may fail: write 'try' before it, or 'iferr:' after it
+   2 |     n = parse("42", i64)
+     |         ^~~~~
+  hint: n = try parse(...)   passes the error to the caller.  n = parse(...) iferr:   and then a block handles it here, with the error in err.

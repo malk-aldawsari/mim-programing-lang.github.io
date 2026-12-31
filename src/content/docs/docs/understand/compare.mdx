@@ -1,6 +1,6 @@
 ---
 title: "Meem compared with C and Zig"
-description: "A fair comparison of Meem with C and Zig from measured numbers (0.9.1, and what changed after it up to 0.22.1): where Meem comes close to C's performance, where it falls behind, what it does better and what it lacks."
+description: "A fair comparison of Meem with C and Zig from measured numbers (0.9.1, and what changed after it up to 0.23.0): where Meem comes close to C's performance, where it falls behind, what it does better and what it lacks."
 keywords: ["comparison", "language comparison", "comparison with C", "comparison with Zig", "c", "zig", "performance", "speed", "benchmark", "gcc", "clang"]
 ---
 
@@ -41,7 +41,7 @@ The numeric loop that beats gcc is an advantage of LLVM, not of Meem (clang is c
 
 ## Side-by-side comparison
 
-| Aspect | Meem 0.22.1 | C | Zig (not measured) |
+| Aspect | Meem 0.23.0 | C | Zig (not measured) |
 |---|---|---|---|
 | Memory | Freed by its owner, checked at compile time, with no garbage collector. Pointers and allocators inside `danger`, unchecked in a built file; a direct run catches a use after free and a double free there | Manual, unchecked | Manual, with explicit allocators and `defer`; the debug allocator catches leaks and double frees |
 | Bounds and overflow | **Always checked**, except in `unchecked` | Not checked | Checked in Debug and ReleaseSafe |
@@ -57,7 +57,7 @@ The numeric loop that beats gcc is an advantage of LLVM, not of Meem (clang is c
 
 **Where Meem does better:** safety by default in arithmetic and indexing without a special mode, memory that is freed by itself and checked at compile time outside `danger`, error messages with stable IDs and hints, and a static file that needs no tools on the machine.
 
-**Where it falls behind:** performance in the general cases (lists, recursion and strings), compile time, platforms, debugging, calling C, the ecosystem and maturity (the memory rules are new in 0.21 and 0.22). Meem 0.22.1 is not a replacement for C or Zig in systems programming today.
+**Where it falls behind:** performance in the general cases (lists, recursion and strings), compile time, platforms, debugging, calling C, the ecosystem and maturity (the memory rules are new in 0.21 and 0.22). Meem 0.23.0 is not a replacement for C or Zig in systems programming today.
 
 ## See also
 

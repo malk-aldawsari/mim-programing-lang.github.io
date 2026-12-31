@@ -1,18 +1,17 @@
 errors:
     DivisionByZero
 
-func div(a i64, b i64) (i64, error?):
+func div(a, b i64) (i64, error?):
     if b == 0:
         return error.DivisionByZero
-    return a / b, nil
+    return a / b
 
 func main():
-    n, err = div(10, 2)
-    if err != nil:
+    n = div(10, 2) iferr:
         print("failed:", err)
+        n = 0
     print(n)
-    n, err = div(10, 0)
-    if err != nil:
+    n = div(10, 0) iferr:
         print("failed:", err)
         n = -1
     print(n)

@@ -115,9 +115,7 @@ exit code: 2
 
 ```meem
 func main() error?:
-    n, err = parse("not a number", i64)
-    if err != nil:
-        return err
+    n = try parse("not a number", i64)
 ```
 
 ```error
@@ -126,7 +124,7 @@ exit code: 2
 --- stderr ---
 
 [semantic error E0577] line 2:5 - the variable 'n' is assigned and never read
-   2 |     n, err = parse("not a number", i64)
+   2 |     n = try parse("not a number", i64)
      |     ^
   hint: read it, or drop the value with '_ = ...', or remove the line.
 ```
@@ -704,7 +702,7 @@ exit code: 2
 ### Named values for something that is not a struct
 
 ```meem
-func add(a i64, b i64) i64:
+func add(a, b i64) i64:
     return a + b
 
 func main():
@@ -1183,7 +1181,7 @@ exit code: 2
 | `E0387` | an extra comma in the arguments of '…': there is no value before it | 2 | `parser.py (extra_comma_error)` | `tests/programs/errors/syntax_comma_trailing.me` |
 | `E0433` | '…' is a reserved word and cannot be a name | 2 | `parser.py (check_name)` | `tests/programs/errors/word_reserved_name.me` |
 | `E0442` | '?' once: an optional type is not optional again | 2 | `parser.py (parse_type)` | — |
-| `E0448` | 'from' comes before 'with': error.name from e with values | 2 | `parser.py (parse_error_context)` | `tests/programs/errors/context_errors_sort.me` |
+| `E0448` | 'from' comes before 'with': error.name from e with values | 2 | `parser.py (parse_error_context)` | — |
 | `E0474` | '…' is a builtin's name and cannot be the name of a variable or a parameter | 2 | `parser.py (binding)` | `tests/programs/errors/name_builtin_as_param.me` |
 | `E0479` | an opaque struct with no fields cannot be packed | 2 | `parser.py (_parse_statement)` | — |
 | `E0483` | the value of the enum member '…' is an integer literal | 2 | `parser.py (_parse_statement)` | — |
@@ -1192,10 +1190,8 @@ exit code: 2
 | `E0505` | expected ',' or ']' after the type-parameter name | 2 | `parser.py (parse_type_params)` | `tests/programs/errors/generic_errors.me` |
 | `E0511` | the cstruct '…' cannot be generic | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/struct_c_generic.me` |
 | `E0515` | the extern function '…' cannot be generic | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/extern_generic.me` |
-| `E0543` | 'try' was removed in 0.19.0 | 2 | `parser.py (parse_unary)` | — |
-| `E0544` | 'iferr' was removed in 0.19.0 | 2 | `parser.py (parse_catch)` | — |
 | `E0545` | 'err_closure' was removed in 0.19.0 | 2 | `parser.py (_parse_statement)` | — |
-| `E0546` | the '!T' return type was removed in 0.19.0 | 2 | `parser.py (_parse_type_base)` | `tests/programs/errors/errors_misuse_use.me` |
+| `E0546` | the '!T' return type was removed in 0.19.0 | 2 | `parser.py (_parse_type_base)` | `tests/programs/errors/no_message_chained.me` |
 | `E0547` | 'error?' comes last in the return type | 2 | `parser.py (parse_return_type)` | — |
 | `E0548` | the field '…' is repeated in the return type | 2 | `parser.py (parse_return_type)` | — |
 | `E0561` | '…' was removed in 0.20.0: the only loop is 'loop' | 2 | `parser.py (_parse_statement)` | — |
@@ -1208,6 +1204,18 @@ exit code: 2
 | `E0624` | in a tuple either every field has a name or none has | 2 | `parser.py (tuple_names)` | — |
 | `E0632` | '!' became 'not' in 0.22 | 2 | `parser.py (parse_unary)` | — |
 | `E0633` | 'not' after an operator needs brackets | 2 | `parser.py (parse_unary)` | — |
+| `E0642` | 'iferr' comes after a call of a function that may fail | 2 | `parser.py (parse_iferr)` | `tests/programs/errors/iferr_syntax.me` |
+| `E0643` | 'iferr' gives its value to a name | 2 | `parser.py (parse_iferr)` | `tests/programs/errors/iferr_syntax.me` |
+| `E0644` | 'private' was removed in 0.23.0: every definition belongs to its file alone | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/removed_0_23.me` |
+| `E0645` | 'try' and 'iferr' are not written together | 2 | `parser.py (parse_value)` | `tests/programs/errors/removed_0_23.me` |
+| `E0646` | 'try' comes before a call of a function that may fail | 2 | `parser.py (parse_value)` | `tests/programs/errors/iferr_syntax.me` |
+| `E0647` | 'try' is only written at the start of a line, or right after '=' or 'return' | 2 | `parser.py (parse_primary)` | `tests/programs/errors/iferr_syntax.me` |
+| `E0648` | 'try' takes one call, and nothing comes after it | 2 | `parser.py (parse_value)` | `tests/programs/errors/removed_0_23.me` |
+| `E0649` | '…' after an error was removed in 0.23.0: an error is a name and one text | 2 | `parser.py (parse_error_context)` | `tests/programs/errors/removed_0_23.me` |
+| `E0650` | an error takes one text | 2 | `parser.py (parse_primary)` | `tests/programs/errors/context_errors.me` |
+| `E0651` | the brackets after an error's name hold its text | 2 | `parser.py (parse_primary)` | — |
+| `E0652` | the parameter '…' has no type | 2 | `parser.py (parse_signature)` | `tests/programs/errors/removed_0_23.me` |
+| `E0673` | the values of 'return' are written with no brackets | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/return_brackets.me` |
 
 ## semantic
 
@@ -1248,7 +1256,6 @@ exit code: 2
 | `E0077` | '…' only works with maps but the type '…' was found | 2 | `builtin_funcs.py (_check_dict_and_key)` | — |
 | `E0078` | '…' works with maps but the type '…' was found | 2 | `collection_builtins.py (check)` | `tests/programs/errors/functions_main_errors.me` |
 | `E0079` | '…' is only used in the head of a 'loop' | 2 | `semantic_analyzer.py (analyze_builtin)` | — |
-| `E0080` | '…' is private to the module '…' (defined there with 'private') | 2 | `modules.py (qualified)` | `tests/programs/multi/11b_private_error.me` |
 | `E0081` | '…' on a list whose items are '…' is not supported | 2 | `collection_builtins.py (_check_container_search)` | `tests/programs/errors/functions_main_errors.me` |
 | `E0082` | '…' is not a module imported in this file | 2 | `semantic_analyzer.py (visit_CallExprNode)` | `tests/programs/errors/semantic_call_expression.me` |
 | `E0086` | '…' is a variable, not a function | 2 | `semantic_analyzer.py (visit_FuncCallNode)` | — |
@@ -1274,9 +1281,8 @@ exit code: 2
 | `E0109` | the field '…' is repeated in the struct '…' | 2 | `semantic_analyzer.py (visit_StructDefNode)` | — |
 | `E0110` | the field '…' of the struct '…' has no default value and its value must be passed | 2 | `semantic_analyzer.py (analyze_struct_init)` | `tests/programs/errors/field_required_left.me` |
 | `E0111` | the error '…' is not defined | 2 | `semantic_analyzer.py (visit_ErrorValueNode)` | — |
-| `E0112` | the error '…' is repeated in 'errors:' | 2 | `semantic_analyzer.py (visit_ErrorSetNode)` | — |
-| `E0113` | the error '…' is from the standard set: it is not defined again | 2 | `semantic_analyzer.py (visit_ErrorSetNode)` | — |
-| `E0114` | the function '…' returns 'error?' alone: 'return nil' on success, or 'return error.name' | 2 | `semantic_analyzer.py (fallible_return)` | — |
+| `E0112` | the error '…' is repeated in 'errors:' | 2 | `semantic_analyzer.py (visit_ErrorSetNode)` | `tests/programs/errors/errors_misuse_use.me` |
+| `E0113` | the error '…' is from the standard set: it is not defined again | 2 | `semantic_analyzer.py (visit_ErrorSetNode)` | `tests/programs/errors/errors_misuse_use.me` |
 | `E0117` | the function '…' returns '…' in one place and '…' in another | 2 | `semantic_analyzer.py (check_container_return)` | `tests/programs/errors/semantic_batch_a.me` |
 | `E0118` | the function '…' is not defined | 2 | `semantic_analyzer.py (visit_FuncCallNode)` | — |
 | `E0119` | the function '…' cannot be taken as a value: its parameter or return types are not fully specified | 2 | `semantic_analyzer.py (function_value)` | `tests/programs/errors/function_global_value.me` |
@@ -1358,7 +1364,6 @@ exit code: 2
 | `E0198` | the bitwise operation '…' is only for integers but the type '…' was found | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/ops_bits_errors.me` |
 | `E0199` | a list's or an array's index must be an integer but '…' was found | 2 | `semantic_analyzer.py (visit_IndexNode)` | — |
 | `E0200` | a string's index must be an integer but '…' was found | 2 | `semantic_analyzer.py (visit_IndexNode)` | `tests/programs/errors/semantic_strings_and_copy.me` |
-| `E0201` | the fallback value is of type '…' and the expression returns '…' | 2 | `semantic_analyzer.py (yields_on_every_path)` | — |
 | `E0202` | the value of the field '…' is of type '…' but the field in the struct '…' is of type '…' | 2 | `semantic_analyzer.py (analyze_struct_init)` | `tests/programs/errors/semantic_pointers.me` |
 | `E0203` | a literal value that allocates from the default allocator | 2 | `semantic_analyzer.py (check_literal_allocation)` | — |
 | `E0205` | no cast from '…' to '…' | 2 | `lowlevel.py (check)` | `tests/programs/errors/layer_low_errors.me` |
@@ -1379,7 +1384,7 @@ exit code: 2
 | `E0220` | cannot iterate over the type '…' | 2 | `semantic_analyzer.py (visit_ForInNode)` | `tests/programs/errors/semantic_did_you_mean.me` |
 | `E0221` | the constant '…' cannot be freed: 'free' makes the pointer nil, which changes the constant | 2 | `builtin_funcs.py (check)` | `tests/programs/errors/semantic_pointers.me` |
 | `E0224` | cannot convert … into a str | 2 | `builtin_funcs.py (check)` | `tests/programs/errors/semantic_add_strings.me` |
-| `E0225` | the value of the constant '…' cannot be changed | 2 | `semantic_analyzer.py (visit_AssignNode)` | `tests/programs/errors/semantic_batch_a.me` |
+| `E0225` | the value of the constant '…' cannot be changed | 2 | `semantic_analyzer.py (visit_AssignNode)` | `tests/programs/errors/errors_misuse_use.me` |
 | `E0226` | cannot add '…' and '…' with '+': the two types differ and there is no automatic conversion | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/semantic_add_strings.me` |
 | `E0227` | cannot add '…' and '…' with '+=': the two types differ and there is no automatic conversion | 2 | `semantic_analyzer.py (visit_AugAssignNode)` | — |
 | `E0228` | a pointer cannot be indexed | 2 | `semantic_analyzer.py (_index_container_error)` | — |
@@ -1397,8 +1402,7 @@ exit code: 2
 | `E0242` | the return type '…' in '…' is not valid | 2 | `semantic_analyzer.py (resolve_function_type)` | — |
 | `E0243` | the case's type '…' does not match the expression's type '…' | 2 | `semantic_analyzer.py (visit_SwitchNode)` | — |
 | `E0244` | the type of the field '…' is not fully specified: '…' | 2 | `semantic_analyzer.py (generic_field_type)` | `tests/programs/errors/semantic_structs_nominal.me` |
-| `E0245` | the returned value's type '…' does not match '…' in the return type '!…' of the function '…' | 2 | `semantic_analyzer.py (fallible_return)` | — |
-| `E0246` | the returned value's type '…' does not match the declared return type '…' of the function '…' | 2 | `semantic_analyzer.py (visit_ReturnNode)` | `tests/programs/errors/follow_on_errors.me` |
+| `E0246` | the returned value's type '…' does not match the declared return type '…' of the function '…' | 2 | `semantic_analyzer.py (visit_ReturnNode)` | `tests/programs/errors/semantic_batch_a.me` |
 | `E0247` | the type of the parameter '…' in '…' is not valid | 2 | `semantic_analyzer.py (resolve_function_type)` | — |
 | `E0248` | the key type '…' is not supported in maps | 2 | `semantic_analyzer.py (dict_literal)` | `tests/programs/errors/map_key_not_possible.me` |
 | `E0249` | unknown type '…' | 2 | `semantic_analyzer.py (resolve_declared)` | `tests/programs/errors/follow_on_errors.me` |
@@ -1420,9 +1424,7 @@ exit code: 2
 | `E0394` | verification of the generated LLVM code failed: … | 2 | `codegen.py (finish_module)` | — |
 | `E0395` | cannot compare '…' with '…' | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/semantic_pointers.me` |
 | `E0396` | cannot compare '…' with '…': two different kinds of pointer | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/semantic_pointers.me` |
-| `E0397` | the result of … may be an error and is dropped | 2 | `semantic_analyzer.py (fallible_misuse)` | — |
 | `E0398` | … with no item type | 2 | `semantic_analyzer.py (empty_literal_type)` | `tests/programs/errors/forms_removed.me` |
-| `E0399` | … returns …: take them both | 2 | `semantic_analyzer.py (fallible_misuse)` | — |
 | `E0406` | the default value of the field '…' is of type '…' but the field is of type '…' | 2 | `semantic_analyzer.py (struct_field_type)` | `tests/programs/errors/semantic_structs_nominal.me` |
 | `E0408` | cannot assign a value of type '…' to the variable '…' of type '…' | 2 | `semantic_analyzer.py (visit_AssignNode)` | `tests/programs/errors/semantic_structs_nominal.me` |
 | `E0409` | the value's type '…' does not match the type of the field '…', which is '…' | 2 | `semantic_analyzer.py (visit_SetFieldNode)` | `tests/programs/errors/semantic_did_you_mean.me` |
@@ -1443,12 +1445,9 @@ exit code: 2
 | `E0440` | argument number … to '…' is of type '…' and may be nil | 2 | `semantic_analyzer.py (analyze_builtin)` | `tests/programs/errors/branches_errors.me` |
 | `E0441` | item … is of type '…' and '…' was expected | 2 | `semantic_analyzer.py (optional_elements)` | — |
 | `E0444` | the type 'str_or_nil' was removed: write str? | 2 | `semantic_analyzer.py (c_type)` | — |
-| `E0445` | 'with' and 'from' follow an error value, but '…' was found | 2 | `semantic_analyzer.py (visit_ErrorContextNode)` | `tests/programs/errors/context_errors.me` |
-| `E0446` | 'from' takes a value of type 'error' but '…' was found | 2 | `semantic_analyzer.py (visit_ErrorContextNode)` | `tests/programs/errors/context_errors.me` |
-| `E0447` | 'with' takes single values (a str, an integer, a fraction, a bool, a char, an enum, an error) but '…' was found | 2 | `semantic_analyzer.py (visit_ErrorContextNode)` | `tests/programs/errors/context_errors.me` |
-| `E0449` | the 'match' on the error of '…' does not name: … | 2 | `semantic_analyzer.py (check_error_sets)` | — |
+| `E0449` | the 'match' on the error of '…' does not name: … | 2 | `semantic_analyzer.py (check_error_sets)` | `tests/programs/multi/31d_match_a_kept_error.me` |
 | `E0450` | the error set of '…' is not known here: add case _ | 2 | `semantic_analyzer.py (check_error_sets)` | — |
-| `E0451` | '…' does not return the error '…' | 2 | `semantic_analyzer.py (check_error_sets)` | — |
+| `E0451` | '…' does not return the error '…' | 2 | `semantic_analyzer.py (check_error_sets)` | `tests/programs/multi/31d_match_a_kept_error.me` |
 | `E0453` | '…' may return the error '…', which is not in its declared set {…} | 2 | `semantic_analyzer.py (check_error_sets)` | — |
 | `E0456` | the type '…' was removed: write its width, usually … | 2 | `semantic_analyzer.py (resolve_declared)` | — |
 | `E0457` | the literal … is outside the range of '…' (… to …) | 2 | `semantic_analyzer.py (adapt_literal)` | `tests/programs/errors/ints_sized_errors.me` |
@@ -1492,16 +1491,7 @@ exit code: 2
 | `E0512` | the field '…' in the generic struct has no type | 2 | `semantic_analyzer.py (generic_field_type)` | — |
 | `E0513` | the type parameters in '…' are types, not numbers | 2 | `semantic_analyzer.py (resolve_generic_type)` | — |
 | `E0537` | '…' between two optional values ('…') is not supported | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/optional_equality.me` |
-| `E0540` | the error in '…' is never checked | 2 | `semantic_analyzer.py (error_pendings_check)` | — |
-| `E0541` | the error in '…' is written over before it was checked | 2 | `semantic_analyzer.py (error_pending)` | `tests/programs/errors/branches_errors.me` |
-| `E0542` | the call gives … value(s) and an error, and … name(s) were written before the error | 2 | `semantic_analyzer.py (destructure_fallible)` | — |
-| `E0551` | the last value of 'return' in a function that may fail is the error, but the type '…' was found | 2 | `semantic_analyzer.py (fallible_return)` | — |
-| `E0552` | the function '…' returns a value and an error: the value is missing | 2 | `semantic_analyzer.py (fallible_return)` | — |
-| `E0553` | the returned value's type '…' does not match '…' in the return type of the function '…' | 2 | `semantic_analyzer.py (fallible_return)` | — |
-| `E0556` | the function '…' returns 'error?' alone, so there is no value before the error | 2 | `semantic_analyzer.py (fallible_return)` | — |
-| `E0557` | the function '…' returns a value and an error | 2 | `semantic_analyzer.py (fallible_return)` | — |
-| `E0558` | the function '…' may fail, so 'return' names the error too | 2 | `semantic_analyzer.py (fallible_return)` | — |
-| `E0560` | the container '…' is read before the error in '…' is checked | 2 | `semantic_analyzer.py (visit_VarNode)` | `tests/programs/errors/errors_container_before_check.me` |
+| `E0553` | the returned value's type '…' does not match '…' in the return type of the function '…' | 2 | `semantic_analyzer.py (check_success)` | — |
 | `E0562` | 'deref(pointer).field' was removed in 0.20.0: write 'pointer.field' | 2 | `semantic_analyzer.py (_struct_field)` | — |
 | `E0563` | the builtin '…' was removed in 0.20.0: one way for each thing | 2 | `semantic_analyzer.py (visit_FuncCallNode)` | — |
 | `E0564` | '…' needs an allocator since 0.20.0: it is the allocator form of a form the language already has | 2 | `semantic_analyzer.py (analyze_builtin)` | `tests/programs/errors/containers_with_allocator_errors.me` |
@@ -1525,7 +1515,7 @@ exit code: 2
 | `E0598` | '…' is lent with '&' and used again in the same statement | 2 | `ownership.py (say_overlap)` | `tests/programs/errors/index_that_lends.me` |
 | `E0604` | … only inside 'danger' | 2 | `ownership.py (say_danger)` | `tests/programs/memory3/17_arena_escape.me` |
 | `E0605` | '…' belongs to …, which frees it. remove this line | 2 | `ownership.py (say_free_borrowed)` | `tests/programs/memory3/11_free_through_reference.me` |
-| `E0606` | '…' belongs to …. take a copy: copy(…) | 2 | `ownership.py (say_not_yours)` | `tests/programs/memory3/13_lent_and_read.me` |
+| `E0606` | '…' belongs to …. take a copy: copy(…) | 2 | `ownership.py (say_not_yours)` | `tests/programs/errors/field_does_not_move_out.me` |
 | `E0607` | '…' changes while … (line …). change it after that | 2 | `ownership.py (say_changes)` | `tests/programs/memory3/25_match_binding.me` |
 | `E0608` | '…' changes while … (line …). change it after that, or go over copy(…) | 2 | `ownership.py (say_changes)` | `tests/programs/memory/removing_during_passing.me` |
 | `E0609` | '…' is a tuple, and a tuple never changes | 2 | `semantic_analyzer.py (check_not_fixed)` | `tests/programs/errors/tuples_bad.me` |
@@ -1537,22 +1527,47 @@ exit code: 2
 | `E0615` | '…' is only read here: it is a part of …. … | 2 | `ownership.py (say_item)` | — |
 | `E0616` | '…' is used after it was freed on line …. move the free below this line | 2 | `ownership.py (say_used)` | `tests/programs/memory3/01_use_after_free.me` |
 | `E0617` | '…' moved to … on line …, which owns it now. remove this free | 2 | `ownership.py (say_free_moved)` | `tests/programs/memory3/15_stored_then_freed.me` |
-| `E0618` | '…' stays in '…'. take a copy: copy(…) | 2 | `ownership.py (say_part)` | `tests/programs/memory3/12_item_after_owner_freed.me` |
+| `E0618` | '…' stays in '…'. take a copy: copy(…) | 2 | `ownership.py (say_part)` | `tests/programs/errors/field_does_not_move_out.me` |
 | `E0619` | a tuple's index is a number written in the program, like t[0] | 2 | `semantic_analyzer.py (tuple_item)` | — |
 | `E0620` | an empty '…' needs its type | 2 | `semantic_analyzer.py (dynamic_literal)` | — |
 | `E0621` | the type '…' needs its item type | 2 | `semantic_analyzer.py (resolve_declared)` | — |
 | `E0622` | this item of the tuple has no type of its own | 2 | `semantic_analyzer.py (visit_TupleNode)` | — |
 | `E0623` | this tuple has … items, from [0] to […] | 2 | `semantic_analyzer.py (tuple_item)` | — |
 | `E0625` | a constant never changes, so '…' is not dynamic | 2 | `semantic_analyzer.py (visit_ConstAssignNode)` | — |
-| `E0626` | 'swap' changes the list, so it is lent with '&' | 2 | `semantic_analyzer.py (analyze_builtin)` | — |
-| `E0627` | '…' is used after it moved to … on line …. write copy(…) on that line | 2 | `ownership.py (say_used)` | `tests/programs/memory3/04_alias_after_free.me` |
+| `E0627` | '…' is used after it moved to … on line …. write copy(…) on that line | 2 | `ownership.py (say_used)` | `tests/programs/errors/field_does_not_move_out.me` |
 | `E0628` | the place of an item in 'swap' is an integer, not '…' | 2 | `collection_builtins.py (check)` | — |
 | `E0629` | 'char' takes the number of a character, not '…' | 2 | `builtin_funcs.py (check)` | — |
 | `E0630` | 'not' needs a boolean value but the type '…' was found | 2 | `semantic_analyzer.py (visit_UnaryOpNode)` | — |
-| `E0631` | … returns '…' and the function '…' returns '…' | 2 | `semantic_analyzer.py (fallible_return)` | — |
 | `E0634` | '…' belongs to the …. write … | 2 | `semantic_analyzer.py (undefined_name_error)` | `tests/programs/multi/12b_structs_error.me` |
 | `E0635` | '…' is freed while a … reads it (line …). move the free below the …, or remove it | 2 | `ownership.py (say_changes)` | `tests/programs/memory3/09_free_during_loop.me` |
 | `E0636` | '…' is … on line …, so the next round of this loop may find it empty. … | 2 | `ownership.py (say_used)` | `tests/programs/memory3/40_new_value_then_old_copy.me` |
+| `E0653` | 'err' is a name in this function, and 'iferr' gives it to the error | 2 | `semantic_analyzer.py (visit_IfErrNode)` | `tests/programs/errors/errors_misuse_use.me` |
+| `E0654` | 'try' is only inside a function that returns an error | 2 | `semantic_analyzer.py (visit_TryNode)` | — |
+| `E0655` | 'try' passes the error to the caller, and '…' returns no error | 2 | `semantic_analyzer.py (visit_TryNode)` | — |
+| `E0656` | '…' belongs to … alone. write 'pub' before it in … | 2 | `modules.py (not_pub)` | `tests/programs/multi/11b_private_error.me` |
+| `E0657` | '…' has no value here: the call that gives it failed | 2 | `semantic_analyzer.py (check_assigned)` | — |
+| `E0658` | '…' takes what it changes with no '&' | 2 | `semantic_analyzer.py (analyze_builtin)` | — |
+| `E0659` | an 'iferr' inside the block of another: 'err' would name two errors | 2 | `semantic_analyzer.py (visit_IfErrNode)` | — |
+| `E0660` | the 'iferr' block may end with no value in '…' | 2 | `semantic_analyzer.py (visit_IfErrNode)` | — |
+| `E0661` | the error '…' belongs to … alone. write 'pub' before 'errors:' in … | 2 | `modules.py (error_owner)` | `tests/programs/multi/31b_names_with_no_pub.me` |
+| `E0662` | the error '…' is 'pub' in …, and they are two errors | 2 | `modules.py (error_owner)` | — |
+| `E0663` | the error '…' is already 'pub' in …, which this file imports | 2 | `modules.py (error_names)` | `tests/programs/multi/31b_names_with_no_pub.me` |
+| `E0664` | the function '…' returns 'error?' alone, so there is no value to return | 2 | `semantic_analyzer.py (fallible_return)` | — |
+| `E0665` | the text of an error is a 'str', and '…' was found | 2 | `semantic_analyzer.py (visit_ErrorValueNode)` | — |
+| `E0666` | … '…' is 'pub' and names the type '…', which belongs to this file alone | 2 | `modules.py (check_public)` | `tests/programs/multi/31c_pub_names_a_kept_type.me` |
+| `E0667` | … does not fail, so it takes no 'iferr' | 2 | `semantic_analyzer.py (visit_IfErrNode)` | — |
+| `E0668` | … does not fail, so it takes no 'try' | 2 | `semantic_analyzer.py (visit_TryNode)` | — |
+| `E0669` | … gives …, and … are written for it | 2 | `semantic_analyzer.py (iferr_parts)` | — |
+| `E0670` | … may fail: write 'try' before it, or 'iferr:' after it | 2 | `semantic_analyzer.py (fallible_misuse)` | `tests/programs/features/casts.me` |
+| `E0671` | … returns an error alone, and the function '…' returns a value too | 2 | `semantic_analyzer.py (fallible_return)` | — |
+| `E0672` | … returns an error alone, so there is no value for '…' | 2 | `semantic_analyzer.py (iferr_parts)` | — |
+| `E0674` | a function does not return an error as its value: success and failure would look the same | 2 | `semantic_analyzer.py (resolve_declared)` | `tests/programs/errors/return_forms.me` |
+| `E0675` | a function that fails returns its error alone | 2 | `semantic_analyzer.py (old_return)` | — |
+| `E0676` | a function that returns 'error?' alone succeeds with no value: 'return nil' was removed in 0.23.0 | 2 | `semantic_analyzer.py (old_return)` | — |
+| `E0677` | the 'nil' after the value was removed in 0.23.0: a value alone is success | 2 | `semantic_analyzer.py (old_return)` | — |
+| `E0678` | the function '…' returns a value or an error | 2 | `semantic_analyzer.py (fallible_return)` | — |
+| `E0679` | the value of '…' is an error here, so success and failure look the same | 2 | `semantic_analyzer.py (fallible_return)` | `tests/programs/errors/return_forms.me` |
+| `E0680` | this error may be nil, and then there is no value to return | 2 | `semantic_analyzer.py (fallible_return)` | — |
 
 ## warning
 
@@ -1661,7 +1676,7 @@ exit code: 2
 | `E0350` | a double free: the container was already freed (under another name holding it) | 3 | `codegen.py (emit_free_container)` | — |
 | `E0351` | freeing a str that owns no buffer (a literal, or nil, or already freed) | 3 | `codegen.py (emit_free_str)` | — |
 | `E0352` | cast: the slice's size of %lld bytes does not divide by the new item's size %lld | 3 | `lowlevel.py (emit)` | — |
-| `E0353` | unhandled error: %s | 3 | `codegen.py (fail_current)` | `tests/programs/errors/error_not_handles.me` |
+| `E0353` | unhandled error: %s%s | 3 | `codegen.py (call_main)` | `tests/programs/errors/error_not_handles.me` |
 | `E0354` | the step of 'range' cannot be zero | 3 | `codegen.py (execute_range_loop)` | `tests/programs/errors/runtime_step_zero.me` |
 | `E0355` | math.sqrt: a negative number has no square root | 3 | `stdlib/math.me` | `tests/programs/stdlib/math_sqrt_negative.me` |
 | `E0356` | math.acos: the value must be between -1 and 1 | 3 | `stdlib/math.me` | — |
@@ -1710,11 +1725,10 @@ exit code: 2
 | `E0492` | the position %lld is in the middle of a character: cutting by byte happens on a UTF-8 character boundary | 3 | `collection_builtins.py (_utf8_boundary_check)` | `tests/programs/errors/sub_byte_middle_char.me` |
 | `E0494` | fs: the file was used after it was closed | 3 | `stdlib/fs.me` | `tests/programs/errors/file_after_closing_it.me` |
 | `E0534` | a key of type '…' is not in the map | 3 | `codegen.py (emit_missing_key_error)` | — |
-| `E0559` | the container '…' came from a call that failed: check its error first | 3 | `codegen.py (_eval_expr)` | `tests/programs/errors/errors_zero_container.me` |
 | `E0637` | a list holds at most 2147483647 items | 3 | `runtime_lib.py (list_grown)` | — |
 | `E0638` | a map holds at most 1073741824 keys | 3 | `dict_impl.py (grow)` | — |
 | `E0639` | fs.read_bytes: the number of bytes must be between 1 and 1073741824 | 3 | `stdlib/fs.me` | — |
 | `E0640` | os.args: an argument of the program is not UTF-8 text | 3 | `stdlib/os.me` | — |
 | `E0641` | os.env: the value of the variable is not UTF-8 text | 3 | `stdlib/os.me` | — |
 
-Messages: 557; with an example in the reference programs: 287.
+Messages: 573; with an example in the reference programs: 302.

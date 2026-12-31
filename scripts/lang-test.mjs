@@ -135,17 +135,17 @@ await ctx.close();
   await c.close();
 }
 
-// 5) The download page: the compiler 0.22.1 and both editor 0.6.0 files are linked, and nothing is left disabled.
+// 5) The download page: the compiler 0.23.0 and both editor 0.6.0 files are linked, and nothing is left disabled.
 {
   const c = await ctxFor({ locale: 'en-US' });
   const pg = await c.newPage();
   await pg.goto(base + '/download/', { waitUntil: 'load' });
   const r = await pg.evaluate(() => ({
-    compiler: [...document.querySelectorAll('a[href]')].filter((a) => /meem-0\.22\.1-linux-x86_64\.tar\.xz$/.test(a.getAttribute('href'))).length,
+    compiler: [...document.querySelectorAll('a[href]')].filter((a) => /meem-0\.23\.0-linux-x86_64\.tar\.xz$/.test(a.getAttribute('href'))).length,
     editorLinks: [...document.querySelectorAll('a[href]')].filter((a) => /meem-editor_0\.6\.0/.test(a.getAttribute('href'))).length,
     editorShown: document.querySelectorAll('.dl-disabled[aria-disabled="true"]').length,
   }));
-  check('Download: compiler 0.22.1 and editor 0.6.0 (deb, AppImage) linked, none disabled', r.compiler >= 1 && r.editorLinks >= 2 && r.editorShown === 0, JSON.stringify(r));
+  check('Download: compiler 0.23.0 and editor 0.6.0 (deb, AppImage) linked, none disabled', r.compiler >= 1 && r.editorLinks >= 2 && r.editorShown === 0, JSON.stringify(r));
   await c.close();
 }
 
@@ -173,7 +173,7 @@ await ctx.close();
       };
     }, vsix);
     const phone = viewport.width < 640;
-    const good = r.imgs.length === 7 && r.imgs.every((i) => i.ok && i.scale >= 0.55 && (i.src === 'icon.webp' || i.src.endsWith(phone ? '-phone.webp' : '-wide.webp')));
+    const good = r.imgs.length === 8 && r.imgs.every((i) => i.ok && i.scale >= 0.55 && (i.src === 'icon.webp' || i.src.endsWith(phone ? '-phone.webp' : '-wide.webp')));
     check(`VS Code page at ${viewport.width} px: linked, button, four steps with a picture each, readable pictures, no version number`, from.every(Boolean) && r.button && r.steps.length === 4 && r.steps.every((n) => n === 1) && good && !r.version, JSON.stringify({ from, ...r }));
     await c.close();
   }

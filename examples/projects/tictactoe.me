@@ -27,7 +27,8 @@ func draw(b Board):
             print("---+---+---")
 
 func digit_at(n str, pos i64) i64:
-    digit, _ = parse(sub(n, pos, pos + 1), i64)     // the constant holds only digits: no failure to handle
+    digit = parse(sub(n, pos, pos + 1), i64) iferr:    // the constant holds only digits: no failure to handle
+        digit = 0
     return digit
 
 func winner(b Board) Cell:
@@ -93,8 +94,7 @@ func read_move(b Board) i64:
         if typed == nil:
             stop
         line = trim(typed)
-        n, err = parse(line, i64)
-        if err != nil:
+        n = parse(line, i64) iferr:
             print("«" + line + "» is not a number")
             skip
         if n < 1 or n > 9:

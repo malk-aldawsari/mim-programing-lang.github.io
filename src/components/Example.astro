@@ -129,6 +129,12 @@ const printedIds = [...new Set([...`${ex.stderr}${ex.stdout}`.matchAll(/\[[^\]\n
     border-block-start: 1px dashed var(--meem-border);
     border-inline-start: 3px solid var(--meem-red);
   }
+  /* a message of the compiler is read whole, with no scrolling */
+  .meem-output pre.meem-stderr,
+  .meem-output pre.meem-stderr .line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
   .meem-output .meem-stdin {
     border-block-end: 1px dashed var(--meem-border);
     color: var(--sl-color-gray-2);

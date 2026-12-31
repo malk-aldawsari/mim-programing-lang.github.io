@@ -26,9 +26,9 @@ A "contextual" word is an ordinary name outside its own form; the others are res
 | `skip` | — | jump | — | go on to the loop's next turn |
 | `return` | — | jump | — | return a value from the function:  return value |
 | `closure` | — | jump | — | defer a call or an assignment to the exit of the block (its end, or return or stop or skip):  closure _ = fs.close(w)   . lists, maps and texts need none: they are freed by themselves |
-| `error` | — | declaration | — | an error value:  error.NotFound  (and 'error?' as the last return type of a function that may fail:  func f() (i64, error?)) |
-| `from` | — | control | — | the error's cause (since 0.11.0):  return error.name from e   (the earlier error is kept and printed after it) |
-| `with` | — | control | — | the error's message (since 0.11.0):  return error.name with "detail", value   (the values are print's arguments) |
+| `error` | — | declaration | — | an error value:  error.NotFound   or with a text:  error.NotFound("no user named " + name)  . and 'error?' is the last return type of a function that may fail:  func f() (i64, error?) |
+| `try` | — | control | — | before a call that may fail: when it fails, this function returns the same error:  x = try f()   try f()   return try f()   (since 0.23.0) |
+| `iferr` | — | control | — | after a call that may fail: a block for the failure, with the error in err. it leaves, or gives every name on the left a value:  x = f() iferr:   (since 0.23.0) |
 | `enum` | — | definition | — | define an enum:  enum Color:  then one member per line; the value is Color.red |
 | `errors` | — | declaration | — | define the program's errors:  errors:  then one error name per line |
 | `unchecked` | — | control | yes | inside danger: indexing with no bounds check, and a numeric conversion that truncates with no range check:  unchecked a[i], unchecked u8(x) |
@@ -42,7 +42,7 @@ A "contextual" word is an ordinary name outside its own form; the others are res
 | `import` | — | declaration | — | import a module or a file:  import math   or   import "tools/text"   (at the top of the file) |
 | `as` | — | declaration | yes | a qualified name for the imported module:  import library as lib   then   lib.function(...); and the function's name in C after an extern declaration |
 | `extern` | — | definition | — | declare a function from a C library:  extern "m" func sqrt(x f64) f64 as "sqrt"   (with no body) |
-| `private` | — | declaration | — | before a function, a struct or a const: whoever imports the file does not see it:  private func helper(...) |
+| `pub` | — | declaration | yes | before a definition: the files that import this one see it. with no pub it belongs to its file alone:  pub func area(s Shape) f64:   pub struct   pub enum   pub const   pub errors:   (since 0.23.0) |
 | `dynlist` | — | value | yes | a list that changes:  q = dynlist(1, 2)   and an empty one names its type:  dynlist[str]()  . it has one owner and is freed by itself; free(q) is optional, to give the memory back sooner   (since 0.22.0) |
 | `dynmap` | — | value | yes | a map that changes:  m = dynmap("a": 1)   and an empty one names its types:  dynmap[str, i64]()  . it has one owner and is freed by itself; free(m) is optional, to give the memory back sooner   (since 0.22.0) |
 | `and` | — | logic | — | true when both sides hold (the right side is not evaluated if the left is false) |
@@ -86,7 +86,7 @@ A "contextual" word is an ordinary name outside its own form; the others are res
 | `raw_pointer` | a pointer from the C library (void *): it is stored, passed and compared with nil, and never dereferenced or freed with free |
 | `allocator` | a memory allocator passed explicitly to whatever allocates (since 0.7.0): system, default, arena(parent), tracker(parent); an allocator parameter in last place may be left out and the default is passed |
 | `slice` | a pointer and a length over a block it does not own (from alloc or chunk or raw_slice): indexing it is bounds-checked, and len(s) is how many items it holds:  s = alloc(byte, 16) |
-| `error` | an error value by its name (error.NotFound, or a name from errors:): compared with == and printed by name; and it is the  err  of  value, err = f() |
+| `error` | an error value by its name (error.NotFound, or a name from errors:): compared with == and printed by name; and it is the  err  in the block of  iferr: |
 
 The forms of compound types:
 

@@ -1,5 +1,5 @@
 
-[semantic error E0399] line 8:11 - 'half(...)' returns a value and an error: take them both
-   8 |     print(half("8"))
+[semantic error E0670] line 6:11 - 'half(...)' may fail: write 'try' before it, or 'iferr:' after it
+   6 |     print(half("8"))
      |           ^~~~
-  hint: write  value, err = half(...)  and then  if err != nil:  (or  match err), or drop the error on purpose with  value, _ = half(...)
+  hint: try half(...)   passes the error to the caller.  half(...) iferr:   and then a block handles it here, with the error in err.  _ = half(...)   drops it on purpose.

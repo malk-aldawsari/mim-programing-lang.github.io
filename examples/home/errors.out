@@ -1,1 +1,3 @@
-42
+status 200
+BadStatus: no such status: 999
+InvalidFormat: '20x' is not a number

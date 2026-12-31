@@ -1,11 +1,15 @@
-func half(text str) (i64, error?):
-    n, err = parse(text, i64)
-    if err != nil:
-        return err
-    return n / 2, nil
+errors:
+    BadStatus
+
+func parse_status(text str) (i64, error?):
+    status = try parse(text, i64)
+    if status < 100 or status > 599:
+        return error.BadStatus("no such status: " + text)
+    return status
 
 func main():
-    n, err = half("84")
-    if err != nil:
-        print("failed:", err)
-    print(n)
+    loop text in ["200", "999", "20x"]:
+        status = parse_status(text) iferr:
+            print(err)
+            skip
+        print("status", status)

@@ -1,12 +1,8 @@
 import fs
 
 func main() error?:
-    err = fs.write_file("tasks.txt", "buy bread\nreview lesson twelve\ncall grandma\n")
-    if err != nil:
-        return err
-    lines, err = fs.read_lines("tasks.txt")
-    if err != nil:
-        return err
+    try fs.write_file("tasks.txt", "buy bread\nreview lesson twelve\ncall grandma\n")
+    lines = try fs.read_lines("tasks.txt")
     print("number of tasks:", len(lines))
     longest = ""
     loop line in lines:

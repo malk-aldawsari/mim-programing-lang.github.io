@@ -1,7 +1,7 @@
 ---
 title: "16. Error handling"
-description: "A function that can fail returns its error as its last value: check it with `if err != nil`, pass it on with `return err`, or drop it with `_`."
-keywords: ["error", "errors", "error handling", "error?", "err", "nil"]
+description: "A function that can fail returns its error as its last value: pass it on with `try`, handle it with `iferr:`, or drop it with `_ =`."
+keywords: ["error", "errors", "error handling", "error?", "err", "try", "iferr"]
 ---
 
 import Example from '../../../components/Example.astro';
@@ -21,19 +21,28 @@ To write a function that can fail, and to handle its failure: with a fallback va
 ## Explanation
 
 - A function that can fail puts `error?` last in its return type: `(i64, error?)`, or `error?` alone when there is no other value.
-- When it fails, it returns `error.Name`; when it succeeds, it returns its value with `nil`: `return n, nil`.
+- When it fails, it returns `error.Name`, or `error.Name("what happened")` with a text; when it succeeds, it returns its value: `return n`.
 - You define the names of your errors in an `errors:` block at the top of the file.
-- The caller takes both: `n, err = f()`, then `if err != nil:` decides what happens on failure.
-- `return err` passes the failure on to whoever called your function, `return f(x)` hands on both the value and the error of a function that returns the same types (since 0.22.0), and `_ = f()` drops it on purpose.
+- `n = try f()` returns the error, as it is, to whoever called your function.
+- `n = f() iferr:` handles it here. In the block, `err` is the error, and the block leaves (`return`, `skip`, `stop`) or gives `n` a value.
+- `_ = f()` drops it on purpose.
 - Forgetting to handle it is a **compile error**: your program never reaches run time with a failure you have not decided what to do with.
 
-<Example file="lessons/errors_values.me" title="An error you define, and two calls that check it" />
+<Example file="lessons/errors_values.me" title="An error you define, and two calls that handle it" />
 
-`return err` passes the first failure to whoever called the function:
+`try` passes the first failure to whoever called the function:
 
 <Example file="lessons/errors_pass.me" title="Passing an error on" />
 
-**An error has context** (since 0.11.0): the library's errors carry what happened, so `print(err)` prints for example `InvalidFormat: 'thirty' is not a number`, or the path and the system error number for a file error; `return error.name with values` attaches a message to your error, and `from err` the error that came before it. `match err` tells errors apart. Details in [error handling](/docs/language/errors/). Runtime errors, such as division by zero or an index outside the list, are not of this kind: they cannot be handled, and they end the program with code 3. Details in [the error handling guide](/docs/understand/errors/).
+An error that does not matter is dropped, and another value is used in its place:
+
+<Example file="lessons/errors_ignore.me" title="Dropping an error is visible" />
+
+**An error has a text:** the library's errors carry what happened, so `print(err)` prints for example `InvalidFormat: 'thirty' is not a number`, or the path and the reason for a file error. `message(err)` is the text alone, and `match err` tells errors apart. Details in [error handling](/docs/language/errors/).
+
+**Runtime errors are different.** Division by zero or an index outside the list is a mistake in the program: it cannot be handled, it ends the program with code 3, and no `closure` runs:
+
+<Example file="guide/runtime_error.me" title="closure does not run on a runtime error" />
 
 ## Exercise
 
@@ -47,9 +56,7 @@ Using the result as if the call could not fail:
 
 <Example file="lessons/errors_unhandled.me" title="Causes the error" />
 
-The fix: `n, err = half("8")`, then `if err != nil:`. Taking the error and never reading it is refused too:
-
-<Example file="lessons/errors_unchecked.me" title="Causes the error" />
+The fix: `n = half("8") iferr:` with a block that gives `n` a value, or `n = try half("8")` in a function that returns `error?`.
 
 ## See also
 

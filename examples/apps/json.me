@@ -77,32 +77,29 @@ func skip_spaces(s &scanner):
 
 func expect(s &scanner, wanted char, where str) error?:
     if here(s) != wanted:
-        return error.BadJson with place(s) + "expected '" + str(wanted) + "' " + where + ", found " + seen(s)
+        return error.BadJson(place(s) + "expected '" + str(wanted) + "' " + where + ", found " + seen(s))
     advance(&s)
-    return nil
 
 func is_digit(letter char) bool:
     return letter >= '0' and letter <= '9'
 
 func read_value(s &scanner, depth i64) (value, error?):
     if depth > max_depth:
-        return error.BadJson with place(s) + "nested deeper than " + str(max_depth) + " levels"
+        return error.BadJson(place(s) + "nested deeper than " + str(max_depth) + " levels")
     skip_spaces(&s)
     letter = here(s)
     if letter == '{':
-        return read_table(&s, depth)
+        return try read_table(&s, depth)
     if letter == '[':
-        return read_items(&s, depth)
+        return try read_items(&s, depth)
     if letter == '"':
-        content, err = read_text(&s)
-        if err != nil:
-            return err
-        return value.text(content), nil
+        content = try read_text(&s)
+        return value.text(content)
     if letter == '-' or is_digit(letter):
-        return read_number(&s)
+        return try read_number(&s)
     if letter >= 'a' and letter <= 'z':
-        return read_word(&s)
-    return error.BadJson with place(s) + "expected a value, found " + seen(s)
+        return try read_word(&s)
+    return error.BadJson(place(s) + "expected a value, found " + seen(s))
 
 func read_word(s &scanner) (value, error?):
     start = place(s)
@@ -112,13 +109,13 @@ func read_word(s &scanner) (value, error?):
         advance(&s)
     match word:
         case "true":
-            return value.truth(true), nil
+            return value.truth(true)
         case "false":
-            return value.truth(false), nil
+            return value.truth(false)
         case "null":
-            return value.null, nil
+            return value.null
         case _:
-            return error.BadJson with start + "'" + word + "' is not a value (true, false, null, a number, a text in quotes)"
+            return error.BadJson(start + "'" + word + "' is not a value (true, false, null, a number, a text in quotes)")
 
 func read_digits(s &scanner, digits &str) i64:
     before = len(digits)
@@ -137,15 +134,15 @@ func read_number(s &scanner) (value, error?):
     leading_zero = here(s) == '0'
     length = read_digits(&s, &digits)
     if length == 0:
-        return error.BadJson with place(s) + "expected a digit after '-', found " + seen(s)
+        return error.BadJson(place(s) + "expected a digit after '-', found " + seen(s))
     if leading_zero and length > 1:
-        return error.BadJson with start + "a number does not start with an extra zero"
+        return error.BadJson(start + "a number does not start with an extra zero")
     if here(s) == '.':
         fraction = true
         digits += "."
         advance(&s)
         if read_digits(&s, &digits) == 0:
-            return error.BadJson with place(s) + "expected a digit after the point, found " + seen(s)
+            return error.BadJson(place(s) + "expected a digit after the point, found " + seen(s))
     if here(s) == 'e' or here(s) == 'E':
         fraction = true
         digits += "e"
@@ -154,15 +151,17 @@ func read_number(s &scanner) (value, error?):
             digits += str(here(s))
             advance(&s)
         if read_digits(&s, &digits) == 0:
-            return error.BadJson with place(s) + "expected a digit in the exponent, found " + seen(s)
+            return error.BadJson(place(s) + "expected a digit in the exponent, found " + seen(s))
     if not fraction:
-        number, too_big = parse(digits, i64)
-        if too_big == nil:
-            return value.whole(number), nil
-    number_f, err = parse(digits, f64)
-    if err != nil:
-        return error.BadJson with start + "the number " + digits + " is out of range"
-    return value.real(number_f), nil
+        fits = true
+        number = parse(digits, i64) iferr:
+            fits = false                // too large for i64, and a real number may hold it
+            number = 0
+        if fits:
+            return value.whole(number)
+    number_f = parse(digits, f64) iferr:
+        return error.BadJson(start + "the number " + digits + " is out of range")
+    return value.real(number_f)
 
 func hex_digit(letter char) i64?:
     if is_digit(letter):
@@ -179,10 +178,10 @@ func read_code(s &scanner) (i64, error?):
     loop _place in range(4):
         digit = hex_digit(here(s))
         if digit == nil:
-            return error.BadJson with place(s) + "expected four hexadecimal digits after \\u, found " + seen(s)
+            return error.BadJson(place(s) + "expected four hexadecimal digits after \\u, found " + seen(s))
         code = code * 16 + digit
         advance(&s)
-    return code, nil
+    return code
 
 // A character above 65535 is written as two escapes; this is the second
 func read_low_half(s &scanner) (i64, error?):
@@ -191,12 +190,10 @@ func read_low_half(s &scanner) (i64, error?):
         advance(&s)
         if here(s) == 'u':
             advance(&s)
-            code, err = read_code(&s)
-            if err != nil:
-                return err
+            code = try read_code(&s)
             if code >= 0xDC00 and code < 0xE000:
-                return code, nil
-    return error.BadJson with start + "expected the second half of a character, like \\ude00"
+                return code
+    return error.BadJson(start + "expected the second half of a character, like \\ude00")
 
 func read_escape(s &scanner) (char, error?):
     start = place(s)
@@ -204,32 +201,28 @@ func read_escape(s &scanner) (char, error?):
     advance(&s)
     match letter:
         case '"' or '\\' or '/':
-            return letter, nil
+            return letter
         case 'n':
-            return '\n', nil
+            return '\n'
         case 't':
-            return '\t', nil
+            return '\t'
         case 'r':
-            return '\r', nil
+            return '\r'
         case 'b':
-            return '\x08', nil
+            return '\x08'
         case 'f':
-            return '\x0c', nil
+            return '\x0c'
         case 'u':
-            code, err = read_code(&s)
-            if err != nil:
-                return err
+            code = try read_code(&s)
             if code >= 0xD800 and code < 0xDC00:
-                low, alone = read_low_half(&s)
-                if alone != nil:
-                    return alone
+                low = try read_low_half(&s)
                 code = 0x10000 + (code - 0xD800) * 1024 + low - 0xDC00
             found = char(code)
             if found == nil:
-                return error.BadJson with start + "the code point " + str(code) + " is not a character"
-            return found, nil
+                return error.BadJson(start + "the code point " + str(code) + " is not a character")
+            return found
         case _:
-            return error.BadJson with start + "'\\" + str(letter) + "' is not an escape"
+            return error.BadJson(start + "'\\" + str(letter) + "' is not an escape")
 
 func read_text(s &scanner) (str, error?):
     start = place(s)
@@ -237,20 +230,18 @@ func read_text(s &scanner) (str, error?):
     content = ""
     loop here(s) != '"':
         if done(s) or here(s) == '\n':
-            return error.BadJson with start + "this text is not closed"
+            return error.BadJson(start + "this text is not closed")
         if here(s) < ' ':
-            return error.BadJson with place(s) + "a control character is written as an escape inside a text"
+            return error.BadJson(place(s) + "a control character is written as an escape inside a text")
         if here(s) == '\\':
             advance(&s)
-            letter, err = read_escape(&s)
-            if err != nil:
-                return err
+            letter = try read_escape(&s)
             content += str(letter)
         else:
             content += str(here(s))
             advance(&s)
     advance(&s)
-    return content, nil
+    return content
 
 func read_items(s &scanner, depth i64) (value, error?):
     all = dynlist[value]()
@@ -258,20 +249,16 @@ func read_items(s &scanner, depth i64) (value, error?):
     skip_spaces(&s)
     if here(s) == ']':
         advance(&s)
-        return value.items(all), nil
+        return value.items(all)
     loop:
-        item, err = read_value(&s, depth + 1)
-        if err != nil:
-            return err
+        item = try read_value(&s, depth + 1)
         append(all, item)
         skip_spaces(&s)
         if here(s) != ',':
             stop
         advance(&s)
-    err = expect(&s, ']', "or ',' after an item")
-    if err != nil:
-        return err
-    return value.items(all), nil
+    try expect(&s, ']', "or ',' after an item")
+    return value.items(all)
 
 func read_table(s &scanner, depth i64) (value, error?):
     fields = dynmap[str, value]()
@@ -279,43 +266,33 @@ func read_table(s &scanner, depth i64) (value, error?):
     skip_spaces(&s)
     if here(s) == '}':
         advance(&s)
-        return value.table(fields), nil
+        return value.table(fields)
     loop:
         skip_spaces(&s)
         start = place(s)
         if here(s) != '"':
-            return error.BadJson with start + "expected a key in quotes, found " + seen(s)
-        key, err = read_text(&s)
-        if err != nil:
-            return err
+            return error.BadJson(start + "expected a key in quotes, found " + seen(s))
+        key = try read_text(&s)
         if contains(fields, key):
-            return error.BadJson with start + "the key \"" + key + "\" is written twice"
+            return error.BadJson(start + "the key \"" + key + "\" is written twice")
         skip_spaces(&s)
-        err = expect(&s, ':', "after the key")
-        if err != nil:
-            return err
-        item, bad = read_value(&s, depth + 1)
-        if bad != nil:
-            return bad
+        try expect(&s, ':', "after the key")
+        item = try read_value(&s, depth + 1)
         fields[key] = item
         skip_spaces(&s)
         if here(s) != ',':
             stop
         advance(&s)
-    err = expect(&s, '}', "or ',' after a value")
-    if err != nil:
-        return err
-    return value.table(fields), nil
+    try expect(&s, '}', "or ',' after a value")
+    return value.table(fields)
 
 func read_json(document str) (value, error?):
     s = scan(document)
-    result, err = read_value(&s, 1)
-    if err != nil:
-        return err
+    result = try read_value(&s, 1)
     skip_spaces(&s)
     if not done(s):
-        return error.BadJson with place(s) + "expected the end of the file, found " + seen(s)
-    return result, nil
+        return error.BadJson(place(s) + "expected the end of the file, found " + seen(s))
+    return result
 
 // ------------------------------------------------------------------ printing
 
@@ -414,24 +391,23 @@ func steps_of(route str) list[str]:
 
 func find_part(v value, steps list[str], from_step i64) (value, error?):
     if from_step == len(steps):
-        return v, nil
+        return v
     step = steps[from_step]
     if step == "":
-        return find_part(v, steps, from_step + 1)
+        return try find_part(v, steps, from_step + 1)
     match v:
         case value.items(all):
-            at, err = parse(step, i64)
-            if err != nil:
-                return error.BadPath with "'" + step + "' is not an index, and this is a list"
+            at = parse(step, i64) iferr:
+                return error.BadPath("'" + step + "' is not an index, and this is a list")
             if at < 0 or at >= len(all):
-                return error.BadPath with "the index " + step + " is outside a list of " + str(len(all))
-            return find_part(all[at], steps, from_step + 1)
+                return error.BadPath("the index " + step + " is outside a list of " + str(len(all)))
+            return try find_part(all[at], steps, from_step + 1)
         case value.table(fields):
             if not contains(fields, step):
-                return error.BadPath with "no key '" + step + "'; the keys are: " + join(keys(fields), ", ")
-            return find_part(fields[step], steps, from_step + 1)
+                return error.BadPath("no key '" + step + "'; the keys are: " + join(keys(fields), ", "))
+            return try find_part(fields[step], steps, from_step + 1)
         case _:
-            return error.BadPath with "'" + step + "' is asked of " + kind(v)
+            return error.BadPath("'" + step + "' is asked of " + kind(v))
 
 // ------------------------------------------------------------------ counting
 
@@ -487,22 +463,23 @@ func read_options(words list[str]) (options, error?):
                 out.stats = true
             case "--indent" or "--get":
                 if at == len(words):
-                    return error.BadOption with word + " needs a value after it"
+                    return error.BadOption(word + " needs a value after it")
                 if word == "--get":
                     out.route = words[at]
                 else:
-                    width, err = parse(words[at], i64)
-                    if err != nil or width < 0 or width > 16:
-                        return error.BadOption with "--indent takes a number from 0 to 16, not '" + words[at] + "'"
+                    width = parse(words[at], i64) iferr:
+                        width = -1
+                    if width < 0 or width > 16:
+                        return error.BadOption("--indent takes a number from 0 to 16, not '" + words[at] + "'")
                     out.how.indent = width
                 at += 1
             case _:
                 if starts_with(word, "--") or out.file != "":
-                    return error.BadOption with "'" + word + "' is not understood"
+                    return error.BadOption("'" + word + "' is not understood")
                 out.file = word
     if out.file == "":
-        return error.BadOption with "usage: json file.json [--indent n | --compact] [--sort] [--get path] [--stats]"
-    return out, nil
+        return error.BadOption("usage: json file.json [--indent n | --compact] [--sort] [--get path] [--stats]")
+    return out
 
 func read_input() str:
     lines = dynlist[str]()
@@ -517,26 +494,20 @@ func work(chosen options) error?:
     if chosen.file == "-":
         document = read_input()
     else:
-        content, err = fs.read_file(chosen.file)
-        if err != nil:
-            return err
+        content = try fs.read_file(chosen.file)
         document = content
-    whole, bad = read_json(document)
-    if bad != nil:
-        return bad
-    part, missing = find_part(whole, steps_of(chosen.route), 0)
-    if missing != nil:
-        return missing
+    whole = try read_json(document)
+    part = try find_part(whole, steps_of(chosen.route), 0)
     if chosen.stats:
         print_stats(part)
     else:
         print(show(part, chosen.how, 0))
-    return nil
+
+func read_and_show() error?:
+    chosen = try read_options(os.args())
+    return try work(chosen)
 
 func main():
-    chosen, err = read_options(os.args())
-    if err == nil:
-        err = work(chosen)
-    if err != nil:
+    read_and_show() iferr:
         _ = fs.write_line(fs.stderr(), "json:", err)
         os.exit(1)

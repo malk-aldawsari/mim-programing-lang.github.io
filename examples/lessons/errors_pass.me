@@ -1,16 +1,11 @@
-func add_strings(a str, b str) (i64, error?):
-    x, err = parse(a, i64)
-    if err != nil:
-        return err
-    y, err = parse(b, i64)
-    if err != nil:
-        return err
-    return x + y, nil
+func add_strings(a, b str) (i64, error?):
+    x = try parse(a, i64)
+    y = try parse(b, i64)
+    return x + y
 
 func main():
     loop text in ["5", "five"]:
-        total, err = add_strings("4", text)
-        if err != nil:
+        total = add_strings("4", text) iferr:
             print("cannot add:", err)
             skip
         print("total:", total)

@@ -16,45 +16,30 @@ A longer explanation with examples is in [../../stdlib.md](../../stdlib.md). Wha
 [../../v1-readiness.md](../../v1-readiness.md), section 2. There is no JSON, no network and no running of commands before 1.0.
 
 **Functions that allocate** take the allocator as an optional last argument. **What may fail** (turning a text into a
-number, files) returns `(type, error?)` or `error?` alone, and its error is checked ([../language/13-errors.md](../language/13-errors.md)).
+number, files) returns `(type, error?)` or `error?` alone, and its call takes `try`, `iferr:` or `_ =` ([../language/13-errors.md](../language/13-errors.md)).
 
-**An open file: the reader and the writer** (since 0.14.0, in `fs`). `open_read`, `open_write` and `open_append` return a handle by reference (`Reader` or `Writer`) that is closed with `fs.close`. `next_line` returns the line without its ending, or `nil` at the end of the file (it was `read_line` until 0.19.0). `write` and `write_line` put a space between their values as `print` does (no lists, no structs). Bytes are a `dynlist[byte]` (since 0.22.1): `block, err = fs.read_bytes(r, 65536)` gives the next ones and an empty list at the end, and `fs.write_bytes(w, block)`, `fs.read_file_bytes(path)` and `fs.write_file_bytes(path, bytes)` need no `danger` either. Using a file after closing it, under any name, is the runtime error `E0494`. In `os`, `last_error()` serves C functions called through `extern`.
+**An open file: the reader and the writer** (since 0.14.0, in `fs`). `open_read`, `open_write` and `open_append` return a handle by reference (`Reader` or `Writer`) that is closed with `fs.close`. `next_line` returns the line without its ending, or `nil` at the end of the file (it was `read_line` until 0.19.0). `write` and `write_line` put a space between their values as `print` does (no lists, no structs). Bytes are a `dynlist[byte]` (since 0.22.1): `block = try fs.read_bytes(r, 65536)` gives the next ones and an empty list at the end, and `fs.write_bytes(w, block)`, `fs.read_file_bytes(path)` and `fs.write_file_bytes(path, bytes)` need no `danger` either. Using a file after closing it, under any name, is the runtime error `E0494`. In `os`, `last_error()` serves C functions called through `extern`.
 
 ```meem
 import fs
 func write_then_read(path str) (i64, error?):
-    k, err = fs.open_write(path)
-    if err != nil:
-        return err
-    err = fs.write_line(k, "line", 1)
-    if err != nil:
-        return err
-    err = fs.write_line(k, "line", 2)
-    if err != nil:
-        return err
-    err = fs.close(k)
-    if err != nil:
-        return err
-    q, err = fs.open_read(path)
-    if err != nil:
-        return err
+    k = try fs.open_write(path)
+    try fs.write_line(k, "line", 1)
+    try fs.write_line(k, "line", 2)
+    try fs.close(k)
+    q = try fs.open_read(path)
     closure fs.close(q)
     count_ = 0
     loop:
-        line, err = fs.next_line(q)
-        if err != nil:
-            return err
+        line = try fs.next_line(q)
         if line == nil:
             stop
         count_ += 1
-    err = fs.remove_file(path)
-    if err != nil:
-        return err
-    return count_, nil
+    try fs.remove_file(path)
+    return count_
 
 func main():
-    value, err = write_then_read("handbook_example.txt")
-    if err != nil:
+    value = write_then_read("handbook_example.txt") iferr:
         value = -1
     print(value)
 ```

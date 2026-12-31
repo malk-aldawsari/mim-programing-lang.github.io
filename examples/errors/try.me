@@ -1,0 +1,12 @@
+import fs
+
+func count_lines(file str) (i64, error?):
+    lines = try fs.read_lines(file)
+    return len(lines)
+
+func main() error?:
+    try fs.write_file("notes.txt", "bread\nmilk\n")
+    n = try count_lines("notes.txt")
+    print("lines:", n)
+    n = try count_lines("missing.txt")
+    print("lines:", n)

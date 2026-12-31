@@ -38,25 +38,18 @@
 import fs
 func sum_of(path str) (i64, error?):
     sum = 0
-    lines, err = fs.read_lines(path)
-    if err != nil:
-        return err
+    lines = try fs.read_lines(path)
     loop line in lines:
-        number, err = parse(line, i64)
-        if err != nil:
+        number = parse(line, i64) iferr:
             number = 0
         sum += number
-    return sum, nil
+    return sum
 
 func main() error?:
-    err = fs.write_file("numbers.txt", "4\n5\nx\n")
-    if err != nil:
-        return err
-    here, err = sum_of("numbers.txt")
-    if err != nil:
+    try fs.write_file("numbers.txt", "4\n5\nx\n")
+    here = sum_of("numbers.txt") iferr:
         here = -1
-    missing, err = sum_of("missing.txt")
-    if err != nil:
+    missing = sum_of("missing.txt") iferr:
         missing = -1
     print(here, missing)
 ```

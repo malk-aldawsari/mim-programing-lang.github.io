@@ -1,0 +1,10 @@
+func read_port(text str) (i64, error?):
+    port = parse(text, i64) iferr:
+        return error.InvalidFormat("the port: " + message(err))    // explain it
+    return port
+
+func main():
+    port = read_port("80a") iferr:
+        print(err)          // handle it
+        port = 8080         // and use another value
+    print("port", port)

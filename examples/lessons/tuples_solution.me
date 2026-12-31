@@ -3,7 +3,7 @@ func summary(ages list[i64]) (total i64, average f64):
     t = 0
     loop a in ages:
         t += a
-    return (t, f64(t) / f64(len(ages)))
+    return t, f64(t) / f64(len(ages))
 
 func main():
     ages list[i64] = [12, 15, 9, 20]

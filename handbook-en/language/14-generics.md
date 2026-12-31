@@ -18,7 +18,7 @@ func name[T](param T, ...) T:
 ## Example: a function with one type parameter
 
 ```meem
-func max[n](a n, b n) n:
+func max[n](a, b n) n:
     if a > b:
         return a
     return b
@@ -273,7 +273,7 @@ The way out: compare the fields that can be compared one by one, or write a `fun
 ## A generic function with no constraint
 
 ```meem
-func min[n](a n, b n) n:
+func min[n](a, b n) n:
     if a < b:
         return a
     return b

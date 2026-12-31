@@ -121,7 +121,7 @@ is computed where it stands, so it does not see a function defined after it.
 
 ## Turning a text into a number without handling the failure
 
-`parse(str, i64)` returns a value and an error: the text may not be a number, so the error is checked where it happens.
+`parse(str, i64)` may fail: the text may not be a number, so the call says what happens then ([Error handling](/docs/language/errors/)).
 
 **The cause:**
 

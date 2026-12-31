@@ -1,6 +1,6 @@
 ---
 title: "Coming from C"
-description: "For C programmers: what corresponds to C's concepts in Meem 0.22 (types, pointers, memory, errors and struct), what will surprise you, and what you will like."
+description: "For C programmers: what corresponds to C's concepts in Meem 0.23 (types, pointers, memory, errors and struct), what will surprise you, and what you will like."
 keywords: ["c", "from c", "c programmer", "malloc", "free", "struct", "pointer", "printf"]
 ---
 
@@ -22,7 +22,7 @@ Like C, Meem compiles to machine code (through LLVM), with no garbage collector.
 | `void *` from a library | `raw_pointer`, readable only inside `danger` |
 | a pointer parameter that the function writes to | `&T` in the signature and `&x` at the call; other parameters are read-only |
 | `for` and `while` | `loop i in range(0, n):` and `loop condition:` |
-| a return code and `errno` | `(kind, error?)` and `error.name`: `n, err = f()`, and checking `err` is mandatory |
+| a return code and `errno` | `(kind, error?)` and `error.name`: `n = try f()` passes it on and `n = f() iferr:` handles it, and one of them is mandatory |
 | `goto cleanup` | `closure` |
 | `#include` | `import` |
 | `printf` | `print` with commas, and `math.format_float` and `format_int` for formatting |
@@ -33,14 +33,14 @@ Like C, Meem compiles to machine code (through LLVM), with no garbage collector.
 
 <Example file="guide/overflow.me" title="Overflow is an error, not undefined behaviour" />
 
-## What will surprise you (from writing real programs with 0.9.1, reviewed on 0.22.1)
+## What will surprise you (from writing real programs with 0.9.1, reviewed on 0.23.0)
 
 - **A list that changes has one owner** (since 0.22): it is written `dynlist(1, 2)`, `b = a` moves it, and using `a` afterwards does not compile. Write `copy(a)` to keep both ([memory safety](/memory-safety/)).
 - **Two modes, as in Zig, for what is inside `danger`:** `meem run program.me` runs the program with a memory detector that catches a use after free and a double free through pointers, naming both lines, while `meem build` builds without it, and there such a mistake is undefined behaviour, as in C. Build with `--debug` to keep the detector.
 - **Characters before bytes:** `len` and `sub` work in characters; byte operations have explicit names (`byte_len`, `byte_slice`, `bytes`, since 0.14.0).
 - **Generics by copying:** `func max[T](...)` and `struct Pair[A, B]:` are copied for each combination of types, and each copy is checked on its own; there is no dynamic polymorphism.
 - **A `cstruct` must be defined before the declaration that uses it.**
-- **An error is a value with a small context** (since 0.11.0): a name, a message and a cause, and «raised in» with the line of the first `return` that returned it; there is no full stack trace.
+- **An error is a value with a small context** (since 0.11.0): a name and a text, and «raised in» with the line of the first `return` that returned it; there is no full stack trace.
 - **No `printf` and no variadic functions**, and no structs by value to C.
 - **The static build (musl) is slower** than `--dynamic` in allocation-heavy programs.
 

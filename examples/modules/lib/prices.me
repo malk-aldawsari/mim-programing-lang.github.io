@@ -1,0 +1,7 @@
+const tax_percent = 15
+
+pub func with_tax(price i64) i64:
+    return price + tax(price)
+
+func tax(price i64) i64:
+    return price * tax_percent / 100

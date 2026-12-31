@@ -22,7 +22,7 @@ import { meem, meemAsync, parallel, run as runProgram, root, BuildError } from '
 import { findConcat } from './forbidden.mjs';
 
 export const examplesDir = path.join(root, 'examples');
-const LIB_DIRS = new Set(['مكتبات', 'وحدات']);
+const LIB_DIRS = new Set(['مكتبات', 'وحدات', 'lib']);
 
 const read = (f) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
 
@@ -86,7 +86,7 @@ export async function runExamples({ record = false, guard = guardFlags(), langua
     if (concat.length) problems.push(`عامل الدمج «..» ممنوع في أمثلة الموقع (السطر ${concat.join('، ')})`);
     const check = async () => {
       // «.warn-ok»: مثال منقول من وثيقة المجمّع يعرض تحذيراً عن قصد؛ يبقى عليه حارس الصيغ المهجورة وحده.
-      const flags = existsSync(`${base}.warn-ok`) ? guard.filter((f) => f !== '--strict') : guard;
+      const flags = [...(existsSync(`${base}.warn-ok`) ? guard.filter((f) => f !== '--strict') : guard), ...(isLibrary ? ['--library'] : [])];
       const found = await guardCheck([name], { cwd }, flags);
       if (found.length) problems.push(`الحارس رفضه:\n${indent(found.join('\n'))}`);
     };

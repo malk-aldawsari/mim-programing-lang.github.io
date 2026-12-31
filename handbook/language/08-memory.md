@@ -40,7 +40,7 @@ Mona [17, 19, 20]
 | let a function change it | a parameter `q &dynlist[i64]`, and the call `fill(&q)`; an item too: `fill(&grid[0])` |
 | change something that never changes | `d = copy(q)`: the copy is always a `dynlist` or a `dynmap` |
 | sort without changing it | `sorted(q)`; and `sort(q)` changes a `dynlist` in place |
-| exchange two items | `swap(&q, i, j)`, with no copy |
+| exchange two items | `swap(q, i, j)`, with no copy |
 
 ## What a move does
 
@@ -97,7 +97,7 @@ exit code: 2
 A struct or a tagged union that holds something dynamic follows the same rules, and so does a tuple.
 
 **Taking an item out.** `remove(q, i)` takes the item out of a `dynlist` and gives it to you, with no copy, as `remove(m, key)` does for a
-`dynmap` (since 0.22.1). You may leave the result unused; then it is freed. `remove(&q, i)` means the same.
+`dynmap` (since 0.22.1). You may leave the result unused; then it is freed. The builtins that change what they are given take it with no `&`: `append(q, x)`, `sort(q)`, `swap(q, i, j)`.
 
 ```meem
 func main():

@@ -182,31 +182,6 @@ func main():
 meem 109
 ```
 
-## `cause`
-
-- `cause(e error) error?`
-
-the earlier error that caused this one (after "from" when it was made), or nil
-
-```meem
-errors:
-    Unreadable
-func load() error?:
-    _, e = parse("x", i64)
-    if e != nil:
-        return error.Unreadable from e
-    return nil
-
-func main():
-    err = load()
-    if err != nil:
-        print(cause(err))
-```
-
-```output
-InvalidFormat: 'x' is not a number
-```
-
 ## `char`
 
 - `char(code i64) char?`
@@ -405,9 +380,8 @@ the system error number (errno) carried by the error, or 0
 import fs
 
 func main():
-    _, e = fs.read_file("missing.txt")
-    if e != nil:
-        print(errno(e))
+    _ = fs.read_file("missing.txt") iferr:
+        print(errno(err))
 ```
 
 ```output
@@ -418,13 +392,12 @@ func main():
 
 - `error_name(e error) str`
 
-the error's name alone as text (without its message and cause), with no allocation: for a map key or a comparison
+the error's name alone as text (without its text), with no allocation: for a map key or a comparison
 
 ```meem
 func main():
-    _, e = parse("x", i64)
-    if e != nil:
-        print(error_name(e))
+    _ = parse("x", i64) iferr:
+        print(error_name(err))
 ```
 
 ```output
@@ -756,15 +729,14 @@ meem meem
 
 - `message(e error[, a allocator]) str`
 
-a copy of the error's message (what followed 'with' when it was made) as text from the allocator; an error made with no message, or one whose message was overwritten, gives its name, as error_name does. Always a str (since 0.22.1; it used to be str?)
+the text of the error (what was between the brackets when it was made: error.BadLine("the text")); an error with no text gives its name, as error_name does. Always a str (since 0.22.1), and right however many errors were made since (0.23.0)
 
 The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
 ```meem
 func main():
-    _, e = parse("x", i64)
-    if e != nil:
-        print(message(e))
+    _ = parse("x", i64) iferr:
+        print(message(err))
 ```
 
 ```output
@@ -814,7 +786,7 @@ before
 
 - `parse(text str, T) (T, error?)`
 
-reads the text as a number of the written type (i64, u8, f64...) and returns (type, error?): error.InvalidFormat for text that is not a number, and error.OutOfRange for a number that does not fit in it
+reads the whole text as a number of the written type (i64, u8, f64...) and returns (type, error?): error.InvalidFormat for text that is not a number, and error.OutOfRange for a number that does not fit in it. An integer is digits 0-9, with '-' before them if it is negative. A fraction is the same, then '.' and digits if there are any, then 'e' and a whole exponent if there is one; and inf, -inf and nan. No spaces and no '+' at the start: trim(text) removes the spaces (since 0.23.0)
 
 **Its errors:**
 
@@ -823,11 +795,9 @@ reads the text as a number of the written type (i64, u8, f64...) and returns (ty
 
 ```meem
 func main():
-    n, err = parse("42", i64)
-    if err != nil:
+    n = parse("42", i64) iferr:
         n = 0
-    bad, err = parse("s", i64)
-    if err != nil:
+    bad = parse("s", i64) iferr:
         bad = -1
     print(n + 1, bad)
 ```
@@ -1085,7 +1055,7 @@ sorts the list in place with a comparator: before(a, b) is true when a comes bef
 struct person:
     name str
     age i64
-func min(a person, b person) bool:
+func min(a, b person) bool:
     return a.age < b.age
 
 func main():
@@ -1190,8 +1160,7 @@ The last allocator is optional (it is known by its type): what is built comes fr
 func main():
     danger:
         sh = bytes("meem")
-        value, err = str_from_bytes(sh)
-        if err != nil:
+        value = str_from_bytes(sh) iferr:
             value = "?"
         print(value)
         free(sh)
@@ -1219,7 +1188,7 @@ world|hello
 
 ## `swap`
 
-- `swap(items &dynlist[T], i i64, j i64)`
+- `swap(items dynlist[T], i i64, j i64)`
 
 exchanges two items of a dynlist in place, with no copy; an index out of bounds is a runtime error (since 0.22.0)
 
@@ -1230,7 +1199,7 @@ exchanges two items of a dynlist in place, with no copy; an index out of bounds 
 ```meem
 func main():
     q = dynlist("a", "b", "c")
-    swap(&q, 0, 2)
+    swap(q, 0, 2)
     print(q)
 ```
 
@@ -1282,8 +1251,7 @@ like alloc, but it returns (slice[type], error?): error.OutOfMemory when the all
 ```meem
 func main():
     danger:
-        sh, e = try_alloc(i64, 4)
-        if e != nil:
+        sh = try_alloc(i64, 4) iferr:
             panic("out of memory")
         print(len(sh))
         free(sh)

@@ -86,7 +86,7 @@ what is your name? welcome
 
 
 **Common errors:** `read_line()` gives a `str?` (nil at the end of the input), so check it with `if text == nil:`; and
-`parse(...)` returns a value and an error: `value, err = parse(text, i64)`, then `if err != nil:`.
+`parse(...)` returns a value and an error: `value = parse(text, i64) iferr:` and a block for what is not a number.
 
 **Reference:** [builtins.md](../stdlib/builtins.md)
 
@@ -191,7 +191,7 @@ Mona: 28
 **Goal:** write a function with parameters and a return type, and call it.
 
 ```meem
-func area(t f64, z f64) f64:
+func area(t, z f64) f64:
     return t * z
 
 func main():
@@ -280,11 +280,8 @@ func main():
 import fs
 
 func main() error?:
-    err = fs.write_file("list.txt", "bread\nmilk\n")
-    if err != nil:
-        return err
-    value, err = fs.read_lines("list.txt")
-    if err != nil:
+    try fs.write_file("list.txt", "bread\nmilk\n")
+    value = fs.read_lines("list.txt") iferr:
         panic("unhandled error: " + error_name(err))
     loop purpose in value:
         print("-", purpose)
@@ -297,7 +294,7 @@ func main() error?:
 
 
 
-**Common errors:** forgetting to check the error (the compile error `E0540` says what to write); and `return err` from `func main() error?:` ends the program with exit code 3.
+**Common errors:** forgetting that the call may fail (the compile error says what to write); and an error returned from `func main() error?:` ends the program with exit code 3.
 
 **Reference:** [fs.md](../stdlib/fs.md)
 

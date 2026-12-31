@@ -31,7 +31,7 @@ fits is checked when the program is compiled
 
 The names `count` and `float` **were removed** (0.12.0, `E0456`): write the width (`i64` and `f64` in most cases). Every width
 is a full value type: a variable, a parameter, a return type, a field, an item of a list, a map or an array, and (the
-integers) a map key. A text is read as a number with `value, err = parse(n, i64)` and then a check of `err`.
+integers) a map key. A text is read as a number with `value = try parse(n, i64)`, or `value = parse(n, i64) iferr:` ([13-errors.md](13-errors.md)).
 
 ```meem
 func main():
@@ -127,7 +127,7 @@ func bounds(q list[i64]) (i64, i64):
             low = z
         if z > high:
             high = z
-    return (low, high)
+    return low, high
 
 func main():
     t = bounds([4, 1, 7])
@@ -144,8 +144,8 @@ a
 With names:
 
 ```meem
-func section(a i64, b i64) (outside i64, rest i64):
-    return (a / b, a % b)
+func section(a, b i64) (outside i64, rest i64):
+    return a / b, a % b
 
 func main():
     e, b = section(17, 5)
@@ -235,8 +235,7 @@ func main():
         n = "meem: 3"
         print(len(n), byte_len(n), byte_at(n, 0), find_byte(n, ":"), "[" + byte_slice(n, 0, 6) + "]")
         sh = bytes(n)
-        value, err = str_from_bytes(sh)
-        if err != nil:
+        value = str_from_bytes(sh) iferr:
             value = "?"
         print(len(sh), value)
         free(sh)

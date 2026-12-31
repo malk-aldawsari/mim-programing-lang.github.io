@@ -1,104 +1,47 @@
 ---
 title: "Error handling"
-description: "Simple, explicit error handling in Meem: a function returns its error as a value, the caller checks it with if err != nil, and a forgotten error is a compile error."
-keywords: ["error", "errors", "error handling", "error?", "err", "nil", "exit code", "runtime error"]
+description: "Error handling in Meem on one page: try returns the error as it is, iferr: explains it, handles it or uses another value, and a forgotten error is a compile error."
+keywords: ["error", "errors", "error handling", "error?", "err", "try", "iferr", "exit code", "runtime error"]
 ---
 
 import Example from '../../../../components/Example.astro';
-import HBExample from '../../../../components/HBExample.astro';
 
-**In short:** an error is an ordinary value. A function that may fail returns it last, the caller checks it with `if err != nil`, and the compiler refuses a program that forgets. Nothing is thrown, and there is no hidden path through your code.
+An error is a value that a function returns. The line that calls the function says what happens when it fails, and the compiler refuses a line that does not.
 
-## Return an error
-
-Put `error?` last in the return type. Return `error.Name` on failure, and the value with `nil` on success:
-
-| Signature | Meaning |
+| You want | You write |
 |---|---|
-| `func f() (i64, error?):` | Returns a number, and may fail |
-| `func g() error?:` | Returns nothing else, and may fail |
-| `func h() i64:` | Never fails |
+| To return the error as it is | `x = try f()` |
+| To explain it, handle it, or use another value | `x = f() iferr:` and a block, with the error in `err` |
+| To return a new error | `return error.Name("what happened")` |
 
-Your own error names go in an `errors:` block:
+A function that may fail has `error?` last in its return type: `(i64, error?)`, or `error?` alone. `return value` is success, and `return error.Name` is failure.
 
-<Example file="lessons/errors_values.me" title="Return an error, and check it" />
+## Return it as it is: `try`
 
-## Check it
+If the call fails, your function returns the same error at once. When `main` returns an error, the program ends with exit code 3 and prints where the error came from:
 
-Take the value and the error together, then decide:
+<Example file="errors/try.me" title="try" />
 
-```meem
-func main():
-    n, err = parse("42", i64)
-    if err != nil:
-        n = 0          // a fallback, a message, or an early exit: your choice
-    print(n)
-```
+## Explain it, handle it, or use another value: `iferr:`
 
-## Pass it on
+The block runs only when the call failed. It either leaves (`return`, `skip`, `stop`) or gives the name on the left a value, so the name always has one afterwards:
 
-`return err` hands the failure to the caller, with its message and its cause:
+<Example file="errors/iferr.me" title="iferr:" />
 
-<Example file="lessons/errors_pass.me" title="Passing an error to the caller" />
+## Return a new error
 
-When your function returns exactly what the other one returns, one word is enough (since 0.22.0): `return parse(text, i64)` hands on the value and the error together.
+Name your errors in an `errors:` block. The text in the brackets is optional:
 
-`main` may return an error too, when it is written `func main() error?:`. Then `return err` ends the program with exit code 3 and prints the error, where it was raised, and every place that passed it on.
+<Example file="errors/new.me" title="A new error, with its text" />
 
-## Drop it on purpose
+## If you forget
 
-When a failure does not matter, say so with `_`:
+The program does not compile, and the message says what to write:
 
-<Example file="lessons/errors_ignore.me" title="Dropping an error is visible" />
+<Example file="errors/forgotten.me" title="The error is forgotten" />
 
-## You cannot forget it
-
-An error that is neither checked nor dropped is a **compile error**, not a warning:
-
-<Example file="lessons/errors_unchecked.me" title="The error is taken and never checked" />
-
-So is using the result as if the call could not fail:
-
-<Example file="lessons/errors_unhandled.me" title="The error is not taken at all" />
-
-Calling the function on a line of its own, or writing over an error that has not been checked, is refused the same way.
-
-## Tell errors apart
-
-`match err` gives each error its own branch, with `case nil` for success and `case _` for the rest:
-
-<HBExample id="language/13-errors.md#9" section="When errors differ: `match`" />
-
-## Add context
-
-`with` attaches a message, and `from` keeps the error that came before:
-
-<HBExample id="language/13-errors.md#10" section="What an error carries" />
-
-## Clean up
-
-`closure` runs when the function is left, whether it succeeded or failed. What belongs to the failure path alone is written there, before `return`:
-
-<Example file="guide/errors_cleanup.me" title="closure runs on both paths" />
-
-## The value on failure
-
-Beside an error, the value is the zero of its type: `0`, `0.0`, `false`, `""`, or a struct with zero fields. Lists and maps are the exception, because nothing is allocated for them: reading one before its error is checked is compile error [E0560](/docs/errors/catalog/#E0560), or runtime error [E0559](/docs/errors/catalog/#E0559) when the compiler cannot prove the order.
-
-## Runtime errors are different
-
-Division by zero, an index outside a list, and integer overflow are programming mistakes. They are not values and cannot be handled: they end the program with code 3, an ID and a line. **`closure` does not run when they happen**, so a temporary file that was going to be deleted stays on disk:
-
-<Example file="guide/runtime_error.me" title="closure does not run on a runtime error" />
-
-## Limits
-
-| Limit | What it means |
-|---|---|
-| The context is a message, not typed data | What is attached to an error is text and a cause, not a value of a type you choose |
-| The context store is fixed | 64 errors: an error followed by 64 newer ones keeps its name and loses its message; `text = message(err)` keeps a copy. `message(err)` is always a `str`: with no message it gives the name (since 0.22.1) |
-| A call through a function pointer | Its set of errors is open, so `match err` needs `case _` |
+To drop an error on purpose, write `_ = f()`.
 
 ## See also
 
-[Lesson 16: error handling](/learn/errors/) · [Error handling in the reference](/docs/language/errors/) · [Error catalog](/docs/errors/catalog/) · [Migrating from 0.18](/docs/migration/to-0-19/)
+[Error handling in the reference](/docs/language/errors/): telling errors apart with `match`, cleaning up with `closure`, and runtime errors, which cannot be handled · [Lesson 16: error handling](/learn/errors/) · [Error catalog](/docs/errors/catalog/) · [Migrating from 0.22](/docs/migration/to-0-23/)

@@ -141,8 +141,8 @@ const features = [
     <div class="install-text">
       <h2 id="errors-title">Simple, explicit error handling</h2>
       <p>
-        An error is an ordinary value: a function returns it, and the caller checks it with <code>if err != nil</code>.
-        Nothing is thrown, and no failure is hidden. Forget to check an error and the program does not compile.
+        An error is an ordinary value: a function returns it, and the caller says what happens then.{' '}
+        <code>try</code> passes it on, and <code>iferr:</code> handles it here. Forget an error and the program does not compile.
       </p>
       <div class="hero-actions">
         <a class="button" href="/docs/understand/errors/">How errors work</a>
@@ -150,6 +150,10 @@ const features = [
     </div>
     <div class="install-code">
       <Code code={errorsEx.code} lang="meem" title={errorsEx.file} />
+      <div class="hero-output" aria-label="Output">
+        <div class="hero-output-head"><span>$ meem run {errorsEx.file}</span></div>
+        <pre>{errorsEx.stdout}</pre>
+      </div>
     </div>
   </section>
 

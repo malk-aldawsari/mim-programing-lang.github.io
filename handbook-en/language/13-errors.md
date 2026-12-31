@@ -1,29 +1,22 @@
 # Error handling
 
-## The idea in one line
+**An error is a value the function returns.** Nothing is thrown, and nothing is caught from afar. A line that calls a function that may
+fail says what happens then, and the compiler refuses the line that does not.
 
-**An error is a value the function returns, and you check it.** Nothing is thrown, and nothing is caught from afar.
+## The table
 
-A function that may fail returns two things: the result and the error. The call takes both:
+| You want | You write |
+|---|---|
+| to return the error as it is | `x = try f()` |
+| to explain it, handle it, or use another value | `x = f() iferr:` and a block, with the error in `err` |
+| to return a new error | `return error.Name("what happened")` |
+| to drop it on purpose | `_ = f()` |
 
-```meem
-func main():
-    value, err = parse("42", i64)
-    if err != nil:
-        print("not a number")
-        value = 0
-    print(value)
-```
-
-```output
-42
-```
-
-`err` is a value of type `error?`: either an error, or `nil`, which means it succeeded. That is all.
+There is no other form (since 0.23.0).
 
 ## Writing a function that may fail
 
-Put `error?` last in the return type:
+Put `error?` last in the return type. In the body `return value` is success, and `return error.Name` is failure (since 0.23.0).
 
 | Signature | Meaning |
 |---|---|
@@ -31,61 +24,55 @@ Put `error?` last in the return type:
 | `func g() error?:` | returns no value, and may fail |
 | `func h() i64:` | never fails |
 
-In its body: `return error.name` on failure, and `return value, nil` on success.
+- Several values are written with commas and no brackets, as in any function: `return name, age`.
+- A function that returns `error?` alone succeeds with `return`, or by reaching its end.
+- A function that returns a value and an error has a `return` at the end of every path.
+- In a function that returns `(str?, error?)`, `return nil` is success with the value `nil`.
+- An error is not the value of a function that may fail: `(error, error?)` is refused, since nothing would tell success from failure. To return an `error?` you hold,
+  check it first: `if kept != nil:` and then `return kept`.
 
 ```meem
 errors:
     InsufficientBalance
 
-func withdraw(balance i64, amount i64) (i64, error?):
+func withdraw(balance, amount i64) (i64, error?):
     if amount > balance:
-        return error.InsufficientBalance
-    return balance - amount, nil
+        return error.InsufficientBalance("you have " + str(balance))
+    return balance - amount
 
 func main():
-    rest, err = withdraw(100, 30)
-    if err != nil:
-        print("did not succeed")
-        rest = -1
-    print(rest)
+    loop amount in [30, 300]:
+        rest = withdraw(100, amount) iferr:
+            print(err)
+            skip
+        print("left:", rest)
 ```
 
 ```output
-70
+left: 70
+InsufficientBalance: you have 100
 ```
 
-`errors:` at the top of the file declares your program's errors. On top of them there is a standard set that is always there:
+`errors:` at the top of the file declares the file's errors, and `pub errors:` shows them to the files that import it, which write the name the same way:
+`error.InsufficientBalance`. On top of them there is a standard set that is always there:
 `NotFound`, `PermissionDenied`, `AlreadyExists`, `NotAFile`, `NotADirectory`, `NotText`, `TooLarge`, `InvalidFormat`,
 `OutOfRange`, `OutOfMemory` and `SystemFailure`.
 
-## Three ways to deal with an error, and no fourth
+## `try`: return the error as it is
 
-**1. Check it here:**
-
-```meem
-func main():
-    value, err = parse("s", i64)
-    if err != nil:
-        value = -1
-    print(value)
-```
-
-```output
--1
-```
-
-**2. Pass it on to your caller** (`return err` in a function that returns `error?` as well):
+`try` calls the function. If it failed, your function returns the same error at once, after its `closure` lines; if not, the line goes on with the value.
+Your function returns `error?` as well.
 
 ```meem
 func double_it(text str) (i64, error?):
-    value, err = parse(text, i64)
-    if err != nil:
-        return err
-    return value * 2, nil
+    value = try parse(text, i64)
+    return value * 2
+
+func same(text str) (i64, error?):
+    return try double_it(text)
 
 func main():
-    n, err = double_it("21")
-    if err != nil:
+    n = same("21") iferr:
         n = 0
     print(n)
 ```
@@ -94,47 +81,81 @@ func main():
 42
 ```
 
-When your function returns exactly what the other one returns, hand it on in one word (since 0.22.0): the value and the error go together.
+`try` comes at the start of the line, or right after `=` or `return`: `try f()`, `x = try f()`, `a, b = try f()`, `return try f()`. It takes one call and
+nothing after it, so no way out of a function is hidden inside an expression.
+
+## `iferr:`: handle it here
+
+The block after `iferr:` runs when the call failed, and `err` is the error, inside the block alone. On every path the block either **leaves** (`return`, `skip`,
+`stop`) or **gives a value** to every name on the left. So after it the name always has a value, and there is no zero left by a failure.
 
 ```meem
-func read_age(text str) (i64, error?):
-    return parse(text, i64)
+func numbers(text str) (list[i64], error?):
+    found = dynlist[i64]()
+    loop word in split(text, " "):
+        n = parse(word, i64) iferr:
+            return err
+        append(found, n)
+    return found
 
 func main():
-    age, err = read_age("31")
-    if err != nil:
-        age = 0
-    print(age)
+    q = numbers("1 2 x") iferr:
+        print("nothing was read:", err)
+        q = []
+    print(q, len(q))
 ```
 
 ```output
-31
+nothing was read: InvalidFormat: 'x' is not a number
+[] 0
 ```
 
-**3. Drop it on purpose with `_`:**
+- With no name on the left the block may simply end: `f() iferr:` and then `print(err)`.
+- `a, b = f() iferr:` gives several values, and the block gives a value to each.
+- `_ = f() iferr:` drops the value and not the error.
+- The names on the left are not read inside the block before it gives them a value: the call gave none.
+- `iferr:` gives its value to a name. For a field or an item, take the value first, or write `p.size = try f()`.
+- An `iferr:` inside the block of another is refused, so `err` never names two errors: put the inner call in a function of its own, or write `try`. For the
+  same reason a function with a variable called `err` does not use `iferr:`.
+
+**A check of the value that goes with the check of the error.** Give the name a value that the check refuses:
 
 ```meem
+errors:
+    BadUsage
+
+func workers(text str) (i64, error?):
+    count = parse(text, i64) iferr:
+        count = 0
+    if count < 1 or count > 64:
+        return error.BadUsage("a number from 1 to 64, not '" + text + "'")
+    return count
+
 func main():
-    value, _ = parse("s", i64)
-    print(value)
+    loop text in ["8", "900", "many"]:
+        count = workers(text) iferr:
+            print(err)
+            skip
+        print(count)
 ```
 
 ```output
-0
+8
+BadUsage: a number from 1 to 64, not '900'
+BadUsage: a number from 1 to 64, not 'many'
 ```
 
 ## The rule the compiler enforces
 
-**An error that is neither checked nor dropped with `_` is a compile error, not a notice.** Try to forget one:
+A call that may fail has `try`, `iferr:` or `_ =`. Anything else is a compile error:
 
 ```meem
 func store(n i64) error?:
     if n < 0:
         return error.OutOfRange
-    return nil
 
 func main():
-    err = store(5)
+    store(5)
     print("done")
 ```
 
@@ -143,144 +164,109 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0540] line 7:5 - the error in 'err' is never checked
-   7 |     err = store(5)
-     |     ^~~
-  hint: write  if err != nil:  (or match err), or pass it on with  return err, or ignore it on purpose with  _  in place of the name
+[semantic error E0670] line 6:5 - 'store(...)' may fail: write 'try' before it, or 'iferr:' after it
+   6 |     store(5)
+     |     ^~~~~
+  hint: try store(...)   passes the error to the caller.  store(...) iferr:   and then a block handles it here, with the error in err.  _ = store(...)   drops it on purpose.
 ```
 
-So it is when you call it on a line of its own (`store(5)`), or write over an error you have not checked yet (`err = f()` and
-then `err = g()`): all are compile errors. This is stricter than Go, where forgetting goes through.
+## A new error, and its text
 
-## The value on failure: zeros
-
-On failure the value returned with the error is **the zero of its type**: `0` for integers, `0.0` for fractions, `false`,
-`""` for texts, and a struct whose fields are zeros. Nothing is allocated, and no garbage value is read by accident.
-
-Only a list and a map are not read on failure: nothing is allocated for them. If you read one before checking the error:
-
-- **If the compiler can see the order** (the error has not been read yet on this path), it is **the compile error** `E0560`.
-- **If it cannot** (you checked the error inside a branch that may not run, or dropped it with `_`), it is **the runtime error**
-  `E0559`, which says the value came from a call that failed. There is no crash and no random value.
-
-Checking the error first makes all of it natural:
-
-```meem
-func numbers(n i64) (list[i64], error?):
-    if n < 0:
-        return error.OutOfRange
-    q = dynlist[i64]()
-    append(q, n)
-    return q, nil
-
-func main():
-    q, err = numbers(-1)
-    if err != nil:
-        q = [0]                 // a clear replacement before it is used
-    print(q, len(q))
-```
-
-```output
-[0] 1
-```
-
-## When errors differ: `match`
-
-```meem
-func to_number(text str) (i64, error?):
-    value, err = parse(text, i64)
-    if err != nil:
-        return err
-    return value, nil
-
-func main():
-    loop text in ["12", "s", "99999999999999999999"]:
-        number, err = to_number(text)
-        match err:
-            case nil:
-                print(text, "←", number)
-            case error.InvalidFormat:
-                print(text, "<- not a number")
-            case error.OutOfRange:
-                print(text, "<- too big to store")
-            case _:
-                print(text, "<- another error")
-```
-
-```output
-12 ← 12
-s <- not a number
-99999999999999999999 <- too big to store
-```
-
-`case nil` is the branch for success, and `case _` for whatever is left. `match err` is a full check of the error, as `if err != nil` is.
-
-## What an error carries
-
-| Form | What it gives |
-|---|---|
-| `print(err)` and `str(err)` | the whole error: `name: the message (system number n: its description) ← the cause` |
-| `error_name(err)` | its name alone |
-| `message(err)` | its message, always a `str`: an error made with no message gives its name (since 0.22.1; it was `str?`) |
-| `errno(err)` | the system number, or 0 |
-| `cause(err)` | the earlier error that caused it (`error?`) |
-
-You add the context when you return: `with` builds a message from values (like the arguments of `print`, with a space between them), and `from` keeps the earlier error.
+An error is a name and an optional text: `error.NotFound`, or `error.NotFound("no user " + name)`. The text is one `str`; join its pieces with `+`. To explain an
+error you received, put its text in the new one:
 
 ```meem
 import fs
 errors:
     SettingsUnavailable
 
-func load_settings() (str, error?):
-    text, err = fs.read_file("/no/such/settings.txt")
-    if err != nil:
-        return error.SettingsUnavailable from err with "could not load"
-    return text, nil
+func load_settings(file str) (str, error?):
+    text = fs.read_file(file) iferr:
+        return error.SettingsUnavailable("could not load the settings: " + message(err))
+    return text
 
 func main():
-    _, err = load_settings()
-    if err != nil:
+    _ = load_settings("/no/such/settings.txt") iferr:
         print(err)
-        reason = cause(err)
-        if reason != nil:
-            print(error_name(reason), "| system number:", errno(reason))
+        print(error_name(err))
+        print(message(err))
+        print(err == error.SettingsUnavailable)
 ```
 
 ```output
-SettingsUnavailable: could not load ← NotFound: /no/such/settings.txt (system number 2: no file or directory by this name)
-NotFound | system number: 2
+SettingsUnavailable: could not load the settings: /no/such/settings.txt (no file or directory by this name)
+SettingsUnavailable
+could not load the settings: /no/such/settings.txt (no file or directory by this name)
+true
 ```
 
-The context is in a fixed store of 64 errors: it allocates nothing and is not freed. An old error, after 64 newer ones, keeps
-**its name**, and its message becomes "no longer available"; if you need the message for good, copy it in time with
-`message(err, m)`. A message is 256 bytes, cut at a character boundary.
+| Form | What it gives |
+|---|---|
+| `print(err)` and `str(err)` | `Name: the text`, or `Name` when it has no text |
+| `message(err)` | its text; with no text, its name |
+| `error_name(err)` | its name |
+| `errno(err)` | the number the system gave, or 0 |
+| `err == error.Name` | compares the names; the text does not count |
+
+An error keeps its text as long as you keep the error: in a variable, a field or a list, however many errors come after it.
+
+## When errors differ: `match`
+
+```meem
+func size_of_file(text str) str:
+    n = parse(text, i64) iferr:
+        match err:
+            case error.InvalidFormat:
+                return "not a number"
+            case error.OutOfRange:
+                return "too big to store"
+            case _:
+                return "another error"
+    return "the number " + str(n)
+
+func main():
+    loop text in ["12", "s", "99999999999999999999"]:
+        print(text, "->", size_of_file(text))
+```
+
+```output
+12 -> the number 12
+s -> not a number
+99999999999999999999 -> too big to store
+```
+
+Without `case _:` the match names every error the call may return, and a name it never returns is an error too.
 
 ## `closure` and errors
 
-A `closure` runs when the function is left, whether it succeeded or failed, in the reverse of the order they are declared:
+A `closure` runs when the function is left, whether it succeeded or failed, by `return` or by `try`, in the reverse of the order they are declared:
 
 ```meem
-func work(fail_now bool) error?:
+func check(n i64) error?:
+    if n > 1:
+        return error.OutOfRange
+
+func work(n i64) error?:
     closure print("cleaned up")
-    if fail_now:
-        return error.NotFound
+    try check(n)
     print("worked")
-    return nil
 
 func main():
-    err = work(true)
-    if err != nil:
-        print("failed:", error_name(err))
+    loop n in [1, 2]:
+        work(n) iferr:
+            print("failed:", err)
 ```
 
 ```output
+worked
 cleaned up
-failed: NotFound
+cleaned up
+failed: OutOfRange
 ```
 
-A cleanup that may fail is a call like any other: either `closure _ = close(k)`, which drops its error on purpose, or move it into
-a function that checks the error, and then `closure cleanup(k)`.
+A cleanup that may fail is a call like any other: either `closure _ = fs.close(w)`, which drops its error on purpose, or a function that handles the
+error, and then `closure cleanup(w)`. To see the error of `fs.close` after writing, call it on the way out of a function that worked:
+`return try fs.close(w)`.
 
 ## An error `main` does not handle
 
@@ -303,9 +289,7 @@ no `closure` runs with them, so a temporary file one would have deleted stays on
 ([../../memory-safety.md](../../memory-safety.md), section 5). A cleanup that must happen needs an expected error (`error?`),
 not a programming error.
 
-## Coming from 0.18?
+## Coming from 0.22?
 
-`!T`, `try`, `iferr`, `err_closure` and written error sets were all removed in 0.19.0, and the words are no longer reserved. The
-tool `scripts/err2go.py` converts your programs. The details are in
-[../migration/0.18-to-0.19.md](../migration/0.18-to-0.19.md), and the design decision in
-[../../design-errors-go.md](../../design-errors-go.md).
+`meem migrate file.me` rewrites the old form (`value, err = f()` and `if err != nil:`), and names the lines it leaves to you:
+[../migration/0.22-to-0.23.md](../migration/0.22-to-0.23.md).

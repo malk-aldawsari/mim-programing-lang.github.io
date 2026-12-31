@@ -1,6 +1,6 @@
 ---
 title: "Coming from Zig"
-description: "For Zig programmers: what corresponds to allocators, defer, errdefer, error unions and optionals in Meem 0.22, and where Meem departs from Zig's model."
+description: "For Zig programmers: what corresponds to allocators, defer, errdefer, error unions and optionals in Meem 0.23, and where Meem departs from Zig's model."
 keywords: ["zig", "from zig", "defer", "errdefer", "allocator", "arena", "comptime"]
 ---
 
@@ -17,11 +17,11 @@ Meem shares several ideas with Zig: `closure` corresponds to `defer`, errors are
 | `FixedBufferAllocator` | `fixed_buffer` |
 | `GeneralPurposeAllocator` in debugging | the detector, on by default in `meem run program.me` and with `--debug` in `meem build`; `--debug-mem` adds a report of what was not freed |
 | `defer` | `closure` |
-| `errdefer` | the clean-up is written in the failure path, before `return err` |
-| an error union as the return type | `(T, error?)`: `n, err = f()`, then `if err != nil:`; `return err` passes it on |
+| `errdefer` | the clean-up is written in the failure path, before `return` |
+| an error union as the return type | `(T, error?)`: `n = try f()` passes it on, and `n = f() iferr:` handles it |
 | `error{...}` | an `errors:` block; the compiler infers which errors a function returns, and checks `match err` against them |
 | `?T` | `n?` (since 0.11.0), checked with `if x == nil:` |
-| `fn max(comptime T: type, ...)` | `func max[T](a T, b T) T:`, inferred from the arguments (since 0.15.0) |
+| `fn max(comptime T: type, ...)` | `func max[T](a, b T) T:`, inferred from the arguments (since 0.15.0) |
 | Debug / ReleaseFast | a direct run with the detector / `meem build` or `--release` without it. Bounds and overflow are checked in both modes, and `unchecked` inside `danger` switches that off locally |
 
 <Example file="guide/closure.me" title="closure, like defer" />

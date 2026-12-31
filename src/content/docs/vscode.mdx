@@ -60,7 +60,7 @@ When you open or save a file, the compiler checks it. Each error is underlined a
 
 ### Quick fixes
 
-Where the compiler says what to write, the light bulb (or `Ctrl+.`) offers to write it: `copy(a)` where a list moved, and `dynlist` or `dynmap` where a list or a map that changes is made. Nothing is changed until you choose one.
+Where the compiler says what to write, the light bulb (or `Ctrl+.`) offers to write it: `try` or `iferr:` at a call that may fail, `pub` before a name that another file uses, `copy(a)` where a list moved, and `dynlist` or `dynmap` where a list or a map that changes is made. Nothing is changed until you choose one.
 
 ### Completion
 
@@ -82,7 +82,11 @@ A compiler that the extension installed is kept up to date: at most once a day i
 
 ## Files from an older Meem
 
-The extension supports Meem 0.22. When you open a file written for an earlier version, a message offers the migration guide, and the file is not touched. To convert it, run `meem migrate file.me`: see [migrating from 0.21 to 0.22](/docs/migration/to-0-22/) and [the latest changes](/docs/migration/to-0-22-1/).
+The extension supports Meem 0.23. A file written for an earlier version gets a **Migrate this file** button (a wand) in the title bar of the editor. It runs `meem migrate` on the file and the files it imports, after showing you their names. The originals stay beside them (`.bak`), nothing is written unless the result compiles, and what only you can decide is shown at its lines. It never runs by itself.
+
+<Shot name="migrate" alt="The Migrate this file button, a wand, in the title bar of the editor" />
+
+What changed: [migrating from 0.22 to 0.23](/docs/migration/to-0-23/).
 
 The source code is in [meem-vscode](https://github.com/Malk-Aldawsari/meem-vscode) (Apache-2.0). New to the language? Go to [getting started](/start/).
 

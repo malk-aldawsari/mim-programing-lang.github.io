@@ -11,12 +11,13 @@ mkdirSync(out, { recursive: true });
 
 // [left, top, width, height] in the screenshot. A list of crops is stacked, with a transparent gap between them.
 const pictures = {
-  install: { file: 'screenshot-install-vsix.png', wide: [0, 0, 1200, 500], phone: [340, 0, 445, 300] },
+  install: { file: 'screenshot-install-vsix.png', wide: [0, 0, 785, 300], phone: [340, 0, 445, 300] },
   open: { file: 'screenshot-run.png', wide: [62, 0, 860, 430], phone: [62, 0, 520, 280] },
   run: { file: 'screenshot-run.png', wide: [62, 0, 1376, 640], phone: [[1000, 0, 438, 32], [62, 470, 438, 164]] },
-  errors: { file: 'screenshot-errors.png', wide: [62, 0, 1240, 650], phone: [715, 290, 575, 118] },
+  errors: { file: 'screenshot-errors.png', wide: [62, 0, 1240, 650], phone: [715, 225, 575, 118] },
   completion: { file: 'screenshot-completion.png', wide: [62, 0, 1090, 580], phone: [140, 175, 460, 300] },
-  signature: { file: 'screenshot-signature.png', wide: [62, 0, 1090, 490], phone: [558, 274, 566, 134] },
+  migrate: { file: 'screenshot-migrate.png', wide: [62, 0, 1376, 270], phone: [[1000, 0, 438, 66], [62, 60, 438, 190]] },
+  signature: { file: 'screenshot-signature.png', wide: [62, 0, 1090, 490], phone: [558, 207, 566, 134] },
 };
 const GAP = 14;
 

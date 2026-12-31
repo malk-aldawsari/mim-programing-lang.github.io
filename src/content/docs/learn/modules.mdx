@@ -1,9 +1,12 @@
 ---
 title: "12. Modules"
-description: "Import a standard module and use its functions."
-keywords: ["module", "modules", "import", "standard library"]
+description: "Import a standard module and use its functions, and share your own with pub."
+keywords: ["module", "modules", "import", "standard library", "pub", "private"]
 ---
 
+import Example from '../../../components/Example.astro';
+import { Code } from '@astrojs/starlight/components';
+import prices from '../../../../examples/modules/lib/prices.me?raw';
 import HBExample from '../../../components/HBExample.astro';
 import VersionBanner from '../../../components/VersionBanner.astro';
 import LessonMeta from '../../../components/LessonMeta.astro';
@@ -16,18 +19,31 @@ import NextLesson from '../../../components/NextLesson.astro';
 
 ## Goal
 
-To import a standard module and use its functions.
+To import a standard module and use its functions, and to share functions between your own files.
 
 ## Explanation
 
 - A **module** is a `.me` file you import into your program. The **standard library** is the set of modules that come with the compiler.
-- Write `import math` at the top of the file, then call its functions like this: `math.sqrt(81.0)`, that is, the module name, a dot, then the function name. The module name is always written (since 0.22.0).
+- Write `import math` at the top of the file, then call its functions like this: `math.sqrt(81.0)`, that is, the module name, a dot, then the function name. The module name is always written.
+- In your own files, **everything is private**: a definition belongs to its file. Write `pub` before the ones you want to share, such as `pub func`, `pub struct` or `pub const`.
 
 ## Example
 
 <HBExample id="learn/README.md#11" />
 
+## Your own module
+
+`with_tax` is shared, and `tax` and `tax_percent` stay in their file:
+
+<Code code={prices.trim()} lang="meem" title="lib/prices.me" />
+
+<Example file="modules/shared.me" />
+
 ## Common mistakes
+
+Using a name that its file does not share ([E0656](/docs/errors/catalog/#E0656)):
+
+<Example file="modules/not_shared.me" title="Causes the error" />
 
 Leaving out the module's name ([E0634](/docs/errors/catalog/#E0634)):
 

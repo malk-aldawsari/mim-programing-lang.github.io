@@ -43,7 +43,7 @@ fits is checked when the program is compiled
 
 The names `count` and `float` **were removed** (0.12.0, `E0456`): write the width (`i64` and `f64` in most cases). Every width
 is a full value type: a variable, a parameter, a return type, a field, an item of a list, a map or an array, and (the
-integers) a map key. A text is read as a number with `value, err = parse(n, i64)` and then a check of `err`.
+integers) a map key. A text is read as a number with `value = try parse(n, i64)`, or `value = parse(n, i64) iferr:` ([Error handling](/docs/language/errors/)).
 
 <HBExample id="language/02-types.md#1" />
 

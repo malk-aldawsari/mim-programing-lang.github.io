@@ -27,9 +27,9 @@ A longer explanation with examples is in `stdlib.md` <small>(a document in the c
 `v1-readiness.md` <small>(a document in the compiler repository)</small>, section 2. There is no JSON, no network and no running of commands before 1.0.
 
 **Functions that allocate** take the allocator as an optional last argument. **What may fail** (turning a text into a
-number, files) returns `(type, error?)` or `error?` alone, and its error is checked ([Error handling](/docs/language/errors/)).
+number, files) returns `(type, error?)` or `error?` alone, and its call takes `try`, `iferr:` or `_ =` ([Error handling](/docs/language/errors/)).
 
-**An open file: the reader and the writer** (since 0.14.0, in `fs`). `open_read`, `open_write` and `open_append` return a handle by reference (`Reader` or `Writer`) that is closed with `fs.close`. `next_line` returns the line without its ending, or `nil` at the end of the file (it was `read_line` until 0.19.0). `write` and `write_line` put a space between their values as `print` does (no lists, no structs). Bytes are a `dynlist[byte]` (since 0.22.1): `block, err = fs.read_bytes(r, 65536)` gives the next ones and an empty list at the end, and `fs.write_bytes(w, block)`, `fs.read_file_bytes(path)` and `fs.write_file_bytes(path, bytes)` need no `danger` either. Using a file after closing it, under any name, is the runtime error `E0494`. In `os`, `last_error()` serves C functions called through `extern`.
+**An open file: the reader and the writer** (since 0.14.0, in `fs`). `open_read`, `open_write` and `open_append` return a handle by reference (`Reader` or `Writer`) that is closed with `fs.close`. `next_line` returns the line without its ending, or `nil` at the end of the file (it was `read_line` until 0.19.0). `write` and `write_line` put a space between their values as `print` does (no lists, no structs). Bytes are a `dynlist[byte]` (since 0.22.1): `block = try fs.read_bytes(r, 65536)` gives the next ones and an empty list at the end, and `fs.write_bytes(w, block)`, `fs.read_file_bytes(path)` and `fs.write_file_bytes(path, bytes)` need no `danger` either. Using a file after closing it, under any name, is the runtime error `E0494`. In `os`, `last_error()` serves C functions called through `extern`.
 
 <HBExample id="stdlib/README.md#1" />
 

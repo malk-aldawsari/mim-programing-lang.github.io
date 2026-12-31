@@ -1,0 +1,14 @@
+errors:
+    NotEnough
+
+func withdraw(balance, amount i64) (i64, error?):
+    if amount > balance:
+        return error.NotEnough("you have " + str(balance))
+    return balance - amount
+
+func main():
+    loop amount in [30, 300]:
+        rest = withdraw(100, amount) iferr:
+            print(err)
+            skip
+        print("left:", rest)

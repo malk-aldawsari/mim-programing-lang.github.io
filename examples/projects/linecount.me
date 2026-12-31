@@ -15,7 +15,7 @@ struct Totals:
     binary i64
     denied i64
 
-func record(table &dynlist[Stats], index &dynmap[str, i64], ext str, lines i64, chars i64):
+func record(table &dynlist[Stats], index &dynmap[str, i64], ext str, lines, chars i64):
     if not contains(index, ext):
         index[ext] = len(table)
         append(table, Stats(ext, 0, 0, 0))
@@ -29,8 +29,7 @@ func record(table &dynlist[Stats], index &dynmap[str, i64], ext str, lines i64, 
 func walk(dir str, table &dynlist[Stats], index &dynmap[str, i64], t &Totals, depth i64):
     if depth > 40:
         return                               // no way to detect symbolic links: a depth limit instead
-    names, err = fs.list_dir(dir)
-    if err != nil:
+    names = fs.list_dir(dir) iferr:
         match err:
             case error.NotADirectory:
                 count_file(dir, &table, &index, &t)
@@ -47,8 +46,7 @@ func walk(dir str, table &dynlist[Stats], index &dynmap[str, i64], t &Totals, de
         walk(full, &table, &index, &t, depth + 1)
 
 func count_file(file str, table &dynlist[Stats], index &dynmap[str, i64], t &Totals):
-    content, err = fs.read_file(file)
-    if err != nil:
+    content = fs.read_file(file) iferr:
         match err:
             case error.NotText:
                 t.binary += 1
@@ -67,7 +65,7 @@ func count_file(file str, table &dynlist[Stats], index &dynmap[str, i64], t &Tot
         ext = "(none)"
     record(&table, &index, ext, lines, chars)
 
-func before(a Stats, b Stats) bool:
+func before(a, b Stats) bool:
     return a.lines > b.lines
 
 func main():

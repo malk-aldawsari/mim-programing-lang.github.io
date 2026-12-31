@@ -19,14 +19,13 @@ func average(s Student) (f64, error?):
     total = 0
     loop g in s.grades:
         total += g
-    return f64(total) / f64(len(s.grades)), nil
+    return f64(total) / f64(len(s.grades))
 
 func main():
     students = [Student("Layla", [90, 85, 100], Level.advanced), Student("Omar", [], Level.beginner)]
     per_level = dynmap[Level, i64]()
     loop s in students:
-        m, err = average(s)
-        if err != nil:
+        m = average(s) iferr:
             print(s.name + ": no grades (" + str(err) + ")")
             skip
         print(s.name + ":", math.format_float(m, 1))

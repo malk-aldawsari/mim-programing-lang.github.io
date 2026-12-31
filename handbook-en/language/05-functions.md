@@ -35,6 +35,8 @@ func main():
 - `&` is written in both places: the signature says the function changes it, and the call says this very value is changed.
   Leaving it out of either is a compile error (`E0568` and `E0569`). For a working variable take a local copy: `m = n` (and
   for a container `m = copy(q)`).
+- **Parameters in a row with one type write it once** (since 0.23.0): `func f(index &Index, folder, prefix str)`. A name with no type takes the whole type of the next one,
+  `&` included. It is for parameters alone, not for fields.
 - An ordinary parameter is read, and stays the caller's: returning it or storing it takes `copy(q)` ([08-memory.md](08-memory.md)).
   `&` makes the caller's own slot the parameter's slot, so every change shows in it (even a list growing).
 - A reference is a loan that is not stored: `&` is written on an argument only, not in the type of a variable, a field or a
@@ -103,24 +105,22 @@ func main():
 
 
 
-**A pointer to a function that may fail** (since 0.14.0, in the form of 0.19.0): `func(i64) (i64, error?)` is the type of a variable, a field, a parameter or a map value, and a call through it is taken apart and checked like any other (`value, err = f(5)`). Whether it may fail must match exactly (a function returning `i64` is not assigned to `func(i64) (i64, error?)`), and an extern function is not taken as a value.
+**A pointer to a function that may fail** (since 0.14.0, in the form of 0.19.0): `func(i64) (i64, error?)` is the type of a variable, a field, a parameter or a map value, and a call through it is a call that may fail like any other (`value = try f(5)`). Whether it may fail must match exactly (a function returning `i64` is not assigned to `func(i64) (i64, error?)`), and an extern function is not taken as a value.
 
 ```meem
 errors:
     negative
 func double_positive(x i64) (i64, error?):
     if x < 0:
-        return error.negative with x
-    return x * 2, nil
+        return error.negative(str(x))
+    return x * 2
 
 func main():
     handlers map[str, func(i64) (i64, error?)] = {"double": double_positive}
     f = handlers["double"]
-    value, err = f(5)
-    if err != nil:
+    value = f(5) iferr:
         value = -1
-    value2, err = f(-3)
-    if err != nil:
+    value2 = f(-3) iferr:
         value2 = -1
     print(value, value2)
 ```

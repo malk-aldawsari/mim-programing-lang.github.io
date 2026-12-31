@@ -38,7 +38,7 @@ struct book:
 // ------------------------------------------------------------------ dates
 
 // Days since 1970-01-01 in the Gregorian calendar (Howard Hinnant's algorithm), so dates compare and subtract as numbers
-func day_number(year i64, month i64, day i64) i64:
+func day_number(year, month, day i64) i64:
     y = year
     if month <= 2:
         y -= 1
@@ -77,35 +77,38 @@ const week = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"
 // 2027-01-03, today, tomorrow, friday (the next one), or +5
 func read_date(word str, today i64) (i64, error?):
     if word == "today":
-        return today, nil
+        return today
     if word == "tomorrow":
-        return today + 1, nil
+        return today + 1
     if starts_with(word, "+"):
-        days, bad = parse(sub(word, 1), i64)
-        if bad == nil and days >= 0:
-            return today + days, nil
-        return error.BadDate with "'" + word + "' is not a number of days, like +5"
+        days = parse(sub(word, 1), i64) iferr:
+            days = -1
+        if days >= 0:
+            return today + days
+        return error.BadDate("'" + word + "' is not a number of days, like +5")
     weekday = find(week, lower(word))
     if weekday != nil:
         // 1970-01-01 was a thursday
         ahead = (weekday - (today + 3) % 7 + 7) % 7
         if ahead == 0:
             ahead = 7
-        return today + ahead, nil
+        return today + ahead
     parts = split(word, "-")
     if len(parts) == 3:
-        year, bad_year = parse(parts[0], i64)
-        month, bad_month = parse(parts[1], i64)
-        day, bad_day = parse(parts[2], i64)
-        if bad_year == nil and bad_month == nil and bad_day == nil:
-            if year >= 1970 and year <= 9999 and month >= 1 and month <= 12:
-                number = day_number(year, month, day)
-                // 2027-02-30 comes back as another date
-                if show_date(number) == word:
-                    return number, nil
-    return error.BadDate with "'" + word + "' is not a date (2027-01-03, today, tomorrow, friday, +5)"
+        year = parse(parts[0], i64) iferr:
+            year = 0
+        month = parse(parts[1], i64) iferr:
+            month = 0
+        day = parse(parts[2], i64) iferr:
+            day = 0
+        if year >= 1970 and year <= 9999 and month >= 1 and month <= 12:
+            number = day_number(year, month, day)
+            // 2027-02-30 comes back as another date
+            if show_date(number) == word:
+                return number
+    return error.BadDate("'" + word + "' is not a date (2027-01-03, today, tomorrow, friday, +5)")
 
-func when(due i64, today i64) str:
+func when(due, today i64) str:
     days = due - today
     if days == 0:
         return "today"
@@ -164,66 +167,59 @@ func read_level(word str) priority?:
 func read_line_of(line str) (task, error?):
     fields = split(line, "\t")
     if len(fields) != 6:
-        return error.BadFile with "expected 6 fields and found " + str(len(fields))
-    id, bad_id = parse(fields[0], i64)
-    if bad_id != nil or id < 1:
-        return error.BadFile with "'" + fields[0] + "' is not a task number"
+        return error.BadFile("expected 6 fields and found " + str(len(fields)))
+    id = parse(fields[0], i64) iferr:
+        id = 0
+    if id < 1:
+        return error.BadFile("'" + fields[0] + "' is not a task number")
     level = read_level(fields[2])
     if level == nil:
-        return error.BadFile with "'" + fields[2] + "' is not a priority"
+        return error.BadFile("'" + fields[2] + "' is not a priority")
     t = task(id, unescape(fields[5]), fields[1] == "done", level)
     if fields[3] != "-":
-        due, bad_due = read_date(fields[3], 0)
-        if bad_due != nil:
-            return bad_due
+        due = try read_date(fields[3], 0)
         t.due = due
     if fields[4] != "":
         t.tags = split(fields[4], ",")
-    return t, nil
+    return t
 
 func read_tasks(path str) (dynlist[task], error?):
-    lines, err = fs.read_lines(path)
-    if err != nil:
-        return err
+    lines = try fs.read_lines(path)
     if len(lines) == 0 or lines[0] != file_header:
-        return error.BadFile with path + " is not a task file (its first line is not '" + file_header + "')"
+        return error.BadFile(path + " is not a task file (its first line is not '" + file_header + "')")
     tasks = dynlist[task]()
     loop index in range(1, len(lines)):
         if lines[index] == "":
             skip
-        t, bad = read_line_of(lines[index])
-        if bad != nil:
-            return error.BadFile with path + ", line " + str(index + 1) + ": " + message(bad)
+        t = read_line_of(lines[index]) iferr:
+            return error.BadFile(path + ", line " + str(index + 1) + ": " + message(err))
         append(tasks, t)
-    return tasks, nil
+    return tasks
 
 func load(path str, today i64) (book, error?):
     if not fs.file_exists(path):
-        return book(path, today), nil
-    tasks, err = read_tasks(path)
-    if err != nil:
-        return err
+        return book(path, today)
+    tasks = try read_tasks(path)
     next_id = 1
     loop t in tasks:
         next_id = math.max_int(next_id, t.id + 1)
-    return book(path, today, next_id, tasks), nil
+    return book(path, today, next_id, tasks)
 
 func save(b book) error?:
     lines = dynlist(file_header)
     loop t in b.tasks:
         append(lines, write_line_of(t))
-    return fs.write_file(b.path, join(lines, "\n") + "\n")
+    return try fs.write_file(b.path, join(lines, "\n") + "\n")
 
 // ------------------------------------------------------------------ the commands
 
 func place_of(b book, word str) (i64, error?):
-    id, bad = parse(word, i64)
-    if bad != nil:
-        return error.BadCommand with "'" + word + "' is not a task number"
+    id = parse(word, i64) iferr:
+        return error.BadCommand("'" + word + "' is not a task number")
     loop index in range(len(b.tasks)):
         if b.tasks[index].id == id:
-            return index, nil
-    return error.NoTask with "there is no task " + str(id)
+            return index
+    return error.NoTask("there is no task " + str(id))
 
 // --high, --low, --normal, --due DATE and --tag NAME go into the task; the other words are its text
 func read_details(t &task, words list[str], today i64) error?:
@@ -239,7 +235,7 @@ func read_details(t &task, words list[str], today i64) error?:
                 t.level = level
                 skip
             if at == len(words) or (name != "due" and name != "tag"):
-                return error.BadCommand with "'" + word + "' is not understood here"
+                return error.BadCommand("'" + word + "' is not understood here")
             if name == "tag":
                 tag = replace(lower(words[at]), ",", "")
                 if not contains(t.tags, tag):
@@ -249,28 +245,22 @@ func read_details(t &task, words list[str], today i64) error?:
             elif words[at] == "none":
                 t.due = nil
             else:
-                due, bad = read_date(words[at], today)
-                if bad != nil:
-                    return bad
+                due = try read_date(words[at], today)
                 t.due = due
             at += 1
         else:
             append(text, word)
     if len(text) > 0:
         t.text = join(text, " ")
-    return nil
 
 func add(b &book, words list[str]) error?:
     t = task(b.next_id, "")
-    err = read_details(&t, words, b.today)
-    if err != nil:
-        return err
+    try read_details(&t, words, b.today)
     if trim(t.text) == "":
-        return error.BadCommand with "a task needs a text: add buy milk --due friday"
+        return error.BadCommand("a task needs a text: add buy milk --due friday")
     print("added", str(t.id) + ":", t.text)
     b.next_id += 1
     append(b.tasks, t)
-    return nil
 
 const never = 1000000000
 
@@ -280,7 +270,7 @@ func due_or_never(t task) i64:
     return t.due
 
 // Before in the list: late or nearer first, tasks with no date last; then by priority; then the older
-func comes_before(a task, b task) bool:
+func comes_before(a, b task) bool:
     due_a = due_or_never(a)
     due_b = due_or_never(b)
     if due_a != due_b:
@@ -375,51 +365,41 @@ const help_text = [
 func carry_out(b &book, command str, words list[str]) (bool, error?):
     match command:
         case "add":
-            err = add(&b, words)
-            if err != nil:
-                return err
-            return true, nil
+            try add(&b, words)
+            return true
         case "list":
             list_tasks(b, words)
-            return false, nil
+            return false
         case "stats":
             print_summary(b)
-            return false, nil
+            return false
         case "help":
             loop line in help_text:
                 print(line)
-            return false, nil
+            return false
         case "done" or "open" or "remove":
             if len(words) == 0:
-                return error.BadCommand with command + " needs a task number"
+                return error.BadCommand(command + " needs a task number")
             loop word in words:             // all of them exist, or nothing changes
-                _, missing = place_of(b, word)
-                if missing != nil:
-                    return missing
+                _ = try place_of(b, word)
             loop word in words:
-                place, err = place_of(b, word)
-                if err != nil:
-                    return err
+                place = try place_of(b, word)
                 if command == "remove":
                     gone = remove(b.tasks, place)
                     print("removed:", gone.text)
                 else:
                     b.tasks[place].done = command == "done"
                     print(command + ":", b.tasks[place].text)
-            return true, nil
+            return true
         case "edit":
             if len(words) < 2:
-                return error.BadCommand with "edit needs a task number and what to change"
-            place, err = place_of(b, words[0])
-            if err != nil:
-                return err
+                return error.BadCommand("edit needs a task number and what to change")
+            place = try place_of(b, words[0])
             rest = copy(words)
             remove(rest, 0)
-            err = read_details(&b.tasks[place], rest, b.today)
-            if err != nil:
-                return err
+            try read_details(&b.tasks[place], rest, b.today)
             print_task(b.tasks[place], b.today)
-            return true, nil
+            return true
         case "clean":
             before = len(b.tasks)
             at = 0
@@ -429,9 +409,9 @@ func carry_out(b &book, command str, words list[str]) (bool, error?):
                 else:
                     at += 1
             print("cleaned", before - len(b.tasks))
-            return true, nil
+            return true
         case _:
-            return error.BadCommand with "'" + command + "' is not a command; try help"
+            return error.BadCommand("'" + command + "' is not a command; try help")
 
 // ------------------------------------------------------------------ the prompt
 
@@ -454,20 +434,17 @@ func words_of(line str) (list[str], error?):
             word += str(letter)
             started = true
     if quoted:
-        return error.BadCommand with "a quote is not closed"
+        return error.BadCommand("a quote is not closed")
     if started:
         append(words, word)
-    return words, nil
+    return words
 
 func run_command(b &book, words list[str]) error?:
     rest = copy(words)
     remove(rest, 0)
-    changed, err = carry_out(&b, words[0], rest)
-    if err != nil:
-        return err
+    changed = try carry_out(&b, words[0], rest)
     if changed:
-        return save(b)
-    return nil
+        return try save(b)
 
 func prompt(b &book):
     print_summary(b)
@@ -475,14 +452,14 @@ func prompt(b &book):
         line = read_line("tasks> ")
         if line == nil:
             stop
-        words, err = words_of(line)
-        if err == nil:
-            if len(words) == 0:
-                skip
-            if words[0] == "quit" or words[0] == "exit":
-                stop
-            err = run_command(&b, words)
-        if err != nil:
+        words = words_of(line) iferr:
+            print("error:", message(err))
+            skip
+        if len(words) == 0:
+            skip
+        if words[0] == "quit" or words[0] == "exit":
+            stop
+        run_command(&b, words) iferr:
             print("error:", message(err))
 
 func start() error?:
@@ -493,21 +470,16 @@ func start() error?:
     today = day_number(now.year, now.month, now.day)
     fixed = os.env("TASKS_TODAY")
     if fixed != nil:
-        day, bad = read_date(fixed, today)
-        if bad != nil:
-            return bad
+        day = try read_date(fixed, today)
         today = day
-    b, err = load(path, today)
-    if err != nil:
-        return err
+    b = try load(path, today)
     words = os.args()
     if len(words) == 0:
         prompt(&b)
-        return nil
-    return run_command(&b, words)
+        return
+    return try run_command(&b, words)
 
 func main():
-    err = start()
-    if err != nil:
+    start() iferr:
         _ = fs.write_line(fs.stderr(), "tasks:", err)
         os.exit(1)

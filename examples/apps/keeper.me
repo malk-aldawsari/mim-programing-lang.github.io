@@ -61,7 +61,7 @@ const names = ["Alba", "Bream", "Corvo", "Dunlin", "Egret", "Fulmar", "Gannet", 
 
 // ------------------------------------------------------------------ making a night
 
-func filled[T](rows i64, columns i64, value T) dynlist[dynlist[T]]:
+func filled[T](rows, columns i64, value T) dynlist[dynlist[T]]:
     grid = dynlist[dynlist[T]]()
     loop _row in range(rows):
         line = dynlist[T]()
@@ -131,7 +131,7 @@ func look(n &night):
 
 // ------------------------------------------------------------------ the sea
 
-func has_rock(n night, row i64, column i64) bool:
+func has_rock(n night, row, column i64) bool:
     return column >= 0 and column < width and n.rocks[row][column]
 
 func toward_harbour(row i64) i64:
@@ -218,18 +218,18 @@ func pass_turn(n &night, light lamp):
 struct screen:
     colours bool = true
 
-func paint(s screen, code str, text str) str:
+func paint(s screen, code, text str) str:
     if not s.colours:
         return text
     return "\x1b[" + code + "m" + text + "\x1b[0m"
 
-func sighting_at(n night, row i64, column i64) sighting?:
+func sighting_at(n night, row, column i64) sighting?:
     loop found in n.sightings:
         if found.row == row and found.column == column:
             return found
     return nil
 
-func draw_place(s screen, n night, row i64, column i64) str:
+func draw_place(s screen, n night, row, column i64) str:
     lit = is_lit(n.light, row)
     found = sighting_at(n, row, column)
     if found != nil:
@@ -282,19 +282,20 @@ errors:
 func read_order(line str, oil i64) (lamp, error?):
     word = trim(lower(line))
     if word == "" or word == "0":
-        return lamp.dark, nil
+        return lamp.dark
     is_wide = starts_with(word, "w")
     if is_wide:
         word = trim(sub(word, 1))
-    row, bad = parse(word, i64)
-    if bad != nil or row < 1 or row > height:
-        return error.NotUnderstood with "a row from 1 to " + str(height) + ", w and a row for a wide beam, or nothing to stay dark"
+    row = parse(word, i64) iferr:
+        row = 0
+    if row < 1 or row > height:
+        return error.NotUnderstood("a row from 1 to " + str(height) + ", w and a row for a wide beam, or nothing to stay dark")
     light = lamp.narrow(row - 1)
     if is_wide:
         light = lamp.wide(row - 1)
     if cost(light) > oil:
-        return error.NotUnderstood with "not enough oil for that"
-    return light, nil
+        return error.NotUnderstood("not enough oil for that")
+    return light
 
 const rules = [
     "Each turn, say where the lamp shines:",
@@ -313,8 +314,7 @@ func play_night(s screen, n &night, total &score) bool:
         line = read_line("lamp> ")
         if line == nil or trim(line) == "q":
             return false
-        light, err = read_order(line, n.oil)
-        if err != nil:
+        light = read_order(line, n.oil) iferr:
             print("?", err)
             skip
         pass_turn(&n, light)
@@ -344,8 +344,7 @@ func main():
         if words[at] == "--plain":
             s.colours = false
         elif words[at] == "--seed" and at + 1 < len(words):
-            seed, bad = parse(words[at + 1], i64)
-            if bad != nil:
+            seed = parse(words[at + 1], i64) iferr:
                 print("--seed takes a number")
                 os.exit(1)
             random.seed(seed)

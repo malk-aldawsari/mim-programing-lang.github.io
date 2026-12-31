@@ -4,6 +4,7 @@ description: "Write a function with parameters and a return type, and let it cha
 keywords: ["function", "functions", "parameter", "parameters", "return", "func"]
 ---
 
+import Example from '../../../components/Example.astro';
 import HBExample from '../../../components/HBExample.astro';
 import VersionBanner from '../../../components/VersionBanner.astro';
 import LessonMeta from '../../../components/LessonMeta.astro';
@@ -20,8 +21,9 @@ To write a function with parameters and a return type, to call it, and to let it
 
 ## Explanation
 
-- A **function** is a named group of instructions. It starts with a line such as `func area(width f64, height f64) f64:`, followed by its body indented underneath.
+- A **function** is a named group of instructions. It starts with a line such as `func area(width, height f64) f64:`, followed by its body indented underneath.
 - Between the parentheses are the **parameters**: the name and type of each value the function takes. After the parentheses comes the **return type**: the type of what it returns. A function that returns no value has no return type: `func greet(name str):`.
+- Parameters in a row with the same type write it once: `folder, prefix str`.
 - `return` ends the function and returns the value written after it.
 - `main` can call any function in the file, wherever it is written.
 - A parameter is **read-only**. A function that changes what it is given says so twice: `&` before the type in its signature, `func add_one(x &i64):`, and `&` before the value at the call, `add_one(&n)`.
@@ -29,6 +31,8 @@ To write a function with parameters and a return type, to call it, and to let it
 ## Example
 
 <HBExample id="learn/README.md#8" />
+
+<Example file="lessons/functions_shared_type.me" title="Two parameters with one type" />
 
 ## Common mistakes
 

@@ -37,7 +37,7 @@ const builtins = [...language.builtins].sort((a, b) => a.name.localeCompare(b.na
   <h2 id="types">{en ? 'Types' : 'الأنواع'} ({types.types.length})</h2>
   <p>{en ? 'Details in' : 'التفصيل في'} <a href={L('/docs/language/types/')}>{en ? 'types' : 'الأنواع'}</a>.</p>
   <ul class="ref-chips">
-    {types.types.map((t: any) => <li><code>{t.word}</code>{t.description ? <span> {t.description}</span> : null}</li>)}
+    {types.types.map((t: any) => <li><code>{t.word}</code>{t.description ? <span> {t.description.replace('and it is the  err  of  value, err = f()', 'and it is the  err  in the block of  iferr:')}</span> : null}</li>)}
   </ul>
 
   <h2 id="builtins">{en ? 'Builtin functions' : 'الدوال المدمجة'} ({language.builtins.length})</h2>

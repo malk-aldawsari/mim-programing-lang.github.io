@@ -376,7 +376,7 @@ func main():
 
 ## Turning a text into a number without handling the failure
 
-`parse(str, i64)` returns a value and an error: the text may not be a number, so the error is checked where it happens.
+`parse(str, i64)` may fail: the text may not be a number, so the call says what happens then ([13-errors.md](../language/13-errors.md)).
 
 **The cause:**
 
@@ -390,10 +390,10 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0399] line 2:11 - 'parse(...)' returns a value and an error: take them both
+[semantic error E0670] line 2:11 - 'parse(...)' may fail: write 'try' before it, or 'iferr:' after it
    2 |     print(parse("three", i64) + 1)
      |           ^~~~~
-  hint: write  value, err = parse(...)  and then  if err != nil:  (or  match err), or drop the error on purpose with  value, _ = parse(...)
+  hint: try parse(...)   passes the error to the caller.  parse(...) iferr:   and then a block handles it here, with the error in err.  _ = parse(...)   drops it on purpose.
 ```
 
 
@@ -401,13 +401,11 @@ exit code: 2
 
 ```meem
 func main():
-    value, err = parse("three", i64)
-    if err != nil:
+    value = parse("three", i64) iferr:
         value = 0
     print(value + 1)
-    n, e = parse("3", i64)
-    if e != nil:
-        print("not a number:", e)
+    n = parse("3", i64) iferr:
+        print("not a number:", err)
         n = 0
     print(n)
 ```
@@ -434,10 +432,10 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0397] example.me:4:8 - the result of 'fs.write_file(...)' may be an error and is dropped
+[semantic error E0670] example.me:4:8 - 'write_file(...)' may fail: write 'try' before it, or 'iferr:' after it
    4 |     fs.write_file("out.txt", "line\n")
-     |        ^~~~~~~~~~~~~
-  hint: write  err = fs.write_file(...)  and then  if err != nil:  (or  match err), or drop the error on purpose with  _ = fs.write_file(...)
+     |        ^~~~~~~~~~
+  hint: try write_file(...)   passes the error to the caller.  write_file(...) iferr:   and then a block handles it here, with the error in err.  _ = write_file(...)   drops it on purpose.
 ```
 
 
@@ -447,14 +445,10 @@ exit code: 2
 import fs
 
 func main() error?:
-    e = fs.write_file("out.txt", "line\n")
-    if e != nil:
-        print("could not write:", e)
-    err = fs.append_file("out.txt", "a second line\n")
-    if err != nil:
-        return err
-    value, err = fs.read_file("out.txt")
-    if err != nil:
+    fs.write_file("out.txt", "line\n") iferr:
+        print("could not write:", err)
+    try fs.append_file("out.txt", "a second line\n")
+    value = fs.read_file("out.txt") iferr:
         panic("unhandled error: " + error_name(err))
     print(value)
 ```
@@ -472,10 +466,8 @@ a second line
 
 ```meem
 func aqra_count(n str) i64:
-    value, err = parse(n, i64)
-    if err != nil:
-        return err
-    return value, nil
+    value = try parse(n, i64)
+    return value
 
 func main():
     print(aqra_count("5"))
@@ -486,9 +478,10 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0246] line 4:16 - the returned value's type 'error' does not match the declared return type 'i64' of the function 'aqra_count'
-   4 |         return err
-     |                ^
+[semantic error E0655] line 2:13 - 'try' passes the error to the caller, and 'aqra_count' returns no error
+   2 |     value = try parse(n, i64)
+     |             ^~~
+  hint: write  error?  as the last return type of the function, or handle the error here with  iferr:
 ```
 
 
@@ -496,17 +489,13 @@ exit code: 2
 
 ```meem
 func aqra_count(n str) (i64, error?):
-    value, err = parse(n, i64)
-    if err != nil:
-        return err
-    return value, nil
+    value = try parse(n, i64)
+    return value
 
 func main():
-    value, err = aqra_count("5")
-    if err != nil:
+    value = aqra_count("5") iferr:
         value = -1
-    value2, err = aqra_count("s")
-    if err != nil:
+    value2 = aqra_count("s") iferr:
         value2 = -1
     print(value, value2)
 ```

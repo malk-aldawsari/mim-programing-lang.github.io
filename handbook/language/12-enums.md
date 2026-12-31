@@ -12,7 +12,7 @@
 | `match l:` | without `case _` every member must be named (a compile error names the missing ones); a function whose `match` is complete and returns in every branch needs no other `return` |
 | `loop l in color:` | the members in the order they are defined (since 0.8.0) |
 | a map key | `map[color, i64]` and `{color.red: 1}` (since 0.8.0) |
-| in an imported module | `color` alone if no two modules have it, and `module.color.red` always, in `case` as well; `private enum` is not exported (since 0.8.0) |
+| in an imported module | `color` alone if no two modules have it, and `module.color.red` always, in `case` as well; an enum with no `pub` is not exported |
 
 ```meem
 enum Signal:
@@ -34,11 +34,9 @@ func main():
     loop step in range(0, 4):
         print(str(step) + ":", a, "(" + str(i64(a)) + ")")
         a = next(a)
-    value, err = Signal(1)
-    if err != nil:
+    value = Signal(1) iferr:
         value = Signal.red
-    value2, err = Signal(9)
-    if err != nil:
+    value2 = Signal(9) iferr:
         value2 = Signal.red
     print(value, value2)
 ```
@@ -86,8 +84,7 @@ enum dir: i8
 
 func main():
     hh = state.NotFound
-    value, err = state(500)
-    if err != nil:
+    value = state(500) iferr:
         value = state.done
     print(hh, i64(hh), size_of(state), value)
     loop a in dir:

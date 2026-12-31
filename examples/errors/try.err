@@ -1,0 +1,6 @@
+[runtime error E0353] try.me:7:1 - unhandled error: NotFound: missing.txt (no file or directory by this name)
+  raised in: <stdlib>/fs.me:62 (fs.read_file)
+  then:      <stdlib>/fs.me:123 (fs.read_lines)
+  then:      try.me:4 (count_lines)
+  then:      try.me:11 (main)
+  func main() error?:
