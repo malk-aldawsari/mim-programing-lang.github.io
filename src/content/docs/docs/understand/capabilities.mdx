@@ -1,12 +1,12 @@
 ---
 title: "What Meem can and cannot do"
-description: "What Meem 0.22.0 is good for today, what it is not good for yet, and the workarounds that were tried, from the direction report in the compiler repository."
+description: "What Meem 0.22.1 is good for today, what it is not good for yet, and the workarounds that were tried, from the direction report in the compiler repository."
 keywords: ["capabilities", "limits", "what it can do", "cannot", "workarounds", "network", "json", "binary files"]
 ---
 
 import { betaLabelEn } from '../../../../../site.config.mjs';
 
-This page comes from part one of the «direction 0.9.1 report» in the compiler repository: a real program was written for each kind of program, run, and measured on 0.9.1; what changed after it comes from `docs/memory-safety.md` and the release notes from 0.10.0 to 0.22.0 there. The five projects were migrated to 0.22 and rerun with 0.22.0, and their output did not change; their times are from 0.9.1. It promises nothing beyond 0.22.0.
+This page comes from part one of the «direction 0.9.1 report» in the compiler repository: a real program was written for each kind of program, run, and measured on 0.9.1; what changed after it comes from `docs/memory-safety.md` and the release notes from 0.10.0 to 0.22.1 there. The five projects were migrated to 0.22 and rerun with 0.22.1, and their output did not change; their times are from 0.9.1. It promises nothing beyond 0.22.1.
 
 ## What it is good for today
 
@@ -26,7 +26,7 @@ What makes writing easier: a small language, error messages with a stable ID and
 | Missing in 0.9.1 and 0.10.0 | Now |
 |---|---|
 | Reading a file line by line or in chunks | `fs.open_read` and `next_line`, and the writer `open_write` and `write_line` (since 0.14.0) |
-| Binary files and bytes | `read_file_bytes` and `write_file_bytes`, and `byte_len`, `byte_slice` and `bytes` (since 0.14.0) |
+| Binary files and bytes | `fs.read_file_bytes` and `fs.write_file_bytes` with a `dynlist[byte]` and no `danger` (since 0.22.1), and `byte_len`, `byte_slice` and `bytes` (since 0.14.0) |
 | An optional value for anything but a string | `n?` for any type (since 0.11.0; structs and tuples since 0.14.0) |
 | Returning more than one value | Tuples and destructuring: `q, r = divide(17, 5)` (since 0.14.0) |
 | Generic types (a heap or tree for any type) | Generic functions (since 0.15.0), generic structs and enums (since 0.16.0), and `==` and `<` derived for every struct (since 0.20.0) |

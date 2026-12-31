@@ -177,7 +177,8 @@ failed:404
 ```
 
 **Known limits.** Since 0.20.0 `==` and `!=` between two values of a **tagged union** are derived, by the tag and then the
-fields, with no declaration. Its members have **no order**: `<` is a compile error (`E0581`), and the way out is `match` or a
+fields, with no declaration, when every field has a comparison (`E0580` names the one that does not). `x == Shape.empty`, with a member
+that has no fields, always works. (Before 0.22.1 a text in a field was compared by its address, so two equal values could be unequal.) Its members have **no order**: `<` is a compile error (`E0581`), and the way out is `match` or a
 `func <` of your own ([14-generics.md](14-generics.md)). An enum with no fields is an integer and is ordered as one.
 Errors are not an enum: their set is open and shared by the whole program ([13-errors.md](13-errors.md)).
 

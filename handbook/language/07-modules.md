@@ -3,7 +3,9 @@
 **The rule.** `import name` at the top of the file brings in a standard module or `name.me` beside the file, `import "path/file"`
 a file by a relative path, and `as` gives it another name. **What a module holds is always written with its name** (since 0.22.0):
 `module.fn(...)`, `module.Struct`, `module.Enum.member`, `module.constant`, and `case module.Enum.member(field)` in a `match`. So a
-function added to a library never changes a program that is already written, and your own names never clash with it. A call after a dot
+function added to a library never changes a program that is already written, and your own names never clash with it: every name inside a module means what that
+module, or a builtin, means by it, and never something of the file that imports it (since 0.22.1 with no exception). A function of a module is a
+value too: `sort_by(q, lib.bigger)`. A call after a dot
 on a value needs no module: `text.slug()` finds `slug` in what the file imports. `private` before a function, a struct, an enum or a constant
 hides it from the importer. The standard modules: [../stdlib/README.md](../stdlib/README.md);
 the search and initialization rules are in [../../stdlib-design.md](../../stdlib-design.md).

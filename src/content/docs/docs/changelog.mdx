@@ -1,10 +1,30 @@
 ---
 title: "Changelog"
-description: "What changed in the Meem compiler from 0.10.0 to 0.22.0, release by release: what breaks, what is added and what is fixed."
-keywords: ["changelog", "new", "changes", "release", "0.22.0", "0.22", "0.21.2", "0.21.1", "0.21.0", "0.21", "0.20.3", "0.20.2", "0.20.1", "0.20", "upgrade"]
+description: "What changed in the Meem compiler from 0.10.0 to 0.22.1, release by release: what breaks, what is added and what is fixed."
+keywords: ["changelog", "new", "changes", "release", "0.22.1", "0.22.0", "0.22", "0.21.2", "0.21.1", "0.21.0", "0.21", "0.20.3", "0.20.2", "0.20.1", "0.20", "upgrade"]
 ---
 
-Source: `CHANGELOG.md` in the compiler repository (tag `v0.22.0`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+Source: `CHANGELOG.md` in the compiler repository (tag `v0.22.1`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+
+## 0.22.1 (2026-12-31)
+
+A safety release: **if you use 0.22.0 or older, please update.** It fixes faults that could affect correct programs with no `danger` in them. It also makes a few small changes to the syntax; most programs compile unchanged, and `meem migrate` rewrites the rest: [migrating from 0.22.0 to 0.22.1](/docs/migration/to-0-22-1/).
+
+- **Fixed:** a map whose key is a struct, a tuple or an enum with a string in it did not keep the string, and read it after it was freed. A built program could print wrong output with no message.
+- **Fixed:** one string held in 32768 places or more crashed the program when it was freed, and a list of more than 2147483647 items wrote outside its memory (now runtime error [E0637](/docs/errors/catalog/#E0637)).
+- **Fixed:** in `m[m["k"]] = v`, where the key is the string being replaced, the key was read after it was freed.
+- **Fixed:** `==` between two enums with a string in a field compared where the strings are, not what they say.
+- **Fixed:** a name in a module that is also a name in `main` could mean the one of `main`, with no message, and a `func ==` written in a module for its own type was ignored.
+- **Fixed:** `os.args`, `os.env` and `fs.list_dir` could give a `str` that is not UTF-8.
+- **Fixed:** correct programs that were refused, such as indexing an optional list after checking it, and an error set in both branches of an `if`.
+- **Changed:** `remove(q, i)` on a `dynlist` gives the item it takes out, with no copy, as it does on a `dynmap`. The result may be left unused.
+- **Breaking:** `message(err)` is always a `str`: an error with no message gives its name. Comparing it with `nil` is compile error [E0437](/docs/errors/catalog/#E0437).
+- **Breaking:** binary files need no `danger`: `fs.read_file_bytes`, `fs.write_file_bytes`, `fs.read_bytes` and `fs.write_bytes` work with `dynlist[byte]`. `fs.read_file_bytes` used to give a slice.
+- **Changed:** `fs.write`, `fs.write_line`, `read_line` and the message after `with` put a space between their values, as `print` does.
+- **Added:** `meem migrate file.me` rewrites a program written for 0.21 or 0.22.0. It keeps the original in `file.me.bak`, and writes nothing unless the result compiles.
+- **Added:** a member with no fields of a generic enum: `return Box.empty`, or `Box[i64].empty` where nothing says the type.
+- **Changed:** one mistake gives one error: when the line that defines a variable fails, the lines that use it are not reported.
+- **Security:** the C library linked into built programs is musl 1.2.5-r4, which fixes CVE-2026-107891 in `regcomp`.
 
 ## 0.22.0 (2026-12-29)
 

@@ -617,7 +617,7 @@ exit code: 2
 [syntax error E0022] line 2:5 - after 'closure' comes one simple statement: a function call or an assignment
    2 |     closure if true:
      |     ^~~~~~~
-  hint: the form is:  closure free(p)   or   closure x = 0   or, for a cleanup that may fail, closure _ = f()  (its error is dropped on purpose) or  closure cleanup(...)  where 'cleanup' checks the error itself
+  hint: the form is:  closure x = 0   or   closure cleanup(...)   or, for a cleanup that may fail, closure _ = fs.close(w)  (its error is dropped on purpose). inside danger also  closure free(p)
 ```
 
 ### Changing a read-only parameter
@@ -1169,7 +1169,7 @@ exit code: 2
 | `E0023` | the blocks nest deeper than the compiler supports (more than … levels) | 2 | `parser.py (parse_block)` | `tests/programs/safety/blocks_deeper_from_limit.me` |
 | `E0024` | an incomplete expression: expected a value but found … | 2 | `parser.py (parse_primary)` | `tests/programs/errors/syntax_multi.me` |
 | `E0025` | an invalid field definition inside the struct | 2 | `parser.py (parse_struct_field)` | — |
-| `E0026` | a token that is not valid in this place: … | 2 | `parser.py (parse_primary)` | `tests/programs/types/structs_self_sign.me` |
+| `E0026` | a token that is not valid in this place: … | 2 | `parser.py (parse_primary)` | `tests/programs/errors/syntax_errors_limit.me` |
 | `E0027` | an unexpected token … after the end of the statement | 2 | `parser.py (parse_statement)` | — |
 | `E0028` | one member per line: name, or name(field type), or name = value | 2 | `parser.py (_parse_statement)` | — |
 | `E0029` | expected 'case' inside a 'match' block but found … | 2 | `parser.py (_parse_statement)` | — |
@@ -1290,7 +1290,7 @@ exit code: 2
 | `E0127` | the left side of '…' cannot be assigned to: the result of calling '…' is not a place | 2 | `semantic_analyzer.py (require_deref_target)` | `tests/programs/errors/semantic_pointers.me` |
 | `E0128` | the number is too large | 2 | `semantic_analyzer.py (visit_NumberNode)` | — |
 | `E0129` | the member '…' is repeated in the enum '…' | 2 | `semantic_analyzer.py (visit_EnumDefNode)` | `tests/programs/errors/enum_errors.me` |
-| `E0130` | the operation '…' is not supported for the types '…' and '…' | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/semantic_batch_a.me` |
+| `E0130` | the operation '…' is not supported for the types '…' and '…' | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/follow_on_errors.me` |
 | `E0131` | the default branch 'case _' is repeated | 2 | `semantic_analyzer.py (visit_SwitchNode)` | — |
 | `E0132` | the index must be an integer but '…' was found | 2 | `semantic_analyzer.py (index_low_level)` | — |
 | `E0133` | the index … is outside the array's bounds (the size is …) | 2 | `semantic_analyzer.py (_check_array_bounds)` | — |
@@ -1317,7 +1317,7 @@ exit code: 2
 | `E0154` | the type '…' in a function passed to C is not supported | 2 | `semantic_analyzer.py (c_type)` | `tests/programs/errors/pointer_func_errors.me` |
 | `E0155` | the type '…' in … of the extern function '…': … | 2 | `semantic_analyzer.py (c_type)` | `tests/programs/errors/semantic_extern.me` |
 | `E0156` | the type '…' does not take item types in brackets | 2 | `semantic_analyzer.py (resolve_container_type)` | `tests/programs/errors/semantic_did_you_mean.me` |
-| `E0157` | the type '…' does not support indexing | 2 | `semantic_analyzer.py (_index_container_error)` | `tests/programs/errors/semantic_strings_and_copy.me` |
+| `E0157` | the type '…' does not support indexing | 2 | `semantic_analyzer.py (_index_container_error)` | `tests/programs/errors/branches_errors.me` |
 | `E0158` | the type '…' has no fields | 2 | `semantic_analyzer.py (_struct_field)` | `tests/programs/errors/semantic_did_you_mean.me` |
 | `E0159` | the type '…' is only a function's return type | 2 | `semantic_analyzer.py (resolve_declared)` | — |
 | `E0161` | the struct '…' is not defined | 2 | `semantic_analyzer.py (visit_StructInitNode)` | — |
@@ -1337,7 +1337,7 @@ exit code: 2
 | `E0176` | argument number … to '…' must be of type '…' but '…' was passed | 2 | `semantic_analyzer.py (analyze_indirect_call)` | `tests/programs/errors/pointer_func_errors.me` |
 | `E0177` | argument number … to '…' must be a str but the type '…' was found | 2 | `collection_builtins.py (_require_text)` | `tests/programs/errors/functions_main_errors.me` |
 | `E0178` | argument number … to '…' must be … but the type '…' was found | 2 | `builtin_funcs.py (_require)` | `tests/programs/errors/semantic_strings_and_copy.me` |
-| `E0179` | the argument for the parameter '…' in the function '…' must be of type '…' but '…' was passed | 2 | `semantic_analyzer.py (analyze_call)` | `tests/programs/errors/semantic_functions_and_structs.me` |
+| `E0179` | the argument for the parameter '…' in the function '…' must be of type '…' but '…' was passed | 2 | `semantic_analyzer.py (analyze_call)` | `tests/programs/errors/follow_on_errors.me` |
 | `E0180` | the argument for the parameter '…' in the extern function '…' must be of type '…' (…) but '…' was passed | 2 | `semantic_analyzer.py (analyze_extern_call)` | `tests/programs/errors/semantic_extern.me` |
 | `E0181` | the argument here is a written type (i64, byte, a struct's name, pointer[...], slice[...]), not a value | 2 | `semantic_analyzer.py (written)` | — |
 | `E0182` | an 'extern' declaration is only at the top level of the file, not inside a function | 2 | `semantic_analyzer.py (visit_ExternFuncNode)` | `tests/programs/errors/semantic_extern.me` |
@@ -1398,10 +1398,10 @@ exit code: 2
 | `E0243` | the case's type '…' does not match the expression's type '…' | 2 | `semantic_analyzer.py (visit_SwitchNode)` | — |
 | `E0244` | the type of the field '…' is not fully specified: '…' | 2 | `semantic_analyzer.py (generic_field_type)` | `tests/programs/errors/semantic_structs_nominal.me` |
 | `E0245` | the returned value's type '…' does not match '…' in the return type '!…' of the function '…' | 2 | `semantic_analyzer.py (fallible_return)` | — |
-| `E0246` | the returned value's type '…' does not match the declared return type '…' of the function '…' | 2 | `semantic_analyzer.py (visit_ReturnNode)` | `tests/programs/errors/semantic_batch_a.me` |
+| `E0246` | the returned value's type '…' does not match the declared return type '…' of the function '…' | 2 | `semantic_analyzer.py (visit_ReturnNode)` | `tests/programs/errors/follow_on_errors.me` |
 | `E0247` | the type of the parameter '…' in '…' is not valid | 2 | `semantic_analyzer.py (resolve_function_type)` | — |
-| `E0248` | the key type '…' is not supported in maps | 2 | `semantic_analyzer.py (dict_literal)` | `tests/programs/errors/semantic_pointers.me` |
-| `E0249` | unknown type '…' | 2 | `semantic_analyzer.py (resolve_declared)` | `tests/programs/errors/semantic_multi.me` |
+| `E0248` | the key type '…' is not supported in maps | 2 | `semantic_analyzer.py (dict_literal)` | `tests/programs/errors/map_key_not_possible.me` |
+| `E0249` | unknown type '…' | 2 | `semantic_analyzer.py (resolve_declared)` | `tests/programs/errors/follow_on_errors.me` |
 | `E0250` | the pointee's type is not fully specified: '…' | 2 | `semantic_analyzer.py (resolve_container_type)` | `tests/programs/errors/semantic_pointers.me` |
 | `E0251` | the map's key type '…' does not match the expected '…' | 2 | `semantic_analyzer.py (visit_IndexAssignNode)` | — |
 | `E0252` | the type of … '…' does not match the declared type '…' | 2 | `semantic_analyzer.py (apply_declared)` | `tests/programs/errors/ints_sized_errors.me` |
@@ -1440,7 +1440,7 @@ exit code: 2
 | `E0436` | '…' starts with the value nil and no type | 2 | `semantic_analyzer.py (visit_AssignNode)` | `tests/programs/errors/semantic_did_you_mean.me` |
 | `E0437` | '…' of type '…' is never nil | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/container_nil.me` |
 | `E0438` | the type '…' is not valid: '…' … | 2 | `semantic_analyzer.py (resolve_optional)` | — |
-| `E0440` | argument number … to '…' is of type '…' and may be nil | 2 | `semantic_analyzer.py (analyze_builtin)` | `tests/programs/errors/str_c_nil.me` |
+| `E0440` | argument number … to '…' is of type '…' and may be nil | 2 | `semantic_analyzer.py (analyze_builtin)` | `tests/programs/errors/branches_errors.me` |
 | `E0441` | item … is of type '…' and '…' was expected | 2 | `semantic_analyzer.py (optional_elements)` | — |
 | `E0444` | the type 'str_or_nil' was removed: write str? | 2 | `semantic_analyzer.py (c_type)` | — |
 | `E0445` | 'with' and 'from' follow an error value, but '…' was found | 2 | `semantic_analyzer.py (visit_ErrorContextNode)` | `tests/programs/errors/context_errors.me` |
@@ -1471,15 +1471,15 @@ exit code: 2
 | `E0487` | the tuple '…' has … fields but the value holds … | 2 | `semantic_analyzer.py (analyze_tuple)` | — |
 | `E0488` | the field '…' in the tuple is of type '…' but the value is of type '…' | 2 | `semantic_analyzer.py (analyze_tuple)` | `tests/programs/errors/tuples_bad.me` |
 | `E0489` | destructuring is for a tuple, and the value is of type '…' | 2 | `semantic_analyzer.py (visit_DestructureNode)` | `tests/programs/errors/tuples_bad.me` |
-| `E0490` | the destructuring has … names and the tuple '…' has … fields | 2 | `semantic_analyzer.py (visit_DestructureNode)` | `tests/programs/errors/tuples_bad.me` |
+| `E0490` | the destructuring has … names and the tuple '…' has … fields | 2 | `semantic_analyzer.py (visit_DestructureNode)` | `tests/programs/errors/follow_on_errors.me` |
 | `E0491` | the type of the field '…' in the tuple is not valid: '…' | 2 | `semantic_analyzer.py (resolve_tuple_type)` | — |
 | `E0493` | 'str_from_bytes' takes a slice[byte], not '…' | 2 | `collection_builtins.py (check)` | — |
 | `E0495` | '_slice_data' takes a slice, not '…' | 2 | `std_intrinsics.py (check)` | — |
 | `E0496` | the tagged union '…' does not name itself by value: use pointer[…] | 2 | `semantic_analyzer.py (visit_EnumDefNode)` | `tests/programs/errors/union_tagged_errors.me` |
-| `E0497` | the member '…' in the enum '…' has … fields but the case gave … | 2 | `semantic_analyzer.py (visit_SwitchNode)` | `tests/programs/errors/union_tagged_errors2.me` |
-| `E0498` | the member '…' in the tagged union '…' has a payload: build it with brackets, like ….…(…) | 2 | `semantic_analyzer.py (enum_member)` | — |
+| `E0497` | the member '…' in the enum '…' has … fields but the case gave … | 2 | `semantic_analyzer.py (visit_SwitchNode)` | `tests/programs/errors/follow_on_errors.me` |
+| `E0498` | the member '…' in the tagged union '…' has a payload: build it with brackets, like ….…(…) | 2 | `semantic_analyzer.py (bare_generic_member)` | `tests/programs/errors/generic_member_type_unknown.me` |
 | `E0499` | the tagged union '…': a width is not given for a tagged union (its tag is always i64) | 2 | `semantic_analyzer.py (visit_EnumDefNode)` | — |
-| `E0500` | the member '…' in the enum '…' has no payload: use it without brackets | 2 | `semantic_analyzer.py (analyze_generic_enum_ctor)` | — |
+| `E0500` | the member '…' in the enum '…' has no payload: use it without brackets | 2 | `semantic_analyzer.py (analyze_generic_enum_ctor)` | `tests/programs/errors/generic_member_type_unknown.me` |
 | `E0501` | the field name '…' is repeated in the payload of the member '…' | 2 | `semantic_analyzer.py (visit_EnumDefNode)` | — |
 | `E0502` | the enum '…' does not match the expression's enum '…' | 2 | `semantic_analyzer.py (visit_SwitchNode)` | — |
 | `E0503` | the member '…' in '…' needs …, got … | 2 | `semantic_analyzer.py (analyze_generic_enum_ctor)` | — |
@@ -1493,7 +1493,7 @@ exit code: 2
 | `E0513` | the type parameters in '…' are types, not numbers | 2 | `semantic_analyzer.py (resolve_generic_type)` | — |
 | `E0537` | '…' between two optional values ('…') is not supported | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/optional_equality.me` |
 | `E0540` | the error in '…' is never checked | 2 | `semantic_analyzer.py (error_pendings_check)` | — |
-| `E0541` | the error in '…' is written over before it was checked | 2 | `semantic_analyzer.py (error_pending)` | — |
+| `E0541` | the error in '…' is written over before it was checked | 2 | `semantic_analyzer.py (error_pending)` | `tests/programs/errors/branches_errors.me` |
 | `E0542` | the call gives … value(s) and an error, and … name(s) were written before the error | 2 | `semantic_analyzer.py (destructure_fallible)` | — |
 | `E0551` | the last value of 'return' in a function that may fail is the error, but the type '…' was found | 2 | `semantic_analyzer.py (fallible_return)` | — |
 | `E0552` | the function '…' returns a value and an error: the value is missing | 2 | `semantic_analyzer.py (fallible_return)` | — |
@@ -1515,7 +1515,7 @@ exit code: 2
 | `E0572` | '&' is only written for an argument to a parameter declared '&T' | 2 | `semantic_analyzer.py (visit_RefNode)` | `tests/programs/errors/references_read_only.me` |
 | `E0573` | the parameter '…' of the extern function '…' is not written '&' | 2 | `semantic_analyzer.py (visit_ExternFuncNode)` | `tests/programs/errors/reference_extern.me` |
 | `E0577` | the variable '…' is assigned and never read | 2 | `semantic_analyzer.py (unread_error)` | `tests/programs/errors/allocator_errors_compile.me` |
-| `E0580` | '…' cannot be compared with '…': the field '…' of type '…' cannot be | 2 | `semantic_analyzer.py (compare_operator)` | `tests/programs/errors/uncomparable_field.me` |
+| `E0580` | '…' cannot be compared with '…': the field '…' of type '…' cannot be | 2 | `semantic_analyzer.py (compare_operator)` | `tests/programs/errors/map_key_not_possible.me` |
 | `E0581` | '…' is a tagged union: it is not ordered with '…' | 2 | `semantic_analyzer.py (compare_operator)` | `tests/programs/errors/union_tagged_order.me` |
 | `E0582` | … is outside the functions: a program's statements live in 'main' | 2 | `semantic_analyzer.py (check_top_level_declarations)` | `tests/programs/errors/top_level_code.me` |
 | `E0583` | the program has no func main() | 2 | `semantic_analyzer.py (check_main_exists)` | `tests/programs/errors/main_missing.me` |
@@ -1711,5 +1711,10 @@ exit code: 2
 | `E0494` | fs: the file was used after it was closed | 3 | `stdlib/fs.me` | `tests/programs/errors/file_after_closing_it.me` |
 | `E0534` | a key of type '…' is not in the map | 3 | `codegen.py (emit_missing_key_error)` | — |
 | `E0559` | the container '…' came from a call that failed: check its error first | 3 | `codegen.py (_eval_expr)` | `tests/programs/errors/errors_zero_container.me` |
+| `E0637` | a list holds at most 2147483647 items | 3 | `runtime_lib.py (list_grown)` | — |
+| `E0638` | a map holds at most 1073741824 keys | 3 | `dict_impl.py (grow)` | — |
+| `E0639` | fs.read_bytes: the number of bytes must be between 1 and 1073741824 | 3 | `stdlib/fs.me` | — |
+| `E0640` | os.args: an argument of the program is not UTF-8 text | 3 | `stdlib/os.me` | — |
+| `E0641` | os.env: the value of the variable is not UTF-8 text | 3 | `stdlib/os.me` | — |
 
-Messages: 552; with an example in the reference programs: 284.
+Messages: 557; with an example in the reference programs: 287.

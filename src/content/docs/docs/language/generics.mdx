@@ -91,6 +91,17 @@ compiler refuses it with the message `E0508` at depth 10.
   the name `q` is the field's type in that copy.
 - Completeness is checked for each copy as for an ordinary tagged union (see [Enums](/docs/language/enums/)).
 
+## A member with no fields
+
+It is written with no brackets, and **takes its type from where it is put** (since 0.22.1): a declared type, a parameter, a return, a field,
+an item, a value of a map, the other side of `==`, and a `case`.
+
+<HBExample id="language/14-generics.md#6" />
+
+Where nothing says which type it is, write it:
+
+<HBExample id="language/14-generics.md#7" />
+
 The library has no `choice[n]` and no `result[n, e]`: the language already has `T?` and `(T, error?)`.
 
 ---
@@ -108,7 +119,7 @@ does not support the operation, the error shows on the line inside the function 
 
 ## The derivation
 
-<HBExample id="language/14-generics.md#6" />
+<HBExample id="language/14-generics.md#8" />
 
 - `==` is **automatic for a struct**: every field is equal.
 - `<` is **automatic too, by the fields in the order they are defined**: the first field that differs decides.
@@ -137,16 +148,17 @@ The way out: compare the fields that can be compared one by one, or write a `fun
 
 ## A generic function with no constraint
 
-<HBExample id="language/14-generics.md#7" />
+<HBExample id="language/14-generics.md#9" />
 
 Called with a type that has no order, the error shows on `a < b` inside `min`, not on its signature.
 
 ## Your own type as a map key
 
 A struct **whose every field is hashed** (an integer, a text, a character, a boolean, an enum, or a struct like it) is a map key
-with no declaration: its fields are hashed and compared, a text field **by its bytes and not by its pointer**.
+with no declaration: its fields are hashed and compared, a text field **by its bytes and not by its pointer**. A tuple and an enum with
+fields are keys in the same way. The map keeps its own copy of the texts in the key (since 0.22.1).
 
-<HBExample id="language/14-generics.md#8" />
+<HBExample id="language/14-generics.md#10" />
 
 A fraction field (`f32`/`f64`) is not hashed, so a struct with one is not a key (`E0248`), although it is compared.
 

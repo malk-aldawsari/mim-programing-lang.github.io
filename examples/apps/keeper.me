@@ -179,8 +179,7 @@ func sail(n &night, index i64):
 func arrive(n &night):
     if len(n.waiting) == 0 or n.turn % 5 != 0:
         return
-    name = n.waiting[0]
-    remove(n.waiting, 0)
+    name = remove(n.waiting, 0)
     row = random.randint(1, height - 2)
     append(n.ships, ship(name, row, width - 1))
     append(n.news, "A horn from the " + side(row) + ": the " + name + " is coming in.")

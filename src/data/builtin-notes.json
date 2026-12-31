@@ -9,7 +9,7 @@
   "values": "Allocates a new list of the values. The list never changes; `copy` it to change it.",
   "copy": "Allocates a new copy, which is always a `dynlist` or a `dynmap`.",
   "append": "Growing the list gives its old buffer back.",
-  "remove": "On a map, it gives back the copy of the string key that the map owns.",
+  "remove": "The value or the item it takes out is moved to you, not copied. On a map, it gives back the copy of the string key that the map owns.",
   "free": "Optional: a `dynlist` or a `dynmap` is freed when its owner ends. It gives a big one back early, with everything inside it, and using the name afterwards is compile error E0616. On a string, a list or a map that never changes it is compile error E0612. Inside `danger`, it gives back a slot from `new` or a block from `alloc`, and there a use after free is caught by the detector only.",
   "contains": "Allocates nothing, even on a view.",
   "find": "Allocates nothing, even on a view.",

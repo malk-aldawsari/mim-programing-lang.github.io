@@ -1,9 +1,9 @@
 # The Meem reference handbook
 
-**The single source of truth for the language.** It describes **0.22.0** (the tag `v0.22.0`): a list never changes and a `dynlist`
+**The single source of truth for the language.** It describes **0.22.1** (the tag `v0.22.1`): a list never changes and a `dynlist`
 does, what changes has one owner, all memory is freed by itself, and pointers and allocators are written inside `danger`
 ([language/08-memory.md](language/08-memory.md)). What a module holds is written with the module's name.
-Coming from an older version: [migration/0.21-to-0.22.md](migration/0.21-to-0.22.md).
+Coming from an older version: [migration/0.21-to-0.22.md](migration/0.21-to-0.22.md), then [migration/0.22-to-0.22.1.md](migration/0.22-to-0.22.1.md).
 
 **The rules.** Every code example (a `meem` block followed by an `output` or an `error` block) is run by
 `tests/test_docs.py` and its output is compared. What is generated from the code (marked "generated") comes from
@@ -23,7 +23,7 @@ new is in [../history-hashes.md](../history-hashes.md).
 | [errors/](errors/) | [An index of every message](errors/catalog.md) (generated), and [common errors with their cause and fix](errors/common.md) |
 | [tools/](tools/) | [Command-line options](tools/options.md) (generated), [the tools contract](tools/contract-4.md), and [the schema of `--check --json`](tools/check-json.md) |
 | [learn/](learn/README.md) | A suggested path for beginners |
-| [migration/](migration/0.21-to-0.22.md) | From [0.21 to 0.22](migration/0.21-to-0.22.md), [0.20 to 0.21](migration/0.20-to-0.21.md), [0.19 to 0.20](migration/0.19-to-0.20.md) and [0.18 to 0.19](migration/0.18-to-0.19.md). The older guides are in Arabic: [0.6 to 0.7](migration/0.6-to-0.7.md), [error handling](migration/errors.md), [0.7 to 0.8](migration/0.7-to-0.8.md), [0.9 to 0.10](migration/0.9-to-0.10.md), [0.10 to 0.11](migration/0.10-to-0.11.md), [0.11 to 0.12](migration/0.11-to-0.12.md), [0.12 to 0.13](migration/0.12-to-0.13.md), [0.13 to 0.14](migration/0.13-to-0.14.md), [0.14 to 0.15](migration/0.14-to-0.15.md), [0.15 to 0.16](migration/0.15-to-0.16.md), [0.16 to 0.17](migration/0.16-to-0.17.md), [0.17 to 0.18](migration/0.17-to-0.18.md) |
+| [migration/](migration/0.22-to-0.22.1.md) | From [0.22.0 to 0.22.1](migration/0.22-to-0.22.1.md), [0.21 to 0.22](migration/0.21-to-0.22.md), [0.20 to 0.21](migration/0.20-to-0.21.md), [0.19 to 0.20](migration/0.19-to-0.20.md) and [0.18 to 0.19](migration/0.18-to-0.19.md). The older guides are in Arabic: [0.6 to 0.7](migration/0.6-to-0.7.md), [error handling](migration/errors.md), [0.7 to 0.8](migration/0.7-to-0.8.md), [0.9 to 0.10](migration/0.9-to-0.10.md), [0.10 to 0.11](migration/0.10-to-0.11.md), [0.11 to 0.12](migration/0.11-to-0.12.md), [0.12 to 0.13](migration/0.12-to-0.13.md), [0.13 to 0.14](migration/0.13-to-0.14.md), [0.14 to 0.15](migration/0.14-to-0.15.md), [0.15 to 0.16](migration/0.15-to-0.16.md), [0.16 to 0.17](migration/0.16-to-0.17.md), [0.17 to 0.18](migration/0.17-to-0.18.md) |
 | [glossary.md](glossary.md) | The terms the compiler and this book use |
 | [examples/manifest.json](examples/manifest.json) | Every example: path, title, topic, tags, output, exit code and version |
 

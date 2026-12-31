@@ -57,6 +57,11 @@ because on some path it is gone. The same in a loop, when the next round would f
 
 A struct or a tagged union that holds something dynamic follows the same rules, and so does a tuple.
 
+**Taking an item out.** `remove(q, i)` takes the item out of a `dynlist` and gives it to you, with no copy, as `remove(m, key)` does for a
+`dynmap` (since 0.22.1). You may leave the result unused; then it is freed. `remove(&q, i)` means the same.
+
+<HBExample id="language/08-memory.md#4" />
+
 ## When is memory freed?
 
 | What | When |
@@ -70,7 +75,7 @@ A struct or a tagged union that holds something dynamic follows the same rules, 
 So there is nothing to write. `free(x)` is there for one thing: to give a large value back **sooner**, when much work is left before its
 owner ends.
 
-<HBExample id="language/08-memory.md#4" />
+<HBExample id="language/08-memory.md#5" />
 
 `free` takes a whole name that owns a dynamic value. Using the name after it, freeing twice, and freeing what is not yours are compile
 errors. A text, a `list` and a `map` are freed by themselves, so `free` on one of them is an error too.
@@ -81,13 +86,13 @@ errors. A text, a `list` and a `map` are freed by themselves, so `free` on one o
 
 The cells live in one list, and a link is an index: `-1` is "none".
 
-<HBExample id="language/08-memory.md#5" />
+<HBExample id="language/08-memory.md#6" />
 
 ## A tree with no pointers
 
 A node holds the list of its children, so the whole tree goes with its root.
 
-<HBExample id="language/08-memory.md#6" />
+<HBExample id="language/08-memory.md#7" />
 
 ## Pointers, allocators and arenas are inside `danger`
 
@@ -107,11 +112,11 @@ allocate there with an allocator of its own is yours to free.
 | the tracker | on by default in a direct run (`--release` turns it off, `build --debug` builds it in): a double free and a use after free are runtime errors. `--debug-mem` adds a report of what was left, and `--debug-mem=fail` makes the run fail with exit code 4 when anything is |
 | `no_default` (a header) and `--no-default-allocator` | every allocation names its allocator |
 
-<HBExample id="language/08-memory.md#7" />
+<HBExample id="language/08-memory.md#8" />
 
 **Likely errors.**
 
-<HBExample id="language/08-memory.md#8" />
+<HBExample id="language/08-memory.md#9" />
 
 What the language guarantees and what it does not is one page: [What Meem guarantees about memory, and what it does not](/docs/memory/guarantees/). Coming from 0.21:
 [Migrating from 0.21 to 0.22 — lists that change, and a settled syntax](/docs/migration/to-0-22/).

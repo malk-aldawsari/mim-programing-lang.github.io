@@ -181,12 +181,6 @@ func read_line_of(line str) (task, error?):
         t.tags = split(fields[4], ",")
     return t, nil
 
-func reason(err error) str:
-    detail = message(err)
-    if detail == nil:
-        return error_name(err)
-    return detail
-
 func read_tasks(path str) (dynlist[task], error?):
     lines, err = fs.read_lines(path)
     if err != nil:
@@ -199,7 +193,7 @@ func read_tasks(path str) (dynlist[task], error?):
             skip
         t, bad = read_line_of(lines[index])
         if bad != nil:
-            return error.BadFile with path + ", line " + str(index + 1) + ": " + reason(bad)
+            return error.BadFile with path + ", line " + str(index + 1) + ": " + message(bad)
         append(tasks, t)
     return tasks, nil
 
@@ -407,8 +401,8 @@ func carry_out(b &book, command str, words list[str]) (bool, error?):
                 if err != nil:
                     return err
                 if command == "remove":
-                    print("removed:", b.tasks[place].text)
-                    remove(b.tasks, place)
+                    gone = remove(b.tasks, place)
+                    print("removed:", gone.text)
                 else:
                     b.tasks[place].done = command == "done"
                     print(command + ":", b.tasks[place].text)
@@ -427,12 +421,14 @@ func carry_out(b &book, command str, words list[str]) (bool, error?):
             print_task(b.tasks[place], b.today)
             return true, nil
         case "clean":
-            kept = dynlist[task]()
-            loop t in b.tasks:
-                if not t.done:
-                    append(kept, t)
-            print("cleaned", len(b.tasks) - len(kept))
-            b.tasks = kept
+            before = len(b.tasks)
+            at = 0
+            loop at < len(b.tasks):
+                if b.tasks[at].done:
+                    remove(b.tasks, at)
+                else:
+                    at += 1
+            print("cleaned", before - len(b.tasks))
             return true, nil
         case _:
             return error.BadCommand with "'" + command + "' is not a command; try help"
@@ -487,7 +483,7 @@ func prompt(b &book):
                 stop
             err = run_command(&b, words)
         if err != nil:
-            print("error:", reason(err))
+            print("error:", message(err))
 
 func start() error?:
     path = os.env("TASKS_FILE")
@@ -513,5 +509,5 @@ func start() error?:
 func main():
     err = start()
     if err != nil:
-        _ = fs.write_line(fs.stderr(), "tasks: ", err)
+        _ = fs.write_line(fs.stderr(), "tasks:", err)
         os.exit(1)

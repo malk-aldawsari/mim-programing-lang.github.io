@@ -96,6 +96,22 @@ exit code: 2
 
 A struct or a tagged union that holds something dynamic follows the same rules, and so does a tuple.
 
+**Taking an item out.** `remove(q, i)` takes the item out of a `dynlist` and gives it to you, with no copy, as `remove(m, key)` does for a
+`dynmap` (since 0.22.1). You may leave the result unused; then it is freed. `remove(&q, i)` means the same.
+
+```meem
+func main():
+    rows = dynlist(dynlist(1, 2), dynlist(3))
+    row = remove(rows, 0)
+    append(row, 9)
+    remove(rows, 0)
+    print(row, rows)
+```
+
+```output
+[1, 2, 9] []
+```
+
 ## When is memory freed?
 
 | What | When |

@@ -13,6 +13,8 @@ The strings are views over the arguments themselves (not copied, not freed); the
 the allocator `a` if passed, otherwise from the default.
 In a direct run they are what follows "--":  meem run program.me -- a b   and in a built file:
 ./program a b
+An argument that is not UTF-8 text ends the program with a runtime error (since 0.22.1: a str
+always is UTF-8).
 
 The last allocator is optional: if it is left out, the default one is used.
 
@@ -33,7 +35,8 @@ func main():
 
 The value of an environment variable, or nil when it is not defined. A variable defined with an
 empty value gives an empty string, not nil.
-The string is a view over the process's own environment (not copied, not freed).
+The string is a view over the process's own environment (not copied, not freed). A value that is
+not UTF-8 text ends the program with a runtime error (since 0.22.1).
 
 ```meem
 import os

@@ -147,20 +147,14 @@ The last allocator is optional (it is known by its type): what is built comes fr
 
 ```meem
 func main():
-    sh = bytes("ab")
-    print(sh)
-    free(sh)
+    danger:
+        sh = bytes("ab")
+        print(sh)
+        free(sh)
 ```
 
-```error
-exit code: 2
---- stdout ---
---- stderr ---
-
-[semantic error E0604] line 2:10 - 'bytes' works with pointers, and is only inside 'danger'
-   2 |     sh = bytes("ab")
-     |          ^~~~~
-  hint: there are 1 more places like it in this function. the compiler cannot prove when such memory ends. put the lines in a  danger:  block, or use a list with indexes in place of pointers. scripts/migrate_0_21.py wraps a function for you.
+```output
+[97, 98]
 ```
 
 ## `c_str`
@@ -178,21 +172,14 @@ The last allocator is optional (it is known by its type): what is built comes fr
 
 ```meem
 func main():
-    e = c_str("meem")
     danger:
+        e = c_str("meem")
         print(from_c_str(e), e[0])
-    free(e)
+        free(e)
 ```
 
-```error
-exit code: 2
---- stdout ---
---- stderr ---
-
-[semantic error E0604] line 2:9 - 'c_str' works with pointers, and is only inside 'danger'
-   2 |     e = c_str("meem")
-     |         ^~~~~
-  hint: the compiler cannot prove when such memory ends. put the lines in a  danger:  block, or use a list with indexes in place of pointers. scripts/migrate_0_21.py wraps a function for you.
+```output
+meem 109
 ```
 
 ## `cause`
@@ -568,23 +555,16 @@ a str viewing the bytes of a c_str with no copy, its length up to the first zero
 
 ```meem
 func main():
-    e = c_str("C")
     danger:
+        e = c_str("C")
         n = from_c_str(e)
         if n != nil:
             print(n, len(n))
-    free(e)
+        free(e)
 ```
 
-```error
-exit code: 2
---- stdout ---
---- stderr ---
-
-[semantic error E0604] line 2:9 - 'c_str' works with pointers, and is only inside 'danger'
-   2 |     e = c_str("C")
-     |         ^~~~~
-  hint: the compiler cannot prove when such memory ends. put the lines in a  danger:  block, or use a list with indexes in place of pointers. scripts/migrate_0_21.py wraps a function for you.
+```output
+C 1
 ```
 
 ## `i16`
@@ -774,9 +754,9 @@ meem meem
 
 ## `message`
 
-- `message(e error[, a allocator]) str?`
+- `message(e error[, a allocator]) str`
 
-a copy of the error's message (what followed 'with' when it was made) as text from the allocator, or nil when it has no message or its context was overwritten (since 0.12.0; it used to be an empty string). An empty message is nil too
+a copy of the error's message (what followed 'with' when it was made) as text from the allocator; an error made with no message, or one whose message was overwritten, gives its name, as error_name does. Always a str (since 0.22.1; it used to be str?)
 
 The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
@@ -928,7 +908,7 @@ func main():
 
 - `read_line(prompt T, ...) str?`
 
-reads a line from the user's input (after showing an optional message); nil at the end of the input (str? since 0.11.0, it used to be an empty string indistinguishable from an empty line)
+reads a line from the user's input (after showing an optional message, its values with a space between them as print does); nil at the end of the input (str? since 0.11.0, it used to be an empty string indistinguishable from an empty line)
 
 The last allocator is optional (it is known by its type): what is built comes from it, or from the default one.
 
@@ -949,21 +929,23 @@ func main():
 ## `remove`
 
 - `remove(table dynmap[K, V], key K) V`
-- `remove(items dynlist[T], index i64)`
+- `remove(items dynlist[T], index i64) T`
 
-removes a key from the map and returns its value (since 0.13.0; a runtime error when it is not there, and the value is yours), or the item at that index from the list (outside it is a runtime error)
+takes a key's value out of the map, or the item at that index out of the list (since 0.22.1), and returns it: it is yours, with no copy. A key that is not there, or an index outside the list, is a runtime error. The result may be left unused
 
 ```meem
 func main():
     q = dynmap("a": 1, "b": 2)
-    remove(q, "a")
-    l = dynlist(10, 20, 30)
-    remove(l, 1)
-    print(q, l)
+    print(remove(q, "a"), q)
+    l = dynlist("x", "y", "z")
+    first = remove(l, 0)
+    remove(l, 1)               // the result may be left unused
+    print(first, l)
 ```
 
 ```output
-{b: 2} [10, 30]
+1 {b: 2}
+x [y]
 ```
 
 ## `replace`
@@ -1206,23 +1188,17 @@ The last allocator is optional (it is known by its type): what is built comes fr
 
 ```meem
 func main():
-    sh = bytes("meem")
-    value, err = str_from_bytes(sh)
-    if err != nil:
-        value = "?"
-    print(value)
-    free(sh)
+    danger:
+        sh = bytes("meem")
+        value, err = str_from_bytes(sh)
+        if err != nil:
+            value = "?"
+        print(value)
+        free(sh)
 ```
 
-```error
-exit code: 2
---- stdout ---
---- stderr ---
-
-[semantic error E0604] line 2:10 - 'bytes' works with pointers, and is only inside 'danger'
-   2 |     sh = bytes("meem")
-     |          ^~~~~
-  hint: there are 1 more places like it in this function. the compiler cannot prove when such memory ends. put the lines in a  danger:  block, or use a list with indexes in place of pointers. scripts/migrate_0_21.py wraps a function for you.
+```output
+meem
 ```
 
 ## `sub`
@@ -1305,22 +1281,16 @@ like alloc, but it returns (slice[type], error?): error.OutOfMemory when the all
 
 ```meem
 func main():
-    sh, e = try_alloc(i64, 4)
-    if e != nil:
-        panic("out of memory")
-    print(len(sh))
-    free(sh)
+    danger:
+        sh, e = try_alloc(i64, 4)
+        if e != nil:
+            panic("out of memory")
+        print(len(sh))
+        free(sh)
 ```
 
-```error
-exit code: 2
---- stdout ---
---- stderr ---
-
-[semantic error E0604] line 2:13 - 'try_alloc' works with pointers, and is only inside 'danger'
-   2 |     sh, e = try_alloc(i64, 4)
-     |             ^~~~~~~~~
-  hint: there are 3 more places like it in this function. the compiler cannot prove when such memory ends. put the lines in a  danger:  block, or use a list with indexes in place of pointers. scripts/migrate_0_21.py wraps a function for you.
+```output
+4
 ```
 
 ## `u16`

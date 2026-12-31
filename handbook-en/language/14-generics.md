@@ -153,6 +153,63 @@ done: 5
   the name `q` is the field's type in that copy.
 - Completeness is checked for each copy as for an ordinary tagged union (see [12-enums.md](12-enums.md)).
 
+## A member with no fields
+
+It is written with no brackets, and **takes its type from where it is put** (since 0.22.1): a declared type, a parameter, a return, a field,
+an item, a value of a map, the other side of `==`, and a `case`.
+
+```meem
+enum Slot[T]:
+    empty
+    full(value T)
+
+struct locker:
+    left Slot[str] = Slot.empty
+    right Slot[str] = Slot.empty
+
+func first(q list[i64]) Slot[i64]:
+    if len(q) == 0:
+        return Slot.empty
+    return Slot.full(q[0])
+
+func main():
+    match first([]):
+        case Slot.empty:
+            print("nothing there")
+        case Slot.full(n):
+            print(n)
+    a = locker(Slot.full("coat"))
+    print(a.left == Slot.empty, a.right == Slot.empty)
+```
+
+```output
+nothing there
+false true
+```
+
+Where nothing says which type it is, write it:
+
+```meem
+enum Slot[T]:
+    empty
+    full(value T)
+
+func main():
+    s = Slot.empty
+    print(s == Slot[i64].empty)
+```
+
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0506] line 6:13 - could not infer the type parameter 'T' in 'Slot'
+   6 |     s = Slot.empty
+     |             ^~~~~
+  hint: 'empty' has no fields, and nothing here says which Slot it is. write the type: Slot[i64].empty   or   x Slot[i64] = Slot.empty
+```
+
 The library has no `choice[n]` and no `result[n, e]`: the language already has `T?` and `(T, error?)`.
 
 ---
@@ -234,7 +291,8 @@ Called with a type that has no order, the error shows on `a < b` inside `min`, n
 ## Your own type as a map key
 
 A struct **whose every field is hashed** (an integer, a text, a character, a boolean, an enum, or a struct like it) is a map key
-with no declaration: its fields are hashed and compared, a text field **by its bytes and not by its pointer**.
+with no declaration: its fields are hashed and compared, a text field **by its bytes and not by its pointer**. A tuple and an enum with
+fields are keys in the same way. The map keeps its own copy of the texts in the key (since 0.22.1).
 
 ```meem
 struct key:

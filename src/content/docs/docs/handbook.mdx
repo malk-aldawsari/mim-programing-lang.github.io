@@ -11,10 +11,10 @@ import HBSource from '../../../components/HBSource.astro';
 
 <HBSource file="README.md" />
 
-**The single source of truth for the language.** It describes **0.22.0** (the tag `v0.22.0`): a list never changes and a `dynlist`
+**The single source of truth for the language.** It describes **0.22.1** (the tag `v0.22.1`): a list never changes and a `dynlist`
 does, what changes has one owner, all memory is freed by itself, and pointers and allocators are written inside `danger`
 ([Memory: lists, owners, and when memory is freed](/docs/memory/reference/)). What a module holds is written with the module's name.
-Coming from an older version: [Migrating from 0.21 to 0.22 — lists that change, and a settled syntax](/docs/migration/to-0-22/).
+Coming from an older version: [Migrating from 0.21 to 0.22 — lists that change, and a settled syntax](/docs/migration/to-0-22/), then [Migrating from 0.22.0 to 0.22.1](/docs/migration/to-0-22-1/).
 
 **The rules.** Every code example (a `meem` block followed by an `output` or an `error` block) is run by
 `tests/test_docs.py` and its output is compared. What is generated from the code (marked "generated") comes from
@@ -34,7 +34,7 @@ new is in `history-hashes.md` <small>(a document in the compiler repository)</sm
 | [errors/](/docs/errors/common/) | [An index of every message](/docs/errors/catalog/) (generated), and [common errors with their cause and fix](/docs/errors/common/) |
 | [tools/](/docs/tools/options/) | [Command-line options](/docs/tools/options/) (generated), [the tools contract](/docs/tools/contract-4/), and [the schema of `--check --json`](/docs/tools/check-json/) |
 | [A suggested path for beginners](/learn/) | A suggested path for beginners |
-| [Migrating from 0.21 to 0.22 — lists that change, and a settled syntax](/docs/migration/to-0-22/) | From [0.21 to 0.22](/docs/migration/to-0-22/), [0.20 to 0.21](/docs/migration/to-0-21/), [0.19 to 0.20](/docs/migration/to-0-20/) and [0.18 to 0.19](/docs/migration/to-0-19/). The older guides: [0.6 to 0.7](/docs/migration/), [0.7 to 0.8](/docs/migration/to-0-8/), [0.9 to 0.10](/docs/migration/to-0-10/), [0.11 to 0.12](/docs/migration/to-0-12/), [0.12 to 0.13](/docs/migration/to-0-13/), [0.13 to 0.14](/docs/migration/to-0-14/), [0.14 to 0.15](/docs/migration/to-0-15/), [0.15 to 0.16](/docs/migration/to-0-16/), [0.16 to 0.17](/docs/migration/to-0-17/), [0.17 to 0.18](/docs/migration/to-0-18/) |
+| [Migrating from 0.22.0 to 0.22.1](/docs/migration/to-0-22-1/) | From [0.22.0 to 0.22.1](/docs/migration/to-0-22-1/), [0.21 to 0.22](/docs/migration/to-0-22/), [0.20 to 0.21](/docs/migration/to-0-21/), [0.19 to 0.20](/docs/migration/to-0-20/) and [0.18 to 0.19](/docs/migration/to-0-19/). The older guides: [0.6 to 0.7](/docs/migration/), [0.7 to 0.8](/docs/migration/to-0-8/), [0.9 to 0.10](/docs/migration/to-0-10/), [0.11 to 0.12](/docs/migration/to-0-12/), [0.12 to 0.13](/docs/migration/to-0-13/), [0.13 to 0.14](/docs/migration/to-0-14/), [0.14 to 0.15](/docs/migration/to-0-15/), [0.15 to 0.16](/docs/migration/to-0-16/), [0.16 to 0.17](/docs/migration/to-0-17/), [0.17 to 0.18](/docs/migration/to-0-18/) |
 | [Glossary](/docs/glossary/) | The terms the compiler and this book use |
 | `manifest.json` <small>(a document in the compiler repository)</small> | Every example: path, title, topic, tags, output, exit code and version |
 

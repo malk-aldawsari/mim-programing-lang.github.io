@@ -83,6 +83,7 @@ A summary of the syntax without explanations; the explanations are in [Learn Mee
 | Telling errors apart | `match err:` then `case nil:`, `case error.name:` and `case _:` |
 | Dropping it on purpose | `_ = g()` · `n, _ = f()` |
 | Adding context | `return error.name from err with "message"` |
+| Reading the message | `message(err)` (always a `str`: with no message, the error's name) |
 | Runtime errors | Index outside a list, division by zero, overflowing the type's width: code 3, cannot be handled |
 
 ## Memory

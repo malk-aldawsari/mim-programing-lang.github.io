@@ -9,7 +9,7 @@ import { root } from './lib/meem.mjs';
 const from = path.join(root, 'handbook');
 const to = path.join(root, 'handbook-en');
 const SKIP = new Set(['_related', 'examples', 'SOURCE.json']);
-const ENGLISH_GUIDES = new Set(['0.20-to-0.21.md', '0.21-to-0.22.md']);
+const ENGLISH_GUIDES = new Set(['0.20-to-0.21.md', '0.21-to-0.22.md', '0.22-to-0.22.1.md']);
 
 // file -> [[text or regular expression, replacement], ...]. A correction that finds nothing stops the script.
 const CORRECTIONS = {
@@ -30,21 +30,18 @@ made with \`stack_of\`, \`queue_of\` and \`set_of\`, hold a copy of the items th
     ['    free(k)\n', ''],
     ['    free(c)\n', ''],
   ],
-  // Five examples whose pointers are outside danger, so the released compiler refuses them (E0604).
   'stdlib/builtins.md': [
-    ['    sh = bytes("ab")\n    print(sh)\n    free(sh)\n', '    danger:\n        sh = bytes("ab")\n        print(sh)\n        free(sh)\n'],
-    ['    e = c_str("meem")\n    danger:\n        print(from_c_str(e), e[0])\n    free(e)\n', '    danger:\n        e = c_str("meem")\n        print(from_c_str(e), e[0])\n        free(e)\n'],
-    ['    e = c_str("C")\n    danger:\n        n = from_c_str(e)\n        if n != nil:\n            print(n, len(n))\n    free(e)\n', '    danger:\n        e = c_str("C")\n        n = from_c_str(e)\n        if n != nil:\n            print(n, len(n))\n        free(e)\n'],
-    ['    sh = bytes("meem")\n    value, err = str_from_bytes(sh)\n    if err != nil:\n        value = "?"\n    print(value)\n    free(sh)\n', '    danger:\n        sh = bytes("meem")\n        value, err = str_from_bytes(sh)\n        if err != nil:\n            value = "?"\n        print(value)\n        free(sh)\n'],
-    ['    sh, e = try_alloc(i64, 4)\n    if e != nil:\n        panic("out of memory")\n    print(len(sh))\n    free(sh)\n', '    danger:\n        sh, e = try_alloc(i64, 4)\n        if e != nil:\n            panic("out of memory")\n        print(len(sh))\n        free(sh)\n'],
     // a character that the fonts of the site have
     ['char(0x1F600)', 'char(0x3BC)'],
     ['strings go by code point (not Arabic dictionary order)', 'strings go by code point (not dictionary order)'],
   ],
-  // The tool imports the compiler's own source, so it needs the repository in a folder named my_compiler.
-  'migration/0.21-to-0.22.md': [
-    ['Run the tool **once** on each file or folder, with your work saved in version control:', 'The converter comes with the source of the compiler, not with the release archive. It needs Python 3.10 or newer and `llvmlite`, and\nthe folder must be named `my_compiler`:\n\n```sh\ngit clone --depth 1 -b v0.22.0 https://github.com/Malk-Aldawsari/meem-compiler my_compiler\npython3 -m venv .venv\n.venv/bin/pip install "llvmlite>=0.49"\n```\n\nRun it **once** on each file or folder (`src` here), with your work saved in version control:'],
-    ['python scripts/migrate_0_22.py src            # --check shows what it would do', '.venv/bin/python my_compiler/scripts/migrate_0_22.py --check src     # shows what it would do\n.venv/bin/python my_compiler/scripts/migrate_0_22.py src             # writes the files'],
+  // The site shows meem migrate alone: the scripts of the repository need more set-up than these paragraphs say.
+  'migration/0.21-to-0.22.md': [[/\nIn the compiler's repository, `python scripts[\s\S]*?no backup\.\n/, '']],
+  'migration/0.22-to-0.22.1.md': [
+    [/\nIn the compiler's repository, `python scripts[\s\S]*?no backup\.\n/, ''],
+    ['(../../release-0.22.1.md)', '(https://github.com/Malk-Aldawsari/meem-compiler/releases/tag/v0.22.1)'],
+    // an empty line that cuts the table in two
+    ['| `E0437` |\n\n| `b, err', '| `E0437` |\n| `b, err'],
   ],
   // the example on the site shows other languages than Arabic (a rule of the site)
   'language/02-types.md': [

@@ -94,11 +94,11 @@ Checking the error first makes all of it natural:
 |---|---|
 | `print(err)` and `str(err)` | the whole error: `name: the message (system number n: its description) ← the cause` |
 | `error_name(err)` | its name alone |
-| `message(err)` | its message |
+| `message(err)` | its message, always a `str`: an error made with no message gives its name (since 0.22.1; it was `str?`) |
 | `errno(err)` | the system number, or 0 |
 | `cause(err)` | the earlier error that caused it (`error?`) |
 
-You add the context when you return: `with` builds a message from values (like the arguments of `print`), and `from` keeps the earlier error.
+You add the context when you return: `with` builds a message from values (like the arguments of `print`, with a space between them), and `from` keeps the earlier error.
 
 <HBExample id="language/13-errors.md#10" />
 

@@ -538,5 +538,5 @@ func main():
     if err == nil:
         err = work(chosen)
     if err != nil:
-        _ = fs.write_line(fs.stderr(), "json: ", err)
+        _ = fs.write_line(fs.stderr(), "json:", err)
         os.exit(1)

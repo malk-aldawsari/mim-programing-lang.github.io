@@ -96,7 +96,7 @@ Division by zero, an index outside a list, and integer overflow are programming 
 | Limit | What it means |
 |---|---|
 | The context is a message, not typed data | What is attached to an error is text and a cause, not a value of a type you choose |
-| The context store is fixed | 64 errors: an error followed by 64 newer ones keeps its name, and its message becomes «no longer available»; copy `message(err, m)` to keep it |
+| The context store is fixed | 64 errors: an error followed by 64 newer ones keeps its name and loses its message; `text = message(err)` keeps a copy. `message(err)` is always a `str`: with no message it gives the name (since 0.22.1) |
 | A call through a function pointer | Its set of errors is open, so `match err` needs `case _` |
 
 ## See also
