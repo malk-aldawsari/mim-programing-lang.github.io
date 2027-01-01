@@ -1216,6 +1216,7 @@ exit code: 2
 | `E0651` | the brackets after an error's name hold its text | 2 | `parser.py (parse_primary)` | — |
 | `E0652` | the parameter '…' has no type | 2 | `parser.py (parse_signature)` | `tests/programs/errors/removed_0_23.me` |
 | `E0673` | the values of 'return' are written with no brackets | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/return_brackets.me` |
+| `E0681` | a part of a list is for reading, and cannot be assigned to | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/list_part_assigned.me` |
 
 ## semantic
 
@@ -1247,7 +1248,6 @@ exit code: 2
 | `E0068` | '…' is a command, not a function that returns a value | 2 | `semantic_analyzer.py (analyze_value)` | `tests/programs/errors/semantic_builtin.me` |
 | `E0069` | '…' is a function's name, not a variable | 2 | `semantic_analyzer.py (undefined_name_error)` | — |
 | `E0070` | '…' is a struct's name, not a variable | 2 | `semantic_analyzer.py (undefined_name_error)` | — |
-| `E0071` | '…' is a standard module's name, and the project has a file with the same name: … | 2 | `modules.py (locate)` | — |
 | `E0072` | '…' with no allocator allocates from the default one (or frees to it) | 2 | `semantic_analyzer.py (analyze_builtin)` | — |
 | `E0073` | '…' takes … but the type '…' was found | 2 | `collection_builtins.py (_check_container_search)` | `tests/programs/errors/functions_main_errors.me` |
 | `E0074` | '…' needs a pointer but the argument is of type '…' | 2 | `builtin_funcs.py (_require_pointer)` | `tests/programs/errors/semantic_extern.me` |
@@ -1390,7 +1390,7 @@ exit code: 2
 | `E0228` | a pointer cannot be indexed | 2 | `semantic_analyzer.py (_index_container_error)` | — |
 | `E0229` | cannot compare the different types '…' and '…' | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/enum_errors.me` |
 | `E0231` | no … with an explicit allocator for a slot of type '…': it holds a managed value (a str, a list or a map) | 2 | `semantic_analyzer.py (check_explicit_allocator)` | — |
-| `E0232` | the loop variable '…' was defined earlier with the type '…' and cannot take items of type '…' | 2 | `semantic_analyzer.py (check_loop_variable)` | `tests/programs/precision/loop_and_const.me` |
+| `E0232` | the loop variable '…' was defined earlier with the type '…' and cannot take items of type '…' | 2 | `semantic_analyzer.py (check_loop_variable)` | `tests/programs/errors/loop_key_value.me` |
 | `E0233` | the minus operator '-' only applies to numbers but the type '…' was found | 2 | `semantic_analyzer.py (visit_UnaryOpNode)` | — |
 | `E0235` | the map's key is of type '…', not '…' | 2 | `collection_builtins.py (_check_container_search)` | — |
 | `E0236` | the map's key should be of type '…', not '…' | 2 | `semantic_analyzer.py (visit_IndexNode)` | `tests/programs/errors/semantic_builtin.me` |
@@ -1496,12 +1496,12 @@ exit code: 2
 | `E0563` | the builtin '…' was removed in 0.20.0: one way for each thing | 2 | `semantic_analyzer.py (visit_FuncCallNode)` | — |
 | `E0564` | '…' needs an allocator since 0.20.0: it is the allocator form of a form the language already has | 2 | `semantic_analyzer.py (analyze_builtin)` | `tests/programs/errors/containers_with_allocator_errors.me` |
 | `E0565` | the parameter '…' is read-only and … | 2 | `semantic_analyzer.py (check_place_writable)` | `tests/programs/errors/references_read_only.me` |
-| `E0566` | the parameter '…' is read-only and is not lent for changing with '&' | 2 | `semantic_analyzer.py (analyze_ref_arg)` | `tests/programs/errors/references_places.me` |
+| `E0566` | the parameter '…' is read-only and is not lent for changing with '&' | 2 | `semantic_analyzer.py (analyze_ref_arg)` | `tests/programs/errors/loop_key_value.me` |
 | `E0567` | the constant '…' is not lent for changing with '&' | 2 | `semantic_analyzer.py (analyze_ref_arg)` | `tests/programs/errors/references_places.me` |
 | `E0568` | the parameter '…' of '…' is written '&…': the argument is written '&' | 2 | `semantic_analyzer.py (check_ref_arguments)` | `tests/programs/errors/references_read_only.me` |
 | `E0569` | the parameter '…' of '…' is read-only, so the argument is not written '&' | 2 | `semantic_analyzer.py (check_ref_arguments)` | `tests/programs/errors/references_read_only.me` |
 | `E0570` | the reference argument for the parameter '…' in the function '…' must be of type '…' exactly but '…' was passed | 2 | `semantic_analyzer.py (analyze_call)` | `tests/programs/errors/references_places.me` |
-| `E0571` | '&' is written before a variable, or before a field or an item of one | 2 | `semantic_analyzer.py (analyze_ref_arg)` | `tests/programs/errors/references_places.me` |
+| `E0571` | '&' is written before a variable, or before a field or an item of one | 2 | `semantic_analyzer.py (analyze_ref_arg)` | `tests/programs/errors/list_part_kept.me` |
 | `E0572` | '&' is only written for an argument to a parameter declared '&T' | 2 | `semantic_analyzer.py (visit_RefNode)` | `tests/programs/errors/references_read_only.me` |
 | `E0573` | the parameter '…' of the extern function '…' is not written '&' | 2 | `semantic_analyzer.py (visit_ExternFuncNode)` | `tests/programs/errors/reference_extern.me` |
 | `E0577` | the variable '…' is assigned and never read | 2 | `semantic_analyzer.py (unread_error)` | `tests/programs/errors/allocator_errors_compile.me` |
@@ -1511,15 +1511,15 @@ exit code: 2
 | `E0583` | the program has no func main() | 2 | `semantic_analyzer.py (check_main_exists)` | `tests/programs/errors/main_missing.me` |
 | `E0584` | 'main' takes no parameters | 2 | `semantic_analyzer.py (check_main_exists)` | `tests/programs/errors/main_signature.me` |
 | `E0585` | 'main' returns '…': it returns nothing, or an error with error? | 2 | `semantic_analyzer.py (check_main_exists)` | `tests/programs/errors/main_returns.me` |
-| `E0596` | '…' belongs to its loop and cannot be used after it | 2 | `ownership.py (say_after_loop)` | — |
+| `E0596` | '…' belongs to its loop and cannot be used after it | 2 | `ownership.py (say_after_loop)` | `tests/programs/errors/loop_key_value_changed.me` |
 | `E0598` | '…' is lent with '&' and used again in the same statement | 2 | `ownership.py (say_overlap)` | `tests/programs/errors/index_that_lends.me` |
 | `E0604` | … only inside 'danger' | 2 | `ownership.py (say_danger)` | `tests/programs/memory3/17_arena_escape.me` |
 | `E0605` | '…' belongs to …, which frees it. remove this line | 2 | `ownership.py (say_free_borrowed)` | `tests/programs/memory3/11_free_through_reference.me` |
 | `E0606` | '…' belongs to …. take a copy: copy(…) | 2 | `ownership.py (say_not_yours)` | `tests/programs/errors/field_does_not_move_out.me` |
 | `E0607` | '…' changes while … (line …). change it after that | 2 | `ownership.py (say_changes)` | `tests/programs/memory3/25_match_binding.me` |
-| `E0608` | '…' changes while … (line …). change it after that, or go over copy(…) | 2 | `ownership.py (say_changes)` | `tests/programs/memory/removing_during_passing.me` |
+| `E0608` | '…' changes while … (line …). change it after that, or go over copy(…) | 2 | `ownership.py (say_changes)` | `tests/programs/errors/list_part_changed.me` |
 | `E0609` | '…' is a tuple, and a tuple never changes | 2 | `semantic_analyzer.py (check_not_fixed)` | `tests/programs/errors/tuples_bad.me` |
-| `E0610` | '…' is a …, and a … never changes: '…' needs a … | 2 | `semantic_analyzer.py (check_in_place_builtin)` | — |
+| `E0610` | '…' is a …, and a … never changes: '…' needs a … | 2 | `semantic_analyzer.py (check_in_place_builtin)` | `tests/programs/errors/arrays_no_value.me` |
 | `E0611` | '…' is a …, and a … never changes: … | 2 | `semantic_analyzer.py (check_not_fixed)` | — |
 | `E0612` | '…' is freed by itself. remove this line | 2 | `ownership.py (say_free_plain)` | `tests/programs/memory3/07_view_after_free.me` |
 | `E0613` | '…' is freed twice: also on line …. remove one of them | 2 | `ownership.py (say_twice)` | `tests/programs/memory3/02_double_free.me` |
@@ -1539,14 +1539,14 @@ exit code: 2
 | `E0629` | 'char' takes the number of a character, not '…' | 2 | `builtin_funcs.py (check)` | — |
 | `E0630` | 'not' needs a boolean value but the type '…' was found | 2 | `semantic_analyzer.py (visit_UnaryOpNode)` | — |
 | `E0634` | '…' belongs to the …. write … | 2 | `semantic_analyzer.py (undefined_name_error)` | `tests/programs/multi/12b_structs_error.me` |
-| `E0635` | '…' is freed while a … reads it (line …). move the free below the …, or remove it | 2 | `ownership.py (say_changes)` | `tests/programs/memory3/09_free_during_loop.me` |
+| `E0635` | '…' is freed while a … reads it (line …). move the free below the …, or remove it | 2 | `ownership.py (say_changes)` | `tests/programs/errors/list_part_changed.me` |
 | `E0636` | '…' is … on line …, so the next round of this loop may find it empty. … | 2 | `ownership.py (say_used)` | `tests/programs/memory3/40_new_value_then_old_copy.me` |
 | `E0653` | 'err' is a name in this function, and 'iferr' gives it to the error | 2 | `semantic_analyzer.py (visit_IfErrNode)` | `tests/programs/errors/errors_misuse_use.me` |
 | `E0654` | 'try' is only inside a function that returns an error | 2 | `semantic_analyzer.py (visit_TryNode)` | — |
 | `E0655` | 'try' passes the error to the caller, and '…' returns no error | 2 | `semantic_analyzer.py (visit_TryNode)` | — |
 | `E0656` | '…' belongs to … alone. write 'pub' before it in … | 2 | `modules.py (not_pub)` | `tests/programs/multi/11b_private_error.me` |
 | `E0657` | '…' has no value here: the call that gives it failed | 2 | `semantic_analyzer.py (check_assigned)` | — |
-| `E0658` | '…' takes what it changes with no '&' | 2 | `semantic_analyzer.py (analyze_builtin)` | — |
+| `E0658` | '…' takes what it changes with no '&' | 2 | `semantic_analyzer.py (analyze_builtin)` | `tests/programs/errors/arrays_no_value.me` |
 | `E0659` | an 'iferr' inside the block of another: 'err' would name two errors | 2 | `semantic_analyzer.py (visit_IfErrNode)` | — |
 | `E0660` | the 'iferr' block may end with no value in '…' | 2 | `semantic_analyzer.py (visit_IfErrNode)` | — |
 | `E0661` | the error '…' belongs to … alone. write 'pub' before 'errors:' in … | 2 | `modules.py (error_owner)` | `tests/programs/multi/31b_names_with_no_pub.me` |
@@ -1568,12 +1568,28 @@ exit code: 2
 | `E0678` | the function '…' returns a value or an error | 2 | `semantic_analyzer.py (fallible_return)` | — |
 | `E0679` | the value of '…' is an error here, so success and failure look the same | 2 | `semantic_analyzer.py (fallible_return)` | `tests/programs/errors/return_forms.me` |
 | `E0680` | this error may be nil, and then there is no value to return | 2 | `semantic_analyzer.py (fallible_return)` | — |
+| `E0684` | 'reserve' works with a dynlist or a dynmap but the type '…' was found | 2 | `collection_builtins.py (check)` | — |
+| `E0685` | '…' changes in a statement that is reading a part of it | 2 | `ownership.py (say_part_changes)` | `tests/programs/errors/list_part_changed.me` |
+| `E0686` | '…' has no value | 2 | `semantic_analyzer.py (check_zero_start)` | `tests/programs/errors/arrays_no_value.me` |
+| `E0687` | '…' has no value, and '…' has no zero to start at: … | 2 | `semantic_analyzer.py (check_zero_start)` | `tests/programs/errors/arrays_no_value.me` |
+| `E0688` | '…' is the value in the map, for reading, and … | 2 | `semantic_analyzer.py (check_place_writable)` | `tests/programs/errors/loop_key_value.me` |
+| `E0689` | [a:b] takes a part of a list or an array, not of '…' | 2 | `semantic_analyzer.py (visit_ListPartNode)` | — |
+| `E0690` | a part is taken from a list that has a name | 2 | `semantic_analyzer.py (visit_ListPartNode)` | `tests/programs/errors/list_part_kept.me` |
+| `E0691` | a part of a part: write one part with the two ends you want | 2 | `semantic_analyzer.py (visit_ListPartNode)` | — |
+| `E0692` | a part of a text is taken with sub or byte_slice, not with [a:b] | 2 | `semantic_analyzer.py (visit_ListPartNode)` | `tests/programs/errors/list_part_kept.me` |
+| `E0693` | the count in 'reserve' is an integer, not '…' | 2 | `collection_builtins.py (check)` | — |
+| `E0694` | the ends of a part are integers but '…' was found | 2 | `semantic_analyzer.py (visit_ListPartNode)` | — |
+| `E0695` | the ends of a part count from the start of the list, so none is negative | 2 | `semantic_analyzer.py (visit_ListPartNode)` | `tests/programs/errors/list_part_kept.me` |
+| `E0696` | the name '…' is written twice in the 'loop' | 2 | `semantic_analyzer.py (visit_ForInNode)` | `tests/programs/errors/loop_key_value.me` |
+| `E0697` | the part … is outside the … | 2 | `semantic_analyzer.py (visit_ListPartNode)` | `tests/programs/errors/list_part_kept.me` |
+| `E0698` | two names after 'loop' are for a map: its key and its value | 2 | `semantic_analyzer.py (visit_ForInNode)` | `tests/programs/errors/loop_key_value.me` |
+| `E0699` | … is read in its place, and is not kept: it is an argument for a list[T], what a 'loop' goes over, or inside copy(...) | 2 | `semantic_analyzer.py (visit_ListPartNode)` | `tests/programs/errors/list_part_kept.me` |
+| `E0700` | '…' has no value, and '…' has no zero to start at | 2 | `semantic_analyzer.py (check_zero_start)` | `tests/programs/errors/arrays_no_value.me` |
 
 ## warning
 
 | Id | Message | Exit code | Source | An example that causes it |
 |---|---|---|---|---|
-| `E0259` | '…' is a standard module's name; the standard one was imported, not the file … | 2 | `modules.py (locate)` | — |
 | `E0260` | '…' is manual memory: a double free and use after free are only caught with --debug-mem | 0 | `semantic_analyzer.py (analyze_builtin)` | — |
 | `E0261` | '…' is named in a 'closure' that runs after this return: it may return what you freed | 0 | `semantic_analyzer.py (visit_ReturnNode)` | — |
 | `E0262` | a new assignment to '…' after it was named in 'closure': the closure will work on the new value, not the old one | 2 | `semantic_analyzer.py (visit_AssignNode)` | `tests/programs/errors/closure_warnings.me` |
@@ -1725,10 +1741,12 @@ exit code: 2
 | `E0492` | the position %lld is in the middle of a character: cutting by byte happens on a UTF-8 character boundary | 3 | `collection_builtins.py (_utf8_boundary_check)` | `tests/programs/errors/sub_byte_middle_char.me` |
 | `E0494` | fs: the file was used after it was closed | 3 | `stdlib/fs.me` | `tests/programs/errors/file_after_closing_it.me` |
 | `E0534` | a key of type '…' is not in the map | 3 | `codegen.py (emit_missing_key_error)` | — |
-| `E0637` | a list holds at most 2147483647 items | 3 | `runtime_lib.py (list_grown)` | — |
-| `E0638` | a map holds at most 1073741824 keys | 3 | `dict_impl.py (grow)` | — |
+| `E0637` | a list holds at most 2147483647 items | 3 | `collection_builtins.py (build)` | — |
+| `E0638` | a map holds at most 1073741824 keys | 3 | `dict_impl.py (build_reserve)` | — |
 | `E0639` | fs.read_bytes: the number of bytes must be between 1 and 1073741824 | 3 | `stdlib/fs.me` | — |
 | `E0640` | os.args: an argument of the program is not UTF-8 text | 3 | `stdlib/os.me` | — |
 | `E0641` | os.env: the value of the variable is not UTF-8 text | 3 | `stdlib/os.me` | — |
+| `E0682` | reserve: the count is negative: %lld | 3 | `collection_builtins.py (emit)` | `tests/programs/safety/reserve_negative.me` |
+| `E0683` | the part [%lld:%lld] is outside the list: its length is %lld | 3 | `codegen.py (eval_list_part)` | `tests/programs/safety/array_part_negative.me` |
 
-Messages: 573; with an example in the reference programs: 302.
+Messages: 591; with an example in the reference programs: 320.

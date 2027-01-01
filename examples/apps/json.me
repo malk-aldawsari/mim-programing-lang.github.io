@@ -425,8 +425,8 @@ func count(v value, totals &dynmap[str, i64], depth i64) i64:
                 if below > deepest:
                     deepest = below
         case value.table(fields):
-            loop name_of_field in fields:
-                below = count(fields[name_of_field], &totals, depth + 1)
+            loop _name, part in fields:
+                below = count(part, &totals, depth + 1)
                 if below > deepest:
                     deepest = below
         case _:

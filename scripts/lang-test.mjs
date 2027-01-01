@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { serveDist } from './lib/serve.mjs';
 
 const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist');
-const server = await serveDist();
+const server = await serveDist(0, { quality: 1 });
 const base = server.url;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_BIN || (existsSync(chromium.executablePath()) ? undefined : '/bin/chromium') });
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36';
@@ -55,7 +55,7 @@ walk(dist, '');
   await Promise.all([page, await ctx.newPage(), await ctx.newPage()].map(follow));
   check(`Redirects: ${redirects.length} old addresses land on their pages`, bad.length === 0 && redirects.length > 0, bad.slice(0, 5).join(' | '));
   const must = [['/en/', '/'], ['/en/learn/print/', '/learn/print/'], ['/en/docs/stdlib/collections/', '/docs/stdlib/collections/'], ['/en/support/', '/support/'],
-    ['/docs/performance/', '/docs/understand/compare/'], ['/en/docs/whats-new/', '/docs/changelog/'], ['/docs/memory/refcount/', '/docs/memory/'], ['/license/en/', '/license/'], ['/license/arabic/', '/license/'], ['/docs/migration/errors/', '/docs/migration/to-0-19/'], ['/docs/migration/to-0-11/', '/docs/migration/to-0-19/']];
+    ['/en/docs/performance/', '/docs/performance/'], ['/en/docs/whats-new/', '/docs/whats-new/'], ['/docs/memory/refcount/', '/docs/memory/'], ['/license/en/', '/license/'], ['/license/arabic/', '/license/'], ['/docs/migration/errors/', '/docs/migration/to-0-19/'], ['/docs/migration/to-0-11/', '/docs/migration/to-0-19/']];
   for (const [from, to] of must) {
     await page.goto(base + from, { waitUntil: 'load' });
     await page.waitForURL((u) => pathOf(u.toString()) === to, { timeout: 3000 }).catch(() => {});
@@ -135,17 +135,17 @@ await ctx.close();
   await c.close();
 }
 
-// 5) The download page: the compiler 0.23.0 and both editor 0.6.0 files are linked, and nothing is left disabled.
+// 5) The download page: the compiler 0.24.0 and both editor 0.6.0 files are linked, and nothing is left disabled.
 {
   const c = await ctxFor({ locale: 'en-US' });
   const pg = await c.newPage();
   await pg.goto(base + '/download/', { waitUntil: 'load' });
   const r = await pg.evaluate(() => ({
-    compiler: [...document.querySelectorAll('a[href]')].filter((a) => /meem-0\.23\.0-linux-x86_64\.tar\.xz$/.test(a.getAttribute('href'))).length,
+    compiler: [...document.querySelectorAll('a[href]')].filter((a) => /meem-0\.24\.0-linux-x86_64\.tar\.xz$/.test(a.getAttribute('href'))).length,
     editorLinks: [...document.querySelectorAll('a[href]')].filter((a) => /meem-editor_0\.6\.0/.test(a.getAttribute('href'))).length,
     editorShown: document.querySelectorAll('.dl-disabled[aria-disabled="true"]').length,
   }));
-  check('Download: compiler 0.23.0 and editor 0.6.0 (deb, AppImage) linked, none disabled', r.compiler >= 1 && r.editorLinks >= 2 && r.editorShown === 0, JSON.stringify(r));
+  check('Download: compiler 0.24.0 and editor 0.6.0 (deb, AppImage) linked, none disabled', r.compiler >= 1 && r.editorLinks >= 2 && r.editorShown === 0, JSON.stringify(r));
   await c.close();
 }
 

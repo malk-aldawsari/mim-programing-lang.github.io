@@ -1,0 +1,5 @@
+
+[semantic error E0699] line 3:13 - q[1:3] is read in its place, and is not kept: it is an argument for a list[T], what a 'loop' goes over, or inside copy(...)
+   3 |     part = q[1:3]
+     |             ^
+  hint: to keep it take a copy:  copy(q[1:3])

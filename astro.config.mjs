@@ -21,8 +21,6 @@ const pageSlugs = (dir, base = '') =>
     return [name === 'index' ? base : `${base}${name}/`];
   });
 const removed = {
-  '/docs/performance/': '/docs/understand/compare/',
-  '/docs/whats-new/': '/docs/changelog/',
   '/docs/memory/refcount/': '/docs/memory/',
   // Guides to the error forms removed in 0.19.
   '/docs/migration/errors/': '/docs/migration/to-0-19/',

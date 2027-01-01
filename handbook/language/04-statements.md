@@ -11,6 +11,8 @@ make a scope ([../../semantics.md](../../semantics.md)).
 | condition | `if ...:`, then `elif ...:`, then `else:` |
 | loop | `loop condition:`, and `loop:` with no end (0.20.0 removed `while` and `for`) |
 | loop over items | `loop z in range(from, to)`, or a list, an array, a text (its characters), a map (its keys) or a slice |
+| loop over a map | `loop key, value in m` (since 0.24.0): the value is read in its place, with no second search and no copy |
+| loop over a part | `loop z in q[from:to]` (since 0.24.0): [a part of a list](02-types.md#a-part-of-a-list) |
 | leaving and skipping | `stop`, `skip` |
 | matching | `match value:`, then `case a:`, `case a or b:` or `case _:` |
 | putting off | `closure statement`: it runs when the block is left, in reverse order |
@@ -34,19 +36,40 @@ func main():
             print("sum =", total)
         case _:
             print("else")
-    loop key in {"b": 2, "a": 1}:
-        print(key)
+    loop key, value in {"b": 2, "a": 1}:
+        print(key, value)
     count()
 ```
 
 ```output
 sum = 12
-b
-a
+b 2
+a 1
 first
 second
 ```
 
+
+**What a loop goes over does not change under it.** The map of `loop key, value in m` and the list of `loop z in q[1:]` are read until the loop ends: adding to them, removing from them, writing an
+item, freeing them or assigning to them inside the loop is a compile error. The value belongs to the map: it is for reading, and `copy(value)` takes one that stays. To change the map go over a
+copy of its keys:
+
+```meem
+func main():
+    stock = dynmap("nail": 4, "screw": 0, "nut": 7)
+    loop name in keys(stock):
+        if stock[name] == 0:
+            remove(stock, name)
+        else:
+            stock[name] *= 2
+    loop name, count in stock:
+        print(name, count)
+```
+
+```output
+nail 8
+nut 14
+```
 
 **A variable is read** (since 0.20.0): a variable that is assigned and never read is **a compile error** (`E0577`), which
 suggests the closest name (`totl` for `total`). To drop a value on purpose write `_ = value`: the value is computed (so the
@@ -67,7 +90,7 @@ func main():
 ```
 
 **Known limits.** `range(end)`, `range(start, end)` and `range(start, end, step)` leave the end out, and they are written only in
-the head of a `loop`. There is no loop that gives an index and an item together.
+the head of a `loop`. There is no loop that gives an index and an item together: `loop i in range(len(q))` and then `q[i]`.
 
 **Likely errors.**
 

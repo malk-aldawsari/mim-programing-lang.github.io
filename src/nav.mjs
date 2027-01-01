@@ -31,7 +31,7 @@ export const sections = [
       { label: 'Overview', slug: 'docs' },
       {
         label: 'Understand Meem',
-        items: ['docs/understand/capabilities', 'docs/understand/memory', 'docs/understand/errors', 'docs/understand/unsafe', 'docs/understand/compare'],
+        items: ['docs/whats-new', 'docs/understand/capabilities', 'docs/understand/memory', 'docs/understand/errors', 'docs/understand/unsafe', 'docs/performance', 'docs/understand/compare'],
       },
       { label: 'Coming from another language', items: ['docs/from/c', 'docs/from/python', 'docs/from/zig'] },
       { label: 'Quick references', items: ['docs/reference', 'docs/cheatsheet', 'docs/glossary', 'docs/stdlib/allocation'] },

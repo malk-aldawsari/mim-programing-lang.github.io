@@ -21,6 +21,8 @@ const expect = [
   [['memory safety', 'memory safe'], ['/memory-safety/', '/docs/memory/guarantees/']],
   [['migration 0.22'], ['/docs/migration/to-0-22/', '/docs/migration/to-0-22-1/']],
   [['migration 0.23'], ['/docs/migration/to-0-23/']],
+  [['performance'], ['/docs/performance/']],
+  [['reserve'], ['/docs/whats-new/', '/docs/stdlib/builtins/']],
   [['iferr'], ['/docs/understand/errors/', '/docs/language/errors/']],
   [['meem migrate'], ['/docs/migration/to-0-23/', '/docs/migration/to-0-22-1/', '/docs/migration/to-0-22/']],
   [['dynlist'], ['/memory-safety/', '/docs/memory/reference/', '/docs/memory/', '/docs/language/types/', '/learn/lists/', '/docs/language/lexicon/']],
@@ -31,7 +33,7 @@ const expect = [
   [['print', 'printing'], ['/learn/print/', '/docs/stdlib/builtins/']],
 ];
 
-const server = await serveDist();
+const server = await serveDist(0, { quality: 1 });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_BIN || (existsSync(chromium.executablePath()) ? undefined : '/bin/chromium') });
 let fails = 0;
 try {

@@ -163,14 +163,14 @@ func main():
 
 ## 7. Maps
 
-**Goal:** tie a key to a value, and go over the keys in the order they were added.
+**Goal:** tie a key to a value, and go over the keys, or the keys with their values, in the order they were added.
 
 ```meem
 func main():
     ages = dynmap("Sarah": 30, "Alice": 25)
     ages["Mona"] = 28
-    loop name in ages:
-        print(name + ":", ages[name])
+    loop name, age in ages:
+        print(name + ":", age)
     print(keys(ages))
 ```
 

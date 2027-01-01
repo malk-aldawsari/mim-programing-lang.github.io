@@ -23,6 +23,9 @@ SITE_URL="${SITE_URL:-https://$domain}"
 # The built site must be for this address, not a preview address.
 grep -q "rel=\"canonical\" href=\"$SITE_URL/\"" "$dist/index.html" || { echo "dist/ was built for an address other than $SITE_URL (SITE_URL at build time)." >&2; exit 1; }
 
+# The secret scan is a condition: if it does not run, or finds something, nothing is published (set -e).
+node "$root/scripts/secret-scan.mjs" "$dist"
+
 login="$(gh api user --jq .login)"
 id="$(gh api user --jq .id)"
 export GIT_AUTHOR_NAME="$login" GIT_AUTHOR_EMAIL="$id+$login@users.noreply.github.com"

@@ -1,0 +1,79 @@
+---
+title: "Performance"
+description: "Nine programs in Meem 0.24.0 measured against C, all of them with their times, ratios and memory, the machine, the method, and where Meem is slower."
+keywords: ["performance", "speed", "benchmark", "benchmarks", "measurement", "C", "gcc", "memory", "slow", "0.24"]
+---
+
+Nine programs, each written in Meem and in C with the same output. **Meem is slower than C in all nine.** It takes from 1.6 to 4.4 times as long, and in one part of one program, answering queries, about the same time.
+
+## The nine programs
+
+Measured on Meem 0.24.0, with the default `meem build`. The slowest against C comes first, and nothing that was measured is left out:
+
+| Program | What it does | Meem, s | C, s | Meem takes | Memory, MB (Meem, C) |
+|---|---|---|---|---|---|
+| `csvreport` | Reads 1,000,000 CSV records and adds up the sales by product | 0.84 | 0.19 | 4.4 times C | 1.4, 1.9 |
+| `loganalyzer` | Reads a server log of 1,000,000 lines and counts what is in it | 0.73 | 0.17 | 4.4 times C | 7.5, 2.9 |
+| `invoice` | Reads 200,000 invoices of about a million items and works out the taxes | 1.07 | 0.26 | 4.1 times C | 4.2, 1.6 |
+| `rules` | Parses 10 rules of a small language and runs them on 60,000 records | 0.67 | 0.20 | 3.5 times C | 6.2, 1.7 |
+| `scheduler` | Orders 200,000 tasks with about 430,000 links and shares them among 50 workers | 1.67 | 0.58 | 2.9 times C | 100.0, 50.3 |
+| `inventory` | Runs 200,000 stock commands and writes each to a journal before it is confirmed | 0.81 | 0.36 | 2.3 times C | 22.2, 13.6 |
+| `kvstore` | Opens a log of 200,000 records, then runs 500,000 commands on a key-value store | 1.23 | 0.57 | 2.2 times C | 50.3, 55.3 |
+| `search` | Builds the index of 3,000 documents, about 1.3 million words | 0.62 | 0.34 | 1.8 times C | 31.2, 19.9 |
+| `router` | Finds 10 routes on a map of 160,000 places and 300,000 roads | 0.78 | 0.51 | 1.6 times C | 68.7, 39.7 |
+| `search-batch` | `search` again: loads that index and answers 3,000 queries | 0.79 | 0.83 | 1.0 times C | 31.4, 26.4 |
+
+## Where Meem is slower, and why
+
+The reasons here come from reading the programs, not from a profiler.
+
+- **Reading text in pieces** (`csvreport`, `loganalyzer`, `invoice`, `rules`): about 3.5 to 4.4 times C. A piece of text with a name is a string of its own in Meem, and the C versions only keep where it starts and ends.
+- **Many small values in lists and maps** (`scheduler`, `inventory`, `kvstore`): 2.2 to 2.9 times C. Each list and map has its own memory, and places and sums are checked when the program runs.
+- **Memory:** four of the nine use clearly more than C: `scheduler` and `router` close to twice as much, and `inventory` and `search` about one and a half times. `csvreport`, `invoice`, `rules` and `loganalyzer` need under 10 MB in both languages.
+
+## How it was measured
+
+| | |
+|---|---|
+| Machine | Intel Core i3-8130U (2 cores, 4 threads), 7.6 GB of memory |
+| System | Linux 7.1, x86_64 |
+| Meem | The released 0.24.0 package, `meem build` with no options (one static file) |
+| C | gcc 14.2, `-O2` |
+| Date | 1 January 2027 |
+
+- Each program ran five times in each language, in turn: Meem, C, Meem, C. The time is the middle one of the five, from start to end, with reading the data. The ratio is the middle one of the five pairs, so it can differ a little from dividing the two columns.
+- The output of both was compared in every run, and was the same.
+- Memory is the highest peak of the five runs. It can differ by a few MB from one measurement to the next.
+- The machine was not idle: its load was between 1.4 and 2.3, on four threads. Differences under 10% mean nothing.
+- The Meem programs are 228 to 680 lines each, and use what 0.24 added in a few places.
+- It is one machine and one set of programs, and they are not published yet, so you cannot repeat it exactly. Measure your own program before you decide.
+
+<details>
+<summary>How much the runs differed, in seconds</summary>
+
+| Program | Meem, fastest to slowest run | C, fastest to slowest run |
+|---|---|---|
+| `csvreport` | 0.83 to 0.92 | 0.19 to 0.23 |
+| `loganalyzer` | 0.69 to 0.77 | 0.16 to 0.18 |
+| `invoice` | 1.06 to 1.13 | 0.26 to 0.29 |
+| `rules` | 0.66 to 0.71 | 0.19 to 0.21 |
+| `scheduler` | 1.67 to 1.73 | 0.56 to 0.59 |
+| `inventory` | 0.80 to 0.94 | 0.34 to 0.38 |
+| `kvstore` | 1.17 to 1.30 | 0.56 to 0.59 |
+| `search` | 0.56 to 0.65 | 0.33 to 0.35 |
+| `router` | 0.76 to 0.82 | 0.48 to 0.53 |
+| `search-batch` | 0.77 to 0.86 | 0.80 to 0.85 |
+
+</details>
+
+## What 0.24 changed
+
+The same programs were measured for the release on 0.23.0 and 0.24.0, and each takes less time now: `csvreport` went from 4.14 to 0.88 s, the largest change, and `inventory` from 1.79 to 1.47 s, the smallest change. The full table is in the [release notes](https://github.com/Malk-Aldawsari/meem-compiler/releases/tag/v0.24.0). The price is about 95 KB more in each built file, and in most of the nine a higher peak of memory.
+
+## Measure your own
+
+Use `meem build`. A direct run with `meem run` has the memory detector on and a lighter optimisation, so its time says little about the built file.
+
+## See also
+
+[New in 0.24](/docs/whats-new/) · [Building](/docs/build/) · [Allocation and performance of builtins](/docs/stdlib/allocation/) · [Meem compared with C and Zig](/docs/understand/compare/)

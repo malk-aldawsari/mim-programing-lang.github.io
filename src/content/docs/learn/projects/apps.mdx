@@ -1,6 +1,6 @@
 ---
 title: "Three complete programs"
-description: "Three programs written in Meem 0.23.0, each in one file and with no danger in it: a JSON reader and printer, a task list for the terminal, and a game about a lighthouse."
+description: "Three programs written in Meem 0.24.0, each in one file and with no danger in it: a JSON reader and printer, a task list for the terminal, and a game about a lighthouse."
 keywords: ["examples", "apps", "programs", "json", "tasks", "todo", "game", "keeper", "lighthouse", "terminal"]
 ---
 
@@ -15,7 +15,7 @@ Reads a JSON file and prints it again: indented, on one line, sorted, or one par
 
 <DataFiles dir="apps/json.files" />
 
-<Example file="apps/json.me" source="https://github.com/Malk-Aldawsari/meem-compiler/tree/v0.23.0/examples/apps/json" />
+<Example file="apps/json.me" source="https://github.com/Malk-Aldawsari/meem-compiler/tree/v0.24.0/examples/apps/json" />
 
 Other options: `--compact`, `--sort`, `--stats`, and `--get users[0].name` for one part.
 
@@ -23,7 +23,7 @@ Other options: `--compact`, `--sort`, `--stats`, and `--get users[0].name` for o
 
 A task list for the terminal, kept in a text file you can read. A task has a date, a priority and tags, and late tasks come first.
 
-<Example file="apps/tasks.me" source="https://github.com/Malk-Aldawsari/meem-compiler/tree/v0.23.0/examples/apps/tasks" />
+<Example file="apps/tasks.me" source="https://github.com/Malk-Aldawsari/meem-compiler/tree/v0.24.0/examples/apps/tasks" />
 
 To add one: `meem run tasks.me -- add buy milk --due friday`. With no command, the program opens a prompt; `help` lists the commands. `TASKS_TODAY` is set here so that the output is the same on every day.
 
@@ -31,13 +31,13 @@ To add one: `meem run tasks.me -- add buy milk --due friday`. With no command, t
 
 You keep a lighthouse for three nights. Ships come in from the right through fog, and the harbour is on the left. A ship in the light steers around the rocks; a ship in the dark goes where the current takes it. You have one lamp and little oil.
 
-<Example file="apps/keeper.me" source="https://github.com/Malk-Aldawsari/meem-compiler/tree/v0.23.0/examples/apps/game" />
+<Example file="apps/keeper.me" source="https://github.com/Malk-Aldawsari/meem-compiler/tree/v0.24.0/examples/apps/game" />
 
 `--seed 7` gives the same sea every time, and `--plain` turns the colours off. Leave both out to play.
 
 ## Run them
 
-Download [Meem 0.23.0](/download/), save one of the files, and run it: `meem run keeper.me`. `meem build keeper.me` makes an executable of its own.
+Download [Meem 0.24.0](/download/), save one of the files, and run it: `meem run keeper.me`. `meem build keeper.me` makes an executable of its own.
 
 ## See also
 

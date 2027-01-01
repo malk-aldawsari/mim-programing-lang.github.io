@@ -15,7 +15,7 @@
 ```sh
 SITE_URL=https://meemlang.org \
 PUBLIC_PAYPAL_DONATE_URL=https://www.paypal.com/ncp/payment/SBZ3RJL5FWHME \
-MEEM_BIN=/مسار/إلى/meem-0.23.0-linux-x86_64/meem \
+MEEM_BIN=/مسار/إلى/meem-0.24.0-linux-x86_64/meem \
   nice -n 10 npm run build
 scripts/publish-pages.sh
 ```
@@ -23,6 +23,8 @@ scripts/publish-pages.sh
 - `SITE_URL` يدخل في روابط `canonical` و`og:url` وخريطة الموقع و`robots.txt`. الافتراضي في `site.config.mjs` هو
   `https://meemlang.org`؛ والسكربت يرفض `dist/` مبنياً لعنوان غير النطاق الذي في `CNAME`.
 - `MEEM_BIN`: المجمّع المنشور نفسه (الأمثلة المحلية تُشغَّل به). إن لم يُمرَّر فمن `.env`.
+- **فحص الأسرار شرط:** السكربت يشغّل `scripts/secret-scan.mjs` على `dist/` أولاً، ولا ينشر إن لم يعمل الفحص أو وجد شيئاً (يزرع سراً مصطنعاً ليتحقق أنه يعمل؛ يلزمه `trufflehog`). وشغّله على نسخة المصدر
+  قبل دفع `main`: `node scripts/secret-scan.mjs <المجلد>`.
 - `scripts/publish-pages.sh` يأخذ `dist/` كما هو، ويحذف منه `_headers`، ويضيف `.nojekyll`، ثم يصنع **إيداعاً واحداً
   جديداً فوق `gh-pages` الحالي** (شجرته `dist/` بالضبط، والأب رأس `gh-pages` البعيد) بمؤلف noreply الخاص بالحساب،
   ويدفعه **دفعاً عادياً بلا قوة**. إن تغيّر `gh-pages` أثناء التشغيل رُفض الدفع ولم يُكتب فوق شيء: أعد التشغيل. وإن كان
@@ -56,8 +58,7 @@ MEEM_BIN=… npm run examples:record                                           #
 `dir="ltr"`)، بلا صفحات عربية ولا زر لغة ولا تحويل تلقائي. لا يبقى بالعربية إلا الأصل القانوني للرخصة، ونصوص UTF-8
 داخل الأمثلة، وعمود «قبل» في جدول الترحيل إلى 0.18.
 
-- **الروابط القديمة:** كل `/en/<الصفحة>/` والصفحات المحذوفة (`/docs/performance/` و`/docs/whats-new/`
-  و`/docs/memory/refcount/` و`/license/en/`، ومنذ 0.19 `/docs/migration/errors/` و`/docs/migration/to-0-11/`) تنقل إلى ما يقابلها، بقائمة `redirects` تُولَّد في `astro.config.mjs`
+- **الروابط القديمة:** كل `/en/<الصفحة>/` والصفحات المحذوفة (`/docs/memory/refcount/` و`/license/en/`، ومنذ 0.19 `/docs/migration/errors/` و`/docs/migration/to-0-11/`) تنقل إلى ما يقابلها، بقائمة `redirects` تُولَّد في `astro.config.mjs`
   (صفحات تحويل ثابتة يفحص `postbuild` أن وجهة كل منها موجودة). وأي عنوان مفقود تحت `/en/` ينقله `404.html`
   (`public/not-found-lang.js`) إلى المسار نفسه بلا `/en`. والصفحات العربية القديمة كانت في الجذر بالمسارات نفسها، فتفتح
   الآن مقابلها الإنجليزي مباشرة.
@@ -103,7 +104,7 @@ MEEM_BIN=… npm run examples:record                                           #
    (`https://github.com/Malk-Aldawsari/mim-programing-lang.github.io/releases/download/<الوسم>/<الملف>`).
 4. ابنِ وانشر.
 
-## صفحة «Try 0.23.0 with us» ورابط البلاغات
+## صفحة «Try 0.24.0 with us» ورابط البلاغات
 
 `/beta/` (بالإنجليزية منذ 2026-12-05، وفيها قسم «Known issues») مكتوبة أصلاً من `docs/beta-0.9.md` في مستودع المجمّع، وقسم «ما تغيّر منذ 0.10.0» ومشكلاتها المعروفة من `CHANGELOG.md` وملاحظات الإصدارات 0.11.0 إلى 0.17.3 هناك ومن سجل تغييرات المحرر 0.5.0. ورقم الإصدار في الزر `betaVersion` في `site.config.mjs`، وفي شريط الإصدار وجدول المواصفات من `downloads.json` (`src/lib/release.ts`): ما يُطلب اختباره، وقالب البلاغ، وما هو معروف، ومعيار 1.0. رابط
 البلاغات من `links.issues` في `site.config.mjs` (`src/components/IssuesLink.astro`): المستودع العام

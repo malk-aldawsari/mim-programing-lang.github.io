@@ -16,6 +16,8 @@ Since 0.21 you do not free lists, maps and strings: each is freed by itself. Thi
 | Two strings joined and passed straight to `print` or a comparison | a temporary | at the end of the statement |
 | `dynlist(z, z)`, `dynmap("k": z)`, `copy(q)` | a new list or map | when its owner ends |
 | `[z, z]`, `{"k": z}` | a new list or map that never changes | when the last name for it ends |
+| `q[a:b]` passed to a function or a `loop` (since 0.24) | nothing | — |
+| `reserve(q, n)` (since 0.24) | room for `n` items at once | with the list or the map |
 | `split`, `keys` | a list and its strings | when the last name for the list ends, and the strings with it |
 | `values(d)` | a list of the values | when the last name for it ends |
 | `s += "b"` in a loop | grows by doubling | the old buffer goes back |
@@ -27,10 +29,10 @@ Since 0.21 you do not free lists, maps and strings: each is freed by itself. Thi
 
 ## Notes on performance
 
-The measurements here are from 0.9.1 to 0.11.0, and have not been repeated since.
+Nine whole programs, measured on 0.24.0 against C, are in [performance](/docs/performance/). The two measurements below are from 0.9.1 to 0.11.0, and have not been repeated since.
 
 - **Indexing a string by character, `n[f]`,** goes through the string from its start on every call: 20 thousand indexings took 2.2 s on one string in 0.9.1 (and 1.74 s instead of 2.56 in the 0.11.0 measurement). `loop c in n` goes through it once.
-- **The default static build (musl)** is slower than `--dynamic` (glibc) by 1.2 to 1.6 times in allocation-heavy programs.
+- **The default static build** was slower than `--dynamic` in programs that allocate or sort a lot. Since 0.24 it has its own sort and its own allocator (mimalloc).
 - **The detector**, which is on by default in a direct run, was 0% to 32% slower than `--release` on the benchmark programs in the compiler repository, and memory freed in its mode is not returned to the system. Run a long program with `--release`, or build it with `meem build`.
 
 ## For each builtin

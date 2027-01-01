@@ -13,6 +13,13 @@ is a type you write (`parse(text, i64)`). A capital letter stands for the type o
 
 allocates a block of adjacent zeroed items and returns a slice over it (indexing it is bounds-checked); from the allocator if passed and otherwise from the default, and it is freed with free(slice[, allocator])
 
+**Its errors:**
+
+- 'reserve' works with a dynlist or a dynmap but the type '…' was found
+- a list holds at most 2147483647 items
+- reserve: the count is negative: %lld
+- the count in 'reserve' is an integer, not '…'
+
 ```meem
 func main():
     danger:
@@ -937,6 +944,33 @@ func main():
 
 ```output
 a dog and a dog
+```
+
+## `reserve`
+
+- `reserve(items dynlist[T], count i64)`
+- `reserve(items dynmap[K, V], count i64)`
+
+makes room for count items in all in a dynlist or a dynmap, so adding up to that many moves nothing in memory; the length stays as it is. A count that already fits does nothing, and a negative one is a runtime error (since 0.24.0)
+
+**Its errors:**
+
+- 'reserve' works with a dynlist or a dynmap but the type '…' was found
+- a list holds at most 2147483647 items
+- reserve: the count is negative: %lld
+- the count in 'reserve' is an integer, not '…'
+
+```meem
+func main():
+    q = dynlist(1)
+    reserve(q, 1000)
+    loop n in range(999):
+        append(q, n)
+    print(len(q))
+```
+
+```output
+1000
 ```
 
 ## `reset`

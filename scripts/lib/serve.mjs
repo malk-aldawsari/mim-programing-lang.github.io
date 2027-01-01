@@ -2,7 +2,7 @@
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { brotliCompressSync, gzipSync } from 'node:zlib';
+import { brotliCompressSync, gzipSync, constants } from 'node:zlib';
 import { root } from './meem.mjs';
 
 const TYPES = {
@@ -11,7 +11,8 @@ const TYPES = {
   '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.wasm': 'application/wasm',
 };
 
-export async function serveDist(port = 0) {
+/** quality: of Brotli. 11 measures the size as the host sends it; a test that only opens pages takes 1, and is much faster. */
+export async function serveDist(port = 0, { quality = 11 } = {}) {
   const dist = path.join(root, 'dist');
   const server = http.createServer(async (req, res) => {
     try {
@@ -25,7 +26,7 @@ export async function serveDist(port = 0) {
       // كما تفعل منصة النشر: ضغط النصوص، وتخزين طويل لما في _headers.
       const accepts = String(req.headers['accept-encoding'] ?? '');
       if (/^(text|application\/(json|xml|javascript))|svg/.test(type)) {
-        if (accepts.includes('br')) (body = brotliCompressSync(body)), (headers['content-encoding'] = 'br');
+        if (accepts.includes('br')) (body = brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: quality } })), (headers['content-encoding'] = 'br');
         else if (accepts.includes('gzip')) (body = gzipSync(body)), (headers['content-encoding'] = 'gzip');
       }
       if (/^\/(fonts|_astro)\//.test(p)) headers['cache-control'] = 'public, max-age=31536000, immutable';

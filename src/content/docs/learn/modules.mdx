@@ -26,6 +26,7 @@ To import a standard module and use its functions, and to share functions betwee
 - A **module** is a `.me` file you import into your program. The **standard library** is the set of modules that come with the compiler.
 - Write `import math` at the top of the file, then call its functions like this: `math.sqrt(81.0)`, that is, the module name, a dot, then the function name. The module name is always written.
 - In your own files, **everything is private**: a definition belongs to its file. Write `pub` before the ones you want to share, such as `pub func`, `pub struct` or `pub const`.
+- **Your file comes first:** when a file of yours has the name of a standard module, `import` takes yours ([example](/docs/whats-new/#your-file-comes-first)).
 
 ## Example
 

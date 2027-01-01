@@ -22,7 +22,7 @@ To map a key to a value, and to go through the keys in the order they were inser
 
 - A **dictionary** maps each **key** to a value: `{"Sara": 30}`. You reach the value through its key: `ages["Sara"]`.
 - A dictionary in braces never changes. One that grows is written `dynmap("Sara": 30)`, and an empty one names its types: `dynmap[str, i64]()`. Assigning a value to a new key adds it: `ages["Mona"] = 28`.
-- `loop name in ages:` goes through the keys in insertion order. `keys(q)` returns them as a list in the same order.
+- `loop name, age in ages:` goes through the keys in insertion order, each with its value. `loop name in ages:` gives the keys alone. `keys(q)` returns them as a list in the same order.
 
 ## Example
 
@@ -44,6 +44,6 @@ Count how often each letter appears in «hello world», ignoring the space, and 
 
 ## See also
 
-[Types](/docs/language/types/) · [Builtins: `keys` and `contains`](/docs/stdlib/builtins/)
+[New in 0.24](/docs/whats-new/) · [Types](/docs/language/types/) · [Builtins: `keys` and `contains`](/docs/stdlib/builtins/)
 
 <NextLesson />

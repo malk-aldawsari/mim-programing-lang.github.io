@@ -35,7 +35,7 @@ fits is checked when the program is compiled
 | `map[K, V]` | `{"a": 1}`: keys that are `str`, a sized integer, `char`, `bool`, or a tuple, a struct or an enum whose hash is derived | never changes; iteration follows insertion order |
 | `dynmap[K, V]` | `dynmap("a": 1)`, and empty `dynmap[str, i64]()` | the map that changes; one owner, like `dynlist` |
 | `(A, B)` | `(1, "a")`: a tuple | never changes; `t[0]`, and `a, b = t`; below |
-| `array[T, length]` | a fixed size | **by value**: copied on assignment |
+| `array[T, length]` | a fixed size | **by value**: copied on assignment. Of numbers it starts at zero with no value: below |
 | a struct | named fields ([Structs](/docs/language/structs/)) | by value |
 | `pointer[T]`, `raw_pointer` and `slice[T]` | the low-level layer ([The low-level layer: danger, slices and pointers](/docs/language/low-level/)) | |
 | `allocator` | a memory allocator ([Memory: lists, owners, and when memory is freed](/docs/memory/reference/)) | |
@@ -46,6 +46,29 @@ is a full value type: a variable, a parameter, a return type, a field, an item o
 integers) a map key. A text is read as a number with `value = try parse(n, i64)`, or `value = parse(n, i64) iferr:` ([Error handling](/docs/language/errors/)).
 
 <HBExample id="language/02-types.md#1" />
+
+## A part of a list
+
+`q[from:to]` (since 0.24.0) is a part of a `list`, a `dynlist` or an `array`, read in its place with no copy. `q[from:]` goes to the end, and `q[:to]` starts at the beginning. It is written in
+three places: an argument for a parameter of type `list[T]`, what a `loop` goes over, and inside `copy(...)`.
+
+<HBExample id="language/02-types.md#2" />
+
+- **It is not kept.** A part has no name, is not stored or returned, and is not lent with `&`: `copy(q[1:])` makes a list of your own.
+- **The list does not change while its part is read**: not inside the loop that goes over it, and not in the same call: `f(q[1:], remove(q, 0))` is a compile error.
+- **The ends are checked** when the program runs: `0 <= from <= to <= len(q)`. `q[len(q):]` is an empty part. There are no negative places: all but the last is `q[:len(q) - 1]`.
+- A part of a text is `sub` and `byte_slice`, below.
+
+## An array starts at zero
+
+An array of numbers, `byte` or `bool`, or of a struct whose fields are all of these, may be written with no value (since 0.24.0). It starts at zero, and at `false`, every time the line runs:
+
+<HBExample id="language/02-types.md#3" />
+
+Every other type has no zero of its own, so its value is written: `names array[str, 2] = ["", ""]`. A variable that is not an array always takes a value: `n i64 = 0`.
+
+**Room before the items.** `reserve(q, n)` (since 0.24.0) makes room for `n` items in all in a `dynlist` or a `dynmap`, so that adding them does not move the list again and again. The length does not
+change, a smaller `n` does nothing, and a negative one is a runtime error.
 
 **The optional type** (since 0.11.0). `T?` is a `T` or `nil`, and it is not used as a `T` before a check:
 - inside `if x != nil:` the type of `x` is `T`; so it is after `if x == nil:` with `return`, `stop`, `skip` or `panic`, and
@@ -60,11 +83,11 @@ integers) a map key. A text is read as a number with `value = try parse(n, i64)`
 - What returns an absence in the library: `find` (`i64?`), `read_line()` (`str?`: nil at the end of the input), and `os.env` and `from_c_str` (`str?`).
 - A struct and a tuple may be optional since 0.14.0 (`point?`); an array and a slice may not. Pointers take `nil` without `?` (as C pointers do).
 
-<HBExample id="language/02-types.md#2" />
+<HBExample id="language/02-types.md#4" />
 
 **The optional struct** (since 0.14.0): a function returns a struct or nil, and the check is that of any `T?`.
 
-<HBExample id="language/02-types.md#3" />
+<HBExample id="language/02-types.md#5" />
 
 **Tuples and several return values.** `(1, "a")` is a tuple of type `(i64, str)`, with two items or more. An item is read by a number written
 in the program, `t[0]`, and that number is checked when the program is compiled; or all are taken at once, `a, b = t`, with `_` for one you
@@ -72,26 +95,26 @@ do not want. Names are optional: `(outside i64, rest i64)` gives `n.outside`, an
 written wherever a type is: a return type, a parameter, a field, an item of a list, a key of a map. It never changes. `==` and `<` compare
 item by item. It is also taken apart in `loop (x, y) in points:`, and prints as `(1, a)`. `(5)` is only a number in brackets. A tuple that holds a `dynlist` moves like one ([Memory: lists, owners, and when memory is freed](/docs/memory/reference/)).
 
-<HBExample id="language/02-types.md#4" />
+<HBExample id="language/02-types.md#6" />
 
 With names:
 
-<HBExample id="language/02-types.md#5" />
+<HBExample id="language/02-types.md#7" />
 
 **A strong new type, as a pattern** (no new feature): a struct with one field makes metres and seconds two types that do not mix, and the code generated for it is that of `f64` itself (`design-types-survey.md` <small>(a document in the compiler repository)</small>, experiment 7).
 
-<HBExample id="language/02-types.md#6" />
+<HBExample id="language/02-types.md#8" />
 
-<HBExample id="language/02-types.md#7" />
+<HBExample id="language/02-types.md#9" />
 
 **A text is in any language** (0.19.1). Meem is a general-purpose language: its keywords and library are English, and what is
 between the quotes is **full UTF-8** (Greek, Russian or any other script). `len` counts characters, not bytes:
 
-<HBExample id="language/02-types.md#8" />
+<HBExample id="language/02-types.md#10" />
 
 **Text by bytes** (since 0.14.0): `len`, `sub`, `find` and `n[i]` go by character, for text as a value; `byte_len`, `byte_at`, `byte_slice` (a view whose ends fall on UTF-8 character boundaries) and `find_byte` go by byte, for text as data; `bytes` and `str_from_bytes` go between a text and a `slice[byte]`. Numbers are also written in hexadecimal, `0xFF`, and in binary, `0b1010`.
 
-<HBExample id="language/02-types.md#9" />
+<HBExample id="language/02-types.md#11" />
 
 **Generic types** (since 0.15.0 for functions, 0.16.0 for structs and enums) and **the derived comparison** (since 0.20.0) are in
 [Generics: functions, structs and enums](/docs/language/generics/): `struct pair[a, b]:`, `enum result[n]:` and `func max[n](...)`.
@@ -105,4 +128,8 @@ use `loop ch in n` (`strings-and-print.md` <small>(a document in the compiler re
 
 **Likely errors.**
 
-<HBExample id="language/02-types.md#10" />
+<HBExample id="language/02-types.md#12" />
+
+<HBExample id="language/02-types.md#13" />
+
+<HBExample id="language/02-types.md#14" />

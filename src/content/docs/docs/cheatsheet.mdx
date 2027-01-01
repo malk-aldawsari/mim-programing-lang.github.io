@@ -1,6 +1,6 @@
 ---
 title: "Cheat sheet"
-description: "Meem 0.23 on one printable page: types, control flow, functions, structs, enums, errors, memory, modules and commands."
+description: "Meem 0.24 on one printable page: types, control flow, functions, structs, enums, errors, memory, modules and commands."
 keywords: ["cheat sheet", "summary", "quick reference", "cheatsheet", "print", "syntax"]
 tableOfContents: false
 ---
@@ -36,6 +36,8 @@ A summary of the syntax without explanations; the explanations are in [Learn Mee
 | Logic | `and` · `or` · `not` |
 | Counting loop | `loop i in range(1, 11):` (does not include 11) |
 | Over a list, dictionary or string | `loop x in q:` |
+| Over a dictionary, with its values | `loop k, v in d:` |
+| Over a part of a list | `loop x in q[1:3]:` |
 | As long as | `loop condition:` |
 | Without end | `loop:` |
 | Break / continue | `stop` · `skip` |
@@ -49,10 +51,12 @@ A summary of the syntax without explanations; the explanations are in [Learn Mee
 | List that changes | `q = dynlist(1, 2, 3)` · empty: `q = dynlist[str]()` |
 | Add / length / search | `append(q, 4)` · `len(q)` · `find(q, 2)` (`nil` if not found) |
 | Sort | `sorted(q)` (a new list) · in place, on a `dynlist`: `sort(q)` · `sort_by(q, fn_before)` |
+| A part, read with no copy | `total(q[1:3])` · `q[1:]` · `q[:3]` · to keep it: `copy(q[1:3])` |
+| Room for n items | `reserve(q, n)` (the length does not change) |
 | Exchange two items | `swap(q, i, j)` |
 | Dictionary that never changes | `d = {"a": 1}`, of type `map[str, i64]` |
 | Dictionary that changes | `d = dynmap("a": 1)` · empty: `dynmap[str, i64]()` · `d["b"] = 2` · `contains(d, "a")` · `remove(d, "a")` (returns what it removed) |
-| Fixed array | `m array[i64, 4] = [0, 0, 0, 0]` |
+| Fixed array | `m array[i64, 4] = [1, 2, 3, 4]` · starting at zero: `m array[i64, 256]` |
 | Strings | `split(n, " ")` · `trim(n)` · `sub(n, 0, 3)` · `contains(n, "x")` · `a + b` |
 
 ## Functions, structs and enums

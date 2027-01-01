@@ -1,12 +1,12 @@
 ---
 title: "What Meem can and cannot do"
-description: "What Meem 0.23.0 is good for today, what it is not good for yet, and the workarounds that were tried, from the direction report in the compiler repository."
+description: "What Meem 0.24.0 is good for today, what it is not good for yet, and the workarounds that were tried, from the direction report in the compiler repository."
 keywords: ["capabilities", "limits", "what it can do", "cannot", "workarounds", "network", "json", "binary files"]
 ---
 
 import { betaLabelEn } from '../../../../../site.config.mjs';
 
-This page comes from part one of the «direction 0.9.1 report» in the compiler repository: a real program was written for each kind of program, run, and measured on 0.9.1; what changed after it comes from `docs/memory-safety.md` and the release notes from 0.10.0 to 0.23.0 there. The five projects were migrated to 0.23 and rerun with 0.23.0, and their output did not change; their times are from 0.9.1. It promises nothing beyond 0.23.0.
+This page comes from part one of the «direction 0.9.1 report» in the compiler repository: a real program was written for each kind of program, run, and measured on 0.9.1; what changed after it comes from `docs/memory-safety.md` and the release notes from 0.10.0 to 0.24.0 there. The five projects were migrated to 0.23 and rerun with 0.24.0, and their output did not change; their times are from 0.9.1. It promises nothing beyond 0.24.0.
 
 ## What it is good for today
 
@@ -14,7 +14,7 @@ This page comes from part one of the «direction 0.9.1 report» in the compiler 
 |---|---|---|
 | Command-line tools that process text | [Most frequent words](/learn/projects/words/) | Works; time on a par with Python (0.70 s against 0.74), with about 7 times the memory |
 | Processing CSV and text files that fit in memory | [Summarising a CSV file](/learn/projects/sales/) | Works; 0.64 s against 0.54 for Python |
-| Algorithms and data structures | [Dijkstra and a search tree](/learn/projects/algorithms/) | **On a par with C**: 0.27–0.31 s against 0.29 for gcc -O2 |
+| Algorithms and data structures | [Dijkstra and a search tree](/learn/projects/algorithms/) | Works: 0.27–0.31 s, and 0.29 for the same program with gcc -O2. Most programs are slower than C: [performance](/docs/performance/) |
 | Teaching applications in the terminal | [Tic-tac-toe](/learn/projects/tictactoe/) | Works; 0.24 s |
 | Small systems programs on files | [Folder line counter](/learn/projects/linecount/) | Works; 0.02 s for 64 files |
 | A thin wrapper around a C library | Pattern search with regcomp, and CRC-32 with zlib, through `extern` | Works, provided its writer takes care of `danger` and the bytes, and it must be built dynamically |
@@ -57,7 +57,7 @@ And what was thought to be missing but turned out to exist: `range` with a step,
 
 ## What works but hurts
 
-- **The default static build is slower** than `--dynamic` by 1.2 to 1.6 times in allocation-heavy programs.
+- **Most programs are slower than C.** Nine are measured, with the ratio for each, in [performance](/docs/performance/).
 - **Indexing a string by character, `n[f]`,** goes through the string from its start: 20 thousand indexings in 2.2 s in 0.9.1 (and 1.74 s instead of 2.56 in the 0.11.0 measurement on a 20-thousand-character string), while `loop c in n` over the same string takes a fraction of a millisecond. Walk the string with `loop` when you can.
 - **Memory:** the check of moves looks at one function at a time, so it refuses some correct programs, and you write `copy` or split a statement. A big list in `main` stays until the end of the program unless you `free` it early. Details in [memory in Meem](/docs/understand/memory/).
 - **An error's context is a message, not typed data**, and «raised in» is not a full stack. Details in [dealing with errors](/docs/understand/errors/).

@@ -23,7 +23,7 @@ fits is checked when the program is compiled
 | `map[K, V]` | `{"a": 1}`: keys that are `str`, a sized integer, `char`, `bool`, or a tuple, a struct or an enum whose hash is derived | never changes; iteration follows insertion order |
 | `dynmap[K, V]` | `dynmap("a": 1)`, and empty `dynmap[str, i64]()` | the map that changes; one owner, like `dynlist` |
 | `(A, B)` | `(1, "a")`: a tuple | never changes; `t[0]`, and `a, b = t`; below |
-| `array[T, length]` | a fixed size | **by value**: copied on assignment |
+| `array[T, length]` | a fixed size | **by value**: copied on assignment. Of numbers it starts at zero with no value: below |
 | a struct | named fields ([06-structs.md](06-structs.md)) | by value |
 | `pointer[T]`, `raw_pointer` and `slice[T]` | the low-level layer ([09-low-level.md](09-low-level.md)) | |
 | `allocator` | a memory allocator ([08-memory.md](08-memory.md)) | |
@@ -51,6 +51,68 @@ func main():
 3.5 [meem] [1, 2] [9, 2]
 ```
 
+
+## A part of a list
+
+`q[from:to]` (since 0.24.0) is a part of a `list`, a `dynlist` or an `array`, read in its place with no copy. `q[from:]` goes to the end, and `q[:to]` starts at the beginning. It is written in
+three places: an argument for a parameter of type `list[T]`, what a `loop` goes over, and inside `copy(...)`.
+
+```meem
+func total(q list[i64]) i64:
+    sum = 0
+    loop z in q:
+        sum += z
+    return sum
+
+func main():
+    q = dynlist(5, 1, 4, 2)
+    print(total(q[1:3]), total(q[2:]), total(q[:1]), total(q[len(q):]))
+    loop z in q[2:]:
+        print(z)
+    last_two = copy(q[2:])
+    append(last_two, 9)
+    print(last_two, q)
+```
+
+```output
+5 6 5 0
+4
+2
+[4, 2, 9] [5, 1, 4, 2]
+```
+
+- **It is not kept.** A part has no name, is not stored or returned, and is not lent with `&`: `copy(q[1:])` makes a list of your own.
+- **The list does not change while its part is read**: not inside the loop that goes over it, and not in the same call: `f(q[1:], remove(q, 0))` is a compile error.
+- **The ends are checked** when the program runs: `0 <= from <= to <= len(q)`. `q[len(q):]` is an empty part. There are no negative places: all but the last is `q[:len(q) - 1]`.
+- A part of a text is `sub` and `byte_slice`, below.
+
+## An array starts at zero
+
+An array of numbers, `byte` or `bool`, or of a struct whose fields are all of these, may be written with no value (since 0.24.0). It starts at zero, and at `false`, every time the line runs:
+
+```meem
+struct Cell:
+    count i64
+    seen bool
+
+func main():
+    counts array[i64, 10]
+    loop digit in [3, 1, 3]:
+        counts[digit] += 1
+    grid array[array[i64, 3], 2]
+    cells array[Cell, 2]
+    cells[1].seen = true
+    print(counts, grid, cells)
+```
+
+```output
+[0, 1, 0, 2, 0, 0, 0, 0, 0, 0] [[0, 0, 0], [0, 0, 0]] [Cell { count: 0, seen: false }, Cell { count: 0, seen: true }]
+```
+
+Every other type has no zero of its own, so its value is written: `names array[str, 2] = ["", ""]`. A variable that is not an array always takes a value: `n i64 = 0`.
+
+**Room before the items.** `reserve(q, n)` (since 0.24.0) makes room for `n` items in all in a `dynlist` or a `dynmap`, so that adding them does not move the list again and again. The length does not
+change, a smaller `n` does nothing, and a negative one is a runtime error.
 
 **The optional type** (since 0.11.0). `T?` is a `T` or `nil`, and it is not used as a `T` before a check:
 - inside `if x != nil:` the type of `x` is `T`; so it is after `if x == nil:` with `return`, `stop`, `skip` or `panic`, and
@@ -260,6 +322,41 @@ proportion to its length: the text is UTF-8, and reaching character number i cou
 use `loop ch in n` ([../../strings-and-print.md](../../strings-and-print.md)).
 
 **Likely errors.**
+
+```meem
+func main():
+    q = dynlist(1, 2, 3)
+    rest = q[1:]
+    print(rest)
+```
+
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0699] line 3:13 - q[1:] is read in its place, and is not kept: it is an argument for a list[T], what a 'loop' goes over, or inside copy(...)
+   3 |     rest = q[1:]
+     |             ^
+  hint: to keep it take a copy:  copy(q[1:])
+```
+
+```meem
+func main():
+    names array[str, 4]
+    print(names)
+```
+
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0700] line 2:5 - 'names' has no value, and 'str' has no zero to start at
+   2 |     names array[str, 4]
+     |     ^~~~~
+  hint: write the 4 items:  names array[str, 4] = [...]  . or use a list:  dynlist[str]()  and append to it.
+```
 
 ```meem
 func main():

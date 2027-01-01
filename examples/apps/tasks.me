@@ -395,9 +395,7 @@ func carry_out(b &book, command str, words list[str]) (bool, error?):
             if len(words) < 2:
                 return error.BadCommand("edit needs a task number and what to change")
             place = try place_of(b, words[0])
-            rest = copy(words)
-            remove(rest, 0)
-            try read_details(&b.tasks[place], rest, b.today)
+            try read_details(&b.tasks[place], words[1:], b.today)
             print_task(b.tasks[place], b.today)
             return true
         case "clean":
@@ -440,9 +438,7 @@ func words_of(line str) (list[str], error?):
     return words
 
 func run_command(b &book, words list[str]) error?:
-    rest = copy(words)
-    remove(rest, 0)
-    changed = try carry_out(&b, words[0], rest)
+    changed = try carry_out(&b, words[0], words[1:])
     if changed:
         return try save(b)
 

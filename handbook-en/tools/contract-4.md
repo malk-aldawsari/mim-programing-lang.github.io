@@ -45,6 +45,15 @@ The number stays 4, and these are new:
   The `err` of an `iferr:` block is a `variable` with no `definition`. Two files with the same error name have a symbol each.
 - `--list-keywords`: `try` and `iferr`, and `pub` in the place of `private`. `with` and `from` are gone, and so is the builtin `cause`.
 
+## What 0.24.0 adds
+
+The number stays 4, and these are new:
+
+- `features`: `map-loop-value` (`loop k, v in m`), `list-part` (`q[a:b]`), `zero-array` (an array with no value), `reserve`, and `own-file-first` (`import json` takes the program's `json.me`).
+- `--list-keywords`: the builtin `reserve`.
+- `--symbols`: the second name of a `loop` is a `variable` like the first.
+- `--list-modules`: the modules come in the order they are searched for, so the `standard` ones are last: a `standard` module is `shadowed` by a file of the program with its name, and not the other way round.
+
 ## Checking a file: `--check --json`
 
 The fields are in [check-json.md](check-json.md) and their schema in [check-json.schema.json](check-json.schema.json).

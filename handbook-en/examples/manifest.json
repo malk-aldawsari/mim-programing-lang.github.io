@@ -1,8 +1,8 @@
 {
  "generated_by": "scripts/record-handbook.mjs",
- "release": "0.23.0",
- "development": "0.23.0",
- "compiler": "0.23.0+57560bc",
+ "release": "0.24.0",
+ "development": "0.24.0",
+ "compiler": "0.24.0+035d8e0",
  "examples": [
   {
    "path": "docs/handbook/errors/catalog.md#1",
@@ -13,7 +13,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0193] line 2:11 - 'len' only works with lists, arrays, maps and strings but the type 'i64' was found\n   2 |     print(len(5))\n     |           ^\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#10",
@@ -24,7 +24,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0168] example.me:4:16 - the module 'math' does not hold 'root_c'\n   4 |     print(math.root_c(4.0))\n     |                ^~~~~~\n  hint: what it holds: sqrt, pow, abs, abs_int, floor, ceil, round, trunc, round_to, min, max, min_int, max_int, sin, cos, tan, asin, acos, atan, atan2, to_radians, to_degrees, log, log10, log2, exp, gcd, lcm, is_nan, is_inf, format_float, format_int, pi, e\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#11",
@@ -35,7 +35,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0391] line 2:5 - the field 'x' in the struct 'point' has no type\n   2 |     x\n     |     ^\n  hint: write the field's type, like: x i64 (or run --fix and it writes them for you)\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#12",
@@ -46,7 +46,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0274] line 3:7 - this expression does no work as a statement of its own\n   3 |     x + 1\n     |       ^\n  hint: use print(...) to show the value, or assign it to a variable.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#13",
@@ -57,7 +57,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0583] line 1:1 - the program has no  func main()\n   1 | extern \"c\" func length_c(n list[i64]) i64 as \"strlen\"\n     | ^\n  hint: the program starts at 'main': write  func main():  and put the statements in it. scripts/migrate_0_20.py converts a program written for 0.19.\n\n[semantic error E0155] line 1:28 - the type 'list[i64]' in the parameter 'n' of the extern function 'length_c': is not passed to C\n   1 | extern \"c\" func length_c(n list[i64]) i64 as \"strlen\"\n     |                            ^~~~~~~~~\n  hint: the types of an extern function's signature: bool, char, str, str?, owned_str, raw_pointer, c_str, i8, i16, i32, i64, u8, u16, u32, u64, f32, f64, byte, and pointer[a C type] (cstruct, i32...)\n\ncould not finish: 2 errors found.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#14",
@@ -68,7 +68,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0634] example.me:4:11 - 'sqrt' belongs to the module 'math'. write math.sqrt\n   4 |     print(sqrt(4.0))\n     |           ^~~~\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#15",
@@ -79,7 +79,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0583] line 1:1 - the program has no  func main()\n   1 | cstruct window:\n     | ^\n  hint: the program starts at 'main': write  func main():  and put the statements in it. scripts/migrate_0_20.py converts a program written for 0.19.\n\n[semantic error E0108] line 2:13 - the field 'address' in the cstruct 'window' is of type 'str': it has no layout in C\n   2 |     address str\n     |             ^~~\n  hint: a cstruct's fields are C types: i8..i32, u8..u64, i64 (int64_t), f64 and f32, pointer[...], raw_pointer and c_str, an array of those, and another cstruct. A str, a list, a map and a bool are not put in one.\n\ncould not finish: 2 errors found.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#16",
@@ -90,7 +90,7 @@
    "stdout": "",
    "stderr": "[runtime error E0370] <stdlib>/math.me:88:25 - cannot convert the fraction 9.999999999999998e+299 to an integer: outside the integer range, or not a number\n      return _trunc_float(x)\n  the call's place in your program: example.me:7:16\n      print(math.trunc(x))\n",
    "exit": 3,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#17",
@@ -101,7 +101,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0610] line 3:12 - 'a' is a list, and a list never changes: 'append' needs a dynlist\n   3 |     append(a, 3)\n     |            ^\n  hint: make it with dynlist(...), or take one from it:  d = copy(a)\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#18",
@@ -112,7 +112,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0627] line 7:14 - 'q' is used after it moved to 'box' on line 6. write copy(q) on that line\n   7 |     print(b, q)\n     |              ^\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#19",
@@ -123,7 +123,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0636] line 5:21 - 'q' is moved to 'all' on line 5, so the next round of this loop may find it empty. write copy(q) there\n   5 |         append(all, q)\n     |                     ^\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#2",
@@ -134,7 +134,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0179] line 5:17 - the argument for the parameter 'x' in the function 'twice' must be of type 'i64' but 'str' was passed\n   5 |     print(twice(\"two\"))\n     |                 ^\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#20",
@@ -145,7 +145,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0608] line 4:9 - 'q' changes while a loop goes over it (line 3). change it after that, or go over copy(q)\n   4 |         append(q, z)\n     |         ^\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#21",
@@ -156,7 +156,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0616] line 4:15 - 'q' is used after it was freed on line 3. move the free below this line\n   4 |     print(len(q))\n     |               ^\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#22",
@@ -167,7 +167,7 @@
    "stdout": "",
    "stderr": "[runtime error E0341] line 3:13 - the type 'i64' overflowed in the operation '+'\n      print(x + 1)\n",
    "exit": 3,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#23",
@@ -178,7 +178,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0202] line 6:26 - the value of the field 'age' is of type 'str' but the field in the struct 'person' is of type 'i64'\n   6 |     sh = person(\"Sarah\", \"thirty\")\n     |                          ^\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#24",
@@ -189,7 +189,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0162] line 6:13 - the struct 'point' has no field named 'z'\n   6 |     print(n.z)\n     |             ^\n  hint: the available fields: x\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#25",
@@ -200,7 +200,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0246] line 2:12 - the returned value's type 'str' does not match the declared return type 'i64' of the function 'half'\n   2 |     return \"half\"\n     |            ^\n  hint: strings are not turned into numbers on their own.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#26",
@@ -211,7 +211,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0577] line 2:5 - the variable 'x' is assigned and never read\n   2 |     x = 1\n     |     ^\n  hint: read it, or drop the value with '_ = ...', or remove the line.\n\n[semantic error E0173] line 5:26 - argument number 2 to 'print' cannot be printed: the function 'log_line' returns nothing\n   5 |     print(\"the result:\", log_line())\n     |                          ^~~~~~~~\n  hint: call it on a line of its own before this line, or change its return type if you want to print its result.\n\ncould not finish: 2 errors found.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#27",
@@ -222,7 +222,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0225] line 4:5 - the value of the constant 'limit' cannot be changed\n   4 |     limit = 20\n     |     ^~~~~\n  hint: constants do not change after they are defined; use an ordinary variable if you want to change the value.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#28",
@@ -233,7 +233,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0256] line 2:16 - the second argument to 'new' is an allocator (of type 'allocator'), not 'i64'\n   2 |     m = new(1, 5)\n     |                ^\n  hint: the allocators: system, default, arena(parent), tracker(parent), fixed_buffer(slice).\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#29",
@@ -244,7 +244,7 @@
    "stdout": "",
    "stderr": "[runtime error E0368] line 4:15 - dereferencing a pointer whose value is nil (check it first: pointer != nil)\n          print(deref(m))\n",
    "exit": 3,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#3",
@@ -255,7 +255,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0125] line 2:9 - the function or struct 'point' is not defined\n   2 |     n = point(1, 2)\n     |         ^~~~~\n  hint: did you mean 'print'?\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#30",
@@ -266,7 +266,7 @@
    "stdout": "",
    "stderr": "\n[syntax error E0022] line 2:5 - after 'closure' comes one simple statement: a function call or an assignment\n   2 |     closure if true:\n     |     ^~~~~~~\n  hint: the form is:  closure x = 0   or   closure cleanup(...)   or, for a cleanup that may fail, closure _ = fs.close(w)  (its error is dropped on purpose). inside danger also  closure free(p)\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#31",
@@ -277,7 +277,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0565] line 2:5 - the parameter 'x' is read-only and '+=' changes it\n   2 |     x += 1\n     |     ^\n  hint: if the change is meant for the caller write it a reference: x &i64 in the signature and &value at the call site. And if it is a working variable take a local copy: m = x.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#32",
@@ -288,7 +288,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0249] line 2:7 - unknown type 'Numeric'\n   2 |     x Numeric = 1\n     |       ^~~~~~~\n  hint: the available types: i64, f64 (and the other widths), str, char, bool, map, list, array, or the name of a defined struct.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#33",
@@ -299,7 +299,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0195] line 2:7 - the form of the type 'list[i64, str]' is not correct\n   2 |     q list[i64, str] = []\n     |       ^~~~\n  hint: the form is: list[item_type]\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#34",
@@ -310,7 +310,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0110] line 6:9 - the field 'y' of the struct 'point' has no default value and its value must be passed\n   6 |     n = point(x = 1)\n     |         ^~~~~\n  hint: pass its value in order or by name (point(y = ...)), or give it a default value in the definition: y i64 = ...\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#35",
@@ -321,7 +321,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0135] line 5:15 - named values (name = value) are only for building structs, and 'add' is not a struct\n   5 |     print(add(a = 1, b = 2))\n     |               ^\n  hint: pass the arguments in order, or use '==' if you meant a comparison.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#36",
@@ -332,7 +332,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0272] line 2:5 - the result of 'new' is dropped: the slot cannot be reached or freed after this line\n   2 |     new(5)\n     |     ^~~\n  hint: assign the pointer to a variable: p = new(...)\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#37",
@@ -343,7 +343,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0198] line 2:15 - the bitwise operation '&' is only for integers but the type 'f64' was found\n   2 |     print(1.5 & 1)\n     |               ^\n  hint: the bitwise operations are on integers (in two's complement).\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#38",
@@ -354,7 +354,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0258] line 4:9 - 'str' with no allocator allocates from the default one (or frees to it): the unit is in no_default mode (nothing allocates from the default allocator)\n   4 |     n = str(5)\n     |         ^~~\n  hint: pass the allocator last: str(..., a).\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#39",
@@ -365,7 +365,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0063] line 2:16 - 'copy' works with lists, maps, structs, arrays and strings but the type 'i64' was found\n   2 |     print(copy(5))\n     |                ^\n  hint: single values are copied on assignment on their own.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#4",
@@ -376,7 +376,7 @@
    "stdout": "",
    "stderr": "\n[syntax error E0035] line 2:13 - expected ')' but found '2'\n   2 |     print(1 2)\n     |             ^\n  hint: did you forget to close the call bracket of 'print', or a comma ',' between the arguments?\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#40",
@@ -387,7 +387,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0168] example.me:4:16 - the module 'math' does not hold 'square_root'\n   4 |     print(math.square_root(4.0))\n     |                ^~~~~~~~~~~\n  hint: what it holds: sqrt, pow, abs, abs_int, floor, ceil, round, trunc, round_to, min, max, min_int, max_int, sin, cos, tan, asin, acos, atan, atan2, to_radians, to_degrees, log, log10, log2, exp, gcd, lcm, is_nan, is_inf, format_float, format_int, pi, e\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#41",
@@ -398,7 +398,7 @@
    "stdout": "",
    "stderr": "\n[lexical error E0005] line 2:15 - the '..' operator was removed from the language: use \"+\" between two strings, or a comma inside print\n   2 |     print(\"a\" .. \"b\")\n     |               ^~\n  hint: \"the number \" + str(5) or print(\"the number\", 5)\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#42",
@@ -409,7 +409,7 @@
    "stdout": "",
    "stderr": "\n[lexical error E0007] line 2:11 - an unclosed double quote\n   2 |     print(\"mrhba)\n     |           ^~~~~~~\n  hint: add a \" at the end of the text.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#43",
@@ -420,7 +420,7 @@
    "stdout": "",
    "stderr": "\n[syntax error E0024] line 2:12 - an incomplete expression: expected a value but found the end of the line\n   2 |     x = 1 +\n     |            ^\n  hint: complete the expression with a value or a variable (after '=' or '+', say).\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#44",
@@ -431,7 +431,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0090] example.me:4:9 - 'math' is an imported module, not a value\n   4 |     x = math\n     |         ^~~~\n  hint: write what you want from it after the dot: math.name or math.function(...)\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#45",
@@ -442,7 +442,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0156] line 2:7 - the type 'i64' does not take item types in brackets\n   2 |     x i64[str] = 1\n     |       ^~~\n  hint: the brackets are for containers and pointers only: list[i64] map[str, i64] array[i64, 3] pointer[i64]\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#46",
@@ -453,7 +453,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0146] line 4:13 - the comparison '<' is not supported for the type 'list[i64]'\n   4 |     print(a < b)\n     |             ^\n  hint: lists, arrays, maps and optional values have no order: compare their items one by one.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#47",
@@ -464,7 +464,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0583] line 1:1 - the program has no  func main()\n   1 | struct point:\n     | ^\n  hint: the program starts at 'main': write  func main():  and put the statements in it. scripts/migrate_0_20.py converts a program written for 0.19.\n\n[semantic error E0165] line 3:1 - the struct 'point' is already defined (line 1)\n   3 | struct point:\n     | ^\n  hint: struct names are unique in the whole program even when they are defined inside different functions; pick another name.\n\ncould not finish: 2 errors found.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#48",
@@ -475,7 +475,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0229] line 2:13 - cannot compare the different types 'i64' and 'str'\n   2 |     print(1 == \"1\")\n     |             ^~\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#49",
@@ -486,7 +486,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0187] line 2:9 - every item of the list must be of the same type (expected 'i64' and found 'str')\n   2 |     q = [1, \"two\", 3]\n     |         ^\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#5",
@@ -497,7 +497,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0130] line 2:16 - the operation '*' is not supported for the types 'bool' and 'i64'\n   2 |     print(true * 2)\n     |                ^\n  hint: boolean values do not take part in arithmetic.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#50",
@@ -508,7 +508,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0143] line 2:23 - the array is declared with size 3 but the value holds 2 items\n   2 |     m array[i64, 3] = [1, 2]\n     |                       ^\n  hint: how many items are in the brackets must equal the size written in the type.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#51",
@@ -519,7 +519,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0232] line 3:10 - the loop variable 'z' was defined earlier with the type 'str' and cannot take items of type 'i64'\n   3 |     loop z in range(0, 3):\n     |          ^\n  hint: pick another name for the loop variable.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#52",
@@ -530,7 +530,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0583] line 1:1 - the program has no  func main()\n   1 | struct node:\n     | ^\n  hint: the program starts at 'main': write  func main():  and put the statements in it. scripts/migrate_0_20.py converts a program written for 0.19.\n\n[semantic error E0166] line 3:10 - the struct 'node' holds itself by value in the field 'next' (its size would be infinite)\n   3 |     next node\n     |          ^~~~\n  hint: to refer to a struct of the same type use pointer[node], and for several of them list[node].\n\ncould not finish: 2 errors found.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#53",
@@ -541,7 +541,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0171] line 2:16 - argument number 1 to 'join' must be a list of strings but the type 'list[i64]' was found\n   2 |     print(join([1, 2], \",\"))\n     |                ^\n  hint: convert the items into strings first with str() and add them to a list of strings.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#54",
@@ -552,7 +552,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0042] line 3:5 - 'append' only works with lists but 'n' is of type 'str'\n   3 |     append(n, \"s\")\n     |     ^\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#55",
@@ -563,7 +563,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0192] line 2:28 - the step of 'range' cannot be zero\n   2 |     loop z in range(0, 10, 0):\n     |                            ^\n  hint: use a positive step to count up, or a negative one to count down.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#56",
@@ -574,7 +574,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0068] line 2:9 - 'print' is a command, not a function that returns a value\n   2 |     x = print(\"a\")\n     |         ^~~~~\n  hint: use it as a statement of its own only.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#6",
@@ -585,7 +585,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0577] line 2:5 - the variable 'n' is assigned and never read\n   2 |     n = try parse(\"not a number\", i64)\n     |     ^\n  hint: read it, or drop the value with '_ = ...', or remove the line.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#7",
@@ -596,7 +596,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0258] line 4:9 - a literal value that allocates from the default allocator: the unit is in no_default mode (nothing allocates from the default allocator)\n   4 |     q = [1, 2]\n     |         ^\n  hint: write it as list_of([...], a) with an explicit allocator, so it is built there directly.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#8",
@@ -607,7 +607,7 @@
    "stdout": "",
    "stderr": "[runtime error E0337] line 3:12 - the key 'b' is not in the map\n      print(q[\"b\"])\n",
    "exit": 3,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/catalog.md#9",
@@ -618,7 +618,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0177] line 2:17 - argument number 1 to 'upper' must be a str but the type 'i64' was found\n   2 |     print(upper(5))\n     |                 ^\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#1",
@@ -629,7 +629,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0226] line 2:18 - cannot add 'str' and 'i64' with '+': the two types differ and there is no automatic conversion\n   2 |     print(\"age \" + 30)\n     |                  ^\n  hint: convert the value explicitly so both sides are strings: \"the number \" + str(5)   or separate the values with a comma inside print: print(\"the number\", 5)\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#10",
@@ -640,7 +640,7 @@
    "stdout": "1 one\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#11",
@@ -651,7 +651,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0125] line 1:14 - the function or struct 'twice' is not defined\n   1 | const four = twice(2)\n     |              ^~~~~\n  hint: did you mean 'slice'?\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#12",
@@ -662,7 +662,7 @@
    "stdout": "4\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#13",
@@ -673,7 +673,7 @@
    "stdout": "",
    "stderr": "[runtime error E0321] line 3:12 - the index 3 is out of bounds (the size is 3)\n      print(q[3])\n",
    "exit": 3,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#14",
@@ -684,7 +684,7 @@
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#15",
@@ -695,7 +695,7 @@
    "stdout": "",
    "stderr": "[runtime error E0337] line 3:12 - the key 'Alice' is not in the map\n      print(z[\"Alice\"])\n",
    "exit": 3,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#16",
@@ -706,7 +706,7 @@
    "stdout": "no age for Alice\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#17",
@@ -717,7 +717,7 @@
    "stdout": "",
    "stderr": "[runtime error E0403] line 3:14 - division by zero\n      print(10 / b)\n",
    "exit": 3,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#18",
@@ -728,7 +728,7 @@
    "stdout": "no division by zero\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#19",
@@ -739,7 +739,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0463] line 2:13 - the fraction literal 2.5 where an integer 'i64' is expected\n   2 |     x i64 = 2.5\n     |             ^\n  hint: write an integer, or convert with a rounding: math.round(...)\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#2",
@@ -750,7 +750,7 @@
    "stdout": "age 30\nage 30\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#20",
@@ -761,7 +761,7 @@
    "stdout": "2 2.5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#21",
@@ -772,7 +772,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0670] line 2:11 - 'parse(...)' may fail: write 'try' before it, or 'iferr:' after it\n   2 |     print(parse(\"three\", i64) + 1)\n     |           ^~~~~\n  hint: try parse(...)   passes the error to the caller.  parse(...) iferr:   and then a block handles it here, with the error in err.  _ = parse(...)   drops it on purpose.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#22",
@@ -783,7 +783,7 @@
    "stdout": "1\n3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#23",
@@ -794,7 +794,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0670] example.me:4:8 - 'write_file(...)' may fail: write 'try' before it, or 'iferr:' after it\n   4 |     fs.write_file(\"out.txt\", \"line\\n\")\n     |        ^~~~~~~~~~\n  hint: try write_file(...)   passes the error to the caller.  write_file(...) iferr:   and then a block handles it here, with the error in err.  _ = write_file(...)   drops it on purpose.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#24",
@@ -805,7 +805,7 @@
    "stdout": "line\na second line\n\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#25",
@@ -816,7 +816,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0655] line 2:13 - 'try' passes the error to the caller, and 'aqra_count' returns no error\n   2 |     value = try parse(n, i64)\n     |             ^~~\n  hint: write  error?  as the last return type of the function, or handle the error here with  iferr:\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#26",
@@ -827,7 +827,7 @@
    "stdout": "5 -1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#27",
@@ -838,7 +838,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0266] line 1:1 - the function 'sign_text' may end without returning a value\n   1 | func sign_text(x i64) str:\n     | ^~~~~~~~~\n  hint: add 'return value' at the end of the function and on every path through the conditions.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#28",
@@ -849,7 +849,7 @@
    "stdout": "not positive\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#29",
@@ -860,7 +860,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0147] line 2:18 - comparing lists, arrays, maps and structs directly is not supported\n   2 |     print([1, 2] == [1, 2])\n     |                  ^~\n  hint: compare the items one by one (like a[0] == b[0]). the comparison of a struct is derived, and of a list, an array or a map it is not.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#3",
@@ -871,7 +871,7 @@
    "stdout": "",
    "stderr": "\n[syntax error E0019] line 5:13 - the line ended abruptly: expected ':'\n   5 |     if x > 2\n     |             ^\n  hint: did you forget the ':' at the end of the condition line?\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#30",
@@ -882,7 +882,7 @@
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#31",
@@ -893,7 +893,7 @@
    "stdout": "",
    "stderr": "[runtime error E0349] line 5:9 - freeing a pointer whose value is nil (was it freed before?)\n          free(m)\n",
    "exit": 3,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#32",
@@ -904,7 +904,7 @@
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#33",
@@ -915,7 +915,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0604] line 2:9 - 'new' works with pointers, and is only inside 'danger'\n   2 |     p = new(5)\n     |         ^~~\n  hint: there are 2 more places like it in this function. the compiler cannot prove when such memory ends. put the lines in a  danger:  block, or use a list with indexes in place of pointers. scripts/migrate_0_21.py wraps a function for you.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#34",
@@ -926,7 +926,7 @@
    "stdout": "[0, 5]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#4",
@@ -937,7 +937,7 @@
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#5",
@@ -948,7 +948,7 @@
    "stdout": "",
    "stderr": "\n[lexical error E0006] line 4:1 - the indentation (6) does not match any earlier level\n   4 |       print(2)\n     | ^~~~~~\n  hint: to come back to an earlier block use exactly the same number of spaces it has (the levels open now: 8 or 4 or 0).\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#6",
@@ -959,7 +959,7 @@
    "stdout": "1\n2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#7",
@@ -970,7 +970,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0138] line 4:11 - the variable 'count_' is not defined in this scope\n   4 |     print(count_)\n     |           ^~~~~~\n  hint: did you mean 'counter'?\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#8",
@@ -981,7 +981,7 @@
    "stdout": "1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/errors/common.md#9",
@@ -992,7 +992,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0408] line 3:5 - cannot assign a value of type 'str' to the variable 'x' of type 'i64'\n   3 |     x = \"one\"\n     |     ^\n  hint: strings are not turned into numbers on their own.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/02-types.md#1",
@@ -1003,7 +1003,7 @@
    "stdout": "3.5 [meem] [1, 2] [9, 2]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/02-types.md#10",
@@ -1011,90 +1011,13 @@
    "topic": "language",
    "tags": [],
    "flags": [],
-   "stdout": "",
-   "stderr": "\n[semantic error E0408] line 3:5 - cannot assign a value of type 'str' to the variable 'x' of type 'i64'\n   3 |     x = \"text\"\n     |     ^\n  hint: strings are not turned into numbers on their own.\n",
-   "exit": 2,
-   "version": "0.23.0"
-  },
-  {
-   "path": "docs/handbook/language/02-types.md#2",
-   "title": "Types",
-   "topic": "language",
-   "tags": [],
-   "flags": [],
-   "stdout": "60\nnil -1 nil\n",
-   "stderr": "",
-   "exit": 0,
-   "version": "0.23.0"
-  },
-  {
-   "path": "docs/handbook/language/02-types.md#3",
-   "title": "Types",
-   "topic": "language",
-   "tags": [],
-   "flags": [],
-   "stdout": "4\nnil\n",
-   "stderr": "",
-   "exit": 0,
-   "version": "0.23.0"
-  },
-  {
-   "path": "docs/handbook/language/02-types.md#4",
-   "title": "Types",
-   "topic": "language",
-   "tags": [],
-   "flags": [],
-   "stdout": "(1, 7) 7 true true\na\n",
-   "stderr": "",
-   "exit": 0,
-   "version": "0.23.0"
-  },
-  {
-   "path": "docs/handbook/language/02-types.md#5",
-   "title": "Types",
-   "topic": "language",
-   "tags": [],
-   "flags": [],
-   "stdout": "3 2 (outside: 2, rest: 1) 2\n3.0\n4.0\n",
-   "stderr": "",
-   "exit": 0,
-   "version": "0.23.0"
-  },
-  {
-   "path": "docs/handbook/language/02-types.md#6",
-   "title": "Types",
-   "topic": "language",
-   "tags": [],
-   "flags": [],
-   "stdout": "12.5\n",
-   "stderr": "",
-   "exit": 0,
-   "version": "0.23.0"
-  },
-  {
-   "path": "docs/handbook/language/02-types.md#7",
-   "title": "Types",
-   "topic": "language",
-   "tags": [],
-   "flags": [],
-   "stdout": "",
-   "stderr": "\n[semantic error E0179] line 9:17 - the argument for the parameter 'm' in the function 'speed' must be of type 'struct Metre' but 'struct Second' was passed\n   9 |     print(speed(Second(8.0), Metre(100.0)))\n     |                 ^\n  hint: 'Metre' and 'Second' are two different structs even when their fields match: a struct's type is its name, not the shape of its fields. Build the value with Metre(...).\n",
-   "exit": 2,
-   "version": "0.23.0"
-  },
-  {
-   "path": "docs/handbook/language/02-types.md#8",
-   "title": "Types",
-   "topic": "language",
-   "tags": [],
-   "flags": [],
    "stdout": "Hello | déjà vu | Καλημέρα | Привет\n7 9 8 16\nHello / Καλημέρα 16\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
-   "path": "docs/handbook/language/02-types.md#9",
+   "path": "docs/handbook/language/02-types.md#11",
    "title": "Types",
    "topic": "language",
    "tags": [],
@@ -1102,7 +1025,128 @@
    "stdout": "7 7 109 4 [meem: ]\n7 meem: 3\n255 10 17\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
+  },
+  {
+   "path": "docs/handbook/language/02-types.md#12",
+   "title": "Types",
+   "topic": "language",
+   "tags": [],
+   "flags": [],
+   "stdout": "",
+   "stderr": "\n[semantic error E0699] line 3:13 - q[1:] is read in its place, and is not kept: it is an argument for a list[T], what a 'loop' goes over, or inside copy(...)\n   3 |     rest = q[1:]\n     |             ^\n  hint: to keep it take a copy:  copy(q[1:])\n",
+   "exit": 2,
+   "version": "0.24.0"
+  },
+  {
+   "path": "docs/handbook/language/02-types.md#13",
+   "title": "Types",
+   "topic": "language",
+   "tags": [],
+   "flags": [],
+   "stdout": "",
+   "stderr": "\n[semantic error E0700] line 2:5 - 'names' has no value, and 'str' has no zero to start at\n   2 |     names array[str, 4]\n     |     ^~~~~\n  hint: write the 4 items:  names array[str, 4] = [...]  . or use a list:  dynlist[str]()  and append to it.\n",
+   "exit": 2,
+   "version": "0.24.0"
+  },
+  {
+   "path": "docs/handbook/language/02-types.md#14",
+   "title": "Types",
+   "topic": "language",
+   "tags": [],
+   "flags": [],
+   "stdout": "",
+   "stderr": "\n[semantic error E0408] line 3:5 - cannot assign a value of type 'str' to the variable 'x' of type 'i64'\n   3 |     x = \"text\"\n     |     ^\n  hint: strings are not turned into numbers on their own.\n",
+   "exit": 2,
+   "version": "0.24.0"
+  },
+  {
+   "path": "docs/handbook/language/02-types.md#2",
+   "title": "Types",
+   "topic": "language",
+   "tags": [],
+   "flags": [],
+   "stdout": "5 6 5 0\n4\n2\n[4, 2, 9] [5, 1, 4, 2]\n",
+   "stderr": "",
+   "exit": 0,
+   "version": "0.24.0"
+  },
+  {
+   "path": "docs/handbook/language/02-types.md#3",
+   "title": "Types",
+   "topic": "language",
+   "tags": [],
+   "flags": [],
+   "stdout": "[0, 1, 0, 2, 0, 0, 0, 0, 0, 0] [[0, 0, 0], [0, 0, 0]] [Cell { count: 0, seen: false }, Cell { count: 0, seen: true }]\n",
+   "stderr": "",
+   "exit": 0,
+   "version": "0.24.0"
+  },
+  {
+   "path": "docs/handbook/language/02-types.md#4",
+   "title": "Types",
+   "topic": "language",
+   "tags": [],
+   "flags": [],
+   "stdout": "60\nnil -1 nil\n",
+   "stderr": "",
+   "exit": 0,
+   "version": "0.24.0"
+  },
+  {
+   "path": "docs/handbook/language/02-types.md#5",
+   "title": "Types",
+   "topic": "language",
+   "tags": [],
+   "flags": [],
+   "stdout": "4\nnil\n",
+   "stderr": "",
+   "exit": 0,
+   "version": "0.24.0"
+  },
+  {
+   "path": "docs/handbook/language/02-types.md#6",
+   "title": "Types",
+   "topic": "language",
+   "tags": [],
+   "flags": [],
+   "stdout": "(1, 7) 7 true true\na\n",
+   "stderr": "",
+   "exit": 0,
+   "version": "0.24.0"
+  },
+  {
+   "path": "docs/handbook/language/02-types.md#7",
+   "title": "Types",
+   "topic": "language",
+   "tags": [],
+   "flags": [],
+   "stdout": "3 2 (outside: 2, rest: 1) 2\n3.0\n4.0\n",
+   "stderr": "",
+   "exit": 0,
+   "version": "0.24.0"
+  },
+  {
+   "path": "docs/handbook/language/02-types.md#8",
+   "title": "Types",
+   "topic": "language",
+   "tags": [],
+   "flags": [],
+   "stdout": "12.5\n",
+   "stderr": "",
+   "exit": 0,
+   "version": "0.24.0"
+  },
+  {
+   "path": "docs/handbook/language/02-types.md#9",
+   "title": "Types",
+   "topic": "language",
+   "tags": [],
+   "flags": [],
+   "stdout": "",
+   "stderr": "\n[semantic error E0179] line 9:17 - the argument for the parameter 'm' in the function 'speed' must be of type 'struct Metre' but 'struct Second' was passed\n   9 |     print(speed(Second(8.0), Metre(100.0)))\n     |                 ^\n  hint: 'Metre' and 'Second' are two different structs even when their fields match: a struct's type is its name, not the shape of its fields. Build the value with Metre(...).\n",
+   "exit": 2,
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/03-expressions.md#1",
@@ -1113,7 +1157,7 @@
    "stdout": "14 -3 -1 0.5\nab true 2 16 true\ntrue\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/03-expressions.md#2",
@@ -1124,7 +1168,7 @@
    "stdout": "32 riyals\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/03-expressions.md#3",
@@ -1135,7 +1179,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0226] line 2:18 - cannot add 'str' and 'i64' with '+': the two types differ and there is no automatic conversion\n   2 |     print(\"age \" + 30)\n     |                  ^\n  hint: convert the value explicitly so both sides are strings: \"the number \" + str(5)   or separate the values with a comma inside print: print(\"the number\", 5)\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/03-expressions.md#4",
@@ -1146,7 +1190,7 @@
    "stdout": "",
    "stderr": "[runtime error E0321] line 3:12 - the index 5 is out of bounds (the size is 2)\n      print(q[5])\n",
    "exit": 3,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/04-statements.md#1",
@@ -1154,10 +1198,10 @@
    "topic": "language",
    "tags": [],
    "flags": [],
-   "stdout": "sum = 12\nb\na\nfirst\nsecond\n",
+   "stdout": "sum = 12\nb 2\na 1\nfirst\nsecond\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/04-statements.md#2",
@@ -1165,10 +1209,10 @@
    "topic": "language",
    "tags": [],
    "flags": [],
-   "stdout": "2\n",
+   "stdout": "nail 8\nnut 14\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/04-statements.md#3",
@@ -1176,10 +1220,21 @@
    "topic": "language",
    "tags": [],
    "flags": [],
+   "stdout": "2\n",
+   "stderr": "",
+   "exit": 0,
+   "version": "0.24.0"
+  },
+  {
+   "path": "docs/handbook/language/04-statements.md#4",
+   "title": "Statements",
+   "topic": "language",
+   "tags": [],
+   "flags": [],
    "stdout": "",
    "stderr": "\n[syntax error E0019] line 4:12 - the line ended abruptly: expected ':'\n   4 |     if true\n     |            ^\n  hint: did you forget the ':' at the end of the condition line?\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/05-functions.md#1",
@@ -1190,7 +1245,7 @@
    "stdout": "6\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/05-functions.md#2",
@@ -1201,7 +1256,7 @@
    "stdout": "9 42 3628800\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/05-functions.md#3",
@@ -1212,7 +1267,7 @@
    "stdout": "10 49 81\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/05-functions.md#4",
@@ -1223,7 +1278,7 @@
    "stdout": "10 -1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/05-functions.md#5",
@@ -1234,7 +1289,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0565] line 2:5 - the parameter 'x' is read-only and '+=' changes it\n   2 |     x += 1\n     |     ^\n  hint: if the change is meant for the caller write it a reference: x &i64 in the signature and &value at the call site. And if it is a working variable take a local copy: m = x.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/06-structs.md#1",
@@ -1245,7 +1300,7 @@
    "stdout": "point { x: 3, y: 4 } 10 point { x: 1, y: 7 } point { x: 5, y: 0 }\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/06-structs.md#2",
@@ -1256,7 +1311,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0425] line 5:9 - the struct 'point' has only 1 field, got 2 values\n   5 |     a = point(1, 2)\n     |         ^~~~~\n  hint: the fields: x\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/07-modules.md#1",
@@ -1267,7 +1322,7 @@
    "stdout": "4.0 6 1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/07-modules.md#2",
@@ -1278,7 +1333,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0634] example.me:4:11 - 'sqrt' belongs to the module 'math'. write math.sqrt\n   4 |     print(sqrt(16.0))\n     |           ^~~~\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/07-modules.md#3",
@@ -1287,9 +1342,9 @@
    "tags": [],
    "flags": [],
    "stdout": "",
-   "stderr": "\n[semantic error E0167] line 1:1 - the module 'no_such_module' does not exist\n   1 | import no_such_module\n     | ^~~~~~\n  note: it was looked for in: the standard library, no_such_module.me, libraries/no_such_module.me\n  hint: check the file's name and that it sits beside this file.\n",
+   "stderr": "\n[semantic error E0167] line 1:1 - the module 'no_such_module' does not exist\n   1 | import no_such_module\n     | ^~~~~~\n  note: it was looked for in: no_such_module.me, libraries/no_such_module.me, the standard library\n  hint: check the file's name and that it sits beside this file.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/08-memory.md#1",
@@ -1300,7 +1355,7 @@
    "stdout": "Ali [17, 19, 5]\nMona [17, 19, 20]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/08-memory.md#2",
@@ -1311,7 +1366,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0627] line 4:11 - 'q' is used after it moved to 'b' on line 3. write copy(q) on that line\n   4 |     print(q, b)\n     |           ^\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/08-memory.md#3",
@@ -1322,7 +1377,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0636] line 5:21 - 'q' is moved to 'all' on line 5, so the next round of this loop may find it empty. write copy(q) there\n   5 |         append(all, q)\n     |                     ^\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/08-memory.md#4",
@@ -1333,7 +1388,7 @@
    "stdout": "[1, 2, 9] []\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/08-memory.md#5",
@@ -1344,7 +1399,7 @@
    "stdout": "332833501\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/08-memory.md#6",
@@ -1355,7 +1410,7 @@
    "stdout": "three\ntwo\none\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/08-memory.md#7",
@@ -1366,7 +1421,7 @@
    "stdout": "4\nleaf\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/08-memory.md#8",
@@ -1377,7 +1432,7 @@
    "stdout": "12\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/08-memory.md#9",
@@ -1388,7 +1443,7 @@
    "stdout": "",
    "stderr": "[runtime error E0349] line 5:9 - freeing a pointer whose value is nil (was it freed before?)\n          free(m)\n",
    "exit": 3,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/09-low-level.md#1",
@@ -1399,7 +1454,7 @@
    "stdout": "[200, 0, 0, 0] 4 4\n-5 44\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/09-low-level.md#2",
@@ -1410,7 +1465,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0414] line 2:9 - 'alloc_raw' is only written inside a 'danger' region\n   2 |     m = alloc_raw(i64, 2)\n     |         ^~~~~~~~~\n  hint: put it in a  danger:  block, or in a function defined with  danger func ...\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/09-low-level.md#3",
@@ -1421,7 +1476,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0457] line 3:13 - the literal 256 is outside the range of 'u8' (0 to 255)\n   3 |     sh[0] = 256\n     |             ^\n  hint: pick a wider type, or write a value inside the range.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/10-ffi.md#1",
@@ -1432,7 +1487,7 @@
    "stdout": "1.4142135623730951 4 8\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/10-ffi.md#2",
@@ -1443,7 +1498,7 @@
    "stdout": "0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/10-ffi.md#3",
@@ -1454,7 +1509,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0477] line 4:37 - the struct 'pair' by value in the return type of the extern function 'section_c': Meem does not pass structs to C by value\n   4 | extern func section_c(a i32, b i32) pair as \"div\"\n     |                                     ^~~~\n  hint: pass a pointer to it: pointer[pair], with a C layout (cstruct). And if a C function takes it or returns it by value, write it a small wrapper in C that takes a pointer and writes into it.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/10-ffi.md#4",
@@ -1465,7 +1520,7 @@
    "stdout": "",
    "stderr": "\n[codegen error E0416] line 1:1 - the symbol 'no_such_function_xyz' is not in the library 'm' and not in the C library (the extern declaration of 'odd')\n   1 | extern \"m\" func odd(x f64) f64 as \"no_such_function_xyz\"\n     | ^~~~~~\n  hint: check the C function's name after 'as', and the library's name after 'extern'.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/11-security.md#1",
@@ -1476,7 +1531,7 @@
    "stdout": "",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/12-enums.md#1",
@@ -1487,7 +1542,7 @@
    "stdout": "0: red (0)\n1: green (2)\n2: yellow (1)\n3: red (0)\nyellow red\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/12-enums.md#2",
@@ -1498,7 +1553,7 @@
    "stdout": "{seven: 8, one: 7, two: 6} 7\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/12-enums.md#3",
@@ -1509,7 +1564,7 @@
    "stdout": "NotFound 404 2 server_error\nleft = -1\nmiddle = 0\nright = 1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/12-enums.md#4",
@@ -1520,7 +1575,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0481] line 2:5 - the value of the member 'red' (300) is outside the range of 'u8' (0 to 255)\n   2 |     red = 300\n     |     ^~~\n  hint: widen the enum (enum Name: i64) or make the value smaller.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/12-enums.md#5",
@@ -1531,7 +1586,7 @@
    "stdout": "3.14159\n12.0\n0.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/12-enums.md#6",
@@ -1542,7 +1597,7 @@
    "stdout": "passed:42\nfailed:404\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/12-enums.md#7",
@@ -1553,7 +1608,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0388] line 7:5 - the 'match' on the enum 'Signal' does not name: green\n   7 |     match a:\n     |     ^~~~~\n  hint: name every member in a 'case', or add  case _:  for the rest.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/13-errors.md#1",
@@ -1564,7 +1619,7 @@
    "stdout": "left: 70\nInsufficientBalance: you have 100\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/13-errors.md#2",
@@ -1575,7 +1630,7 @@
    "stdout": "42\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/13-errors.md#3",
@@ -1586,7 +1641,7 @@
    "stdout": "nothing was read: InvalidFormat: 'x' is not a number\n[] 0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/13-errors.md#4",
@@ -1597,7 +1652,7 @@
    "stdout": "8\nBadUsage: a number from 1 to 64, not '900'\nBadUsage: a number from 1 to 64, not 'many'\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/13-errors.md#5",
@@ -1608,7 +1663,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0670] line 6:5 - 'store(...)' may fail: write 'try' before it, or 'iferr:' after it\n   6 |     store(5)\n     |     ^~~~~\n  hint: try store(...)   passes the error to the caller.  store(...) iferr:   and then a block handles it here, with the error in err.  _ = store(...)   drops it on purpose.\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/13-errors.md#6",
@@ -1619,7 +1674,7 @@
    "stdout": "SettingsUnavailable: could not load the settings: /no/such/settings.txt (no file or directory by this name)\nSettingsUnavailable\ncould not load the settings: /no/such/settings.txt (no file or directory by this name)\ntrue\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/13-errors.md#7",
@@ -1630,7 +1685,7 @@
    "stdout": "12 -> the number 12\ns -> not a number\n99999999999999999999 -> too big to store\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/13-errors.md#8",
@@ -1641,7 +1696,7 @@
    "stdout": "worked\ncleaned up\ncleaned up\nfailed: OutOfRange\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/14-generics.md#1",
@@ -1652,7 +1707,7 @@
    "stdout": "20\n1.5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/14-generics.md#10",
@@ -1663,7 +1718,7 @@
    "stdout": "1 10\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/14-generics.md#2",
@@ -1674,7 +1729,7 @@
    "stdout": "text\n3.14\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/14-generics.md#3",
@@ -1685,7 +1740,7 @@
    "stdout": "Oscar 31\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/14-generics.md#4",
@@ -1696,7 +1751,7 @@
    "stdout": "1 7\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/14-generics.md#5",
@@ -1707,7 +1762,7 @@
    "stdout": "done: 5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/14-generics.md#6",
@@ -1718,7 +1773,7 @@
    "stdout": "nothing there\nfalse true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/14-generics.md#7",
@@ -1729,7 +1784,7 @@
    "stdout": "",
    "stderr": "\n[semantic error E0506] line 6:13 - could not infer the type parameter 'T' in 'Slot'\n   6 |     s = Slot.empty\n     |             ^~~~~\n  hint: 'empty' has no fields, and nothing here says which Slot it is. write the type: Slot[i64].empty   or   x Slot[i64] = Slot.empty\n",
    "exit": 2,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/14-generics.md#8",
@@ -1740,7 +1795,7 @@
    "stdout": "true true true true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/language/14-generics.md#9",
@@ -1751,7 +1806,7 @@
    "stdout": "3 a\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/learn/README.md#1",
@@ -1762,7 +1817,7 @@
    "stdout": "hello world\nmy age 12 years\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/learn/README.md#10",
@@ -1773,7 +1828,7 @@
    "stdout": "[apple, banana, grapes] true true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/learn/README.md#11",
@@ -1784,7 +1839,7 @@
    "stdout": "9.0 3.14\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/learn/README.md#12",
@@ -1795,7 +1850,7 @@
    "stdout": "- bread\n- milk\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/learn/README.md#13",
@@ -1806,7 +1861,7 @@
    "stdout": "[17, 19, 20] [17, 19]\nline 0\nline 1\nline 2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/learn/README.md#2",
@@ -1817,7 +1872,7 @@
    "stdout": "14 3 3.5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/learn/README.md#3",
@@ -1828,7 +1883,7 @@
    "stdout": "what is your name? welcome \n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/learn/README.md#4",
@@ -1839,7 +1894,7 @@
    "stdout": "passing\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/learn/README.md#5",
@@ -1850,7 +1905,7 @@
    "stdout": "55\n128\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/learn/README.md#6",
@@ -1861,7 +1916,7 @@
    "stdout": "[60, 70, 82, 95] 4 3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/learn/README.md#7",
@@ -1872,7 +1927,7 @@
    "stdout": "Sarah: 30\nAlice: 25\nMona: 28\n[Sarah, Alice, Mona]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/learn/README.md#8",
@@ -1883,7 +1938,7 @@
    "stdout": "10.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/learn/README.md#9",
@@ -1894,7 +1949,7 @@
    "stdout": "Lily 91\ntalb { name: Lily, grade: 91 }\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/migration/0.15-to-0.16.md#1",
@@ -1905,7 +1960,7 @@
    "stdout": "Oscar 31\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/migration/0.15-to-0.16.md#2",
@@ -1916,7 +1971,7 @@
    "stdout": "done: 5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/migration/0.16-to-0.17.md#1",
@@ -1927,7 +1982,7 @@
    "stdout": "1 3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/migration/0.16-to-0.17.md#2",
@@ -1938,7 +1993,7 @@
    "stdout": "3 9\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/migration/0.6-to-0.7.md#1",
@@ -1949,7 +2004,7 @@
    "stdout": "[name0, name1, name2]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/migration/0.6-to-0.7.md#2",
@@ -1960,7 +2015,7 @@
    "stdout": "8\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/migration/0.7-to-0.8.md#1",
@@ -1971,7 +2026,7 @@
    "stdout": "[1] point { x: 2, y: 0 }\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#1",
@@ -1982,7 +2037,7 @@
    "stdout": "[7, 0, 0] 3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#10",
@@ -1993,7 +2048,7 @@
    "stdout": "A μ nil 65\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#11",
@@ -2004,7 +2059,7 @@
    "stdout": "[0, 3]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#12",
@@ -2015,7 +2070,7 @@
    "stdout": "x = 3, y = 4.5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#13",
@@ -2026,7 +2081,7 @@
    "stdout": "false false true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#14",
@@ -2037,7 +2092,7 @@
    "stdout": "1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#15",
@@ -2048,7 +2103,7 @@
    "stdout": "[[1], [2]] [[1, 9], [2]]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#16",
@@ -2059,7 +2114,7 @@
    "stdout": "text\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#17",
@@ -2070,7 +2125,7 @@
    "stdout": "true false\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#18",
@@ -2081,7 +2136,7 @@
    "stdout": "lines: 0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#19",
@@ -2092,7 +2147,7 @@
    "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#2",
@@ -2103,7 +2158,7 @@
    "stdout": "5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#20",
@@ -2114,7 +2169,7 @@
    "stdout": "InvalidFormat\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#21",
@@ -2125,7 +2180,7 @@
    "stdout": "0.1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#22",
@@ -2136,7 +2191,7 @@
    "stdout": "3.5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#23",
@@ -2147,7 +2202,7 @@
    "stdout": "nil 2 nil\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#24",
@@ -2158,7 +2213,7 @@
    "stdout": "4 nil\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#25",
@@ -2169,7 +2224,7 @@
    "stdout": "7\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#26",
@@ -2180,7 +2235,7 @@
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#27",
@@ -2191,7 +2246,7 @@
    "stdout": "C 1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#28",
@@ -2202,7 +2257,7 @@
    "stdout": "-30000\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#29",
@@ -2213,7 +2268,7 @@
    "stdout": "2000000000\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#3",
@@ -2224,7 +2279,7 @@
    "stdout": "[1, 2]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#30",
@@ -2235,7 +2290,7 @@
    "stdout": "300 1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#31",
@@ -2246,7 +2301,7 @@
    "stdout": "100 255\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#32",
@@ -2257,7 +2312,7 @@
    "stdout": "[1, 2, 3, 4]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#33",
@@ -2268,7 +2323,7 @@
    "stdout": "a - b - c\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#34",
@@ -2279,7 +2334,7 @@
    "stdout": "[a, b]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#35",
@@ -2290,7 +2345,7 @@
    "stdout": "5 3 1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#36",
@@ -2301,7 +2356,7 @@
    "stdout": "[1, 2, 3]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#37",
@@ -2312,7 +2367,7 @@
    "stdout": "meem meem\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#38",
@@ -2323,7 +2378,7 @@
    "stdout": "'x' is not a number\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#39",
@@ -2334,7 +2389,7 @@
    "stdout": "42\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#4",
@@ -2345,7 +2400,7 @@
    "stdout": "[a, b, c]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#40",
@@ -2356,7 +2411,7 @@
    "stdout": "before\n",
    "stderr": "[runtime error] line 3:5 - stopped here\n      panic(\"stopped here\")\n",
    "exit": 3,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#41",
@@ -2367,7 +2422,7 @@
    "stdout": "43 -1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#42",
@@ -2378,7 +2433,7 @@
    "stdout": "x = 3 [1, 2] true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#43",
@@ -2389,7 +2444,7 @@
    "stdout": "0\n1\n2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#44",
@@ -2400,7 +2455,7 @@
    "stdout": "[97, 98, 99]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#45",
@@ -2411,7 +2466,7 @@
    "stdout": "[ nil ]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#46",
@@ -2422,7 +2477,7 @@
    "stdout": "1 {b: 2}\nx [y]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#47",
@@ -2433,7 +2488,7 @@
    "stdout": "a dog and a dog\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#48",
@@ -2441,10 +2496,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "2\n",
+   "stdout": "1000\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#49",
@@ -2452,10 +2507,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "[3, 2, 1]\n",
+   "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#5",
@@ -2466,7 +2521,7 @@
    "stdout": "98\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#50",
@@ -2474,10 +2529,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "8 4 1\n",
+   "stdout": "[3, 2, 1]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#51",
@@ -2485,10 +2540,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "[0, 0, 9]\n",
+   "stdout": "8 4 1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#52",
@@ -2496,10 +2551,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "[1, 2, 3] [a, b]\n",
+   "stdout": "[0, 0, 9]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#53",
@@ -2507,10 +2562,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "Mona 25\nAlice 30\nSarah 30\n",
+   "stdout": "[1, 2, 3] [a, b]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#54",
@@ -2518,10 +2573,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "[1, 2, 3] [3, 1, 2]\n",
+   "stdout": "Mona 25\nAlice 30\nSarah 30\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#55",
@@ -2529,10 +2584,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "[a, b, , c]\n",
+   "stdout": "[1, 2, 3] [3, 1, 2]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#56",
@@ -2540,10 +2595,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "true false\n",
+   "stdout": "[a, b, , c]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#57",
@@ -2551,10 +2606,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "120.5true\n",
+   "stdout": "true false\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#58",
@@ -2562,10 +2617,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "meem\n",
+   "stdout": "120.5true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#59",
@@ -2573,10 +2628,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "world|hello\n",
+   "stdout": "meem\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#6",
@@ -2587,7 +2642,7 @@
    "stdout": "4 4\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#60",
@@ -2595,10 +2650,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "[c, b, a]\n",
+   "stdout": "world|hello\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#61",
@@ -2606,10 +2661,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "no leak\n",
+   "stdout": "[c, b, a]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#62",
@@ -2617,10 +2672,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "[text]\n",
+   "stdout": "no leak\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#63",
@@ -2628,10 +2683,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "4\n",
+   "stdout": "[text]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#64",
@@ -2639,10 +2694,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "65535\n",
+   "stdout": "4\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#65",
@@ -2650,10 +2705,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "4000000000\n",
+   "stdout": "65535\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#66",
@@ -2661,10 +2716,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "9223372036854775807\n",
+   "stdout": "4000000000\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#67",
@@ -2672,10 +2727,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "7\n",
+   "stdout": "9223372036854775807\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#68",
@@ -2683,10 +2738,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "MEEM MEEM\n",
+   "stdout": "7\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#69",
@@ -2694,10 +2749,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "[1, 2]\n",
+   "stdout": "MEEM MEEM\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#7",
@@ -2708,7 +2763,7 @@
    "stdout": "meem: \n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#70",
@@ -2716,10 +2771,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "44 65535\n",
+   "stdout": "[1, 2]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#71",
@@ -2727,10 +2782,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "-128 4\n",
+   "stdout": "44 65535\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#72",
@@ -2738,10 +2793,10 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
-   "stdout": "0 -9223372036854775808\n",
+   "stdout": "-128 4\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#73",
@@ -2749,10 +2804,21 @@
    "topic": "stdlib",
    "tags": [],
    "flags": [],
+   "stdout": "0 -9223372036854775808\n",
+   "stderr": "",
+   "exit": 0,
+   "version": "0.24.0"
+  },
+  {
+   "path": "docs/handbook/stdlib/builtins.md#74",
+   "title": "Builtins",
+   "topic": "stdlib",
+   "tags": [],
+   "flags": [],
    "stdout": "255\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#8",
@@ -2763,7 +2829,7 @@
    "stdout": "[97, 98]\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/builtins.md#9",
@@ -2774,7 +2840,7 @@
    "stdout": "meem 109\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/collections.md#1",
@@ -2785,7 +2851,7 @@
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/collections.md#2",
@@ -2796,7 +2862,7 @@
    "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/collections.md#3",
@@ -2807,7 +2873,7 @@
    "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/collections.md#4",
@@ -2818,7 +2884,7 @@
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/collections.md#5",
@@ -2829,7 +2895,7 @@
    "stdout": "1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/collections.md#6",
@@ -2840,7 +2906,7 @@
    "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/collections.md#7",
@@ -2851,7 +2917,7 @@
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/collections.md#8",
@@ -2862,7 +2928,7 @@
    "stdout": "1\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#1",
@@ -2873,7 +2939,7 @@
    "stdout": "23 characters\ncould not read: NotFound: missing.txt (no file or directory by this name)\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#2",
@@ -2884,7 +2950,7 @@
    "stdout": "fallback\ncould not write: NotFound: no_dir/out.txt (no file or directory by this name)\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#3",
@@ -2895,7 +2961,7 @@
    "stdout": "first event\nsecond event\n\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#4",
@@ -2906,7 +2972,7 @@
    "stdout": "false\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#5",
@@ -2917,7 +2983,7 @@
    "stdout": "true false false\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#6",
@@ -2928,7 +2994,7 @@
    "stdout": "- bread\n- milk\n- dates\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#7",
@@ -2939,7 +3005,7 @@
    "stdout": "[a.png, b.png]\nnot a directory: NotADirectory: images/a.png (not a directory)\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#8",
@@ -2950,7 +3016,7 @@
    "stdout": "a second time: AlreadyExists: out (it already exists)\nwithout the parent: NotFound: no/sub (no file or directory by this name)\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/fs.md#9",
@@ -2961,7 +3027,7 @@
    "stdout": "false\na second time: NotFound: temp.txt (no file or directory by this name)\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#1",
@@ -2972,7 +3038,7 @@
    "stdout": "4.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#10",
@@ -2983,7 +3049,7 @@
    "stdout": "-2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#11",
@@ -2994,7 +3060,7 @@
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#12",
@@ -3005,7 +3071,7 @@
    "stdout": "-3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#13",
@@ -3016,7 +3082,7 @@
    "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#14",
@@ -3027,7 +3093,7 @@
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#15",
@@ -3038,7 +3104,7 @@
    "stdout": "-3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#16",
@@ -3049,7 +3115,7 @@
    "stdout": "3.14\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#17",
@@ -3060,7 +3126,7 @@
    "stdout": "3.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#18",
@@ -3071,7 +3137,7 @@
    "stdout": "1.5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#19",
@@ -3082,7 +3148,7 @@
    "stdout": "2.5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#2",
@@ -3093,7 +3159,7 @@
    "stdout": "1.4142135623730951\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#20",
@@ -3104,7 +3170,7 @@
    "stdout": "-4\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#21",
@@ -3115,7 +3181,7 @@
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#22",
@@ -3126,7 +3192,7 @@
    "stdout": "0.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#23",
@@ -3137,7 +3203,7 @@
    "stdout": "1.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#24",
@@ -3148,7 +3214,7 @@
    "stdout": "0.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#25",
@@ -3159,7 +3225,7 @@
    "stdout": "1.5707963267948966\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#26",
@@ -3170,7 +3236,7 @@
    "stdout": "0.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#27",
@@ -3181,7 +3247,7 @@
    "stdout": "0.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#28",
@@ -3192,7 +3258,7 @@
    "stdout": "0.7853981633974483\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#29",
@@ -3203,7 +3269,7 @@
    "stdout": "3.141592653589793\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#3",
@@ -3214,7 +3280,7 @@
    "stdout": "1024.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#30",
@@ -3225,7 +3291,7 @@
    "stdout": "180.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#31",
@@ -3236,7 +3302,7 @@
    "stdout": "0.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#32",
@@ -3247,7 +3313,7 @@
    "stdout": "2.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#33",
@@ -3258,7 +3324,7 @@
    "stdout": "3.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#34",
@@ -3269,7 +3335,7 @@
    "stdout": "1.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#35",
@@ -3280,7 +3346,7 @@
    "stdout": "6\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#36",
@@ -3291,7 +3357,7 @@
    "stdout": "5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#37",
@@ -3302,7 +3368,7 @@
    "stdout": "12\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#38",
@@ -3313,7 +3379,7 @@
    "stdout": "false\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#39",
@@ -3324,7 +3390,7 @@
    "stdout": "false\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#4",
@@ -3335,7 +3401,7 @@
    "stdout": "3.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#40",
@@ -3346,7 +3412,7 @@
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#41",
@@ -3357,7 +3423,7 @@
    "stdout": "3.14\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#42",
@@ -3368,7 +3434,7 @@
    "stdout": "2.000\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#43",
@@ -3379,7 +3445,7 @@
    "stdout": "-1234.6\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#44",
@@ -3390,7 +3456,7 @@
    "stdout": "0.12\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#45",
@@ -3401,7 +3467,7 @@
    "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#46",
@@ -3412,7 +3478,7 @@
    "stdout": "00042\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#47",
@@ -3423,7 +3489,7 @@
    "stdout": "-007\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#48",
@@ -3434,7 +3500,7 @@
    "stdout": "123456\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#49",
@@ -3445,7 +3511,7 @@
    "stdout": "[   7] 0007\n[  42] 0042\n[1234] 1234\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#5",
@@ -3456,7 +3522,7 @@
    "stdout": "2.5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#50",
@@ -3467,7 +3533,7 @@
    "stdout": "3.14159 18.85\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#51",
@@ -3478,7 +3544,7 @@
    "stdout": "2.71828 1.0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#6",
@@ -3489,7 +3555,7 @@
    "stdout": "7\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#7",
@@ -3500,7 +3566,7 @@
    "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#8",
@@ -3511,7 +3577,7 @@
    "stdout": "-3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/math.md#9",
@@ -3522,7 +3588,7 @@
    "stdout": "3\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/os.md#1",
@@ -3533,7 +3599,7 @@
    "stdout": "0\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/os.md#2",
@@ -3544,7 +3610,7 @@
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/os.md#3",
@@ -3555,7 +3621,7 @@
    "stdout": "before exiting\n",
    "stderr": "",
    "exit": 4,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/os.md#4",
@@ -3566,7 +3632,7 @@
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/os.md#5",
@@ -3577,7 +3643,7 @@
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/os.md#6",
@@ -3588,7 +3654,7 @@
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/os.md#7",
@@ -3599,7 +3665,7 @@
    "stdout": "2026-03-07T09:05:00\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/os.md#8",
@@ -3610,7 +3676,7 @@
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/os.md#9",
@@ -3621,7 +3687,7 @@
    "stdout": "true true true true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/path.md#1",
@@ -3632,7 +3698,7 @@
    "stdout": "data/log.txt\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/path.md#10",
@@ -3643,7 +3709,7 @@
    "stdout": ".png\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/path.md#11",
@@ -3654,7 +3720,7 @@
    "stdout": ".gz\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/path.md#12",
@@ -3665,7 +3731,7 @@
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/path.md#2",
@@ -3676,7 +3742,7 @@
    "stdout": "data/log.txt\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/path.md#3",
@@ -3687,7 +3753,7 @@
    "stdout": "/tmp/x\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/path.md#4",
@@ -3698,7 +3764,7 @@
    "stdout": "log.txt\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/path.md#5",
@@ -3709,7 +3775,7 @@
    "stdout": "log.txt\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/path.md#6",
@@ -3720,7 +3786,7 @@
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/path.md#7",
@@ -3731,7 +3797,7 @@
    "stdout": "data/2026\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/path.md#8",
@@ -3742,7 +3808,7 @@
    "stdout": "/\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/path.md#9",
@@ -3753,7 +3819,7 @@
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/random.md#1",
@@ -3764,7 +3830,7 @@
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/random.md#2",
@@ -3775,7 +3841,7 @@
    "stdout": "5\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/random.md#3",
@@ -3786,7 +3852,7 @@
    "stdout": "true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/README.md#1",
@@ -3797,7 +3863,7 @@
    "stdout": "2\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   },
   {
    "path": "docs/handbook/stdlib/README.md#2",
@@ -3808,7 +3874,7 @@
    "stdout": "3 3\n2 true\n",
    "stderr": "",
    "exit": 0,
-   "version": "0.23.0"
+   "version": "0.24.0"
   }
  ]
 }

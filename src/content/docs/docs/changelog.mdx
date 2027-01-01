@@ -1,10 +1,22 @@
 ---
 title: "Changelog"
-description: "What changed in the Meem compiler from 0.10.0 to 0.23.0, release by release: what breaks, what is added and what is fixed."
-keywords: ["changelog", "new", "changes", "release", "0.23.0", "0.23", "0.22.1", "0.22.0", "0.22", "0.21.2", "0.21.1", "0.21.0", "0.21", "0.20.3", "0.20.2", "0.20.1", "0.20", "upgrade"]
+description: "What changed in the Meem compiler from 0.10.0 to 0.24.0, release by release: what breaks, what is added and what is fixed."
+keywords: ["changelog", "new", "changes", "release", "0.24.0", "0.24", "0.23.0", "0.23", "0.22.1", "0.22.0", "0.22", "0.21.2", "0.21.1", "0.21.0", "0.21", "0.20.3", "0.20.2", "0.20.1", "0.20", "upgrade"]
 ---
 
-Source: `CHANGELOG.md` in the compiler repository (tag `v0.23.0`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+Source: `CHANGELOG.md` in the compiler repository (tag `v0.24.0`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+
+## 0.24.0 (2026-12-31)
+
+Small additions, and a faster `meem build`. Programs written for 0.23 work as they are, with one exception, and no word is newly reserved. Each addition has a short example in [new in 0.24](/docs/whats-new/).
+
+- **Changed, with no compile error:** your file comes before a standard module with the same name: `import path` takes the `path.me` beside your program. The standard modules import each other and never a file of yours ([modules](/docs/language/modules/)).
+- **Added:** `loop key, value in m` goes over a map with its values, with no second search and no copy.
+- **Added:** `q[a:b]`, `q[a:]` and `q[:b]` read a part of a `list`, a `dynlist` or an `array` with no copy, and `copy(q[a:b])` keeps it.
+- **Added:** `counts array[i64, 256]` with no value starts at zero.
+- **Added:** `reserve(q, n)` makes room for `n` items in a `dynlist` or a `dynmap`.
+- **Speed:** the default static file sorts with Meem's own code, and carries the allocator mimalloc (MIT). It costs about 95 KB in each file: «hello, world» is 124,384 bytes, and was 29,640. Nine programs are measured in [performance](/docs/performance/).
+- **Speed:** `sort_by` takes a third less time in the release's own measurements, and a struct or an array of more than 64 values compiles faster.
 
 ## 0.23.0 (2026-12-31)
 

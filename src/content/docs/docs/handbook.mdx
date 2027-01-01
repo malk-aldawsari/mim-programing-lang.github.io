@@ -11,10 +11,11 @@ import HBSource from '../../../components/HBSource.astro';
 
 <HBSource file="README.md" />
 
-**The single source of truth for the language.** It describes **0.23.0** (the tag `v0.23.0`): a list never changes and a `dynlist`
+**The single source of truth for the language.** It describes **0.24.0** (the tag `v0.24.0`): a list never changes and a `dynlist`
 does, what changes has one owner, all memory is freed by itself, and pointers and allocators are written inside `danger`
 ([Memory: lists, owners, and when memory is freed](/docs/memory/reference/)). What a module holds is written with the module's name.
 Coming from an older version: [Migrating from 0.21 to 0.22 — lists that change, and a settled syntax](/docs/migration/to-0-22/), then [Migrating from 0.22 to 0.23](/docs/migration/to-0-23/).
+A program written for 0.23 needs no change, unless it has a file with the name of a standard module ([Modules](/docs/language/modules/)).
 
 **The rules.** Every code example (a `meem` block followed by an `output` or an `error` block) is run by
 `tests/test_docs.py` and its output is compared. What is generated from the code (marked "generated") comes from

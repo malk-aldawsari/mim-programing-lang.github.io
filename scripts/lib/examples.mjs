@@ -11,7 +11,7 @@
 //   اسم.in   الإدخال (اختياري)      اسم.args خيارات المجمّع، سطر واحد (اختياري)
 //   اسم.files/  ملفات بيانات تُنسخ إلى مجلد التشغيل قبل كل تشغيل (المباشر والمبني)، لأمثلة تقرأ ملفات
 // البناء يشغّل المجمّع على كل مثال ويقارن. «npm run examples:record» يسجّل من جديد (راجع الفرق قبل الإيداع).
-// ما كان في مجلد اسمه «مكتبات» أو «وحدات» ملف يُستورد لا برنامج: يُفحص ولا يُشغَّل.
+// ما كان في مجلد اسمه «مكتبات» أو «وحدات» ملف يُستورد لا برنامج: يُفحص ولا يُشغَّل؛ ومثله ما بجانبه ملف اسم.library.
 //
 // حارس الصيغ: «..» ممنوع في كل مثال (scripts/lib/forbidden.mjs). ثم كل مثال (عدا ما سُجّل له خطأ ترجمة مقصود، رمز 2) يُفحص أيضاً بخيارات الحارس،
 // فأي تحذير من المجمّع، ومنه تحذيرات الصيغ القديمة، يُفشل البناء.
@@ -80,7 +80,7 @@ export async function runExamples({ record = false, guard = guardFlags(), langua
     const cwd = path.dirname(file);
     const name = path.basename(file);
     const base = file.replace(/\.me$/, '');
-    const isLibrary = LIB_DIRS.has(path.basename(cwd));
+    const isLibrary = LIB_DIRS.has(path.basename(cwd)) || existsSync(`${base}.library`);
     const problems = [];
     const concat = findConcat(readFileSync(file, 'utf8'), language);
     if (concat.length) problems.push(`عامل الدمج «..» ممنوع في أمثلة الموقع (السطر ${concat.join('، ')})`);

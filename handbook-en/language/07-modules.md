@@ -9,6 +9,10 @@ value too: `sort_by(q, lib.bigger)`. A call after a dot
 on a value needs no module: `text.slug()` finds `slug` in what the file imports. The standard modules: [../stdlib/README.md](../stdlib/README.md);
 the search and initialization rules are in [../../stdlib-design.md](../../stdlib-design.md).
 
+**Your file comes first** (since 0.24.0). `import json` takes `json.me` beside the file, then the one in `libraries/` beside the main file, then the one in a folder of `MEEM_PATH`, and the
+standard module when there is none of these. So a module added to the standard library never changes a program that has a file with its name. The standard modules import each other and nothing
+else: a `path.me` of yours is not what `fs` uses. A file does not import itself: `import fs` inside `fs.me` takes the standard one.
+
 **What a file shows.** Every definition at the top of a file belongs to that file alone, and `pub` before it shows it to the files that import it (since 0.23.0):
 
 | You write | The importer sees |
@@ -74,7 +78,7 @@ exit code: 2
 [semantic error E0167] line 1:1 - the module 'no_such_module' does not exist
    1 | import no_such_module
      | ^~~~~~
-  note: it was looked for in: the standard library, no_such_module.me, libraries/no_such_module.me
+  note: it was looked for in: no_such_module.me, libraries/no_such_module.me, the standard library
   hint: check the file's name and that it sits beside this file.
 ```
 

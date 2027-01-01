@@ -91,6 +91,7 @@ exit code: 2
 - The item of a loop and the names of a `case` are for reading when they hold something dynamic. Change it in its place:
   `append(grid[0], 5)`. A text they give you is your own for that round: `w += "!"` does not change the list.
 - `row = grid[0]` would take an item out of its list. Write `row = copy(grid[0])`, or use `grid[0]` where it is.
+- The value of `loop key, value in m` belongs to the map, and a part `q[a:b]` to its list ([02-types.md](02-types.md#a-part-of-a-list)): both are read in their place, and `copy` takes one that stays.
 - A list or a map does not change while a loop goes over it. Go over `copy(q)`, or change it after the loop.
 - The name of a loop ends with it. To keep the last item, give it a name of your own inside the loop.
 
