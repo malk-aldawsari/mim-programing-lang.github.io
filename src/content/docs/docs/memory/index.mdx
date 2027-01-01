@@ -18,6 +18,7 @@ To know which list changes and which does not, who owns it, and when its memory 
 - `[1, 2]` is a list and `{"a": 1}` is a map, and they never change. Any number of names may hold one.
 - `dynlist(1, 2)` and `dynmap("a": 1)` change and grow. Each has **one owner**: a variable, a field or an item.
 - `b = a` moves a `dynlist` to `b`, and `a` is not used after it. `b = copy(a)` makes a second one.
+- A function borrows what you pass. Written `q take dynlist[i64]`, its parameter takes the value over, as `b = a` does.
 - Memory goes back when the owner ends or gets another value, with everything inside it. There is no garbage collector, and `free` is optional.
 - Numbers and strings are free to share: a string never changes.
 

@@ -1,0 +1,10 @@
+func keep(rows &dynlist[dynlist[i64]], row take dynlist[i64]):
+    append(rows, row)
+
+func main():
+    rows = dynlist[dynlist[i64]]()
+    first = dynlist(1, 2)
+    keep(&rows, copy(first))          // a copy goes in, first stays yours
+    append(first, 3)
+    keep(&rows, first)                // first itself goes in
+    print(rows)

@@ -26,6 +26,7 @@ To add to a list, sort it, and search it.
 - `find(q, value)` returns the **index** of the first element equal to the value, or `nil` if it is not found (its type is `i64?`), so check it with `if at != nil:` before using it. The index is the element's position number, starting from 0.
 - A `dynlist` belongs to **one name**. `b = q` moves it to `b`; `b = copy(q)` makes a second one ([lesson 10](/learn/memory-basics/)).
 - `q[1:3]` is a **part** of a list: the items at 1 and 2. A function or a `loop` reads it with no copy, and `copy(q[1:3])` makes a list you can keep.
+- `loop i, mark in marks:` gives the index and the element together ([example](/docs/whats-new/#the-place-and-the-item)).
 
 ## Example
 

@@ -27,6 +27,7 @@ To write a function with parameters and a return type, to call it, and to let it
 - `return` ends the function and returns the value written after it.
 - `main` can call any function in the file, wherever it is written.
 - A parameter is **read-only**. A function that changes what it is given says so twice: `&` before the type in its signature, `func add_one(x &i64):`, and `&` before the value at the call, `add_one(&n)`.
+- A function that **keeps** what it is given, such as one that stores it in a list, writes `take` before the type: `unit take Unit`. The value moves into it ([memory safety](/memory-safety/#take-hands-it-to-a-function)).
 
 ## Example
 

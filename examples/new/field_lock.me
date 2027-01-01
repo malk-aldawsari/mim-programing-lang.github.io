@@ -1,0 +1,13 @@
+struct Shot:
+    speed i64
+
+struct World:
+    shots dynlist[Shot]
+    lost i64
+
+func main():
+    world = World(dynlist(Shot(0), Shot(9), Shot(0)), 0)
+    loop shot in world.shots:
+        if shot.speed == 0:
+            world.lost += 1           // another field: allowed
+    print(world.lost, "of", len(world.shots), "are lost")

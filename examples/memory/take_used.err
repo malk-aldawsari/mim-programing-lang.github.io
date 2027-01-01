@@ -1,0 +1,4 @@
+
+[semantic error E0627] line 8:17 - 'row' is used after it moved to 'keep' on line 7. write copy(row) on that line
+   8 |     print(rows, row)
+     |                 ^~~

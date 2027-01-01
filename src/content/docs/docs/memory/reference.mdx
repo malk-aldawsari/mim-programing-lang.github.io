@@ -30,6 +30,7 @@ import HBSource from '../../../../components/HBSource.astro';
 | build a list step by step | `q = dynlist[i64]()` and then `append(q, 1)`; its type is `dynlist[i64]` |
 | build it here and give it out finished | `return q` in a function that returns `list[i64]`: it stops changing, and nothing is copied |
 | take a list, whichever kind it is | a parameter `q list[i64]`: it accepts both, and only reads |
+| give it to a function that keeps it | a parameter `q take dynlist[i64]`, and the call `keep(q)`: nothing is copied |
 | let a function change it | a parameter `q &dynlist[i64]`, and the call `fill(&q)`; an item too: `fill(&grid[0])` |
 | change something that never changes | `d = copy(q)`: the copy is always a `dynlist` or a `dynmap` |
 | sort without changing it | `sorted(q)`; and `sort(q)` changes a `dynlist` in place |
@@ -48,20 +49,33 @@ because on some path it is gone. The same in a loop, when the next round would f
 
 ## What is lent, and what stays
 
-- A parameter is lent to the function: it reads it, or changes it when it is written `&`. It cannot keep it or give it away.
+- A parameter is lent to the function: it reads it, or changes it when it is written `&`. It cannot keep it or give it away, unless it is written `take` (below).
 - The item of a loop and the names of a `case` are for reading when they hold something dynamic. Change it in its place:
   `append(grid[0], 5)`. A text they give you is your own for that round: `w += "!"` does not change the list.
 - `row = grid[0]` would take an item out of its list. Write `row = copy(grid[0])`, or use `grid[0]` where it is.
 - The value of `loop key, value in m` belongs to the map, and a part `q[a:b]` to its list ([Types](/docs/language/types/)): both are read in their place, and `copy` takes one that stays.
-- A list or a map does not change while a loop goes over it. Go over `copy(q)`, or change it after the loop.
+- A list or a map does not change while a loop goes over it. Go over `copy(q)`, or change it after the loop. In a struct the lock is on the field and not on the whole (since 0.25.0): inside
+  `loop shot in world.shots:` you may write `world.lost += 1`, and not change `world.shots`, give `world` another value, or lend `&world`.
 - The name of a loop ends with it. To keep the last item, give it a name of your own inside the loop.
 
 A struct or a tagged union that holds something dynamic follows the same rules, and so does a tuple.
 
+**A parameter that takes** (since 0.25.0). `unit take Unit` takes the value over from the caller, as `append` takes its item. The function owns it: it changes it, stores it or returns it, and when it
+does none of these the value is freed at its end, on every path.
+
+<HBExample id="language/08-memory.md#4" />
+
+The call has no mark. Using the name after it is the same error as after `append`:
+
+<HBExample id="language/08-memory.md#5" />
+
+A new value is given as it is, and what you were lent yourself (a parameter, the item of a loop, a field) is given with `copy`. `take` is an ordinary name everywhere else, so a function or a variable may have it.
+A function with a `take` or a `&` parameter is called by its name: it is not taken as a value.
+
 **Taking an item out.** `remove(q, i)` takes the item out of a `dynlist` and gives it to you, with no copy, as `remove(m, key)` does for a
 `dynmap` (since 0.22.1). You may leave the result unused; then it is freed. The builtins that change what they are given take it with no `&`: `append(q, x)`, `sort(q)`, `swap(q, i, j)`.
 
-<HBExample id="language/08-memory.md#4" />
+<HBExample id="language/08-memory.md#6" />
 
 ## When is memory freed?
 
@@ -76,24 +90,30 @@ A struct or a tagged union that holds something dynamic follows the same rules, 
 So there is nothing to write. `free(x)` is there for one thing: to give a large value back **sooner**, when much work is left before its
 owner ends.
 
-<HBExample id="language/08-memory.md#5" />
+<HBExample id="language/08-memory.md#7" />
 
 `free` takes a whole name that owns a dynamic value. Using the name after it, freeing twice, and freeing what is not yours are compile
 errors. A text, a `list` and a `map` are freed by themselves, so `free` on one of them is an error too.
 
 **What it costs.** Moving is free of charge. A text, and a list or a map that never changes, are shared through a hidden count.
 
+## A link to something that may be gone
+
+A link is a number: the place of the thing in a list. **The compiler does not know that the number is a link**, so when the thing is removed and another comes into its place the number leads to the wrong one,
+with no message. Three ways are safe: nothing is ever removed; the things live in a `dynmap` under a number that is never given twice (a dead one stops the program: `the key 7 is not in the map`); or
+`collections.Slots[T]` (since 0.25.0), whose handle gives `nil` for ever once its thing is taken out. [Memory safety](/memory-safety/#a-link-to-something-that-may-be-gone) has an example. In 0.25.0, do not change the order of `items` in a `Slots`: its handles then lead to the wrong thing, with no message.
+
 ## A linked list with no pointers
 
 The cells live in one list, and a link is an index: `-1` is "none".
 
-<HBExample id="language/08-memory.md#6" />
+<HBExample id="language/08-memory.md#8" />
 
 ## A tree with no pointers
 
 A node holds the list of its children, so the whole tree goes with its root.
 
-<HBExample id="language/08-memory.md#7" />
+<HBExample id="language/08-memory.md#9" />
 
 ## Pointers, allocators and arenas are inside `danger`
 
@@ -113,11 +133,11 @@ allocate there with an allocator of its own is yours to free.
 | the tracker | on by default in a direct run (`--release` turns it off, `build --debug` builds it in): a double free and a use after free are runtime errors. `--debug-mem` adds a report of what was left, and `--debug-mem=fail` makes the run fail with exit code 4 when anything is |
 | `no_default` (a header) and `--no-default-allocator` | every allocation names its allocator |
 
-<HBExample id="language/08-memory.md#8" />
+<HBExample id="language/08-memory.md#10" />
 
 **Likely errors.**
 
-<HBExample id="language/08-memory.md#9" />
+<HBExample id="language/08-memory.md#11" />
 
 What the language guarantees and what it does not is one page: [What Meem guarantees about memory, and what it does not](/docs/memory/guarantees/). Coming from 0.21:
 [Migrating from 0.21 to 0.22 — lists that change, and a settled syntax](/docs/migration/to-0-22/).

@@ -31,7 +31,7 @@ A "contextual" word is an ordinary name outside its own form; the others are res
 | `match` | — | control | — | match a value:  match expression: |
 | `case` | — | control | — | a branch inside match:  case value:   or   case value or value:   or   case _: |
 | `_` | — | control | — | the default branch in match:  case _: |
-| `loop` | — | loop | — | the only loop, in three forms:  loop item in items:   loop condition:   loop:  (no end) |
+| `loop` | — | loop | — | the only loop, in three forms:  loop item in items:   loop condition:   loop:  (no end)  . and with two names:  loop key, value in map:   loop i, item in items: |
 | `in` | — | loop | — | separates the loop variable from the items:  loop item in items: |
 | `stop` | — | jump | — | leave the current loop |
 | `skip` | — | jump | — | go on to the loop's next turn |
@@ -54,6 +54,7 @@ A "contextual" word is an ordinary name outside its own form; the others are res
 | `as` | — | declaration | yes | a qualified name for the imported module:  import library as lib   then   lib.function(...); and the function's name in C after an extern declaration |
 | `extern` | — | definition | — | declare a function from a C library:  extern "m" func sqrt(x f64) f64 as "sqrt"   (with no body) |
 | `pub` | — | declaration | yes | before a definition: the files that import this one see it. with no pub it belongs to its file alone:  pub func area(s Shape) f64:   pub struct   pub enum   pub const   pub errors:   (since 0.23.0) |
+| `take` | — | declaration | yes | before the type of a parameter: the function takes the value over, and the caller's name is empty after the call:  func add(units &dynlist[Unit], unit take Unit):   (since 0.25.0) |
 | `dynlist` | — | value | yes | a list that changes:  q = dynlist(1, 2)   and an empty one names its type:  dynlist[str]()  . it has one owner and is freed by itself; free(q) is optional, to give the memory back sooner   (since 0.22.0) |
 | `dynmap` | — | value | yes | a map that changes:  m = dynmap("a": 1)   and an empty one names its types:  dynmap[str, i64]()  . it has one owner and is freed by itself; free(m) is optional, to give the memory back sooner   (since 0.22.0) |
 | `and` | — | logic | — | true when both sides hold (the right side is not evaluated if the left is false) |
@@ -97,7 +98,7 @@ A "contextual" word is an ordinary name outside its own form; the others are res
 | `raw_pointer` | a pointer from the C library (void *): it is stored, passed and compared with nil, and never dereferenced or freed with free |
 | `allocator` | a memory allocator passed explicitly to whatever allocates (since 0.7.0): system, default, arena(parent), tracker(parent); an allocator parameter in last place may be left out and the default is passed |
 | `slice` | a pointer and a length over a block it does not own (from alloc or chunk or raw_slice): indexing it is bounds-checked, and len(s) is how many items it holds:  s = alloc(byte, 16) |
-| `error` | an error value by its name (error.NotFound, or a name from errors:): compared with == and printed by name; and it is the  err  in the block of  iferr: |
+| `error` | an error value by its name (error.NotFound, or a name from errors:): compared with == and printed by name and text; and it is the  err  in the block of  x = f() iferr: |
 
 The forms of compound types:
 

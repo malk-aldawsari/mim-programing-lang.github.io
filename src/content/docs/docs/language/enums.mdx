@@ -23,6 +23,7 @@ import HBSource from '../../../../components/HBSource.astro';
 | `color(n)` | the member by its number: `(color, error?)`, with `error.OutOfRange` for a number that is no member |
 | `match l:` | without `case _` every member must be named (a compile error names the missing ones); a function whose `match` is complete and returns in every branch needs no other `return` |
 | `loop l in color:` | the members in the order they are defined (since 0.8.0) |
+| a payload | `circle(radius f64)`, and names of one type share it: `units(name, unit str)` (since 0.25.0). Its types may be defined below the enum |
 | a map key | `map[color, i64]` and `{color.red: 1}` (since 0.8.0) |
 | in an imported module | `color` alone if no two modules have it, and `module.color.red` always, in `case` as well; an enum with no `pub` is not exported |
 

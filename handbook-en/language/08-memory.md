@@ -37,6 +37,7 @@ Mona [17, 19, 20]
 | build a list step by step | `q = dynlist[i64]()` and then `append(q, 1)`; its type is `dynlist[i64]` |
 | build it here and give it out finished | `return q` in a function that returns `list[i64]`: it stops changing, and nothing is copied |
 | take a list, whichever kind it is | a parameter `q list[i64]`: it accepts both, and only reads |
+| give it to a function that keeps it | a parameter `q take dynlist[i64]`, and the call `keep(q)`: nothing is copied |
 | let a function change it | a parameter `q &dynlist[i64]`, and the call `fill(&q)`; an item too: `fill(&grid[0])` |
 | change something that never changes | `d = copy(q)`: the copy is always a `dynlist` or a `dynmap` |
 | sort without changing it | `sorted(q)`; and `sort(q)` changes a `dynlist` in place |
@@ -87,15 +88,67 @@ exit code: 2
 
 ## What is lent, and what stays
 
-- A parameter is lent to the function: it reads it, or changes it when it is written `&`. It cannot keep it or give it away.
+- A parameter is lent to the function: it reads it, or changes it when it is written `&`. It cannot keep it or give it away, unless it is written `take` (below).
 - The item of a loop and the names of a `case` are for reading when they hold something dynamic. Change it in its place:
   `append(grid[0], 5)`. A text they give you is your own for that round: `w += "!"` does not change the list.
 - `row = grid[0]` would take an item out of its list. Write `row = copy(grid[0])`, or use `grid[0]` where it is.
 - The value of `loop key, value in m` belongs to the map, and a part `q[a:b]` to its list ([02-types.md](02-types.md#a-part-of-a-list)): both are read in their place, and `copy` takes one that stays.
-- A list or a map does not change while a loop goes over it. Go over `copy(q)`, or change it after the loop.
+- A list or a map does not change while a loop goes over it. Go over `copy(q)`, or change it after the loop. In a struct the lock is on the field and not on the whole (since 0.25.0): inside
+  `loop shot in world.shots:` you may write `world.lost += 1`, and not change `world.shots`, give `world` another value, or lend `&world`.
 - The name of a loop ends with it. To keep the last item, give it a name of your own inside the loop.
 
 A struct or a tagged union that holds something dynamic follows the same rules, and so does a tuple.
+
+**A parameter that takes** (since 0.25.0). `unit take Unit` takes the value over from the caller, as `append` takes its item. The function owns it: it changes it, stores it or returns it, and when it
+does none of these the value is freed at its end, on every path.
+
+```meem
+struct Unit:
+    name str
+    marks dynlist[i64]
+
+func add(units &dynlist[Unit], unit take Unit):
+    unit.name += "!"
+    append(units, unit)
+
+func main():
+    units = dynlist[Unit]()
+    ann = Unit("Ann", dynlist(1))
+    add(&units, copy(ann))               // a copy goes in: 'ann' is used again
+    add(&units, ann)                     // 'ann' goes in, and nothing is copied
+    add(&units, Unit("Bilal", dynlist(2)))
+    print(units)
+```
+
+```output
+[Unit { name: Ann!, marks: [1] }, Unit { name: Ann!, marks: [1] }, Unit { name: Bilal!, marks: [2] }]
+```
+
+The call has no mark. Using the name after it is the same error as after `append`:
+
+```meem
+func keep(all &dynlist[dynlist[i64]], row take dynlist[i64]):
+    append(all, row)
+
+func main():
+    all = dynlist[dynlist[i64]]()
+    row = dynlist(1)
+    keep(&all, row)
+    print(row, all)
+```
+
+```error
+exit code: 2
+--- stdout ---
+--- stderr ---
+
+[semantic error E0627] line 8:11 - 'row' is used after it moved to 'keep' on line 7. write copy(row) on that line
+   8 |     print(row, all)
+     |           ^~~
+```
+
+A new value is given as it is, and what you were lent yourself (a parameter, the item of a loop, a field) is given with `copy`. `take` is an ordinary name everywhere else, so a function or a variable may have it.
+A function with a `take` or a `&` parameter is called by its name: it is not taken as a value.
 
 **Taking an item out.** `remove(q, i)` takes the item out of a `dynlist` and gives it to you, with no copy, as `remove(m, key)` does for a
 `dynmap` (since 0.22.1). You may leave the result unused; then it is freed. The builtins that change what they are given take it with no `&`: `append(q, x)`, `sort(q)`, `swap(q, i, j)`.
@@ -152,6 +205,12 @@ func main():
 errors. A text, a `list` and a `map` are freed by themselves, so `free` on one of them is an error too.
 
 **What it costs.** Moving is free of charge. A text, and a list or a map that never changes, are shared through a hidden count.
+
+## A link to something that may be gone
+
+A link is a number: the place of the thing in a list. **The compiler does not know that the number is a link**, so when the thing is removed and another comes into its place the number leads to the wrong one,
+with no message. Three ways are safe: nothing is ever removed; the things live in a `dynmap` under a number that is never given twice (a dead one stops the program: `the key 7 is not in the map`); or
+`collections.Slots[T]` (since 0.25.0), whose handle gives `nil` for ever once its thing is taken out. [Memory safety](/memory-safety/#a-link-to-something-that-may-be-gone) has an example. In 0.25.0, do not change the order of `items` in a `Slots`: its handles then lead to the wrong thing, with no message.
 
 ## A linked list with no pointers
 

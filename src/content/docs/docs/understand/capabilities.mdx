@@ -1,12 +1,12 @@
 ---
 title: "What Meem can and cannot do"
-description: "What Meem 0.24.0 is good for today, what it is not good for yet, and the workarounds that were tried, from the direction report in the compiler repository."
+description: "What Meem 0.25.0 is good for today, what it is not good for yet, and the workarounds that were tried, from the direction report in the compiler repository."
 keywords: ["capabilities", "limits", "what it can do", "cannot", "workarounds", "network", "json", "binary files"]
 ---
 
 import { betaLabelEn } from '../../../../../site.config.mjs';
 
-This page comes from part one of the «direction 0.9.1 report» in the compiler repository: a real program was written for each kind of program, run, and measured on 0.9.1; what changed after it comes from `docs/memory-safety.md` and the release notes from 0.10.0 to 0.24.0 there. The five projects were migrated to 0.23 and rerun with 0.24.0, and their output did not change; their times are from 0.9.1. It promises nothing beyond 0.24.0.
+This page comes from part one of the «direction 0.9.1 report» in the compiler repository: a real program was written for each kind of program, run, and measured on 0.9.1; what changed after it comes from `docs/memory-safety.md` and the release notes from 0.10.0 to 0.25.0 there. The five projects were migrated to 0.23 and rerun with 0.24.0, and their output did not change; their times are from 0.9.1. It promises nothing beyond 0.24.0.
 
 ## What it is good for today
 
@@ -57,7 +57,7 @@ And what was thought to be missing but turned out to exist: `range` with a step,
 
 ## What works but hurts
 
-- **Most programs are slower than C.** Nine are measured, with the ratio for each, in [performance](/docs/performance/).
+- **Most programs are slower than C.** Fifteen are measured, with the ratio for each, in [performance](/docs/performance/).
 - **Indexing a string by character, `n[f]`,** goes through the string from its start: 20 thousand indexings in 2.2 s in 0.9.1 (and 1.74 s instead of 2.56 in the 0.11.0 measurement on a 20-thousand-character string), while `loop c in n` over the same string takes a fraction of a millisecond. Walk the string with `loop` when you can.
 - **Memory:** the check of moves looks at one function at a time, so it refuses some correct programs, and you write `copy` or split a statement. A big list in `main` stays until the end of the program unless you `free` it early. Details in [memory in Meem](/docs/understand/memory/).
 - **An error's context is a message, not typed data**, and «raised in» is not a full stack. Details in [dealing with errors](/docs/understand/errors/).

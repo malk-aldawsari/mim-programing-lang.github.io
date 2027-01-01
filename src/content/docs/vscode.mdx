@@ -54,13 +54,13 @@ codium --install-extension meem.vsix
 
 ### Errors in the editor
 
-When you open or save a file, the compiler checks it. Each error is underlined at its place, with its message, its number and often a hint.
+When you open or save a file, the compiler checks it. Each error is underlined at its place, with its message, its number and often a hint. An error inside a file that you import is shown in that file, at its own line.
 
 <Shot name="errors" alt="A misspelled variable underlined in red, with the message: the variable 'gaol' is not defined in this scope, hint: did you mean 'goal'?, E0138" />
 
 ### Quick fixes
 
-Where the compiler says what to write, the light bulb (or `Ctrl+.`) offers to write it: `try` or `iferr:` at a call that may fail, `pub` before a name that another file uses, `copy(a)` where a list moved, and `dynlist` or `dynmap` where a list or a map that changes is made. Nothing is changed until you choose one.
+Where the compiler says what to write, the light bulb (or `Ctrl+.`) offers to write it: `try` or `iferr:` at a call that may fail, `pub` before a name that another file uses, `copy(a)` where a list moved, `copy(q[a:b])` where a part of a list is kept, and `dynlist` or `dynmap` where a list or a map that changes is made. Nothing is changed until you choose one.
 
 ### Completion
 
@@ -82,11 +82,11 @@ A compiler that the extension installed is kept up to date: at most once a day i
 
 ## Files from an older Meem
 
-The extension supports the syntax of Meem 0.23, and finds what 0.24 adds through the compiler. A file written for an earlier version gets a **Migrate this file** button (a wand) in the title bar of the editor. It runs `meem migrate` on the file and the files it imports, after showing you their names. The originals stay beside them (`.bak`), nothing is written unless the result compiles, and what only you can decide is shown at its lines. It never runs by itself.
+The extension supports the syntax of Meem 0.25, with `take`, `loop i, x in q` and `collections.Slots`. A file written for an earlier version gets a **Migrate this file** button (a wand) in the title bar of the editor. It runs `meem migrate` on the file and the files it imports, after showing you their names. The originals stay beside them (`.bak`), nothing is written unless the result compiles, and what only you can decide is shown at its lines. It never runs by itself. The command **Meem: Migrate this file** is in the Command Palette for every `.me` file: for a program written for 0.23 or 0.24 there is nothing to rewrite, and it shows you the lines that mean something else in 0.25.
 
 <Shot name="migrate" alt="The Migrate this file button, a wand, in the title bar of the editor" />
 
-What changed: [migrating from 0.22 to 0.23](/docs/migration/to-0-23/).
+What changed: [migrating from 0.24 to 0.25](/docs/migration/to-0-25/), and [from 0.22 to 0.23](/docs/migration/to-0-23/).
 
 The source code is in [meem-vscode](https://github.com/Malk-Aldawsari/meem-vscode) (Apache-2.0). New to the language? Go to [getting started](/start/).
 

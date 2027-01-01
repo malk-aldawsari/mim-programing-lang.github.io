@@ -35,6 +35,8 @@ return type ends with `return`, or it is **a compile error** (`E0266`; a warning
   `&` included. It is for parameters alone, not for fields.
 - An ordinary parameter is read, and stays the caller's: returning it or storing it takes `copy(q)` ([Memory: lists, owners, and when memory is freed](/docs/memory/reference/)).
   `&` makes the caller's own slot the parameter's slot, so every change shows in it (even a list growing).
+- **`take type`** (since 0.25.0): the function takes the value over from the caller, with no copy: `func add(units &dynlist[Unit], unit take Unit)`. The caller's name is empty after the call
+  ([Memory: lists, owners, and when memory is freed](/docs/memory/reference/)).
 - A reference is a loan that is not stored: `&` is written on an argument only, not in the type of a variable, a field or a
   return value (`E0572`). What it takes is a variable, a field or an item: `&q`, `&p.marks`, `&grid[0]`, `&index[key]` (`E0571`), and its type is exactly the parameter's
   with no widening (`E0570`). Manual memory stays with `pointer[T]`

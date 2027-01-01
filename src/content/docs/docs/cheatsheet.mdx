@@ -1,6 +1,6 @@
 ---
 title: "Cheat sheet"
-description: "Meem 0.24 on one printable page: types, control flow, functions, structs, enums, errors, memory, modules and commands."
+description: "Meem 0.25 on one printable page: types, control flow, functions, structs, enums, errors, memory, modules and commands."
 keywords: ["cheat sheet", "summary", "quick reference", "cheatsheet", "print", "syntax"]
 tableOfContents: false
 ---
@@ -37,6 +37,7 @@ A summary of the syntax without explanations; the explanations are in [Learn Mee
 | Counting loop | `loop i in range(1, 11):` (does not include 11) |
 | Over a list, dictionary or string | `loop x in q:` |
 | Over a dictionary, with its values | `loop k, v in d:` |
+| Over a list, with the places | `loop i, x in q:` |
 | Over a part of a list | `loop x in q[1:3]:` |
 | As long as | `loop condition:` |
 | Without end | `loop:` |
@@ -66,6 +67,7 @@ A summary of the syntax without explanations; the explanations are in [Learn Mee
 | Function | `func name(x i64, y str) i64:` then `return ...` · one type for several: `folder, prefix str` |
 | No return value | `func name():` |
 | A parameter it changes | `func add(q &dynlist[i64], x i64):` · `add(&q, 5)` |
+| A parameter it takes over | `func keep(all &dynlist[Unit], unit take Unit):` · `keep(&units, ann)` moves `ann` |
 | Struct | `struct Point:` then one field per line: `x i64` |
 | Create and access | `n = Point(1, 2)` · `n.x` · `q[0].x += 1` |
 | Enum | `enum Color:` then one member per line · `Color.red` · `i64(Color.red)` = 0 |

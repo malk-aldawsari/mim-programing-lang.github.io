@@ -1,22 +1,69 @@
 ---
-title: "New in 0.24"
-description: "What Meem 0.24 adds, with a short example for each: a loop over a map with its values, a part of a list with no copy, arrays that start at zero, reserve, and your file before a standard module."
-keywords: ["new", "what's new", "0.24", "0.24.0", "loop", "map", "part", "slice", "array", "zero", "reserve", "import"]
+title: "New in 0.25"
+description: "What Meem 0.25 adds, with a short example for each: take, loop i, x in q, Slots and handles, a loop that locks one field, and arrays in a struct that start at zero. And the four things that mean something else now."
+keywords: ["new", "what's new", "0.25", "0.25.0", "0.24", "take", "loop", "place", "Slots", "handle", "field", "array", "zero", "reserve", "import"]
 ---
 
 import Example from '../../../components/Example.astro';
 import { Code } from '@astrojs/starlight/components';
 import random from '../../../../examples/new/random.me?raw';
 
-Programs written for 0.23 work as they are, with [one exception](#your-file-comes-first).
+Nothing in the syntax of 0.24 has to be rewritten. [Four things](#what-means-something-else-now) mean something else, so look at these first if you have programs already.
 
-## A map with its values
+## What means something else now
+
+| What | In 0.24 | In 0.25 |
+|---|---|---|
+| `-x`, when `x` is `0.0` | `0.0` | `-0.0`. It is equal to `0.0`, and prints with its sign |
+| `parse(text, f64)` of `nan` and `inf` | accepted | `error.InvalidFormat` |
+| A text with the zero character in it | cut there, or left empty, when it was built, printed or written to a file | kept whole |
+| A line that ends with `:` and has no indented block below it | the next line was taken as its body, with no message | compile error [E0036](/docs/errors/catalog/#E0036) |
+
+`meem migrate main.me` points at the lines to look at. What to do for each: [migrating from 0.24 to 0.25](/docs/migration/to-0-25/).
+
+## `take`: a function that keeps what you give it
+
+A parameter is lent to the function. Written `unit take Unit`, the value moves into the function instead, which may store it with no copy:
+
+<Example file="new/take.me" />
+
+Using `ann` after that line is a compile error. The word is special only before the type of a parameter, so a function or a variable of yours may still have the name `take`. More in [memory safety](/memory-safety/#take-hands-it-to-a-function).
+
+## The place and the item
+
+`loop i, name in names` gives the place, counted from 0, and the item. It works for a list, an array and a part of them. In a part, the count starts at 0 again:
+
+<Example file="new/loop_place.me" />
+
+## A loop locks one field
+
+What a loop goes over cannot change inside it. In a struct, that is now the one field and not the whole struct, so a counter beside the list can change:
+
+<Example file="new/field_lock.me" />
+
+## Arrays in a struct start at zero
+
+An array of numbers, `byte` or `bool` in a struct may be left out:
+
+<Example file="new/zero_fields.me" />
+
+## Slots: a link that knows when its thing is gone
+
+`collections.Slots[T]` keeps things that come and go, and gives a handle for each. When a thing is taken out, its handle gives `nil` from then on. A short example, a shot and a target that died, is in [memory safety](/memory-safety/#a-link-to-something-that-may-be-gone).
+
+:::caution[Do not sort units.items]
+In 0.25.0, changing the order of the items in a `Slots` breaks its handles, with no message. Sort a copy. `Slots` is new, and the way it is written may still change.
+:::
+
+## What 0.24 added
+
+### A map with its values
 
 `loop name, count in stock` gives each key with its value, with no second search and no copy. The value is for reading, and the map does not change inside the loop.
 
 <Example file="new/map_values.me" />
 
-## A part of a list, with no copy
+### A part of a list, with no copy
 
 `q[1:3]` is the items at 1 and 2, read where they are. `q[1:]` goes to the end, and `q[:3]` starts at the beginning. Give a part to a function that takes a `list[T]`, or go over it with a `loop`. `copy` makes a list you can keep:
 
@@ -28,19 +75,19 @@ A part has no name of its own. Without `copy`, this does not compile:
 
 The ends are checked when the program runs, and none is negative.
 
-## An array that starts at zero
+### An array that starts at zero
 
 An array of numbers, `byte` or `bool` needs no first value, and neither does one of a struct that holds only these:
 
 <Example file="new/zero_array.me" />
 
-## Room for what is coming
+### Room for what is coming
 
 `reserve(q, n)` makes room for `n` items at once in a `dynlist` or a `dynmap`, so that adding them does not move the list again and again. The length does not change:
 
 <Example file="new/reserve.me" />
 
-## Your file comes first
+### Your file comes first
 
 When a file beside your program has the name of a standard module, `import` takes your file. Here `random.me` replaces the standard `random`, so that a test always gets the same numbers:
 
@@ -50,10 +97,6 @@ When a file beside your program has the name of a standard module, `import` take
 
 **This is the one change for a program written for 0.23:** if it has such a file, and imports that name, it now gets its own file. The standard modules never import a file of yours.
 
-## A faster built program
-
-`meem build` makes faster programs, and each file is about 95 KB larger. Nine programs are measured against C, with the slower ones, in [performance](/docs/performance/).
-
 ## See also
 
-[Changelog](/docs/changelog/) · [Types](/docs/language/types/) · [Statements](/docs/language/statements/) · [Modules](/docs/language/modules/)
+[Changelog](/docs/changelog/) · [Performance](/docs/performance/) · [Functions](/docs/language/functions/) · [Types](/docs/language/types/) · [Statements](/docs/language/statements/)

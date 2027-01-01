@@ -1,0 +1,13 @@
+struct Unit:
+    name str
+    health i64
+
+func add(units &dynlist[Unit], unit take Unit):
+    append(units, unit)
+
+func main():
+    units = dynlist[Unit]()
+    ann = Unit("Ann", 5)
+    add(&units, ann)                  // ann moves into the list
+    add(&units, Unit("Bilal", 7))
+    print(units)

@@ -12,6 +12,7 @@ make a scope ([../../semantics.md](../../semantics.md)).
 | loop | `loop condition:`, and `loop:` with no end (0.20.0 removed `while` and `for`) |
 | loop over items | `loop z in range(from, to)`, or a list, an array, a text (its characters), a map (its keys) or a slice |
 | loop over a map | `loop key, value in m` (since 0.24.0): the value is read in its place, with no second search and no copy |
+| loop with the place | `loop i, item in q` (since 0.25.0): the place of the item from 0, and the item, for a list, an array and a part of them |
 | loop over a part | `loop z in q[from:to]` (since 0.24.0): [a part of a list](02-types.md#a-part-of-a-list) |
 | leaving and skipping | `stop`, `skip` |
 | matching | `match value:`, then `case a:`, `case a or b:` or `case _:` |
@@ -90,7 +91,7 @@ func main():
 ```
 
 **Known limits.** `range(end)`, `range(start, end)` and `range(start, end, step)` leave the end out, and they are written only in
-the head of a `loop`. There is no loop that gives an index and an item together: `loop i in range(len(q))` and then `q[i]`.
+the head of a `loop`. Two names after `loop` are not for a text, a `range` or an enum.
 
 **Likely errors.**
 

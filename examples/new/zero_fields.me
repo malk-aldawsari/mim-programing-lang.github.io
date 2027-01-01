@@ -1,0 +1,8 @@
+struct Reading:
+    hours array[i64, 4]
+    broken array[bool, 2]
+
+func main():
+    today = Reading()
+    today.hours[2] = 7
+    print(today)

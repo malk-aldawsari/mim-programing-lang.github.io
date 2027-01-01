@@ -182,6 +182,42 @@ func main():
 1
 ```
 
+## `slot_add`
+
+`func slot_add[T](slots &Slots[T], item take T) Handle[T]`
+
+Puts `item` in, and returns its handle. The slots own it from here on.
+usage: h = collections.slot_add(&units, Unit("a"))
+
+## `slot_find`
+
+`func slot_find[T](slots Slots[T], handle Handle[T]) i64?`
+
+The place of the thing in `items` now, or nil when it is gone. The place is good until the next slot_take: keep
+the handle, and ask again each time.
+usage: place = collections.slot_find(units, h)  then  if place != nil:  and there  units.items[place]
+
+## `slot_take`
+
+`func slot_take[T](slots &Slots[T], handle Handle[T]) T?`
+
+Takes the thing out and returns it, or nil when it is gone already. Every handle of it is dead from here on.
+usage: collections.slot_take(&units, h)
+
+## `slot_handle`
+
+`func slot_handle[T](slots Slots[T], place i64) Handle[T]`
+
+The handle of the thing at a place in `items`, for a loop over them.
+usage: loop place, unit in units.items:  and there  h = collections.slot_handle(units, place)
+
+## `slot_len`
+
+`func slot_len[T](slots Slots[T]) i64`
+
+How many things are in.
+usage: collections.slot_len(units)
+
 ## `Stack` (struct)
 
 `items dynlist[T]`
@@ -199,3 +235,27 @@ Queue: first in, first out. It is taken from the front with pop_front.
 `table dynmap[T, bool]`
 
 Set: membership without repetition, over map[T, bool], so T's hash and equality are the map's.
+
+## `Handle` (struct)
+
+`number i64`, `age i64`
+
+Handle: a link to one thing in a Slots[T]. It is two numbers, so it is copied, compared and kept anywhere. T
+says what it leads to: a handle of a shot is not taken for one of a unit. (since 0.25.0)
+
+## `Mark` (struct)
+
+`age i64`, `place i64`
+
+What Slots knows about one number: where its item is now, and how many times it was given out or taken back.
+
+## `Slots` (struct)
+
+`items dynlist[T]`, `owners dynlist[i64]`, `marks dynlist[Mark]`, `unused dynlist[i64]`
+
+Slots: things that come and go while others keep links to them. slot_add gives a handle, and the handle of a
+thing that was taken out is dead for ever, even after another thing sits in its place. `items` holds the living
+things and nothing else, in no order, so a loop over it meets each of them. Add and take with the functions
+here, and change a thing in its place:  units.items[place].health -= 1  (since 0.25.0)
+
+**In 0.25.0, do not change the order of `items`** (with `sort_by`, `swap` or `reverse`): the handles then lead to the wrong thing, with no message. To show the things in order, sort a copy: `copy(units.items)`. `Slots` is new, and the way it is written may still change.

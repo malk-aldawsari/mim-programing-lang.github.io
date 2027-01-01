@@ -1,6 +1,6 @@
 ---
 title: "Coming from C"
-description: "For C programmers: what corresponds to C's concepts in Meem 0.24 (types, pointers, memory, errors and struct), what will surprise you, and what you will like."
+description: "For C programmers: what corresponds to C's concepts in Meem 0.25 (types, pointers, memory, errors and struct), what will surprise you, and what you will like."
 keywords: ["c", "from c", "c programmer", "malloc", "free", "struct", "pointer", "printf"]
 ---
 
@@ -33,7 +33,7 @@ Like C, Meem compiles to machine code (through LLVM), with no garbage collector.
 
 <Example file="guide/overflow.me" title="Overflow is an error, not undefined behaviour" />
 
-## What will surprise you (from writing real programs with 0.9.1, reviewed on 0.24.0)
+## What will surprise you (from writing real programs with 0.9.1, reviewed on 0.25.0)
 
 - **A list that changes has one owner** (since 0.22): it is written `dynlist(1, 2)`, `b = a` moves it, and using `a` afterwards does not compile. Write `copy(a)` to keep both ([memory safety](/memory-safety/)).
 - **Two modes, as in Zig, for what is inside `danger`:** `meem run program.me` runs the program with a memory detector that catches a use after free and a double free through pointers, naming both lines, while `meem build` builds without it, and there such a mistake is undefined behaviour, as in C. Build with `--debug` to keep the detector.
@@ -42,7 +42,7 @@ Like C, Meem compiles to machine code (through LLVM), with no garbage collector.
 - **A `cstruct` must be defined before the declaration that uses it.**
 - **An error is a value with a small context** (since 0.11.0): a name and a text, and «raised in» with the line of the first `return` that returned it; there is no full stack trace.
 - **No `printf` and no variadic functions**, and no structs by value to C.
-- **It is slower than C** in most programs: nine of them are measured, with the ratio for each, in [performance](/docs/performance/).
+- **It is slower than C** in most programs: fifteen of them are measured, with the ratio for each, in [performance](/docs/performance/).
 
 ## And what you will like
 

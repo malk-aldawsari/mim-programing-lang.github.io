@@ -1049,7 +1049,7 @@ exit code: 2
 [semantic error E0166] line 3:10 - the struct 'node' holds itself by value in the field 'next' (its size would be infinite)
    3 |     next node
      |          ^~~~
-  hint: to refer to a struct of the same type use pointer[node], and for several of them list[node].
+  hint: to hold several use dynlist[node]. for a link to one (a parent, the next one) keep all of them in one dynlist[node] and keep the number of its place:  next i64 = -1
 
 could not finish: 2 errors found.
 ```
@@ -1168,7 +1168,7 @@ exit code: 2
 | `E0024` | an incomplete expression: expected a value but found … | 2 | `parser.py (parse_primary)` | `tests/programs/errors/syntax_multi.me` |
 | `E0025` | an invalid field definition inside the struct | 2 | `parser.py (parse_struct_field)` | — |
 | `E0026` | a token that is not valid in this place: … | 2 | `parser.py (parse_primary)` | `tests/programs/errors/syntax_errors_limit.me` |
-| `E0027` | an unexpected token … after the end of the statement | 2 | `parser.py (parse_statement)` | — |
+| `E0027` | an unexpected token … after the end of the statement | 2 | `parser.py (parse_statement)` | `tests/programs/errors/take_spelling.me` |
 | `E0028` | one member per line: name, or name(field type), or name = value | 2 | `parser.py (_parse_statement)` | — |
 | `E0029` | expected 'case' inside a 'match' block but found … | 2 | `parser.py (_parse_statement)` | — |
 | `E0030` | expected a call or an assignment after 'closure' | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/closure_errors.me` |
@@ -1217,6 +1217,8 @@ exit code: 2
 | `E0652` | the parameter '…' has no type | 2 | `parser.py (parse_signature)` | `tests/programs/errors/removed_0_23.me` |
 | `E0673` | the values of 'return' are written with no brackets | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/return_brackets.me` |
 | `E0681` | a part of a list is for reading, and cannot be assigned to | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/list_part_assigned.me` |
+| `E0704` | '&' and 'take' are not written together | 2 | `parser.py (parse_type)` | `tests/programs/errors/take_spelling.me` |
+| `E0705` | 'take T' is only written in a function parameter | 2 | `parser.py (parse_type)` | — |
 
 ## semantic
 
@@ -1275,11 +1277,11 @@ exit code: 2
 | `E0102` | the enum '…' has no member named '…' | 2 | `semantic_analyzer.py (analyze_generic_enum_ctor)` | `tests/programs/errors/enum_errors.me` |
 | `E0103` | the enum '…' is already defined (line …) | 2 | `semantic_analyzer.py (visit_EnumDefNode)` | — |
 | `E0105` | the constant '…' is not defined in its module | 2 | `semantic_analyzer.py (visit_VarNode)` | — |
-| `E0106` | the field '…' has no default value and comes after the field '…', which has one | 2 | `semantic_analyzer.py (visit_StructDefNode)` | `tests/programs/errors/field_required_after_default.me` |
+| `E0106` | the field '…' has no default value and comes after the field '…', which has one | 2 | `semantic_analyzer.py (visit_StructDefNode)` | `tests/programs/errors/arrays_no_zero_in_structs.me` |
 | `E0107` | the field '…' in the cstruct '…' has no type | 2 | `semantic_analyzer.py (visit_StructDefNode)` | `tests/programs/errors/struct_c_errors.me` |
 | `E0108` | the field '…' in the cstruct '…' is of type '…': it has no layout in C | 2 | `semantic_analyzer.py (check_c_field)` | `tests/programs/errors/struct_c_errors.me` |
 | `E0109` | the field '…' is repeated in the struct '…' | 2 | `semantic_analyzer.py (visit_StructDefNode)` | — |
-| `E0110` | the field '…' of the struct '…' has no default value and its value must be passed | 2 | `semantic_analyzer.py (analyze_struct_init)` | `tests/programs/errors/field_required_left.me` |
+| `E0110` | the field '…' of the struct '…' has no default value and its value must be passed | 2 | `semantic_analyzer.py (analyze_struct_init)` | `tests/programs/errors/arrays_no_zero_in_structs.me` |
 | `E0111` | the error '…' is not defined | 2 | `semantic_analyzer.py (visit_ErrorValueNode)` | — |
 | `E0112` | the error '…' is repeated in 'errors:' | 2 | `semantic_analyzer.py (visit_ErrorSetNode)` | `tests/programs/errors/errors_misuse_use.me` |
 | `E0113` | the error '…' is from the standard set: it is not defined again | 2 | `semantic_analyzer.py (visit_ErrorSetNode)` | `tests/programs/errors/errors_misuse_use.me` |
@@ -1474,7 +1476,6 @@ exit code: 2
 | `E0491` | the type of the field '…' in the tuple is not valid: '…' | 2 | `semantic_analyzer.py (resolve_tuple_type)` | — |
 | `E0493` | 'str_from_bytes' takes a slice[byte], not '…' | 2 | `collection_builtins.py (check)` | — |
 | `E0495` | '_slice_data' takes a slice, not '…' | 2 | `std_intrinsics.py (check)` | — |
-| `E0496` | the tagged union '…' does not name itself by value: use pointer[…] | 2 | `semantic_analyzer.py (visit_EnumDefNode)` | `tests/programs/errors/union_tagged_errors.me` |
 | `E0497` | the member '…' in the enum '…' has … fields but the case gave … | 2 | `semantic_analyzer.py (visit_SwitchNode)` | `tests/programs/errors/follow_on_errors.me` |
 | `E0498` | the member '…' in the tagged union '…' has a payload: build it with brackets, like ….…(…) | 2 | `semantic_analyzer.py (bare_generic_member)` | `tests/programs/errors/generic_member_type_unknown.me` |
 | `E0499` | the tagged union '…': a width is not given for a tagged union (its tag is always i64) | 2 | `semantic_analyzer.py (visit_EnumDefNode)` | — |
@@ -1502,7 +1503,7 @@ exit code: 2
 | `E0569` | the parameter '…' of '…' is read-only, so the argument is not written '&' | 2 | `semantic_analyzer.py (check_ref_arguments)` | `tests/programs/errors/references_read_only.me` |
 | `E0570` | the reference argument for the parameter '…' in the function '…' must be of type '…' exactly but '…' was passed | 2 | `semantic_analyzer.py (analyze_call)` | `tests/programs/errors/references_places.me` |
 | `E0571` | '&' is written before a variable, or before a field or an item of one | 2 | `semantic_analyzer.py (analyze_ref_arg)` | `tests/programs/errors/list_part_kept.me` |
-| `E0572` | '&' is only written for an argument to a parameter declared '&T' | 2 | `semantic_analyzer.py (visit_RefNode)` | `tests/programs/errors/references_read_only.me` |
+| `E0572` | '&' is only written for an argument to a parameter declared '&T' | 2 | `semantic_analyzer.py (visit_RefNode)` | `tests/programs/errors/name_in_place_refused.me` |
 | `E0573` | the parameter '…' of the extern function '…' is not written '&' | 2 | `semantic_analyzer.py (visit_ExternFuncNode)` | `tests/programs/errors/reference_extern.me` |
 | `E0577` | the variable '…' is assigned and never read | 2 | `semantic_analyzer.py (unread_error)` | `tests/programs/errors/allocator_errors_compile.me` |
 | `E0580` | '…' cannot be compared with '…': the field '…' of type '…' cannot be | 2 | `semantic_analyzer.py (compare_operator)` | `tests/programs/errors/map_key_not_possible.me` |
@@ -1524,9 +1525,9 @@ exit code: 2
 | `E0612` | '…' is freed by itself. remove this line | 2 | `ownership.py (say_free_plain)` | `tests/programs/memory3/07_view_after_free.me` |
 | `E0613` | '…' is freed twice: also on line …. remove one of them | 2 | `ownership.py (say_twice)` | `tests/programs/memory3/02_double_free.me` |
 | `E0614` | '…' is freed with '…'. remove this line, or free '…' | 2 | `ownership.py (say_free_part)` | `tests/programs/memory3/29_text_kept_from_item.me` |
-| `E0615` | '…' is only read here: it is a part of …. … | 2 | `ownership.py (say_item)` | — |
+| `E0615` | '…' is only read here: it is a part of …. … | 2 | `ownership.py (say_item)` | `tests/programs/errors/loop_with_place_changed.me` |
 | `E0616` | '…' is used after it was freed on line …. move the free below this line | 2 | `ownership.py (say_used)` | `tests/programs/memory3/01_use_after_free.me` |
-| `E0617` | '…' moved to … on line …, which owns it now. remove this free | 2 | `ownership.py (say_free_moved)` | `tests/programs/memory3/15_stored_then_freed.me` |
+| `E0617` | '…' moved to … on line …, which owns it now. remove this free | 2 | `ownership.py (say_free_moved)` | `tests/programs/errors/take_moves.me` |
 | `E0618` | '…' stays in '…'. take a copy: copy(…) | 2 | `ownership.py (say_part)` | `tests/programs/errors/field_does_not_move_out.me` |
 | `E0619` | a tuple's index is a number written in the program, like t[0] | 2 | `semantic_analyzer.py (tuple_item)` | — |
 | `E0620` | an empty '…' needs its type | 2 | `semantic_analyzer.py (dynamic_literal)` | — |
@@ -1540,7 +1541,7 @@ exit code: 2
 | `E0630` | 'not' needs a boolean value but the type '…' was found | 2 | `semantic_analyzer.py (visit_UnaryOpNode)` | — |
 | `E0634` | '…' belongs to the …. write … | 2 | `semantic_analyzer.py (undefined_name_error)` | `tests/programs/multi/12b_structs_error.me` |
 | `E0635` | '…' is freed while a … reads it (line …). move the free below the …, or remove it | 2 | `ownership.py (say_changes)` | `tests/programs/errors/list_part_changed.me` |
-| `E0636` | '…' is … on line …, so the next round of this loop may find it empty. … | 2 | `ownership.py (say_used)` | `tests/programs/memory3/40_new_value_then_old_copy.me` |
+| `E0636` | '…' is … on line …, so the next round of this loop may find it empty. … | 2 | `ownership.py (say_used)` | `tests/programs/errors/take_moves.me` |
 | `E0653` | 'err' is a name in this function, and 'iferr' gives it to the error | 2 | `semantic_analyzer.py (visit_IfErrNode)` | `tests/programs/errors/errors_misuse_use.me` |
 | `E0654` | 'try' is only inside a function that returns an error | 2 | `semantic_analyzer.py (visit_TryNode)` | — |
 | `E0655` | 'try' passes the error to the caller, and '…' returns no error | 2 | `semantic_analyzer.py (visit_TryNode)` | — |
@@ -1582,9 +1583,14 @@ exit code: 2
 | `E0695` | the ends of a part count from the start of the list, so none is negative | 2 | `semantic_analyzer.py (visit_ListPartNode)` | `tests/programs/errors/list_part_kept.me` |
 | `E0696` | the name '…' is written twice in the 'loop' | 2 | `semantic_analyzer.py (visit_ForInNode)` | `tests/programs/errors/loop_key_value.me` |
 | `E0697` | the part … is outside the … | 2 | `semantic_analyzer.py (visit_ListPartNode)` | `tests/programs/errors/list_part_kept.me` |
-| `E0698` | two names after 'loop' are for a map: its key and its value | 2 | `semantic_analyzer.py (visit_ForInNode)` | `tests/programs/errors/loop_key_value.me` |
 | `E0699` | … is read in its place, and is not kept: it is an argument for a list[T], what a 'loop' goes over, or inside copy(...) | 2 | `semantic_analyzer.py (visit_ListPartNode)` | `tests/programs/errors/list_part_kept.me` |
 | `E0700` | '…' has no value, and '…' has no zero to start at | 2 | `semantic_analyzer.py (check_zero_start)` | `tests/programs/errors/arrays_no_value.me` |
+| `E0701` | '…' holds itself in the field '…' through …, so it has no size | 2 | `semantic_analyzer.py (check_sizes)` | `tests/programs/errors/type_holds_itself.me` |
+| `E0702` | '…' holds itself in the field '…', so it has no size | 2 | `semantic_analyzer.py (check_sizes)` | `tests/programs/errors/type_holds_itself.me` |
+| `E0703` | the tagged union '…' does not name itself by value: use dynlist[…] | 2 | `semantic_analyzer.py (visit_EnumDefNode)` | `tests/programs/errors/union_tagged_errors.me` |
+| `E0706` | the function '…' cannot be taken as a value: its parameter '…' is written '……' | 2 | `semantic_analyzer.py (function_value)` | `tests/programs/errors/take_refused.me` |
+| `E0707` | the parameter '…' of '…' takes the value over, so the argument is not written '&' | 2 | `semantic_analyzer.py (check_ref_arguments)` | `tests/programs/errors/take_refused.me` |
+| `E0708` | two names after 'loop' are for a map (its key and its value), and for a list or an array (the place of an item and the item) | 2 | `semantic_analyzer.py (visit_ForInNode)` | `tests/programs/errors/loop_key_value.me` |
 
 ## warning
 
@@ -1749,4 +1755,4 @@ exit code: 2
 | `E0682` | reserve: the count is negative: %lld | 3 | `collection_builtins.py (emit)` | `tests/programs/safety/reserve_negative.me` |
 | `E0683` | the part [%lld:%lld] is outside the list: its length is %lld | 3 | `codegen.py (eval_list_part)` | `tests/programs/safety/array_part_negative.me` |
 
-Messages: 591; with an example in the reference programs: 320.
+Messages: 597; with an example in the reference programs: 327.

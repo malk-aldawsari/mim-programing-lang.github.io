@@ -29,7 +29,7 @@ Since 0.21 you do not free lists, maps and strings: each is freed by itself. Thi
 
 ## Notes on performance
 
-Nine whole programs, measured on 0.24.0 against C, are in [performance](/docs/performance/). The two measurements below are from 0.9.1 to 0.11.0, and have not been repeated since.
+Fifteen whole programs, measured on 0.25.0 against C, are in [performance](/docs/performance/). The two measurements below are from 0.9.1 to 0.11.0, and have not been repeated since.
 
 - **Indexing a string by character, `n[f]`,** goes through the string from its start on every call: 20 thousand indexings took 2.2 s on one string in 0.9.1 (and 1.74 s instead of 2.56 in the 0.11.0 measurement). `loop c in n` goes through it once.
 - **The default static build** was slower than `--dynamic` in programs that allocate or sort a lot. Since 0.24 it has its own sort and its own allocator (mimalloc).

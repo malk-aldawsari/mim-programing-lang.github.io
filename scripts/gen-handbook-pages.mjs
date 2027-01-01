@@ -39,11 +39,12 @@ export const PAGES = {
   'stdlib/fs.md': { slug: 'docs/stdlib/files', description: 'The fs module: reading and writing files, folders, readers and writers, and binary files.' },
   'stdlib/random.md': { slug: 'docs/stdlib/random', description: 'The random module: seeding, random integers and random floats.' },
   'stdlib/path.md': { slug: 'docs/stdlib/paths', description: 'The path module: joining paths, and a file\'s name, folder and extension.', keywords: ['path', 'paths', 'file', 'folder', 'extension'] },
-  'stdlib/collections.md': { slug: 'docs/stdlib/collections', description: 'The collections module: a stack, a queue and a set, generic structs written in Meem.', keywords: ['collections', 'set', 'stack', 'queue'] },
+  'stdlib/collections.md': { slug: 'docs/stdlib/collections', description: 'The collections module: a stack, a queue, a set, and slots with handles, generic structs written in Meem.', keywords: ['collections', 'set', 'stack', 'queue', 'Slots', 'handle'] },
   'errors/common.md': { slug: 'docs/errors/common', description: 'The most common Meem errors, each with an example that causes it and one that fixes it.', keywords: ['error', 'errors', 'fix'] },
   'tools/options.md': { slug: 'docs/tools/options', description: 'Every command-line option of the meem compiler, generated from the compiler.' },
   'tools/check-json.md': { slug: 'docs/tools/check-json', schema: true, description: 'The JSON output of meem --check --json and its schema, for editors and tools.' },
   'tools/contract-4.md': { slug: 'docs/tools/contract-4', description: 'What editors and other tools can rely on in the output of meem: checking, symbols, modules, builtin signatures and exit codes.', keywords: ['tools contract', 'symbols', 'editor', 'json', 'check --library', 'contract 4'] },
+  'migration/0.24-to-0.25.md': { slug: 'docs/migration/to-0-25', description: 'What means something else in Meem 0.25: minus zero, parse of nan and inf, the zero character in a text, and a line that ends with a colon; and what you may write in a shorter way.', keywords: ['migration', 'upgrade', '0.25', 'meem migrate', 'take', 'parse', 'nan', 'E0036'] },
   'migration/0.22-to-0.23.md': { slug: 'docs/migration/to-0-23', description: 'What changed between Meem 0.22 and 0.23: try and iferr: for errors, pub for what a file shares, a strict parse, and the meem migrate command.', keywords: ['migration', 'upgrade', '0.23', 'meem migrate', 'try', 'iferr', 'pub', 'parse'] },
   'migration/0.22-to-0.22.1.md': { slug: 'docs/migration/to-0-22-1', description: 'What changed between Meem 0.22.0 and 0.22.1: remove gives the item, message is always a str, binary files as dynlist[byte], a space between written values, and the meem migrate command.', keywords: ['migration', 'upgrade', '0.22.1', 'meem migrate', 'remove', 'message', 'dynlist[byte]'] },
   'migration/0.21-to-0.22.md': { slug: 'docs/migration/to-0-22', description: 'What changed between Meem 0.21 and 0.22: dynlist and dynmap for what changes, qualified module names, not, spaces in print, and the meem migrate command.', keywords: ['migration', 'upgrade', '0.22', 'dynlist', 'dynmap', 'converter', 'meem migrate'] },
@@ -81,7 +82,7 @@ const urlOf = (file) => (PAGES[file] ? `/${PAGES[file].slug}/` : EXTRA[file] ?? 
 
 function rewriteLink(label, target, from) {
   const [p, frag] = target.split('#');
-  if (/^https?:/.test(p)) return `[${label}](${target})`;
+  if (/^https?:/.test(p) || p.startsWith('/')) return `[${label}](${target})`;
   if (!p) return label; // مرساة داخل الصفحة: عناوين الموقع تختلف، فالنص وحده
   const resolved = path.normalize(path.join(path.dirname(from), p)).replace(/\/$/, '');
   let url = urlOf(resolved) ?? urlOf(`${resolved}/README.md`);

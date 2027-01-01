@@ -1,21 +1,38 @@
 ---
 title: "Changelog"
-description: "What changed in the Meem compiler from 0.10.0 to 0.24.0, release by release: what breaks, what is added and what is fixed."
-keywords: ["changelog", "new", "changes", "release", "0.24.0", "0.24", "0.23.0", "0.23", "0.22.1", "0.22.0", "0.22", "0.21.2", "0.21.1", "0.21.0", "0.21", "0.20.3", "0.20.2", "0.20.1", "0.20", "upgrade"]
+description: "What changed in the Meem compiler from 0.10.0 to 0.25.0, release by release: what breaks, what is added and what is fixed."
+keywords: ["changelog", "new", "changes", "release", "0.25.0", "0.25", "0.24.0", "0.24", "0.23.0", "0.23", "0.22.1", "0.22.0", "0.22", "0.21.2", "0.21.1", "0.21.0", "0.21", "0.20.3", "0.20.2", "0.20.1", "0.20", "upgrade"]
 ---
 
-Source: `CHANGELOG.md` in the compiler repository (tag `v0.24.0`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+Source: `CHANGELOG.md` in the compiler repository (tag `v0.25.0`) and the Meem editor's changelog, summarised. What breaks and how to fix it is in each release's migration page. What came before 0.11 is in [migrating from 0.9 to 0.10](/docs/migration/to-0-10/).
+
+## 0.25.0 (2027-01-01)
+
+No syntax to rewrite, but four things that worked mean something else now: [migrating from 0.24 to 0.25](/docs/migration/to-0-25/). `meem migrate` points at the lines to look at. What is added has a short example in [new in 0.25](/docs/whats-new/).
+
+- **Changed, with no compile error:** `-x` of `0.0` is `-0.0`, as IEEE 754 says.
+- **Changed, with no compile error:** `parse` to a float refuses `nan` and `inf`, in every spelling.
+- **Changed, with no compile error:** a text keeps the zero character when it is built, printed and written to a file.
+- **Breaking:** a line that ends with `:` and has no indented block below it is compile error [E0036](/docs/errors/catalog/#E0036). The next line was taken as its body, with no message.
+- **Added:** a parameter written `unit take Unit` takes the value over from the caller, with no copy ([functions](/docs/language/functions/)).
+- **Added:** `loop i, x in q` gives the place and the item, for a list, an array and a part of them.
+- **Added:** `collections.Slots[T]` gives a handle for each thing, and the handle of a thing that is gone gives `nil` ([memory safety](/memory-safety/#a-link-to-something-that-may-be-gone)).
+- **Added:** a loop over `world.shots` locks that field and not all of `world`, so `world.lost += 1` is fine inside it.
+- **Added:** an array of numbers in a struct may be left out and starts at zero: `Reading()`. Names in a payload share one type: `units(name, unit str)`, and its types may be defined below the enum.
+- **Fixed:** a struct that holds itself in an optional field crashed the compiler. It is an error now, with a hint that says what to write.
+- **Fixed:** one syntax error no longer brings others that are not there, and an error inside a module of yours is shown at its own line.
+- **Speed:** a large struct that a function only reads is not copied for the call. In the release's own measurement, a million calls with an `array[i64, 2048]` in the struct went from 0.26 to 0.002 s.
 
 ## 0.24.0 (2026-12-31)
 
-Small additions, and a faster `meem build`. Programs written for 0.23 work as they are, with one exception, and no word is newly reserved. Each addition has a short example in [new in 0.24](/docs/whats-new/).
+Small additions, and a faster `meem build`. Programs written for 0.23 work as they are, with one exception, and no word is newly reserved. Each addition has a short example in [what 0.24 added](/docs/whats-new/#what-024-added).
 
 - **Changed, with no compile error:** your file comes before a standard module with the same name: `import path` takes the `path.me` beside your program. The standard modules import each other and never a file of yours ([modules](/docs/language/modules/)).
 - **Added:** `loop key, value in m` goes over a map with its values, with no second search and no copy.
 - **Added:** `q[a:b]`, `q[a:]` and `q[:b]` read a part of a `list`, a `dynlist` or an `array` with no copy, and `copy(q[a:b])` keeps it.
 - **Added:** `counts array[i64, 256]` with no value starts at zero.
 - **Added:** `reserve(q, n)` makes room for `n` items in a `dynlist` or a `dynmap`.
-- **Speed:** the default static file sorts with Meem's own code, and carries the allocator mimalloc (MIT). It costs about 95 KB in each file: «hello, world» is 124,384 bytes, and was 29,640. Nine programs are measured in [performance](/docs/performance/).
+- **Speed:** the default static file sorts with Meem's own code, and carries the allocator mimalloc (MIT). It costs about 95 KB in each file: «hello, world» is 124,384 bytes, and was 29,640. How programs compare with C is in [performance](/docs/performance/).
 - **Speed:** `sort_by` takes a third less time in the release's own measurements, and a struct or an array of more than 64 values compiles faster.
 
 ## 0.23.0 (2026-12-31)

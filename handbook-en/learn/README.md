@@ -19,6 +19,7 @@ before it. The examples run with no input, so `read_line` returns nil.
 | 11. Modules | import a standard module and use its functions |
 | 12. Files | write a file and read its lines |
 | 13. Memory for beginners | see that memory goes back by itself, and when to write `copy` |
+| 14. Links to things that go away | keep a link to a thing that may be gone by the time you look, and know that it is gone |
 
 ## 1. Printing and texts
 
@@ -332,6 +333,82 @@ Three rules are enough for a beginner:
 write.
 
 **Reference:** [08-memory.md](../language/08-memory.md)
+
+## 14. Links to things that go away
+
+**Goal:** keep a link to a thing that may be gone by the time you look at it, and find out that it is gone.
+
+In a game a shot flies to a unit. The simple link is the unit's place in the list. Look at what happens when the unit dies first:
+
+```meem
+struct Unit:
+    name str
+    health i64
+
+func main():
+    units = dynlist(Unit("Ann", 5), Unit("wolf", 5))
+    target = 1                            // the shot flies to the wolf
+    remove(units, 1)                      // the wolf dies on the way
+    append(units, Unit("Bilal", 5))       // and Bilal comes in, in the same place
+    units[target].health -= 5
+    print("the shot hits", units[target].name)
+```
+
+```output
+the shot hits Bilal
+```
+
+The compiler says nothing, and the program ends well: the memory is sound, and 1 is a good place. **But the link is old, and it leads to somebody else.** A number cannot know that its owner died.
+
+`collections.Slots` gives each thing a **handle** in the place of a number. When the thing is taken out, every handle of it is dead for ever, even when another thing comes into its place:
+
+```meem
+import collections
+
+struct Unit:
+    name str
+    health i64
+
+struct Shot:
+    target collections.Handle[Unit]
+
+func land(units &collections.Slots[Unit], shot Shot):
+    place = collections.slot_find(units, shot.target)
+    if place == nil:
+        print("the shot is lost")
+        return
+    units.items[place].health -= 5
+    print("the shot hits", units.items[place].name)
+
+func main():
+    units = collections.Slots[Unit]()
+    ann = collections.slot_add(&units, Unit("Ann", 5))
+    wolf = collections.slot_add(&units, Unit("wolf", 5))
+    shot = Shot(wolf)
+    collections.slot_take(&units, wolf)
+    _ = collections.slot_add(&units, Unit("Bilal", 5))
+    land(&units, shot)
+    land(&units, Shot(ann))
+    loop unit in units.items:
+        print(unit)
+```
+
+```output
+the shot is lost
+the shot hits Ann
+Unit { name: Ann, health: 0 }
+Unit { name: Bilal, health: 5 }
+```
+
+1. `slot_add(&units, unit)` puts the thing in and gives its handle. Keep the handle wherever you need the link: in a field, in a list, in a map.
+2. `slot_find(units, handle)` gives the place now, or `nil` when the thing is gone. Ask each time you need it, and do not keep the place.
+3. `slot_take(&units, handle)` takes the thing out and gives it to you.
+
+When nothing is ever taken out, or a number is never used again, a plain number is enough.
+
+**Common errors:** keeping the place in the place of the handle: after a `slot_take` another thing may be there.
+
+**Reference:** [collections.md](../stdlib/collections.md), [08-memory.md](../language/08-memory.md)
 
 ## After the lessons
 

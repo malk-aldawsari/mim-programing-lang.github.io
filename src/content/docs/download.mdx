@@ -1,6 +1,6 @@
 ---
 title: "Download"
-description: "Download the Meem compiler 0.24.0 (Apache-2.0) for Linux x86_64, the VS Code extension and Meem Editor 0.6.0, with a SHA-256 fingerprint for each file and the installation steps."
+description: "Download the Meem compiler 0.25.0 (Apache-2.0) for Linux x86_64, the VS Code extension and Meem Editor 0.6.0, with a SHA-256 fingerprint for each file and the installation steps."
 keywords: ["download", "install", "editor", "VS Code", "VSCodium", "vsix", "extension", "deb", "AppImage", "sha256sum"]
 template: splash
 ---
@@ -21,16 +21,16 @@ import { betaLabelEn } from '../../../site.config.mjs';
 0.23.0 changed how errors are written, and what a file shares with others. `meem migrate main.me` rewrites a program written for 0.21 or 0.22, and keeps the original in `main.me.bak`. Look at each `parse` yourself: it is strict now, and no longer accepts spaces or `+`. Details: [migrating from 0.22 to 0.23](/docs/migration/to-0-23/).
 :::
 
-:::note[Coming from 0.23? Nothing to migrate]
-Programs written for 0.23 work as they are, with one exception: if your program has a file with the name of a standard module, such as `path.me`, `import path` takes your file now. What is added: [new in 0.24](/docs/whats-new/).
+:::caution[Coming from 0.24? Four things mean something else]
+The syntax stays as it is, and `meem migrate main.me` has nothing to rewrite. It points at the lines where the meaning may have changed: `-x` of `0.0`, `parse` of `nan` and `inf`, the zero character in a text, and a line that ends with `:` with no block below it. Details: [migrating from 0.24 to 0.25](/docs/migration/to-0-25/). From 0.23, one thing more: a file of yours with the name of a standard module, such as `path.me`, comes before it. What is added: [new in 0.25](/docs/whats-new/).
 :::
 
-:::note[0.24.0 is a beta release]
-Meem 0.24.0 is the beta before 1.0, under the [Apache License 2.0](/license/). What to test, and how to report a bug: [{betaLabelEn}](/beta/).
+:::note[0.25.0 is a beta release]
+Meem 0.25.0 is the beta before 1.0, under the [Apache License 2.0](/license/). What to test, and how to report a bug: [{betaLabelEn}](/beta/).
 :::
 
-:::caution[Meem Editor 0.6.0 does not support 0.24 yet]
-The editor has the 0.18.1 compiler built in, so programs written for 0.24 do not run in it. To write Meem 0.24, use the compiler above with the [VS Code extension](/vscode/) or any text editor.
+:::caution[Meem Editor 0.6.0 does not support 0.25 yet]
+The editor has the 0.18.1 compiler built in, so programs written for 0.25 do not run in it. To write Meem 0.25, use the compiler above with the [VS Code extension](/vscode/) or any text editor.
 :::
 
 ## Requirements
@@ -46,12 +46,12 @@ The editor has the 0.18.1 compiler built in, so programs written for 0.24 do not
 
 ### The compiler
 
-The archive and its `.sha256` file are in the [0.24.0 release on GitHub](https://github.com/Malk-Aldawsari/meem-compiler/releases/tag/v0.24.0). Unpack it in any folder, then run `meem` from inside it. It needs no installation and no administrator rights:
+The archive and its `.sha256` file are in the [0.25.0 release on GitHub](https://github.com/Malk-Aldawsari/meem-compiler/releases/tag/v0.25.0). Unpack it in any folder, then run `meem` from inside it. It needs no installation and no administrator rights:
 
 ```sh
-tar -xJf meem-0.24.0-linux-x86_64.tar.xz
-meem-0.24.0-linux-x86_64/meem --self-test
-meem-0.24.0-linux-x86_64/meem run program.me
+tar -xJf meem-0.25.0-linux-x86_64.tar.xz
+meem-0.25.0-linux-x86_64/meem --self-test
+meem-0.25.0-linux-x86_64/meem run program.me
 ```
 
 The folder can be moved as it is, and nothing is written into it when it runs. It holds the Apache License 2.0 (`LICENSE`), `NOTICE`, the trademark policy (`TRADEMARKS.md`), and the licences of the bundled components (`THIRD_PARTY.md` and the `licenses/` folder). Next step: [getting started](/start/).
@@ -66,7 +66,7 @@ The extension shows the compiler's errors in the editor, offers fixes, completes
 
 ### Meem Editor (deb)
 
-This editor runs Meem 0.18.1 programs, not 0.24.
+This editor runs Meem 0.18.1 programs, not 0.25.
 
 
 For Ubuntu and Debian:
@@ -90,7 +90,7 @@ If the message «Cannot mount AppImage» appears, install `libfuse2`, or run it 
 
 ## Known issues
 
-- **Meem Editor 0.6.0 has Meem 0.18.1 built in** and does not support 0.24 yet.
+- **Meem Editor 0.6.0 has Meem 0.18.1 built in** and does not support 0.25 yet.
 - **The AppImage does not register the `.me` file type with the system:** no icon for these files, and no association with the editor. That comes with the deb package only.
 - **The detector makes a direct run slower** and heavier on memory. For measurements, run with `--release`, or build the program with `meem build`.
 

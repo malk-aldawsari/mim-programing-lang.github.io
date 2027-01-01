@@ -39,6 +39,8 @@ func main():
   `&` included. It is for parameters alone, not for fields.
 - An ordinary parameter is read, and stays the caller's: returning it or storing it takes `copy(q)` ([08-memory.md](08-memory.md)).
   `&` makes the caller's own slot the parameter's slot, so every change shows in it (even a list growing).
+- **`take type`** (since 0.25.0): the function takes the value over from the caller, with no copy: `func add(units &dynlist[Unit], unit take Unit)`. The caller's name is empty after the call
+  ([08-memory.md](08-memory.md#what-is-lent-and-what-stays)).
 - A reference is a loan that is not stored: `&` is written on an argument only, not in the type of a variable, a field or a
   return value (`E0572`). What it takes is a variable, a field or an item: `&q`, `&p.marks`, `&grid[0]`, `&index[key]` (`E0571`), and its type is exactly the parameter's
   with no widening (`E0570`). Manual memory stays with `pointer[T]`

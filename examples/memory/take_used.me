@@ -1,0 +1,8 @@
+func keep(rows &dynlist[dynlist[i64]], row take dynlist[i64]):
+    append(rows, row)
+
+func main():
+    rows = dynlist[dynlist[i64]]()
+    row = dynlist(1, 2)
+    keep(&rows, row)
+    print(rows, row)

@@ -109,6 +109,8 @@ func main():
 [0, 1, 0, 2, 0, 0, 0, 0, 0, 0] [[0, 0, 0], [0, 0, 0]] [Cell { count: 0, seen: false }, Cell { count: 0, seen: true }]
 ```
 
+A field of a struct that is such an array may be left out when the struct is built, and it starts at zero too (since 0.25.0).
+
 Every other type has no zero of its own, so its value is written: `names array[str, 2] = ["", ""]`. A variable that is not an array always takes a value: `n i64 = 0`.
 
 **Room before the items.** `reserve(q, n)` (since 0.24.0) makes room for `n` items in all in a `dynlist` or a `dynmap`, so that adding them does not move the list again and again. The length does not

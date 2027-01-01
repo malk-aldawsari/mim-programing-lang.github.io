@@ -1,7 +1,7 @@
 ---
 title: "Memory safety"
-description: "Safety without the complexity. In Meem a list never changes, a dynlist grows, giving a value away moves it, and memory is freed for you. What is refused, what stops the program, and what is not guaranteed."
-keywords: ["memory safety", "memory safe", "safe", "memory", "dynlist", "dynmap", "owner", "ownership", "move", "copy", "free", "garbage collector", "danger", "guarantee"]
+description: "Safety without the complexity. In Meem a list never changes, a dynlist grows, giving a value away moves it, a function takes only what it says it takes, and memory is freed for you. What is refused, what stops the program, and what is not guaranteed."
+keywords: ["memory safety", "memory safe", "safe", "memory", "dynlist", "dynmap", "owner", "ownership", "move", "take", "copy", "Slots", "handle", "free", "garbage collector", "danger", "guarantee"]
 template: splash
 ---
 
@@ -9,7 +9,7 @@ import Example from '../../components/Example.astro';
 
 <p class="memory-lead">Safety without the complexity.</p>
 
-**[Memory-safe outside danger blocks.](#what-is-not-guaranteed)** Six short ideas are all there is to learn. Each one has an example, and the messages are the compiler's own.
+**[Memory-safe outside danger blocks.](#what-is-not-guaranteed)** Seven short ideas are all there is to learn. Each one has an example, and the messages are the compiler's own.
 
 ## `[1, 2]` never changes
 
@@ -51,6 +51,16 @@ The compiler asks for `copy` wherever a value would be needed again, such as the
 
 <Example file="memory/copy_loop.me" title="The same row, given away in every round" />
 
+## `take` hands it to a function
+
+A function borrows what you pass: you still have it after the call. When the function has to keep the value, write `take` before the type of the parameter. The value moves in, and nothing is copied:
+
+<Example file="memory/take.me" title="One list copied in, one list handed over" />
+
+The call itself has no mark. Using the name afterwards is a compile error, as it is after `b = a`:
+
+<Example file="memory/take_used.me" title="Using a list that a function took" />
+
 ## The compiler frees
 
 When the owner ends, its memory goes back, with everything inside it. There is no garbage collector, and nothing to write. This program was run with `--debug-mem`, which reports whatever was not freed, and it had nothing to report:
@@ -70,6 +80,20 @@ A list that never changes, a map that never changes and a string are always free
 Using it afterwards does not compile:
 
 <Example file="memory/free_used.me" title="Using a list after free" />
+
+## A link to something that may be gone
+
+In a game, a shot flies to a target, and the target dies on the way. If the shot keeps the target's place in a list, somebody else may sit there when it lands, and the shot hits them. The memory is sound, but the program is wrong, and the compiler cannot see it.
+
+`collections.Slots` (since 0.25.0) gives a **handle** in the place of a number. When the thing is taken out, its handle gives `nil` from then on, even when another thing comes into its place:
+
+<Example file="memory/slots.me" title="A shot, and a target that died" />
+
+Keep the handle, and ask `slot_find` for the place each time you need it.
+
+:::caution[Do not sort units.items]
+In 0.25.0, changing the order of `units.items` (with `sort_by`, `swap` or `reverse`) breaks the handles: they lead to the wrong thing, with no message. Add and take out with `slot_add` and `slot_take` only. To show the things in order, sort a copy: `copy(units.items)`. `Slots` is new, and the way it is written may still change.
+:::
 
 ## What is refused before the program runs
 
@@ -120,7 +144,7 @@ The full list is in [what Meem guarantees about memory](/docs/memory/guarantees/
 
 ## More
 
-[Memory for beginners](/learn/memory-basics/) · [Memory reference](/docs/memory/reference/) · [What is danger?](/docs/understand/unsafe/) · [Migrating from 0.22 to 0.23](/docs/migration/to-0-23/)
+[Memory for beginners](/learn/memory-basics/) · [Memory reference](/docs/memory/reference/) · [What is danger?](/docs/understand/unsafe/) · [Migrating from 0.24 to 0.25](/docs/migration/to-0-25/)
 
 <style>{`
   .memory-lead { font-size: clamp(1.4rem, 3.5vw, 2rem); font-weight: 700; line-height: 1.25; color: var(--sl-color-white); margin-bottom: 1rem; }

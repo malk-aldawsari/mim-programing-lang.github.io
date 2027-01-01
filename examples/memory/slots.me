@@ -1,0 +1,23 @@
+import collections
+
+struct Unit:
+    name str
+    health i64
+
+func hit(units &collections.Slots[Unit], target collections.Handle[Unit]):
+    place = collections.slot_find(units, target)
+    if place == nil:
+        print("the target is gone")
+        return
+    units.items[place].health -= 5
+    print("hit", units.items[place].name)
+
+func main():
+    units = collections.Slots[Unit]()
+    ann = collections.slot_add(&units, Unit("Ann", 9))
+    wolf = collections.slot_add(&units, Unit("wolf", 9))
+    hit(&units, wolf)
+    collections.slot_take(&units, wolf)                       // the wolf dies
+    _ = collections.slot_add(&units, Unit("Bilal", 9))        // and Bilal comes in
+    hit(&units, wolf)                                         // a shot that was still flying
+    hit(&units, ann)
